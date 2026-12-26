@@ -1,0 +1,93 @@
+# Conteúdo do site
+
+O site segue a organização da apostila de programação competitiva: os mesmos 16 capítulos, na mesma ordem e com a mesma numeração. Cada seção da apostila é uma página.
+
+## Onde fica cada coisa
+
+| Pasta ou arquivo | O que tem |
+|---|---|
+| `docs/NN-capitulo/` | as páginas de cada capítulo |
+| `docs/a-…`, `b-…`, `c-…` | os apêndices: ambiente de prova, tabelas e glossário |
+| `docs/praticar/` | trilhas de treino e lista de problemas |
+| `docs/data/topicos.yml` | nível, resumo e técnicas de cada página |
+| `docs/data/problemas-site.yml` | problemas que só existem no site |
+| `docs/data/capitulos.yml`, `problemas.yml` | gerados a partir da apostila; não edite |
+| `docs/javascripts/animacoes.js` | as animações passo a passo |
+| `codigos/` | os códigos da apostila, incluídos nas páginas; não edite |
+| `scripts/site_hooks.py` | monta cabeçalhos, índices e listas de problemas |
+| `scripts/importar_apostila.py` | traz o conteúdo da apostila para o site |
+
+## O que vem da apostila
+
+Em cada página, o trecho entre estes dois comentários é gerado:
+
+```markdown
+<!-- apostila:inicio -->
+Teoria, códigos e figuras da apostila.
+<!-- apostila:fim -->
+```
+
+!!! cuidado "Não edite entre os comentários"
+    A próxima importação apaga o que for escrito ali. Achou um erro nesse trecho? Avise em uma *issue* do repositório: a correção é feita na apostila e volta para o site.
+
+O que está **fora** dos comentários é só do site e nunca é apagado. É ali que entram simulações, explicações alternativas e exemplos extras, na seção `## Exemplos e detalhes`.
+
+## Atualizar a partir da apostila
+
+Este passo é para quem tem acesso ao repositório da apostila. Com os dois repositórios na mesma pasta:
+
+```bash
+python scripts/importar_apostila.py ../Apostila-Maratona
+```
+
+O comando precisa de `pandoc`, `pdflatex` e `pdftocairo`. Use `--sem-figuras` para pular as figuras. Depois, rode `mkdocs serve` e revise a diferença com `git diff`.
+
+Uma seção nova precisa de uma linha em `docs/data/topicos.yml` e de outra no menu, em `mkdocs.yml`.
+
+!!! nota "O que não vai para o site"
+    As soluções comentadas do livro de exercícios ficam só no PDF. O site traz os nomes, os links, os níveis e as técnicas dos problemas.
+
+## Acrescentar um problema
+
+Coloque o problema em `docs/data/problemas-site.yml`, na página em que ele deve aparecer:
+
+```yaml
+05-estruturas-de-dados/dsu:
+  - nome: Road Construction
+    url: https://cses.fi/problemset/task/1676
+    juiz: CSES 1676
+    nivel: 2
+    tecnica: DSU com tamanho dos conjuntos
+    objetivo: Manter o número de componentes e o tamanho da maior.
+```
+
+Se o problema já está na lista da apostila, bastam `url` e `objetivo`: o objetivo aparece junto dos dados que já existem.
+
+| `nivel` | Dificuldade | Referência no Codeforces |
+|---|---|---|
+| 1 | Iniciante | até 1200 |
+| 2 | Fácil | 1300 a 1600 |
+| 3 | Médio | 1700 a 2000 |
+| 4 | Difícil | 2100 ou mais |
+
+## Criar uma página
+
+Use uma página nova só quando o assunto não couber em uma seção que já existe:
+
+1. Crie `docs/NN-capitulo/nome.md`, começando por `# Título`.
+2. Acrescente a página em `docs/data/topicos.yml`, com `nivel` (`essencial`, `importante` ou `avancado`) e `resumo`.
+3. Acrescente a página ao menu, em `mkdocs.yml`.
+
+Explique na ordem da apostila: um problema concreto, a ideia principal, o funcionamento, a complexidade, o código, um exemplo e as armadilhas. Os códigos são em C++17 e usam as abreviações do [template](../a-ambiente-de-prova/index.md) (`ll`, `vi`, `all`, `sz`).
+
+## Figuras e animações
+
+- Prefira SVG com fundo transparente e traço preto. No modo escuro, a classe `diagrama` inverte as cores:
+
+    ```markdown
+    ![Grafo com quatro vértices](../assets/imagens/simple.svg){ .diagrama }
+    ```
+
+- Descreva a figura no texto alternativo, para quem usa leitor de tela.
+- Não use só a cor para diferenciar elementos.
+- Para mostrar uma animação, escreva `<!-- animacao:bfs -->` com o nome dela em `docs/javascripts/animacoes.js`. Cada animação é uma lista de passos, cada um com um desenho e uma frase.

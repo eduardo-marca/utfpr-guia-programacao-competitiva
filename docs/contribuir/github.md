@@ -1,8 +1,8 @@
 # Como Usar o Github
 
-Este guia tem como objetivo ajudar a você a contribuir com o projeto de Programação Competitiva da UTFPR no [Github](https://github.com/eduardo-marca/utfpr-guia-programacao-competitiva). Aqui mostraremos os principais comandos e o fluxo correto de trabalho.
+Este guia tem como objetivo ajudar você a contribuir com o projeto de Programação Competitiva da UTFPR no [Github](https://github.com/eduardo-marca/utfpr-guia-programacao-competitiva). Aqui mostraremos os principais comandos e o fluxo correto de trabalho.
 
-!!! warning "Importante"
+!!! cuidado "Importante"
     Este não é um tutorial completo de Github, mas apenas uma introdução para você começar a contribuir com os principais comandos utilizados. É esperado que você conheça o básico de como usar o Github.
 
     Para mais informações sobre como usar o Github, consulte [aqui](https://docs.github.com/pt/get-started).
@@ -54,9 +54,9 @@ git push origin bfs-guide
 ```
 
 ### Pull Request
-Pelo site to Github é possível abir uma Pull Request para o [repositório](https://github.com/eduardo-marca/utfpr-guia-programacao-competitiva) na aba *Pull requests*.
+Pelo site do Github é possível abrir um Pull Request para o [repositório](https://github.com/eduardo-marca/utfpr-guia-programacao-competitiva) na aba *Pull requests*.
 
-!!! tip "Dica"
+!!! dica "Dica"
     Não é necessário abrir vários *pull requests* para a mesma branch. A cada revisão você pode commitar na mesma branch e o *pull request* será atualizado automaticamente.
 
 ### Review e Merge

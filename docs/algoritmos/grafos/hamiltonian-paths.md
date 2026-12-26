@@ -1,1 +1,0 @@
-# Caminho Halmitoniano

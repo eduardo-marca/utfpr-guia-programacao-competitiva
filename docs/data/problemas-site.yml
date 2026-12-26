@@ -1,0 +1,594 @@
+# Problemas acrescentados pelo site, por página. Este arquivo é editado à mão.
+#   nome, url, juiz, nivel (1 a 4), tecnica e, se quiser, objetivo.
+# Um problema que já está em problemas.yml pode aparecer aqui só com url e
+# objetivo, para ganhar a frase de objetivo na página.
+02-cpp-e-stl/consulta-stl:
+- nome: Ohana Cleans Up
+  url: https://codeforces.com/problemset/problem/554/B
+  juiz: Codeforces
+  nivel: 1
+  tecnica: strings, contagem
+- nome: Indian Summer
+  url: https://codeforces.com/problemset/problem/44/A
+  juiz: Codeforces
+  nivel: 1
+  tecnica: set, strings
+- nome: Jzzhu and Children
+  url: https://codeforces.com/problemset/problem/450/A
+  juiz: Codeforces
+  nivel: 1
+  tecnica: queue
+03-tecnicas-fundamentais/prefixos:
+- url: https://cses.fi/problemset/task/1646
+  objetivo: Responda somas de subarrays com dois valores de prefixo.
+- url: https://cses.fi/problemset/task/1652
+  objetivo: Construa uma matriz de prefixos para contar células em retângulos.
+- url: https://cses.fi/problemset/task/1662
+  objetivo: Conte subarrays cuja soma é divisível por N usando frequências de restos.
+- url: https://codeforces.com/problemset/problem/1398/C
+  objetivo: Transforme a condição do enunciado em igualdade entre prefixos.
+- url: https://cses.fi/problemset/task/1661
+  objetivo: Conte somas-alvo mesmo quando o vetor contém valores negativos.
+03-tecnicas-fundamentais/busca-binaria:
+- nome: Binary Search
+  url: https://codeforces.com/edu/course/2/lesson/6/1/practice/contest/283911/problem/A
+  juiz: Codeforces EDU
+  nivel: 1
+  tecnica: busca binária
+- nome: Closest to the Left
+  url: https://codeforces.com/edu/course/2/lesson/6/1/practice/contest/283911/problem/B
+  juiz: Codeforces EDU
+  nivel: 1
+  tecnica: busca binária, lower bound
+- nome: Closest to the Right
+  url: https://codeforces.com/edu/course/2/lesson/6/1/practice/contest/283911/problem/C
+  juiz: Codeforces EDU
+  nivel: 1
+  tecnica: busca binária, upper bound
+- nome: Fast search
+  url: https://codeforces.com/edu/course/2/lesson/6/1/practice/contest/283911/problem/D
+  juiz: Codeforces EDU
+  nivel: 1
+  tecnica: busca binária, prefix sum
+- nome: K-th Zero
+  url: https://codeforces.com/edu/course/2/lesson/6/1/practice/contest/283911/problem/E
+  juiz: Codeforces EDU
+  nivel: 2
+  tecnica: busca binária, segment tree
+- url: https://cses.fi/problemset/task/1620
+  objetivo: Encontre o menor tempo necessário para produzir uma quantidade desejada de produtos.
+- url: https://cses.fi/problemset/task/1085
+  objetivo: Divida um vetor em até K subarrays minimizando a maior soma entre eles.
+- url: https://codeforces.com/problemset/problem/1201/C
+  objetivo: Maximize a mediana de um vetor com um orçamento limitado de incrementos.
+- nome: Aggressive Cows
+  url: https://www.spoj.com/problems/AGGRCOW
+  juiz: SPOJ
+  nivel: 2
+  tecnica: busca binária na resposta, maior valor viável
+  objetivo: Maximize a menor distância entre vacas posicionadas em estábulos.
+04-paradigmas/busca-completa:
+- nome: Product of Closures
+  url: https://codeforces.com/problemset/problem/2242/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: busca completa, combinatória
+- nome: Unstable Elements
+  url: https://codeforces.com/problemset/problem/2242/C
+  juiz: Codeforces
+  nivel: 2
+  tecnica: busca completa
+- nome: Annoying the Ghost
+  url: https://codeforces.com/problemset/problem/2237/B
+  juiz: Codeforces
+  nivel: 2
+  tecnica: simulação, busca completa
+- nome: Friendly Gifts
+  url: https://codeforces.com/problemset/problem/2236/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: busca completa, grafos
+- nome: Omsk Programmers
+  url: https://codeforces.com/problemset/problem/2236/C
+  juiz: Codeforces
+  nivel: 2
+  tecnica: busca completa
+- nome: Quadratic Jumps
+  url: https://codeforces.com/problemset/problem/2231/F
+  juiz: Codeforces
+  nivel: 3
+  tecnica: busca completa, otimização
+03-tecnicas-fundamentais/ordenacao:
+- url: https://cses.fi/problemset/task/1144
+  objetivo: Comprima salários de atualizações e consultas antes de contar frequências.
+- url: https://codeforces.com/problemset/problem/61/E
+  objetivo: Converta valores grandes em ranks para contar triplas decrescentes.
+- nome: Nested Ranges Count
+  url: https://cses.fi/problemset/task/2169
+  juiz: CSES
+  nivel: 3
+  tecnica: compressão de coordenadas, ordenação, Fenwick Tree
+  objetivo: Ordene intervalos e conte relações de contenção por ranks.
+- nome: K-th Number
+  url: https://www.spoj.com/problems/MKTHNUM
+  juiz: SPOJ
+  nivel: 3
+  tecnica: compressão de coordenadas, persistent segment tree
+  objetivo: Use ranks para representar valores em uma estrutura persistente.
+04-paradigmas/gulosos:
+- nome: 1D Eraser
+  url: https://codeforces.com/problemset/problem/1873/D
+  juiz: Codeforces
+  nivel: 2
+  tecnica: guloso, strings
+- nome: Two Arrays And Swaps
+  url: https://codeforces.com/problemset/problem/1353/B
+  juiz: Codeforces
+  nivel: 1
+  tecnica: guloso, sort
+- nome: Dragons
+  url: https://codeforces.com/problemset/problem/230/A
+  juiz: Codeforces
+  nivel: 1
+  tecnica: guloso, sort
+- nome: Kanade's Perfect Multiples
+  url: https://codeforces.com/problemset/problem/2173/C
+  juiz: Codeforces
+  nivel: 3
+  tecnica: guloso, teoria dos números
+- nome: Game on Array
+  url: https://codeforces.com/problemset/problem/2147/D
+  juiz: Codeforces
+  nivel: 2
+  tecnica: guloso, jogos
+- nome: Ticket Hoarding
+  url: https://codeforces.com/problemset/problem/1951/C
+  juiz: Codeforces
+  nivel: 2
+  tecnica: guloso, simulação
+- nome: XOR-factorization
+  url: https://codeforces.com/problemset/problem/2180/C
+  juiz: Codeforces
+  nivel: 3
+  tecnica: guloso, bitwise
+- nome: Path and Subsequence
+  url: https://atcoder.jp/contests/arc150/tasks/arc150_c
+  juiz: AtCoder
+  nivel: 3
+  tecnica: guloso, grafos
+- nome: Stay or Mirror
+  url: https://codeforces.com/problemset/problem/2129/B
+  juiz: Codeforces
+  nivel: 2
+  tecnica: guloso, strings
+- nome: Fractional Knapsack
+  url: https://www.geeksforgeeks.org/dsa/fractional-knapsack-problem
+  juiz: GeeksforGeeks
+  nivel: 1
+  tecnica: guloso, knapsack
+- nome: Overlapping Intervals
+  url: https://www.geeksforgeeks.org/dsa/merging-intervals
+  juiz: GeeksforGeeks
+  nivel: 1
+  tecnica: guloso, intervalos
+05-estruturas-de-dados/dsu:
+- url: https://cses.fi/problemset/task/1676
+  objetivo: Acompanhar a quantidade e o tamanho das componentes.
+- url: https://cses.fi/problemset/task/1675
+  objetivo: Construir uma árvore geradora mínima.
+- nome: Decayed Bridges
+  url: https://atcoder.jp/contests/abc120/tasks/abc120_d
+  juiz: AtCoder
+  nivel: 2
+  tecnica: DSU, processamento reverso
+  objetivo: Adicionar arestas na ordem inversa das remoções.
+05-estruturas-de-dados/fenwick:
+- url: https://cses.fi/problemset/task/1648
+  objetivo: Use uma BIT para atualizar valores e consultar somas em intervalos.
+- url: https://cses.fi/problemset/task/1749
+  objetivo: Encontre repetidamente a posição do k-ésimo elemento ainda ativo.
+- url: https://cses.fi/problemset/task/1739
+  objetivo: Estenda a estrutura para duas dimensões.
+- url: https://cses.fi/problemset/task/1144
+  objetivo: Conte valores em faixas depois de comprimir salários e atualizações.
+- url: https://codeforces.com/problemset/problem/61/E
+  objetivo: Conte triplas decrescentes combinando varreduras e frequências.
+05-estruturas-de-dados/segtree:
+- url: https://cses.fi/problemset/task/1648
+  objetivo: Implemente a versão básica com consultas de soma e atualizações de atribuição.
+- url: https://cses.fi/problemset/task/1649
+  objetivo: Troque a operação de soma por mínimo e escolha o elemento neutro correto.
+- url: https://cses.fi/problemset/task/1143
+  objetivo: Desça pela árvore para encontrar a primeira posição com capacidade suficiente.
+- nome: Prefix Sum Queries
+  url: https://cses.fi/problemset/task/2166
+  juiz: CSES
+  nivel: 3
+  tecnica: segment tree, nó customizado, prefix sum
+  objetivo: Modele cada nó com mais de uma informação para responder consultas de prefixo máximo.
+- url: https://cses.fi/problemset/task/1749
+  objetivo: Localize e remova repetidamente o k-ésimo elemento ainda ativo.
+- url: https://codeforces.com/problemset/problem/339/D
+  objetivo: Adapte o merge de acordo com a altura do nó.
+- nome: GSS1 - Can you answer these queries I
+  url: https://www.spoj.com/problems/GSS1
+  juiz: SPOJ
+  nivel: 3
+  tecnica: segment tree, máximo subarray, nó customizado
+  objetivo: Combine soma total, melhor prefixo, melhor sufixo e melhor subarray.
+05-estruturas-de-dados/segtree-lazy:
+- url: https://cses.fi/problemset/task/1735
+  objetivo: Combine atualizações de adição e atribuição com consultas de soma.
+- nome: Horrible Queries
+  url: https://www.spoj.com/problems/HORRIBLE
+  juiz: SPOJ
+  nivel: 3
+  tecnica: lazy propagation, range add, range sum
+  objetivo: Pratique a versão clássica de adicionar em um intervalo e consultar sua soma.
+- url: https://cses.fi/problemset/task/1736
+  objetivo: Adapte a marca pendente para uma atualização que depende da posição.
+- nome: Multiples of 3
+  url: https://www.spoj.com/problems/MULTQ3
+  juiz: SPOJ
+  nivel: 3
+  tecnica: lazy propagation, estados, rotação
+  objetivo: Armazene contagens por resto e atualize os estados de um intervalo inteiro.
+- nome: Range Affine Range Sum
+  url: https://atcoder.jp/contests/practice2/tasks/practice2_k
+  juiz: AtCoder
+  nivel: 3
+  tecnica: lazy propagation, transformações afins, composição de tags
+  objetivo: Exercite a composição ordenada de atualizações do tipo ax + b.
+07-grafos/bfs:
+- nome: Escape Route
+  url: https://atcoder.jp/contests/abc405/tasks/abc405_d
+  juiz: AtCoder
+  nivel: 2
+  tecnica: BFS, grid
+- nome: Shortest Path
+  url: https://codeforces.com/problemset/problem/59/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: BFS, estados
+- nome: Police Stations
+  url: https://codeforces.com/problemset/problem/796/D
+  juiz: Codeforces
+  nivel: 2
+  tecnica: BFS multi-source, árvores
+07-grafos/dfs:
+- nome: Count Connected Components
+  url: https://atcoder.jp/contests/abc284/tasks/abc284_c
+  juiz: AtCoder
+  nivel: 1
+  tecnica: DFS, componentes conexas
+- nome: Kefa and Park
+  url: https://codeforces.com/problemset/problem/580/C
+  juiz: Codeforces
+  nivel: 2
+  tecnica: DFS, árvores
+- nome: 'Transformation: from A to B'
+  url: https://codeforces.com/problemset/problem/727/A
+  juiz: Codeforces
+  nivel: 2
+  tecnica: DFS, busca reversa
+- nome: Generate a String
+  url: https://codeforces.com/problemset/problem/710/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: DFS, programação dinâmica
+- nome: Anton and Tree
+  url: https://codeforces.com/problemset/problem/734/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: DFS, contração de grafo
+- nome: Count Simple Paths
+  url: https://atcoder.jp/contests/abc284/tasks/abc284_e
+  juiz: AtCoder
+  nivel: 2
+  tecnica: DFS, backtracking
+- nome: Centroids
+  url: https://codeforces.com/problemset/problem/709/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: DFS, centroide
+07-grafos/menor-caminho:
+- nome: Jzzhu and Cities
+  url: https://codeforces.com/problemset/problem/449/B
+  juiz: Codeforces
+  nivel: 3
+  tecnica: Dijkstra, grafo ponderado
+- nome: Foreign Friends
+  url: https://atcoder.jp/contests/abc245/tasks/abc245_g
+  juiz: AtCoder
+  nivel: 3
+  tecnica: Dijkstra, multi-source
+- nome: CCHESS - COSTLY CHESS
+  url: https://www.spoj.com/problems/CCHESS
+  juiz: SPOJ
+  nivel: 2
+  tecnica: Dijkstra, pré-processamento
+- nome: Complete The Graph
+  url: https://codeforces.com/problemset/problem/715/B
+  juiz: Codeforces
+  nivel: 3
+  tecnica: Dijkstra, construção
+- nome: ADATRIP - Ada and Trip
+  url: https://www.spoj.com/problems/ADATRIP
+  juiz: SPOJ
+  nivel: 2
+  tecnica: Dijkstra, múltiplas consultas
+- nome: Shortest Path
+  url: https://codeforces.com/problemset/problem/59/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: BFS, estados
+- nome: The Classic Problem
+  url: https://codeforces.com/problemset/problem/464/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: Dijkstra, estruturas de dados
+- nome: President and Roads
+  url: https://codeforces.com/problemset/problem/567/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: Dijkstra, caminhos mínimos
+07-grafos/topologica:
+- url: https://cses.fi/problemset/task/1679
+  objetivo: Implementar diretamente o algoritmo de Kahn.
+- nome: Longest Path
+  url: https://atcoder.jp/contests/dp/tasks/dp_g
+  juiz: AtCoder
+  nivel: 2
+  tecnica: DAG, programação dinâmica
+  objetivo: Combinar ordenação topológica com programação dinâmica.
+- url: https://cses.fi/problemset/task/1680
+  objetivo: Usar DP e reconstruir o caminho em um DAG.
+06-programacao-dinamica/fundamentos:
+- url: https://cses.fi/problemset/task/1633
+  objetivo: Conte maneiras de alcançar uma soma usando uma transição direta.
+- url: https://cses.fi/problemset/task/1634
+  objetivo: Modele a menor quantidade de moedas para cada soma possível.
+- url: https://cses.fi/problemset/task/1638
+  objetivo: Defina o estado por célula e combine caminhos de cima e da esquerda.
+- url: https://cses.fi/problemset/task/1158
+  objetivo: Escolha a ordem correta de iteração para não reutilizar um livro.
+- url: https://cses.fi/problemset/task/1097
+  objetivo: Modele a vantagem ótima em cada intervalo restante.
+- url: https://atcoder.jp/contests/dp/tasks/dp_a
+  objetivo: Pratique a passagem de uma recorrência simples para tabulação.
+- url: https://cses.fi/problemset/task/1680
+  objetivo: Combine ordem topológica, estados em vértices e ponteiros de reconstrução.
+10-teoria-dos-numeros/divisibilidade:
+- url: https://cses.fi/problemset/task/1082
+  objetivo: Transforme uma soma aparentemente quadrática em blocos com o mesmo quociente.
+- url: https://cses.fi/problemset/task/1072
+  objetivo: Aplique fórmulas de somatórios em uma contagem geométrica.
+- url: https://cses.fi/problemset/task/1081
+  objetivo: Reconheça MDC como o maior divisor compartilhado por dois valores.
+- nome: Divisibility by Eight
+  url: https://codeforces.com/problemset/problem/550/C
+  juiz: Codeforces
+  nivel: 2
+  tecnica: divisibilidade, strings, subsequência
+  objetivo: Use uma propriedade decimal para testar apenas subsequências curtas.
+- nome: Polycarp and Div 3
+  url: https://codeforces.com/problemset/problem/1005/D
+  juiz: Codeforces
+  nivel: 2
+  tecnica: divisibilidade por 3, strings, guloso
+  objetivo: Explore a soma dos dígitos em uma sequência longa.
+10-teoria-dos-numeros/crivo:
+- url: https://cses.fi/problemset/task/2185
+  objetivo: Use fatores primos como conjuntos de múltiplos.
+- url: https://cses.fi/problemset/task/1713
+  objetivo: Fatore muitos inteiros e derive propriedades a partir dos expoentes.
+- url: https://cses.fi/problemset/task/1081
+  objetivo: Inverta a perspectiva, percorra possíveis divisores em vez de pares de valores.
+10-teoria-dos-numeros/fatoracao:
+- url: https://cses.fi/problemset/task/1713
+  objetivo: Calcule τ(n) a partir dos expoentes da fatoração prima.
+- url: https://cses.fi/problemset/task/1082
+  objetivo: Relacione pares divisor-quociente e agrupamento por quociente.
+- url: https://cses.fi/problemset/task/1081
+  objetivo: Encontre o maior divisor que aparece em pelo menos dois números.
+10-teoria-dos-numeros/euclides-estendido:
+- url: https://codeforces.com/problemset/problem/7/C
+  objetivo: Encontre uma solução inteira para uma equação linear ou determine que ela não existe.
+- url: https://cses.fi/problemset/task/1095
+  objetivo: Pratique o raciocínio que reaparece na construção de inversos.
+10-teoria-dos-numeros/phi:
+- url: https://cses.fi/problemset/task/1712
+  objetivo: Reduza expoentes enormes sob um módulo primo com cuidado com as hipóteses.
+- url: https://cses.fi/problemset/task/2185
+  objetivo: Combine propriedades aritméticas e contagem de múltiplos.
+10-teoria-dos-numeros/fibonacci:
+- url: https://cses.fi/problemset/task/1722
+  objetivo: Calcule F(n) para n enorme sem iterar até n.
+- url: https://cses.fi/problemset/task/1096
+  objetivo: Generalize a ideia de acelerar uma recorrência para além de Fibonacci.
+10-teoria-dos-numeros/modular:
+- url: https://cses.fi/problemset/task/1095
+  objetivo: Calcule potências enormes em tempo logarítmico.
+- url: https://cses.fi/problemset/task/1712
+  objetivo: Reduza um expoente que já é uma potência muito grande.
+- url: https://cses.fi/problemset/task/1079
+  objetivo: Use divisão modular para responder muitas combinações.
+- url: https://cses.fi/problemset/task/1715
+  objetivo: Conte anagramas distintos com fatoriais inversos.
+- url: https://cses.fi/problemset/task/1716
+  objetivo: Aplique combinações modulares em uma distribuição de objetos.
+10-teoria-dos-numeros/crt:
+- url: https://cses.fi/problemset/task/1712
+  objetivo: Combine congruências de expoentes com uma exponenciação modular rápida.
+11-combinatoria-e-probabilidade/principios:
+- url: https://cses.fi/problemset/task/1622
+  objetivo: Distinga permutações quando há caracteres repetidos.
+- url: https://cses.fi/problemset/task/2165
+  objetivo: Reconheça a contagem de escolhas binárias em uma recorrência clássica.
+- url: https://cses.fi/problemset/task/1072
+  objetivo: Conte pares de posições e remova os pares que atacam entre si.
+- url: https://cses.fi/problemset/task/1715
+  objetivo: Conte anagramas distintos de uma string com letras repetidas.
+- url: https://cses.fi/problemset/task/1716
+  objetivo: Transforme uma distribuição de objetos em uma escolha de separadores.
+- url: https://cses.fi/problemset/task/1717
+  objetivo: Conte permutações em que nenhum elemento permanece na posição original.
+- url: https://cses.fi/problemset/task/1621
+  objetivo: Relacione a quantidade de valores distintos à existência de repetições.
+- url: https://cses.fi/problemset/task/1662
+  objetivo: Use restos de prefixos iguais para garantir um subarray divisível.
+11-combinatoria-e-probabilidade/binomiais:
+- url: https://cses.fi/problemset/task/1079
+  objetivo: Responda muitas consultas de C(n,k) sob módulo primo.
+- url: https://cses.fi/problemset/task/2064
+  objetivo: Conecte escolhas de posições a sequências de parênteses válidas.
+- url: https://cses.fi/problemset/task/1715
+  objetivo: Conte anagramas distintos usando fatoriais e inversos.
+- url: https://cses.fi/problemset/task/1716
+  objetivo: Combine distribuição de objetos com combinações modulares.
+11-combinatoria-e-probabilidade/inclusao-exclusao:
+- url: https://cses.fi/problemset/task/2185
+  objetivo: Conte números divisíveis por ao menos um primo dado.
+- url: https://cses.fi/problemset/task/1717
+  objetivo: Conte permutações sem elementos em sua posição original.
+- nome: Count the Arrays
+  url: https://codeforces.com/problemset/problem/1513/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: combinatória, inclusão-exclusão, módulo
+  objetivo: Combine contagem de permutações e restrições sobre valores mínimos.
+11-combinatoria-e-probabilidade/sequencias:
+- url: https://cses.fi/problemset/task/2064
+  objetivo: Conte sequências válidas de parênteses a partir de um binomial central.
+- url: https://cses.fi/problemset/task/2181
+  objetivo: Relacione contagens estruturais com uma DP de estados por perfil.
+- url: https://cses.fi/problemset/task/2187
+  objetivo: Complete um prefixo de parênteses sem violar a condição de balanço.
+15-geometria/precisao:
+- url: https://cses.fi/problemset/task/2189
+  objetivo: Classifique pontos à esquerda, à direita ou sobre uma reta orientada.
+- url: https://cses.fi/problemset/task/2191
+  objetivo: Trabalhe com coordenadas inteiras sem introduzir erros de ponto flutuante.
+15-geometria/vetores:
+- url: https://cses.fi/problemset/task/2189
+  objetivo: Converta relações geométricas em operações entre vetores.
+- url: https://cses.fi/problemset/task/2195
+  objetivo: Ordene pontos e mantenha uma fronteira orientada.
+- url: https://cses.fi/problemset/task/2190
+  objetivo: Combine orientações para detectar interseções de segmentos.
+15-geometria/retas-segmentos:
+- url: https://cses.fi/problemset/task/2189
+  objetivo: Relacione área orientada e distância à reta.
+- url: https://cses.fi/problemset/task/2194
+  objetivo: Encontre um par mais próximo sem enumerar todos os pares.
+- url: https://cses.fi/problemset/task/2190
+  objetivo: Cubra corretamente cruzamentos, toques nas extremidades e colinearidade.
+15-geometria/poligonos:
+- url: https://cses.fi/problemset/task/2191
+  objetivo: Calcule área e orientação percorrendo as arestas de um polígono.
+- url: https://cses.fi/problemset/task/2192
+  objetivo: Trate simultaneamente interior, exterior e fronteira de um polígono simples.
+- url: https://cses.fi/problemset/task/2189
+  objetivo: Domine o predicado usado nas verificações de fronteira.
+15-geometria/fecho-convexo:
+- url: https://cses.fi/problemset/task/2195
+  objetivo: Implemente monotonic chain com a política correta para pontos colineares.
+- url: https://cses.fi/problemset/task/2194
+  objetivo: Diferencie estruturas convexas de algoritmos para pares próximos.
+15-geometria/circulos:
+- nome: Fifa and Fafa
+  url: https://codeforces.com/problemset/problem/935/C
+  juiz: Codeforces
+  nivel: 2
+  tecnica: círculos, tangência, construção geométrica
+  objetivo: Construa um círculo sujeito a uma condição de tangência interna.
+- url: https://codeforces.com/problemset/problem/1/C
+  objetivo: Relacione pontos de um triângulo ao círculo circunscrito.
+15-geometria/varredura:
+- url: https://cses.fi/problemset/task/2194
+  objetivo: Mantenha apenas candidatos geometricamente próximos durante uma varredura.
+- url: https://cses.fi/problemset/task/2190
+  objetivo: Use predicados robustos antes de aplicar técnicas de varredura.
+15-geometria/espacial:
+- url: https://cses.fi/problemset/task/2189
+  objetivo: Domine os predicados 2D que se generalizam para planos em 3D.
+- url: https://cses.fi/problemset/task/2191
+  objetivo: Pratique a relação entre produto vetorial, área e volume.
+13-teoria-dos-jogos/imparciais:
+- nome: Stones
+  url: https://atcoder.jp/contests/dp/tasks/dp_k
+  juiz: AtCoder
+  nivel: 2
+  tecnica: estados vencedores, jogo da pilha, programação dinâmica
+  objetivo: Classifique posições de uma pilha para um conjunto arbitrário de retiradas.
+- nome: Tree Tag
+  url: https://codeforces.com/problemset/problem/1404/B
+  juiz: Codeforces
+  nivel: 2
+  tecnica: estratégia, árvores, distâncias
+  objetivo: Decida o vencedor a partir de invariantes, em vez de simular turnos.
+13-teoria-dos-jogos/nim:
+- url: https://cses.fi/problemset/task/1730
+  objetivo: Decida o vencedor de Nim normal pela soma XOR das pilhas.
+- url: https://cses.fi/problemset/task/1098
+  objetivo: Troque cada pilha por seu Grundy number antes de aplicar XOR.
+- nome: Strange Nim
+  url: https://atcoder.jp/contests/arc091/tasks/arc091_d
+  juiz: AtCoder
+  nivel: 3
+  tecnica: Nim, estratégia, teoria dos jogos
+  objetivo: Reduza uma variação de pilhas a valores equivalentes de Nim.
+13-teoria-dos-jogos/sprague-grundy:
+- url: https://codeforces.com/problemset/problem/768/E
+  objetivo: Calcule Grundy numbers para regras de remoção que dependem do estado.
+- nome: Arpa and a game with Mojtaba
+  url: https://codeforces.com/problemset/problem/850/C
+  juiz: Codeforces
+  nivel: 3
+  tecnica: Sprague-Grundy, fatoração
+  objetivo: Transforme números fatorados em subgames independentes.
+- nome: Interval Game 2
+  url: https://atcoder.jp/contests/abc206/tasks/abc206_f
+  juiz: AtCoder
+  nivel: 3
+  tecnica: Grundy, intervalos, mex
+  objetivo: Modele movimentos que dividem intervalos em componentes independentes.
+- nome: Game on Tree
+  url: https://atcoder.jp/contests/agc017/tasks/agc017_d
+  juiz: AtCoder
+  nivel: 3
+  tecnica: Sprague-Grundy, árvores, XOR
+  objetivo: Calcule valores de Grundy em subárvores e combine-os corretamente.
+- nome: Sagheer and Apple Tree
+  url: https://codeforces.com/problemset/problem/812/E
+  juiz: Codeforces
+  nivel: 3
+  tecnica: Nim, árvores, XOR
+  objetivo: Encontre a estrutura de Nim escondida em uma árvore enraizada.
+13-teoria-dos-jogos/variacoes:
+- nome: Misère Nim
+  url: https://www.hackerrank.com/challenges/misere-nim-1/problem
+  juiz: HackerRank
+  nivel: 1
+  tecnica: misère, Nim, XOR
+  objetivo: Trate corretamente o caso especial em que todas as pilhas têm tamanho 1.
+- url: https://cses.fi/problemset/task/1098
+  objetivo: Compare uma variação normal de retirada com a inversão de condição em misère.
+13-teoria-dos-jogos/classicos:
+- nome: Interval Game 2
+  url: https://atcoder.jp/contests/abc206/tasks/abc206_f
+  juiz: AtCoder
+  nivel: 3
+  tecnica: intervalos, Grundy, divisão de componentes
+  objetivo: Reconheça uma jogada que divide um jogo em dois subintervalos independentes.
+- nome: Game of Pairs
+  url: https://codeforces.com/problemset/problem/1404/D
+  juiz: Codeforces
+  nivel: 3
+  tecnica: jogos, grafos, estratégia
+  objetivo: Modele as escolhas do adversário sem confundir vitória/derrota com pontuação.
+13-teoria-dos-jogos/minimax:
+- url: https://cses.fi/problemset/task/1097
+  objetivo: Maximize a diferença de pontos ao remover valores das extremidades.
+- url: https://atcoder.jp/contests/dp/tasks/dp_l
+  objetivo: Modele o melhor saldo que o jogador da vez ainda pode garantir.

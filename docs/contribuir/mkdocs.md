@@ -17,9 +17,9 @@ No repositório você encontrará diversos arquivos e pastas. Os mais importante
 
 ### Pasta `docs`
 
-Onde estão os arquivos Markdown que serão convertidos em HTML. Aqui é onde você cria e edita as pastas de fato. A estrutura interna dessa pasta não afeta o funcionamento do site diretamente.
+Onde estão os arquivos Markdown que serão convertidos em HTML. Aqui é onde você cria e edita as páginas. A organização por capítulos está em [Conteúdo do site](conteudo.md).
 
-### Aquivo `mkdocs.yml`
+### Arquivo `mkdocs.yml`
 
 É o arquivo mais importante do site. Onde estão as configurações do site, como o tema, a cor de fundo, plugins, etc.
 
@@ -34,19 +34,16 @@ Você pode baixar as dependências com o comando:
 pip install -r requirements.txt
 ```
 
-Você também pode atualizar as dependências com o comando:
-```bash
-pip freeze > requirements.txt
-```
+Ao trocar a versão de uma dependência, altere a linha dela nesse arquivo e gere o site de novo para conferir.
 
-## O Que o Markdowm Permite?
+## O Que o Markdown Permite?
 ---
 ### Títulos
 
 //# Título 1
 //## Título 2
 
-Aqui os títulos 1 e 2 foram emitidos pois quebrariam a estrutura da página.
+Aqui os títulos 1 e 2 foram omitidos pois quebrariam a estrutura da página.
 ### Título 3
 
 #### Título 4
@@ -88,7 +85,7 @@ Este é outro parágrafo.
 
 #### Links Dentro do Site
 
-[Busca Binária](../tecnicas-estruturas/tecnicas/busca-binaria.md)
+[Busca Binária](../03-tecnicas-fundamentais/busca-binaria.md)
 
 #### Links Dentro da Página
 
@@ -129,22 +126,32 @@ $$
 ---
 ### Avisos
 
-!!! note "Nota"
-    Esta é uma observação.
+O tipo define a cor e o ícone. São os mesmos da apostila:
 
-!!! tip "Dica"
-    Dica importante.
+```markdown
+!!! ideia "Ideia principal"
+    O que faz o algoritmo funcionar, em poucas linhas.
+```
 
-!!! warning "Aviso"
-    Cuidado com overflow.
+!!! ideia "Ideia principal"
+    O que faz o algoritmo funcionar, em poucas linhas.
 
-!!! danger "Cuidado"
-    Esta solução gera TLE.
+!!! dica "Dica"
+    Atalho ou conselho de prova.
+
+!!! cuidado "Cuidado"
+    Armadilha comum: overflow, caso de borda, limite.
+
+!!! exemplo "Exemplo"
+    Uma simulação pequena ou um problema resolvido.
+
+!!! nota "Nota"
+    Uma observação que pode ser pulada.
 
 ---
 ### Exemplos recolhíveis
 
-??? example
+??? exemplo "Outra solução"
     Esta é uma solução alternativa.
 
 ---

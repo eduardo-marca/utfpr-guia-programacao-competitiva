@@ -1,0 +1,12 @@
+" Configuração mínima do Vim para a prova (digite em ~/.vimrc)
+syntax on
+set number              " números das linhas
+set autoindent cindent  " indentação automática para C/C++
+set tabstop=4 shiftwidth=4 expandtab
+set mouse=a             " permite usar o mouse
+set showmatch           " destaca o parêntese correspondente
+set incsearch hlsearch  " busca incremental e destacada
+" F9: salva, compila e roda (entrada pelo teclado)
+autocmd FileType cpp nnoremap <F9> :w<CR>:!g++ -std=c++17 -O2 -Wall % -o %:r && ./%:r<CR>
+" F10: salva e roda o testar.sh com os exemplos (A1.in, A1.out, ...)
+autocmd FileType cpp nnoremap <F10> :w<CR>:!./testar.sh %:r<CR>

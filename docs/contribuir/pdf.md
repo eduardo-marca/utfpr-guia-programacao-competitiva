@@ -2,7 +2,8 @@
 
 O PDF oficial é gerado separadamente do site. Ele usa a página única do plugin
 `print-site`, o navegador Chrome para a paginação e regras de impressão próprias.
-Assim, a versão de competição pode ser compacta sem sacrificar a leitura no site.
+Para levar à prova, prefira a apostila e o caderno, que são diagramados para o papel.
+Esta exportação serve para imprimir o conteúdo do site, com os exemplos extras.
 
 ## Gerar o arquivo
 
