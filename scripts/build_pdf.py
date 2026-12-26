@@ -97,11 +97,7 @@ def main() -> int:
     temporary_root = ROOT / "tmp" / "pdfs"
     temporary_root.mkdir(parents=True, exist_ok=True)
     site_dir = Path(tempfile.mkdtemp(prefix="cp-guide-pdf-", dir=temporary_root))
-    # markdown-katex tenta executar ``npx --no-install katex`` quando npx está
-    # no PATH. Em instalações sem o pacote npm isso pode ficar aguardando uma
-    # resolução de rede. Um PATH propositalmente vazio faz a extensão usar o
-    # binário KaTeX que ela própria distribui.
-    environment = os.environ | {"CP_GUIDE_PDF": "1", "PATH": "/__cp_guide_no_npx__"}
+    environment = os.environ | {"CP_GUIDE_PDF": "1"}
     try:
         subprocess.run(
             [

@@ -11,8 +11,8 @@ Este guia tem como objetivo mostrar como instalar, configurar e rodar o reposit√
 ## Clonando o Reposit√≥rio
 
 ```bash
-`git clone https://github.com/eduardo-marca/utfpr-guia-programacao-competitiva` 
-`cd utfpr-guia-programacao-competitiva`
+git clone https://github.com/eduardo-marca/utfpr-guia-programacao-competitiva
+cd utfpr-guia-programacao-competitiva
 ```
 
 ## Criando Ambiente Virtual

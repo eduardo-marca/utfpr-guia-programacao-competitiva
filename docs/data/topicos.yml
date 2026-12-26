@@ -1,0 +1,159 @@
+# Metadados das páginas de conteúdo (cabeçalho, cartões e problemas).
+#   nivel:    essencial | importante | avancado (prioridades P1, P2 e P3 da apostila)
+#   resumo:   uma frase; também é a descrição usada na busca e nos cartões
+#   tecnicas: expressão regular; os problemas do capítulo cuja técnica combina
+#             com ela aparecem no fim da página (ver problemas.yml)
+01-introducao/o-que-e: {nivel: essencial, resumo: "O que é uma competição de programação, como é um problema e o que se ganha treinando."}
+01-introducao/maratona: {nivel: essencial, resumo: "Formato da Maratona SBC e do ICPC: equipes, fases, pontuação e material permitido."}
+01-introducao/juizes: {nivel: essencial, resumo: "Onde treinar e o que significa cada resposta do juiz (AC, WA, TLE, RE…).", tecnicas: "aritmética|comparações|laço|leitura"}
+01-introducao/lendo-problema: {nivel: essencial, resumo: "Como ler um enunciado e descobrir, pelos limites, que tipo de algoritmo ele pede.", tecnicas: "fórmula|fatores|paridade|contagem|construção|divisão"}
+01-introducao/ambiente: {nivel: essencial, resumo: "O que preparar no computador para programar, compilar e testar rápido."}
+01-introducao/io-rapido: {nivel: essencial, resumo: "Ler e escrever muitos dados sem estourar o tempo.", tecnicas: "entrada rápida|strings"}
+01-introducao/estrategia: {nivel: essencial, resumo: "Como três pessoas dividem um computador durante cinco horas de prova."}
+01-introducao/depuracao: {nivel: essencial, resumo: "Como encontrar o erro quando o juiz diz que a resposta está errada.", tecnicas: "simulação|overflow|resto"}
+02-cpp-e-stl/primeiros-passos: {nivel: essencial, resumo: "A estrutura de um programa em C++, como compilá-lo e como ler e escrever no terminal."}
+02-cpp-e-stl/recursos: {nivel: essencial, resumo: "Os recursos de C++ moderno que encurtam o código: auto, for por intervalo, lambdas e pares."}
+02-cpp-e-stl/tipos: {nivel: essencial, resumo: "Quanto cabe em cada tipo, quando a conta estoura e como lidar com precisão."}
+02-cpp-e-stl/sequenciais: {nivel: essencial, resumo: "vector, array, string e deque: operações, custos e usos.", tecnicas: "vetor de posições|strings"}
+02-cpp-e-stl/adaptadores: {nivel: essencial, resumo: "stack, queue e priority_queue: quando usar cada uma.", tecnicas: "priority_queue|ordenar eventos"}
+02-cpp-e-stl/associativos: {nivel: essencial, resumo: "set, map, multiset e as versões com hash: conjuntos e dicionários prontos.", tecnicas: "set|map"}
+02-cpp-e-stl/algoritmos: {nivel: essencial, resumo: "sort, lower_bound, unique, next_permutation e outras funções que já vêm prontas.", tecnicas: "ordena"}
+02-cpp-e-stl/bits: {nivel: importante, resumo: "bitset e as funções do compilador para contar e localizar bits."}
+02-cpp-e-stl/pbds: {nivel: importante, resumo: "ordered_set: um set que também responde o k-ésimo elemento e a posição de um valor.", tecnicas: "ordered_set"}
+02-cpp-e-stl/consulta-stl: {nivel: essencial, resumo: "Os contêineres da STL lado a lado, com as operações e os custos de cada um."}
+03-tecnicas-fundamentais/complexidade: {nivel: essencial, resumo: "Como estimar, antes de programar, se uma ideia cabe no tempo.", tecnicas: "Kadane"}
+03-tecnicas-fundamentais/ordenacao: {nivel: essencial, resumo: "Ordenar por critérios próprios, por contagem e comprimir coordenadas.", tecnicas: "^ordenação"}
+03-tecnicas-fundamentais/prefixos: {nivel: essencial, resumo: "Somas de intervalos em tempo constante e somas em intervalos com o vetor de diferenças.", tecnicas: "prefixo|diferenças"}
+03-tecnicas-fundamentais/dois-ponteiros: {nivel: essencial, resumo: "Percorrer um vetor com dois índices que só avançam, em tempo linear.", tecnicas: "dois ponteiros"}
+03-tecnicas-fundamentais/janela: {nivel: essencial, resumo: "Manter um trecho móvel do vetor e atualizar a resposta a cada passo.", tecnicas: "janela"}
+03-tecnicas-fundamentais/busca-binaria: {nivel: essencial, resumo: "Cortar o espaço de busca ao meio, no vetor ordenado ou na própria resposta.", tecnicas: "busca binária"}
+03-tecnicas-fundamentais/busca-ternaria: {nivel: importante, resumo: "Achar o mínimo ou o máximo de uma função que desce e depois sobe.", tecnicas: "ternária"}
+03-tecnicas-fundamentais/bits: {nivel: essencial, resumo: "Representar conjuntos em inteiros e operar sobre eles com uma instrução.", tecnicas: "bits"}
+04-paradigmas/busca-completa: {nivel: essencial, resumo: "Testar todas as possibilidades: subconjuntos, permutações e combinações.", tecnicas: "busca completa|força bruta|permutações|máximo e mínimo"}
+04-paradigmas/backtracking: {nivel: essencial, resumo: "Construir a solução passo a passo e abandonar cedo os caminhos sem futuro.", tecnicas: "backtracking|recursão$"}
+04-paradigmas/meet-in-the-middle: {nivel: importante, resumo: "Dividir a busca exponencial em duas metades e combinar os resultados.", tecnicas: "meet"}
+04-paradigmas/gulosos: {nivel: essencial, resumo: "Escolher sempre o que parece melhor agora, e provar que isso funciona.", tecnicas: "guloso|troca"}
+04-paradigmas/divisao-conquista: {nivel: essencial, resumo: "Quebrar o problema em partes independentes e juntar as respostas.", tecnicas: "recursiva|exponenciação|recursão$"}
+05-estruturas-de-dados/monotonica: {nivel: essencial, resumo: "O menor anterior de cada elemento e o mínimo de cada janela em tempo linear.", tecnicas: "monotônica"}
+05-estruturas-de-dados/dsu: {nivel: essencial, resumo: "Juntar grupos e perguntar se dois elementos estão no mesmo, quase em tempo constante.", tecnicas: "DSU"}
+05-estruturas-de-dados/sparse-table: {nivel: essencial, resumo: "Mínimo ou máximo de qualquer intervalo de um vetor fixo em tempo constante.", tecnicas: "sparse|prefixos com XOR"}
+05-estruturas-de-dados/fenwick: {nivel: essencial, resumo: "Somas de prefixo que aceitam atualizações, com poucas linhas de código.", tecnicas: "Fenwick|k-ésimo"}
+05-estruturas-de-dados/segtree: {nivel: essencial, resumo: "Consultas e atualizações em intervalos para quase qualquer operação.", tecnicas: "^segment tree$|descida|por nível"}
+05-estruturas-de-dados/segtree-lazy: {nivel: importante, resumo: "Atualizar intervalos inteiros adiando o trabalho até que ele seja necessário.", tecnicas: "lazy"}
+05-estruturas-de-dados/segtree-adaptar: {nivel: importante, resumo: "Uma receita para decidir o que guardar em cada nó e como juntar dois nós.", tecnicas: "composto|composição|hashing na|afim|por bit"}
+05-estruturas-de-dados/segtree-avancada: {nivel: avancado, resumo: "Versões dinâmica e persistente, merge sort tree e segment tree beats.", tecnicas: "persistente|beats|dinâmica"}
+05-estruturas-de-dados/sqrt: {nivel: importante, resumo: "Dividir o vetor em blocos e reordenar consultas para responder em raiz de n.", tecnicas: "Mo\\b|sqrt"}
+05-estruturas-de-dados/treap: {nivel: avancado, resumo: "Uma árvore balanceada que também corta, junta e inverte trechos de uma sequência.", tecnicas: "treap"}
+06-programacao-dinamica/fundamentos: {nivel: essencial, resumo: "Estado, transição, casos base e ordem: o roteiro para criar uma DP.", tecnicas: "fundamentos|^estados|^contagem|escolher vizinhos|contagem em grade|última linha|último valor|otimização sobre|duas dimensões"}
+06-programacao-dinamica/classicos: {nivel: essencial, resumo: "Troco, LIS, LCS e distância de edição: modelos para muitos outros problemas.", tecnicas: "troco|LIS|LCS|edição"}
+06-programacao-dinamica/mochila: {nivel: essencial, resumo: "Escolher itens com capacidade limitada, em todas as versões.", tecnicas: "mochila|soma de subconjuntos"}
+06-programacao-dinamica/intervalos: {nivel: importante, resumo: "O estado é um trecho do vetor, resolvido do menor para o maior.", tecnicas: "^intervalos"}
+06-programacao-dinamica/bitmask: {nivel: importante, resumo: "O estado é um conjunto pequeno guardado nos bits de um inteiro.", tecnicas: "bitmask|perfis"}
+06-programacao-dinamica/digitos: {nivel: importante, resumo: "Contar números até N com uma propriedade, dígito por dígito.", tecnicas: "dígitos"}
+06-programacao-dinamica/arvores: {nivel: importante, resumo: "Cada vértice combina as respostas dos filhos.", tecnicas: "árvores"}
+06-programacao-dinamica/probabilidade: {nivel: importante, resumo: "Probabilidades e valores esperados calculados estado a estado.", tecnicas: "probabilidade|esperança"}
+06-programacao-dinamica/sos: {nivel: avancado, resumo: "Somar f sobre todos os subconjuntos de cada máscara de uma vez.", tecnicas: "SOS"}
+06-programacao-dinamica/otimizacoes: {nivel: avancado, resumo: "Reduzir a complexidade de uma DP correta: CHT, Li Chao, D&C, Knuth e Aliens.", tecnicas: "Aliens|CHT|D&C|Knuth|Li Chao|intervalos ordenados"}
+07-grafos/conceitos: {nivel: essencial, resumo: "Vértices, arestas, tipos de grafo e como guardá-los na memória."}
+07-grafos/bfs: {nivel: essencial, resumo: "Percorrer o grafo em camadas: distâncias mínimas quando toda aresta vale 1.", tecnicas: "BFS"}
+07-grafos/dfs: {nivel: essencial, resumo: "Ir o mais fundo possível: componentes, ciclos e bipartição.", tecnicas: "DFS|componentes conexas|flood|bipartição"}
+07-grafos/topologica: {nivel: essencial, resumo: "Ordenar tarefas com dependências e fazer DP em grafos sem ciclos.", tecnicas: "topológica|DAG|ciclo dirigido"}
+07-grafos/menor-caminho: {nivel: essencial, resumo: "Dijkstra, Bellman-Ford e Floyd-Warshall: qual usar e por quê.", tecnicas: "Dijkstra|Bellman|Floyd|caminho mínimo|menores caminhos"}
+07-grafos/agm: {nivel: essencial, resumo: "Ligar todos os vértices com o menor custo total: Kruskal e Prim.", tecnicas: "Kruskal|Prim"}
+07-grafos/scc: {nivel: importante, resumo: "Agrupar vértices que se alcançam mutuamente e obter um DAG.", tecnicas: "SCC|forte"}
+07-grafos/pontes: {nivel: importante, resumo: "Arestas e vértices cuja remoção desconecta o grafo.", tecnicas: "ponte|articulações|block-cut"}
+07-grafos/2sat: {nivel: importante, resumo: "Satisfazer restrições com duas opções cada usando componentes fortes.", tecnicas: "2-SAT"}
+07-grafos/euler: {nivel: importante, resumo: "Percorrer cada aresta exatamente uma vez.", tecnicas: "euleriano"}
+07-grafos/funcionais: {nivel: importante, resumo: "Cada vértice tem um único sucessor: ciclos e saltos de k passos.", tecnicas: "funcional|binary lifting"}
+08-arvores/propriedades: {nivel: importante, resumo: "Travessias, tamanho de subárvore, diâmetro e centro.", tecnicas: "diâmetro|subárvore|^árvores|DFS"}
+08-arvores/euler-tour: {nivel: importante, resumo: "Transformar cada subárvore num intervalo de um vetor.", tecnicas: "Euler tour"}
+08-arvores/lca: {nivel: importante, resumo: "O ancestral comum mais profundo e tudo o que ele permite calcular em caminhos.", tecnicas: "LCA|binary lifting"}
+08-arvores/virtual: {nivel: avancado, resumo: "Comprimir a árvore aos vértices que importam em cada consulta.", tecnicas: "virtual"}
+08-arvores/mo: {nivel: avancado, resumo: "O algoritmo de Mo aplicado a caminhos de uma árvore.", tecnicas: "Mo em"}
+08-arvores/rerooting: {nivel: importante, resumo: "A resposta da DP com cada vértice como raiz, em tempo linear.", tecnicas: "rerooting|DP em árvore"}
+08-arvores/small-to-large: {nivel: importante, resumo: "Juntar sempre o conjunto menor no maior ao subir a árvore.", tecnicas: "small"}
+08-arvores/hld: {nivel: avancado, resumo: "Cortar caminhos em poucos trechos contíguos para usar uma segment tree.", tecnicas: "HLD"}
+08-arvores/centroide: {nivel: avancado, resumo: "Dividir a árvore pelo centroide para contar caminhos.", tecnicas: "centroide"}
+09-fluxo-e-emparelhamento/conceitos: {nivel: importante, resumo: "Rede, fluxo, grafo residual e o teorema do fluxo máximo e corte mínimo."}
+09-fluxo-e-emparelhamento/edmonds-karp: {nivel: importante, resumo: "Os primeiros algoritmos de fluxo máximo, por caminhos aumentantes."}
+09-fluxo-e-emparelhamento/dinic: {nivel: importante, resumo: "O algoritmo de fluxo máximo para usar na prova.", tecnicas: "^fluxo máximo|capacidade 1|busca binária"}
+09-fluxo-e-emparelhamento/corte-minimo: {nivel: importante, resumo: "Separar origem e destino com o menor custo, e problemas que viram isso.", tecnicas: "corte"}
+09-fluxo-e-emparelhamento/emparelhamento: {nivel: importante, resumo: "Formar o máximo de pares entre dois grupos: Kuhn, Hopcroft-Karp e König.", tecnicas: "emparelhamento"}
+09-fluxo-e-emparelhamento/custo-minimo: {nivel: avancado, resumo: "O fluxo máximo mais barato.", tecnicas: "custo"}
+09-fluxo-e-emparelhamento/hungaro: {nivel: avancado, resumo: "Designar tarefas a pessoas com custo total mínimo.", tecnicas: "húngaro"}
+09-fluxo-e-emparelhamento/modelagem: {nivel: avancado, resumo: "Como reconhecer e montar a rede, inclusive com demandas mínimas.", tecnicas: "bipartido por primo|demandas"}
+10-teoria-dos-numeros/divisibilidade: {nivel: essencial, resumo: "Divisores comuns, o algoritmo de Euclides e o MMC.", tecnicas: "^MDC|^MMC|periodicidade|reescrever"}
+10-teoria-dos-numeros/euclides-estendido: {nivel: essencial, resumo: "Coeficientes de Bézout e equações ax + by = c.", tecnicas: "Euclides"}
+10-teoria-dos-numeros/modular: {nivel: essencial, resumo: "Somar, multiplicar, elevar e dividir módulo um número.", tecnicas: "exponenciação|Fermat"}
+10-teoria-dos-numeros/crivo: {nivel: essencial, resumo: "Todos os primos até N, nas versões simples, linear e segmentada.", tecnicas: "crivo|harmônica"}
+10-teoria-dos-numeros/fatoracao: {nivel: essencial, resumo: "Decompor em primos e contar, somar e listar divisores.", tecnicas: "fatoração|divisores"}
+10-teoria-dos-numeros/phi: {nivel: importante, resumo: "Quantos números até n são coprimos com n, e como reduzir expoentes.", tecnicas: "phi"}
+10-teoria-dos-numeros/crt: {nivel: importante, resumo: "Juntar várias congruências numa só.", tecnicas: "CRT"}
+10-teoria-dos-numeros/primalidade: {nivel: importante, resumo: "Testar primos e fatorar números de 64 bits.", tecnicas: "Pollard|Miller"}
+10-teoria-dos-numeros/log-discreto: {nivel: avancado, resumo: "Resolver aˣ ≡ b e encontrar geradores módulo um primo.", tecnicas: "discreto|primitiva"}
+10-teoria-dos-numeros/multiplicativas: {nivel: avancado, resumo: "Möbius, convolução e somas sobre divisores.", tecnicas: "Möbius|blocos"}
+10-teoria-dos-numeros/fibonacci: {nivel: importante, resumo: "Fibonacci em tempo logarítmico, Zeckendorf, Wilson, quatro quadrados e triplas pitagóricas."}
+11-combinatoria-e-probabilidade/principios: {nivel: essencial, resumo: "Regras da soma e do produto, permutações, arranjos e casa dos pombos.", tecnicas: "etapas|multiplicativo|multinomial"}
+11-combinatoria-e-probabilidade/binomiais: {nivel: essencial, resumo: "Combinações módulo um primo em tempo constante e o teorema de Lucas.", tecnicas: "binomiais|fatoriais"}
+11-combinatoria-e-probabilidade/stars-bars: {nivel: essencial, resumo: "Distribuir objetos iguais em caixas e contar caminhos em grade.", tecnicas: "stars"}
+11-combinatoria-e-probabilidade/inclusao-exclusao: {nivel: importante, resumo: "Contar uniões corrigindo o que foi contado mais de uma vez.", tecnicas: "inclusão|desarranjos"}
+11-combinatoria-e-probabilidade/sequencias: {nivel: importante, resumo: "Catalan, Stirling, Bell e Cayley: contagens que se repetem em provas.", tecnicas: "Catalan|Stirling"}
+11-combinatoria-e-probabilidade/burnside: {nivel: avancado, resumo: "Contar configurações a menos de rotações e simetrias.", tecnicas: "Burnside"}
+11-combinatoria-e-probabilidade/probabilidade: {nivel: importante, resumo: "Probabilidade condicional, valor esperado e linearidade.", tecnicas: "esperança|probabilidade"}
+12-matrizes-e-polinomios/matrizes: {nivel: importante, resumo: "Recorrências lineares e contagem de caminhos com potências de matrizes.", tecnicas: "matri|exponenciação|recorrência|adjacência"}
+12-matrizes-e-polinomios/gauss: {nivel: importante, resumo: "Sistemas lineares, determinante e inversa, em reais e módulo primo.", tecnicas: "gaussiana"}
+12-matrizes-e-polinomios/kirchhoff: {nivel: avancado, resumo: "Contar árvores geradoras com um determinante.", tecnicas: "Kirchhoff"}
+12-matrizes-e-polinomios/base-xor: {nivel: importante, resumo: "Todos os XORs possíveis de um conjunto resumidos em poucos números.", tecnicas: "XOR"}
+12-matrizes-e-polinomios/lagrange: {nivel: avancado, resumo: "Avaliar um polinômio a partir de alguns dos seus valores.", tecnicas: "Lagrange"}
+12-matrizes-e-polinomios/fft: {nivel: avancado, resumo: "Multiplicar polinômios em O(n log n).", tecnicas: "FFT|polinômios"}
+12-matrizes-e-polinomios/ntt: {nivel: avancado, resumo: "A FFT exata, módulo um primo.", tecnicas: "NTT|polinômios"}
+13-teoria-dos-jogos/imparciais: {nivel: essencial, resumo: "Posições vencedoras e perdedoras calculadas de trás para frente.", tecnicas: "posições P|análise de casos|padrão"}
+13-teoria-dos-jogos/nim: {nivel: essencial, resumo: "O jogo que resolve todos os outros: vence quem deixa XOR zero.", tecnicas: "^Nim"}
+13-teoria-dos-jogos/sprague-grundy: {nivel: essencial, resumo: "Reduzir qualquer soma de jogos imparciais a um Nim.", tecnicas: "Sprague"}
+13-teoria-dos-jogos/variacoes: {nivel: importante, resumo: "Misère, Staircase, Moore, Poker Nim e jogos de subtração.", tecnicas: "Staircase|Northcott"}
+13-teoria-dos-jogos/classicos: {nivel: importante, resumo: "Kayles, Wythoff, Fibonacci Nim, Chomp e Hackenbush, com o resultado de cada um.", tecnicas: "Euclid|Fibonacci|Hackenbush|Mock|Wythoff"}
+13-teoria-dos-jogos/estrategias: {nivel: importante, resumo: "Vencer copiando a jogada do adversário.", tecnicas: "simetria|invariante"}
+13-teoria-dos-jogos/partidarios: {nivel: avancado, resumo: "Quando cada jogador tem jogadas próprias: Red-Blue Hackenbush."}
+13-teoria-dos-jogos/minimax: {nivel: importante, resumo: "Jogos com pontuação, poda alfa-beta e jogos com ciclos.", tecnicas: "minimax"}
+14-strings/fundamentos: {nivel: essencial, resumo: "Substrings, prefixos, bordas, períodos e as operações de string em C++."}
+14-strings/hashing: {nivel: essencial, resumo: "Comparar substrings em tempo constante com um número.", tecnicas: "hashing"}
+14-strings/kmp: {nivel: essencial, resumo: "Buscar um padrão no texto sem voltar atrás.", tecnicas: "KMP|bordas|prefixo"}
+14-strings/z: {nivel: essencial, resumo: "Quanto cada sufixo coincide com o começo da string.", tecnicas: "Z\\b"}
+14-strings/trie: {nivel: importante, resumo: "Uma árvore de prefixos para dicionários e XOR máximo.", tecnicas: "trie"}
+14-strings/aho-corasick: {nivel: importante, resumo: "Buscar muitos padrões ao mesmo tempo.", tecnicas: "Aho"}
+14-strings/suffix-array: {nivel: importante, resumo: "Todos os sufixos em ordem, com o prefixo comum entre vizinhos.", tecnicas: "suffix array"}
+14-strings/suffix-automaton: {nivel: avancado, resumo: "Todas as substrings num autômato de tamanho linear.", tecnicas: "automaton"}
+14-strings/palindromos: {nivel: importante, resumo: "Todos os palíndromos em tempo linear: Manacher e a árvore de palíndromos.", tecnicas: "Manacher|eertree"}
+14-strings/outros: {nivel: avancado, resumo: "A menor rotação de uma string e a fatoração de Lyndon.", tecnicas: "rotação"}
+15-geometria/precisao: {nivel: essencial, resumo: "Quando usar inteiros, quando usar EPS e o que nunca comparar.", tecnicas: "^geometria"}
+15-geometria/vetores: {nivel: essencial, resumo: "Ponto, produto escalar, produto vetorial e orientação: a base de tudo.", tecnicas: "produto vetorial|45 graus"}
+15-geometria/retas-segmentos: {nivel: essencial, resumo: "Distâncias, projeções e interseções de retas e segmentos.", tecnicas: "interseção de segmentos|^retas"}
+15-geometria/representacoes: {nivel: importante, resumo: "As formas da reta e do círculo e como passar de uma para outra."}
+15-geometria/trigonometria: {nivel: importante, resumo: "Ângulos com o sinal e o quadrante certos."}
+15-geometria/poligonos: {nivel: essencial, resumo: "Área, pontos inteiros e o teste de ponto em polígono.", tecnicas: "laço|Pick|raio"}
+15-geometria/fecho-convexo: {nivel: essencial, resumo: "O menor polígono convexo que contém todos os pontos.", tecnicas: "fecho"}
+15-geometria/calipers: {nivel: importante, resumo: "O par de pontos mais distante e outras medidas do polígono convexo."}
+15-geometria/par-mais-proximo: {nivel: importante, resumo: "Os dois pontos mais próximos em O(n log n).", tecnicas: "par mais"}
+15-geometria/varredura: {nivel: importante, resumo: "Mover uma reta sobre o plano e processar eventos em ordem.", tecnicas: "varredura|angular"}
+15-geometria/circulos: {nivel: importante, resumo: "Interseções, tangentes e o menor círculo que cobre os pontos.", tecnicas: "círculos|circunferências"}
+15-geometria/semiplanos: {nivel: avancado, resumo: "A região que satisfaz várias desigualdades lineares."}
+15-geometria/espacial: {nivel: avancado, resumo: "Pontos, planos, áreas e volumes em três dimensões."}
+16-topicos-adicionais/interativos: {nivel: importante, resumo: "Problemas em que o programa conversa com o juiz.", tecnicas: "interativo"}
+16-topicos-adicionais/offline: {nivel: avancado, resumo: "Reordenar as consultas: busca binária paralela, CDQ e tempo reverso.", tecnicas: "offline|paralela"}
+16-topicos-adicionais/aleatorizacao: {nivel: importante, resumo: "Trocar certeza por uma chance minúscula de erro.", tecnicas: "aleat|XOR hashing"}
+16-topicos-adicionais/bitset: {nivel: importante, resumo: "Ganhar um fator de 64 em DPs e em grafos.", tecnicas: "bitset"}
+16-topicos-adicionais/ad-hoc: {nivel: importante, resumo: "Observação, invariantes e construções, sem algoritmo pronto.", tecnicas: "constru|invariantes|observação|simulação|casa dos|ciclos|recursão"}
+16-topicos-adicionais/dicas: {nivel: avancado, resumo: "Memória, cache e pragmas quando a solução está quase no tempo."}
+a-ambiente-de-prova/template: {nivel: essencial, resumo: "As linhas que todo código do guia pressupõe."}
+a-ambiente-de-prova/compilacao: {nivel: essencial, resumo: "Os comandos e as opções do g++ que encontram erros por você."}
+a-ambiente-de-prova/make: {nivel: importante, resumo: "Um Makefile curto para compilar e testar."}
+a-ambiente-de-prova/stress: {nivel: essencial, resumo: "Comparar a solução com uma força bruta em testes aleatórios."}
+a-ambiente-de-prova/editor: {nivel: importante, resumo: "Configuração mínima para digitar na prova."}
+b-tabelas-de-referencia/limites: {nivel: essencial, resumo: "Qual complexidade cabe em cada tamanho de entrada."}
+b-tabelas-de-referencia/tipos: {nivel: essencial, resumo: "O maior valor de cada tipo e os infinitos seguros."}
+b-tabelas-de-referencia/numeros: {nivel: importante, resumo: "Primos, quantidades de divisores e crescimento de sequências."}
+b-tabelas-de-referencia/formulas: {nivel: importante, resumo: "Somas, álgebra, geometria e trigonometria."}
+b-tabelas-de-referencia/armadilhas: {nivel: essencial, resumo: "Os erros mais comuns e como evitá-los."}
+b-tabelas-de-referencia/resumo: {nivel: essencial, resumo: "Todos os algoritmos do guia, com tempo e link para o código."}
+c-glossario/termos: {nivel: essencial, resumo: "Os nomes em inglês dos assuntos do guia."}
+c-glossario/enunciados: {nivel: essencial, resumo: "Expressões comuns nos enunciados em inglês."}

@@ -1,0 +1,527 @@
+# Gerado por scripts/importar_apostila.py; não edite à mão.
+- pasta: 01-introducao
+  numero: 1
+  titulo: Introdução à Programação Competitiva
+  secoes:
+  - slug: o-que-e
+    numero: '1.1'
+    titulo: O que é programação competitiva
+  - slug: maratona
+    numero: '1.2'
+    titulo: A Maratona de Programação
+  - slug: juizes
+    numero: '1.3'
+    titulo: Juízes online e vereditos
+  - slug: lendo-problema
+    numero: '1.4'
+    titulo: Lendo e analisando um problema
+  - slug: ambiente
+    numero: '1.5'
+    titulo: Ambiente de competição
+  - slug: io-rapido
+    numero: '1.6'
+    titulo: Entrada e saída eficientes
+  - slug: estrategia
+    numero: '1.7'
+    titulo: Estratégia de prova em equipe
+  - slug: depuracao
+    numero: '1.8'
+    titulo: Depuração e testes
+- pasta: 02-cpp-e-stl
+  numero: 2
+  titulo: A Linguagem C++ e a STL
+  secoes:
+  - slug: recursos
+    numero: '2.1'
+    titulo: Recursos essenciais de C++ moderno
+  - slug: tipos
+    numero: '2.2'
+    titulo: Tipos numéricos, overflow e precisão
+  - slug: sequenciais
+    numero: '2.3'
+    titulo: Contêineres sequenciais
+  - slug: adaptadores
+    numero: '2.4'
+    titulo: Pilha, fila e fila de prioridade
+  - slug: associativos
+    numero: '2.5'
+    titulo: Contêineres associativos
+  - slug: algoritmos
+    numero: '2.6'
+    titulo: Algoritmos da biblioteca padrão
+  - slug: bits
+    numero: '2.7'
+    titulo: bitset e funções de bits
+  - slug: pbds
+    numero: '2.8'
+    titulo: Estruturas baseadas em políticas (PBDS)
+- pasta: 03-tecnicas-fundamentais
+  numero: 3
+  titulo: Complexidade e Técnicas Fundamentais
+  secoes:
+  - slug: complexidade
+    numero: '3.1'
+    titulo: Análise de complexidade
+  - slug: ordenacao
+    numero: '3.2'
+    titulo: Ordenação e aplicações
+  - slug: prefixos
+    numero: '3.3'
+    titulo: Somas de prefixo e vetor de diferenças
+  - slug: dois-ponteiros
+    numero: '3.4'
+    titulo: Dois ponteiros
+  - slug: janela
+    numero: '3.5'
+    titulo: Janela deslizante
+  - slug: busca-binaria
+    numero: '3.6'
+    titulo: Busca binária
+  - slug: busca-ternaria
+    numero: '3.7'
+    titulo: Busca ternária
+  - slug: bits
+    numero: '3.8'
+    titulo: Manipulação de bits
+- pasta: 04-paradigmas
+  numero: 4
+  titulo: Paradigmas de Resolução de Problemas
+  secoes:
+  - slug: busca-completa
+    numero: '4.1'
+    titulo: Busca completa
+  - slug: backtracking
+    numero: '4.2'
+    titulo: Backtracking e poda
+  - slug: meet-in-the-middle
+    numero: '4.3'
+    titulo: Meet in the middle
+  - slug: gulosos
+    numero: '4.4'
+    titulo: Algoritmos gulosos
+  - slug: divisao-conquista
+    numero: '4.5'
+    titulo: Divisão e conquista
+- pasta: 05-estruturas-de-dados
+  numero: 5
+  titulo: Estruturas de Dados
+  secoes:
+  - slug: monotonica
+    numero: '5.1'
+    titulo: Pilha e fila monotônicas
+  - slug: dsu
+    numero: '5.2'
+    titulo: Union-Find (DSU)
+  - slug: sparse-table
+    numero: '5.3'
+    titulo: Sparse table
+  - slug: fenwick
+    numero: '5.4'
+    titulo: Árvore de Fenwick (BIT)
+  - slug: segtree
+    numero: '5.5'
+    titulo: Árvore de segmentos (segment tree)
+  - slug: segtree-lazy
+    numero: '5.6'
+    titulo: Propagação preguiçosa (lazy propagation)
+  - slug: segtree-adaptar
+    numero: '5.7'
+    titulo: Como adaptar a segment tree a um problema
+  - slug: segtree-avancada
+    numero: '5.8'
+    titulo: Variações da segment tree
+  - slug: sqrt
+    numero: '5.9'
+    titulo: Decomposição em raiz quadrada e algoritmo de Mo
+  - slug: treap
+    numero: '5.10'
+    titulo: Treap
+- pasta: 06-programacao-dinamica
+  numero: 6
+  titulo: Programação Dinâmica
+  secoes:
+  - slug: fundamentos
+    numero: '6.1'
+    titulo: Fundamentos
+  - slug: classicos
+    numero: '6.2'
+    titulo: Problemas clássicos
+  - slug: mochila
+    numero: '6.3'
+    titulo: Problemas da mochila
+  - slug: intervalos
+    numero: '6.4'
+    titulo: DP em intervalos
+  - slug: bitmask
+    numero: '6.5'
+    titulo: DP com máscaras de bits
+  - slug: digitos
+    numero: '6.6'
+    titulo: DP em dígitos
+  - slug: arvores
+    numero: '6.7'
+    titulo: DP em árvores
+  - slug: probabilidade
+    numero: '6.8'
+    titulo: DP com probabilidade e valor esperado
+  - slug: sos
+    numero: '6.9'
+    titulo: Soma sobre subconjuntos (SOS DP)
+  - slug: otimizacoes
+    numero: '6.10'
+    titulo: Otimizações de DP
+- pasta: 07-grafos
+  numero: 7
+  titulo: Grafos
+  secoes:
+  - slug: conceitos
+    numero: '7.1'
+    titulo: Conceitos e representação
+  - slug: bfs
+    numero: '7.2'
+    titulo: Busca em largura (BFS)
+  - slug: dfs
+    numero: '7.3'
+    titulo: Busca em profundidade (DFS)
+  - slug: topologica
+    numero: '7.4'
+    titulo: Ordenação topológica e DAGs
+  - slug: menor-caminho
+    numero: '7.5'
+    titulo: Caminhos mínimos
+  - slug: agm
+    numero: '7.6'
+    titulo: Árvore geradora mínima
+  - slug: scc
+    numero: '7.7'
+    titulo: Componentes fortemente conexas
+  - slug: pontes
+    numero: '7.8'
+    titulo: Pontes, pontos de articulação e biconexão
+  - slug: 2sat
+    numero: '7.9'
+    titulo: 2-SAT
+  - slug: euler
+    numero: '7.10'
+    titulo: Caminhos e circuitos eulerianos
+  - slug: funcionais
+    numero: '7.11'
+    titulo: Grafos funcionais
+- pasta: 08-arvores
+  numero: 8
+  titulo: Árvores
+  secoes:
+  - slug: propriedades
+    numero: '8.1'
+    titulo: Propriedades e travessias
+  - slug: euler-tour
+    numero: '8.2'
+    titulo: Euler tour e consultas em subárvores
+  - slug: lca
+    numero: '8.3'
+    titulo: Menor ancestral comum (LCA)
+  - slug: virtual
+    numero: '8.4'
+    titulo: Árvore virtual
+  - slug: mo
+    numero: '8.5'
+    titulo: Mo em árvores
+  - slug: rerooting
+    numero: '8.6'
+    titulo: Rerooting
+  - slug: small-to-large
+    numero: '8.7'
+    titulo: Small to large (DSU em árvores)
+  - slug: hld
+    numero: '8.8'
+    titulo: Decomposição heavy-light (HLD)
+  - slug: centroide
+    numero: '8.9'
+    titulo: Decomposição em centroides
+- pasta: 09-fluxo-e-emparelhamento
+  numero: 9
+  titulo: Fluxo em Redes e Emparelhamento
+  secoes:
+  - slug: conceitos
+    numero: '9.1'
+    titulo: Conceitos de fluxo
+  - slug: edmonds-karp
+    numero: '9.2'
+    titulo: Ford-Fulkerson e Edmonds-Karp
+  - slug: dinic
+    numero: '9.3'
+    titulo: Algoritmo de Dinic
+  - slug: corte-minimo
+    numero: '9.4'
+    titulo: Corte mínimo e aplicações
+  - slug: emparelhamento
+    numero: '9.5'
+    titulo: Emparelhamento bipartido
+  - slug: custo-minimo
+    numero: '9.6'
+    titulo: Fluxo de custo mínimo
+  - slug: hungaro
+    numero: '9.7'
+    titulo: Algoritmo húngaro
+  - slug: modelagem
+    numero: '9.8'
+    titulo: Modelagem com fluxo
+- pasta: 10-teoria-dos-numeros
+  numero: 10
+  titulo: Teoria dos Números
+  secoes:
+  - slug: divisibilidade
+    numero: '10.1'
+    titulo: Divisibilidade, MDC e MMC
+  - slug: euclides-estendido
+    numero: '10.2'
+    titulo: Euclides estendido e equações diofantinas
+  - slug: modular
+    numero: '10.3'
+    titulo: Aritmética modular
+  - slug: crivo
+    numero: '10.4'
+    titulo: Crivo de Eratóstenes
+  - slug: fatoracao
+    numero: '10.5'
+    titulo: Fatoração e divisores
+  - slug: phi
+    numero: '10.6'
+    titulo: Função phi de Euler
+  - slug: crt
+    numero: '10.7'
+    titulo: Teorema chinês do resto
+  - slug: primalidade
+    numero: '10.8'
+    titulo: Primalidade e fatoração rápida
+  - slug: log-discreto
+    numero: '10.9'
+    titulo: Logaritmo discreto e raízes primitivas
+  - slug: multiplicativas
+    numero: '10.10'
+    titulo: Funções multiplicativas e inversão de Möbius
+- pasta: 11-combinatoria-e-probabilidade
+  numero: 11
+  titulo: Combinatória e Probabilidade
+  secoes:
+  - slug: principios
+    numero: '11.1'
+    titulo: Princípios de contagem
+  - slug: binomiais
+    numero: '11.2'
+    titulo: Coeficientes binomiais
+  - slug: stars-bars
+    numero: '11.3'
+    titulo: Distribuições e stars and bars
+  - slug: inclusao-exclusao
+    numero: '11.4'
+    titulo: Princípio da inclusão-exclusão
+  - slug: sequencias
+    numero: '11.5'
+    titulo: Sequências notáveis
+  - slug: burnside
+    numero: '11.6'
+    titulo: Lema de Burnside e contagem de Pólya
+  - slug: probabilidade
+    numero: '11.7'
+    titulo: Probabilidade e valor esperado
+- pasta: 12-matrizes-e-polinomios
+  numero: 12
+  titulo: Matrizes e Polinômios
+  secoes:
+  - slug: matrizes
+    numero: '12.1'
+    titulo: Matrizes e exponenciação de matrizes
+  - slug: gauss
+    numero: '12.2'
+    titulo: Eliminação gaussiana
+  - slug: kirchhoff
+    numero: '12.3'
+    titulo: Contagem de árvores geradoras (Kirchhoff)
+  - slug: base-xor
+    numero: '12.4'
+    titulo: Base XOR (eliminação em GF(2))
+  - slug: lagrange
+    numero: '12.5'
+    titulo: Interpolação de Lagrange
+  - slug: fft
+    numero: '12.6'
+    titulo: Transformada rápida de Fourier (FFT)
+  - slug: ntt
+    numero: '12.7'
+    titulo: Transformada numérica (NTT)
+- pasta: 13-teoria-dos-jogos
+  numero: 13
+  titulo: Teoria dos Jogos
+  secoes:
+  - slug: imparciais
+    numero: '13.1'
+    titulo: Jogos combinatórios imparciais
+  - slug: nim
+    numero: '13.2'
+    titulo: O jogo de Nim
+  - slug: sprague-grundy
+    numero: '13.3'
+    titulo: Teorema de Sprague-Grundy
+  - slug: variacoes
+    numero: '13.4'
+    titulo: Variações de Nim
+  - slug: classicos
+    numero: '13.5'
+    titulo: Jogos clássicos
+  - slug: estrategias
+    numero: '13.6'
+    titulo: Estratégias de simetria e emparelhamento
+  - slug: partidarios
+    numero: '13.7'
+    titulo: 'Jogos partidários: Red-Blue Hackenbush'
+  - slug: minimax
+    numero: '13.8'
+    titulo: Jogos de soma zero e minimax
+- pasta: 14-strings
+  numero: 14
+  titulo: Strings
+  secoes:
+  - slug: fundamentos
+    numero: '14.1'
+    titulo: Fundamentos
+  - slug: hashing
+    numero: '14.2'
+    titulo: Hashing de strings
+  - slug: kmp
+    numero: '14.3'
+    titulo: Função de prefixo e KMP
+  - slug: z
+    numero: '14.4'
+    titulo: Função Z
+  - slug: trie
+    numero: '14.5'
+    titulo: Trie
+  - slug: aho-corasick
+    numero: '14.6'
+    titulo: Aho-Corasick
+  - slug: suffix-array
+    numero: '14.7'
+    titulo: Suffix array e LCP
+  - slug: suffix-automaton
+    numero: '14.8'
+    titulo: Autômato de sufixos
+  - slug: palindromos
+    numero: '14.9'
+    titulo: Palíndromos
+  - slug: outros
+    numero: '14.10'
+    titulo: Rotação mínima e fatoração de Lyndon
+- pasta: 15-geometria
+  numero: 15
+  titulo: Geometria Computacional
+  secoes:
+  - slug: precisao
+    numero: '15.1'
+    titulo: Precisão numérica
+  - slug: vetores
+    numero: '15.2'
+    titulo: Pontos e vetores
+  - slug: retas-segmentos
+    numero: '15.3'
+    titulo: Retas e segmentos
+  - slug: representacoes
+    numero: '15.4'
+    titulo: Representações e conversões
+  - slug: trigonometria
+    numero: '15.5'
+    titulo: Ângulos e trigonometria sem erros de sinal
+  - slug: poligonos
+    numero: '15.6'
+    titulo: Polígonos
+  - slug: fecho-convexo
+    numero: '15.7'
+    titulo: Fecho convexo
+  - slug: calipers
+    numero: '15.8'
+    titulo: Rotating calipers
+  - slug: par-mais-proximo
+    numero: '15.9'
+    titulo: Par de pontos mais próximo
+  - slug: varredura
+    numero: '15.10'
+    titulo: Algoritmos de varredura (sweep line)
+  - slug: circulos
+    numero: '15.11'
+    titulo: Círculos
+  - slug: semiplanos
+    numero: '15.12'
+    titulo: Interseção de semiplanos
+- pasta: 16-topicos-adicionais
+  numero: 16
+  titulo: Tópicos Adicionais
+  secoes:
+  - slug: interativos
+    numero: '16.1'
+    titulo: Problemas interativos
+  - slug: offline
+    numero: '16.2'
+    titulo: Técnicas offline
+  - slug: aleatorizacao
+    numero: '16.3'
+    titulo: Algoritmos aleatorizados
+  - slug: bitset
+    numero: '16.4'
+    titulo: Otimizações com bitset
+  - slug: ad-hoc
+    numero: '16.5'
+    titulo: Problemas ad hoc e construtivos
+  - slug: dicas
+    numero: '16.6'
+    titulo: Constantes e otimizações de baixo nível
+- pasta: a-ambiente-de-prova
+  numero: A
+  titulo: Ambiente de Prova
+  secoes:
+  - slug: template
+    numero: A.1
+    titulo: Template
+  - slug: compilacao
+    numero: A.2
+    titulo: Compilação e execução
+  - slug: make
+    numero: A.3
+    titulo: Compilando com make
+  - slug: stress
+    numero: A.4
+    titulo: Stress testing
+  - slug: editor
+    numero: A.5
+    titulo: Configuração do editor
+- pasta: b-tabelas-de-referencia
+  numero: B
+  titulo: Tabelas de Referência
+  secoes:
+  - slug: limites
+    numero: B.1
+    titulo: Limites de complexidade
+  - slug: tipos
+    numero: B.2
+    titulo: Limites dos tipos numéricos
+  - slug: numeros
+    numero: B.3
+    titulo: Números úteis
+  - slug: formulas
+    numero: B.4
+    titulo: Fórmulas matemáticas
+  - slug: armadilhas
+    numero: B.5
+    titulo: Armadilhas comuns
+  - slug: resumo
+    numero: B.6
+    titulo: Resumo de complexidades
+- pasta: c-glossario
+  numero: C
+  titulo: Glossário Português-Inglês
+  secoes:
+  - slug: termos
+    numero: C.1
+    titulo: Termos do guia
+  - slug: enunciados
+    numero: C.2
+    titulo: Expressões de enunciados

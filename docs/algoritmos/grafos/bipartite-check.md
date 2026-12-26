@@ -1,1 +1,0 @@
-# Checagem de Grafos Bipartidos

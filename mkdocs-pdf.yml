@@ -3,7 +3,6 @@ INHERIT: mkdocs.yml
 
 plugins:
   - search
-  - mermaid2
   - print-site:
       add_to_navigation: false
       print_page_title: 'Guia de Programação Competitiva UTFPR'
@@ -17,5 +16,6 @@ plugins:
       # Páginas institucionais ficam disponíveis no site, mas não na referência de prova.
       exclude:
         - index.md
-        - introduction/learning-path.md
-        - contribute/*
+        - praticar/*
+        - referencia/*
+        - contribuir/*

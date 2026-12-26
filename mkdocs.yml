@@ -1,5 +1,5 @@
 site_name: Guia de Programação Competitiva UTFPR
-site_description: Guia para estudo e treinamento em Programação Competitiva da UTFPR.
+site_description: Teoria, códigos testados e problemas de programação competitiva, em português, para a Maratona SBC e o ICPC.
 
 site_url: https://eduardo-marca.github.io/utfpr-guia-programacao-competitiva/
 
@@ -13,28 +13,35 @@ theme:
   logo: assets/logo.svg
   favicon: assets/logo.svg
   language: pt-BR
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
   features:
-    - navigation.sections
-    - navigation.expand
     - navigation.tabs
     - navigation.tabs.sticky
+    - navigation.indexes
+    - navigation.path
+    - navigation.prune
     - navigation.top
     - navigation.footer
     - content.code.copy
+    - search.suggest
+    - search.highlight
+    - toc.follow
   icon:
     repo: fontawesome/brands/git-alt
 
   palette:
-    # Palette toggle for light mode
-    - scheme: default
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
       primary: custom
       accent: custom
       toggle:
-        icon: material/brightness-7 
+        icon: material/brightness-7
         name: Trocar para modo escuro
 
-    # Palette toggle for dark mode
-    - scheme: slate
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
       primary: custom
       accent: custom
       toggle:
@@ -46,8 +53,16 @@ extra:
 
 markdown_extensions:
   - admonition
+  - attr_list
+  - md_in_html
   - tables
-  
+  - toc:
+      permalink: true
+      permalink_title: Link para esta seção
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower-ascii
+
   - pymdownx.details
 
   - pymdownx.superfences:
@@ -55,6 +70,11 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
+
+  # Códigos importados da apostila: --8<-- "05-estruturas-de-dados/dsu.cpp"
+  - pymdownx.snippets:
+      base_path: [codigos]
+      check_paths: true
 
   - pymdownx.tabbed:
       alternate_style: true
@@ -67,27 +87,84 @@ markdown_extensions:
   - pymdownx.arithmatex:
       generic: true
 
-  - markdown_katex:
-      no_inline_svg: false # Keeps math as vectors for clean printing
-
 plugins:
-  - macros
   - search
-  - mermaid2
-  - print-site:
-      add_to_navigation: false
-      toc_title: 'Sumário'
-      enumerate_headings: false
-      add_cover_page: true
-      cover_page_template: "docs/assets/templates/custom_cover_page.tpl"
-      exclude:
-        - index.md
-        - pratica/roteiros/learning-path.md
-        - contribuir/*
+  # Endereços antigos do site, de antes da organização por capítulos
+  - redirects:
+      redirect_maps:
+        comecar/what-is-cp.md: 01-introducao/o-que-e.md
+        fundamentos/cpp.md: 02-cpp-e-stl/primeiros-passos.md
+        fundamentos/stl.md: 02-cpp-e-stl/consulta-stl.md
+        tecnicas-estruturas/tecnicas/prefix-sum.md: 03-tecnicas-fundamentais/prefixos.md
+        tecnicas-estruturas/tecnicas/two-pointers-sliding-window.md: 03-tecnicas-fundamentais/janela.md
+        tecnicas-estruturas/tecnicas/busca-binaria.md: 03-tecnicas-fundamentais/busca-binaria.md
+        tecnicas-estruturas/tecnicas/binary-search-on-answer.md: 03-tecnicas-fundamentais/busca-binaria.md
+        tecnicas-estruturas/tecnicas/complete-search.md: 04-paradigmas/busca-completa.md
+        tecnicas-estruturas/tecnicas/compressao-de-coordenadas.md: 03-tecnicas-fundamentais/ordenacao.md
+        tecnicas-estruturas/tecnicas/greedy.md: 04-paradigmas/gulosos.md
+        tecnicas-estruturas/estruturas/disjoint-set-union.md: 05-estruturas-de-dados/dsu.md
+        tecnicas-estruturas/estruturas/fenwick.md: 05-estruturas-de-dados/fenwick.md
+        tecnicas-estruturas/estruturas/segtree.md: 05-estruturas-de-dados/segtree.md
+        tecnicas-estruturas/estruturas/lazy.md: 05-estruturas-de-dados/segtree-lazy.md
+        algoritmos/grafos/graph-basics.md: 07-grafos/conceitos.md
+        algoritmos/grafos/other-concepts.md: 07-grafos/dfs.md
+        algoritmos/grafos/bfs.md: 07-grafos/bfs.md
+        algoritmos/grafos/dfs.md: 07-grafos/dfs.md
+        algoritmos/grafos/dijkstra.md: 07-grafos/menor-caminho.md
+        algoritmos/grafos/bellman-ford.md: 07-grafos/menor-caminho.md
+        algoritmos/grafos/topological-sorting.md: 07-grafos/topologica.md
+        algoritmos/programacao-dinamica/dynamic-programming.md: 06-programacao-dinamica/fundamentos.md
+        algoritmos/strings/kmp.md: 14-strings/kmp.md
+        matematica-topicos-especiais/teoria-dos-numeros/index.md: 10-teoria-dos-numeros/index.md
+        matematica-topicos-especiais/teoria-dos-numeros/number-theory-basics.md: 10-teoria-dos-numeros/divisibilidade.md
+        matematica-topicos-especiais/teoria-dos-numeros/primos-e-crivo.md: 10-teoria-dos-numeros/crivo.md
+        matematica-topicos-especiais/teoria-dos-numeros/fatoracao-e-divisores.md: 10-teoria-dos-numeros/fatoracao.md
+        matematica-topicos-especiais/teoria-dos-numeros/mdc-mmc.md: 10-teoria-dos-numeros/divisibilidade.md
+        matematica-topicos-especiais/teoria-dos-numeros/euclides-estendido.md: 10-teoria-dos-numeros/euclides-estendido.md
+        matematica-topicos-especiais/teoria-dos-numeros/totiente-euler.md: 10-teoria-dos-numeros/phi.md
+        matematica-topicos-especiais/teoria-dos-numeros/equacoes-diofantinas.md: 10-teoria-dos-numeros/euclides-estendido.md
+        matematica-topicos-especiais/teoria-dos-numeros/divisibilidade.md: 10-teoria-dos-numeros/divisibilidade.md
+        matematica-topicos-especiais/teoria-dos-numeros/fibonacci-e-resultados-classicos.md: 10-teoria-dos-numeros/fibonacci.md
+        matematica-topicos-especiais/teoria-dos-numeros/modular-arithmetic.md: 10-teoria-dos-numeros/modular.md
+        matematica-topicos-especiais/teoria-dos-numeros/inverso-modular.md: 10-teoria-dos-numeros/modular.md
+        matematica-topicos-especiais/teoria-dos-numeros/sistemas-de-congruencias.md: 10-teoria-dos-numeros/crt.md
+        matematica-topicos-especiais/combinatoria/index.md: 11-combinatoria-e-probabilidade/index.md
+        matematica-topicos-especiais/combinatoria/principios-de-contagem.md: 11-combinatoria-e-probabilidade/principios.md
+        matematica-topicos-especiais/combinatoria/permutacoes-combinacoes.md: 11-combinatoria-e-probabilidade/principios.md
+        matematica-topicos-especiais/combinatoria/coeficientes-binomial.md: 11-combinatoria-e-probabilidade/binomiais.md
+        matematica-topicos-especiais/combinatoria/binomial-modular.md: 11-combinatoria-e-probabilidade/binomiais.md
+        matematica-topicos-especiais/combinatoria/pigeonhole.md: 11-combinatoria-e-probabilidade/principios.md
+        matematica-topicos-especiais/combinatoria/inclusao-exclusao.md: 11-combinatoria-e-probabilidade/inclusao-exclusao.md
+        matematica-topicos-especiais/combinatoria/catalan.md: 11-combinatoria-e-probabilidade/sequencias.md
+        matematica-topicos-especiais/geometria/index.md: 15-geometria/index.md
+        matematica-topicos-especiais/geometria/geometry-basics.md: 15-geometria/precisao.md
+        matematica-topicos-especiais/geometria/pontos-vetores.md: 15-geometria/vetores.md
+        matematica-topicos-especiais/geometria/produto-escalar-vetorial.md: 15-geometria/vetores.md
+        matematica-topicos-especiais/geometria/distancias.md: 15-geometria/retas-segmentos.md
+        matematica-topicos-especiais/geometria/orientacao-e-intersecao.md: 15-geometria/retas-segmentos.md
+        matematica-topicos-especiais/geometria/poligonos-e-areas.md: 15-geometria/poligonos.md
+        matematica-topicos-especiais/geometria/point-in-polygon.md: 15-geometria/poligonos.md
+        matematica-topicos-especiais/geometria/convex-hull.md: 15-geometria/fecho-convexo.md
+        matematica-topicos-especiais/geometria/geometria-circulos.md: 15-geometria/circulos.md
+        matematica-topicos-especiais/geometria/sweep-line.md: 15-geometria/varredura.md
+        matematica-topicos-especiais/geometria/geometria-espacial.md: 15-geometria/espacial.md
+        matematica-topicos-especiais/teoria-dos-jogos/index.md: 13-teoria-dos-jogos/index.md
+        matematica-topicos-especiais/teoria-dos-jogos/game-theory-basics.md: 13-teoria-dos-jogos/imparciais.md
+        matematica-topicos-especiais/teoria-dos-jogos/nim.md: 13-teoria-dos-jogos/nim.md
+        matematica-topicos-especiais/teoria-dos-jogos/grundy-numbers.md: 13-teoria-dos-jogos/sprague-grundy.md
+        matematica-topicos-especiais/teoria-dos-jogos/sprague-grundy-theorem.md: 13-teoria-dos-jogos/sprague-grundy.md
+        matematica-topicos-especiais/teoria-dos-jogos/misere-games.md: 13-teoria-dos-jogos/variacoes.md
+        matematica-topicos-especiais/teoria-dos-jogos/other-games.md: 13-teoria-dos-jogos/classicos.md
+        matematica-topicos-especiais/teoria-dos-jogos/jogos-de-pontuacao.md: 13-teoria-dos-jogos/minimax.md
+        pratica/roteiros/learning-path.md: praticar/trilhas.md
 
 hooks:
   - scripts/pdf_markers.py
-  - scripts/topic_overview.py
+  - scripts/site_hooks.py
+
+watch:
+  - codigos
+  - scripts/site_hooks.py
 
 extra_css:
   - stylesheets/style.css
@@ -95,111 +172,218 @@ extra_css:
 
 extra_javascript:
   - javascripts/script.js
+  - javascripts/animacoes.js
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
 
 nav:
   - Início: index.md
-  - Começar:
-      - O que é programação competitiva: comecar/what-is-cp.md
   - Fundamentos:
-      - C++: fundamentos/cpp.md
-      - STL: fundamentos/stl.md
-  - Técnicas e Estruturas:
-      - Técnicas:
-          - Prefix Sum: tecnicas-estruturas/tecnicas/prefix-sum.md
-          - Two Pointers e Sliding Window: tecnicas-estruturas/tecnicas/two-pointers-sliding-window.md
-          - Busca Binária: tecnicas-estruturas/tecnicas/busca-binaria.md
-          - Busca Binária na Resposta: tecnicas-estruturas/tecnicas/binary-search-on-answer.md
-          - Busca Completa: tecnicas-estruturas/tecnicas/complete-search.md
-          - Compressão de Coordenadas: tecnicas-estruturas/tecnicas/compressao-de-coordenadas.md
-          - Algoritmos Gulosos: tecnicas-estruturas/tecnicas/greedy.md
-      - Estruturas de Dados:
-          - DSU: tecnicas-estruturas/estruturas/disjoint-set-union.md
-          - Fenwick Tree: tecnicas-estruturas/estruturas/fenwick.md
-          - Árvore de Segmentos: tecnicas-estruturas/estruturas/segtree.md
-          - Lazy Propagation: tecnicas-estruturas/estruturas/lazy.md
-  - Algoritmos:
-      - Grafos:
-          - Conceitos básicos: algoritmos/grafos/graph-basics.md
-          - Outros conceitos: algoritmos/grafos/other-concepts.md
-          - Percursos:
-              - BFS: algoritmos/grafos/bfs.md
-              - DFS: algoritmos/grafos/dfs.md
-          - Menores caminhos:
-              - Dijkstra: algoritmos/grafos/dijkstra.md
-              - Bellman-Ford: algoritmos/grafos/bellman-ford.md
-              #- Floyd-Warshall: algoritmos/grafos/floyd-warshall.md
-          - Ordenação topológica: algoritmos/grafos/topological-sorting.md
-        #   - Árvores:
-        #       - LCA: algoritmos/grafos/lca.md
-        #       - Kruskal: algoritmos/grafos/kruskal.md
-        #       - Prim: algoritmos/grafos/prim.md
-        #   - Caminhos e circuitos:
-        #       - Caminho euleriano: algoritmos/grafos/eulerian-paths.md
-        #       - Caminho hamiltoniano: algoritmos/grafos/hamiltonian-paths.md
-        #   - Fluxo em grafos:
-        #       - Introdução: algoritmos/grafos/flow-intro.md
-        #       - Ford-Fulkerson: algoritmos/grafos/ford-fulkerson.md
-        #       - Edmonds-Karp: algoritmos/grafos/edmonds-karp.md
-        #       - Dinic: algoritmos/grafos/dinic.md
-        #   - Matching:
-        #       - Checagem bipartida: algoritmos/grafos/bipartite-check.md
-        #       - Kuhn: algoritmos/grafos/kuhn.md
-        #       - Hungarian: algoritmos/grafos/hungarian.md
-      - Programação Dinâmica:
-        - Introdução: algoritmos/programacao-dinamica/dynamic-programming.md
-      - Strings:
-        - KMP: algoritmos/strings/kmp.md
-  - Matemática e tópicos avançados:
-      - Teoria dos números:
-          - Visão geral: matematica-topicos-especiais/teoria-dos-numeros/index.md
-          - Fundamentos e identidades: matematica-topicos-especiais/teoria-dos-numeros/number-theory-basics.md
-          - Números primos e crivo: matematica-topicos-especiais/teoria-dos-numeros/primos-e-crivo.md
-          - Fatoração e divisores: matematica-topicos-especiais/teoria-dos-numeros/fatoracao-e-divisores.md
-          - MDC e MMC: matematica-topicos-especiais/teoria-dos-numeros/mdc-mmc.md
-          - Euclides estendido: matematica-topicos-especiais/teoria-dos-numeros/euclides-estendido.md
-          - Totiente de Euler: matematica-topicos-especiais/teoria-dos-numeros/totiente-euler.md
-          - Equações inteiras: matematica-topicos-especiais/teoria-dos-numeros/equacoes-diofantinas.md
-          - Critérios de divisibilidade: matematica-topicos-especiais/teoria-dos-numeros/divisibilidade.md
-          - Fibonacci e resultados clássicos: matematica-topicos-especiais/teoria-dos-numeros/fibonacci-e-resultados-classicos.md
-          - Aritmética modular: matematica-topicos-especiais/teoria-dos-numeros/modular-arithmetic.md
-          - Inverso modular: matematica-topicos-especiais/teoria-dos-numeros/inverso-modular.md
-          - Sistemas de congruências e CRT: matematica-topicos-especiais/teoria-dos-numeros/sistemas-de-congruencias.md
-      - Combinatória:
-          - Visão geral: matematica-topicos-especiais/combinatoria/index.md
-          - Princípios de contagem: matematica-topicos-especiais/combinatoria/principios-de-contagem.md
-          - Permutações e combinações: matematica-topicos-especiais/combinatoria/permutacoes-combinacoes.md
-          - Coeficientes binomiais: matematica-topicos-especiais/combinatoria/coeficientes-binomial.md
-          - Coeficientes binomiais modulares: matematica-topicos-especiais/combinatoria/binomial-modular.md
-          - Princípio da casa dos pombos: matematica-topicos-especiais/combinatoria/pigeonhole.md
-          - Inclusão-exclusão: matematica-topicos-especiais/combinatoria/inclusao-exclusao.md
-          - Números de Catalan: matematica-topicos-especiais/combinatoria/catalan.md
-      - Geometria:
-          - Visão geral: matematica-topicos-especiais/geometria/index.md
-          - Fundamentos e precisão: matematica-topicos-especiais/geometria/geometry-basics.md
-          - Pontos e vetores: matematica-topicos-especiais/geometria/pontos-vetores.md
-          - Produtos escalar e vetorial: matematica-topicos-especiais/geometria/produto-escalar-vetorial.md
-          - Distâncias e projeções: matematica-topicos-especiais/geometria/distancias.md
-          - Retas, orientação e interseções: matematica-topicos-especiais/geometria/orientacao-e-intersecao.md
-          - Polígonos, áreas e pontos de grade: matematica-topicos-especiais/geometria/poligonos-e-areas.md
-          - Localização de pontos: matematica-topicos-especiais/geometria/point-in-polygon.md
-          - Convex hull e aplicações: matematica-topicos-especiais/geometria/convex-hull.md
-          - Círculos: matematica-topicos-especiais/geometria/geometria-circulos.md
-          - Sweep line e pares próximos: matematica-topicos-especiais/geometria/sweep-line.md
-          - Geometria espacial: matematica-topicos-especiais/geometria/geometria-espacial.md
-      - Teoria dos jogos:
-          - Visão geral: matematica-topicos-especiais/teoria-dos-jogos/index.md
-          - Fundamentos e análise de estados: matematica-topicos-especiais/teoria-dos-jogos/game-theory-basics.md
-          - Jogo de Nim: matematica-topicos-especiais/teoria-dos-jogos/nim.md
-          - Números de Grundy: matematica-topicos-especiais/teoria-dos-jogos/grundy-numbers.md
-          - Teorema de Sprague-Grundy: matematica-topicos-especiais/teoria-dos-jogos/sprague-grundy-theorem.md
-          - Jogos misère: matematica-topicos-especiais/teoria-dos-jogos/misere-games.md
-          - Jogos clássicos: matematica-topicos-especiais/teoria-dos-jogos/other-games.md
-          - Jogos de pontuação e minimax: matematica-topicos-especiais/teoria-dos-jogos/jogos-de-pontuacao.md
-  - Prática:
-      - Trilha de aprendizagem: pratica/roteiros/learning-path.md
+      - "1. Introdução à Programação Competitiva":
+          - 01-introducao/index.md
+          - "1.1 O que é programação competitiva": 01-introducao/o-que-e.md
+          - "1.2 A Maratona de Programação": 01-introducao/maratona.md
+          - "1.3 Juízes online e vereditos": 01-introducao/juizes.md
+          - "1.4 Lendo e analisando um problema": 01-introducao/lendo-problema.md
+          - "1.5 Ambiente de competição": 01-introducao/ambiente.md
+          - "1.6 Entrada e saída eficientes": 01-introducao/io-rapido.md
+          - "1.7 Estratégia de prova em equipe": 01-introducao/estrategia.md
+          - "1.8 Depuração e testes": 01-introducao/depuracao.md
+      - "2. A Linguagem C++ e a STL":
+          - 02-cpp-e-stl/index.md
+          - "Primeiros passos em C++": 02-cpp-e-stl/primeiros-passos.md
+          - "2.1 Recursos essenciais de C++ moderno": 02-cpp-e-stl/recursos.md
+          - "2.2 Tipos numéricos, overflow e precisão": 02-cpp-e-stl/tipos.md
+          - "2.3 Contêineres sequenciais": 02-cpp-e-stl/sequenciais.md
+          - "2.4 Pilha, fila e fila de prioridade": 02-cpp-e-stl/adaptadores.md
+          - "2.5 Contêineres associativos": 02-cpp-e-stl/associativos.md
+          - "2.6 Algoritmos da biblioteca padrão": 02-cpp-e-stl/algoritmos.md
+          - "2.7 bitset e funções de bits": 02-cpp-e-stl/bits.md
+          - "2.8 Estruturas baseadas em políticas (PBDS)": 02-cpp-e-stl/pbds.md
+          - "Consulta rápida da STL": 02-cpp-e-stl/consulta-stl.md
+      - "3. Complexidade e Técnicas Fundamentais":
+          - 03-tecnicas-fundamentais/index.md
+          - "3.1 Análise de complexidade": 03-tecnicas-fundamentais/complexidade.md
+          - "3.2 Ordenação e aplicações": 03-tecnicas-fundamentais/ordenacao.md
+          - "3.3 Somas de prefixo e vetor de diferenças": 03-tecnicas-fundamentais/prefixos.md
+          - "3.4 Dois ponteiros": 03-tecnicas-fundamentais/dois-ponteiros.md
+          - "3.5 Janela deslizante": 03-tecnicas-fundamentais/janela.md
+          - "3.6 Busca binária": 03-tecnicas-fundamentais/busca-binaria.md
+          - "3.7 Busca ternária": 03-tecnicas-fundamentais/busca-ternaria.md
+          - "3.8 Manipulação de bits": 03-tecnicas-fundamentais/bits.md
+      - "4. Paradigmas de Resolução de Problemas":
+          - 04-paradigmas/index.md
+          - "4.1 Busca completa": 04-paradigmas/busca-completa.md
+          - "4.2 Backtracking e poda": 04-paradigmas/backtracking.md
+          - "4.3 Meet in the middle": 04-paradigmas/meet-in-the-middle.md
+          - "4.4 Algoritmos gulosos": 04-paradigmas/gulosos.md
+          - "4.5 Divisão e conquista": 04-paradigmas/divisao-conquista.md
+  - Estruturas e DP:
+      - "5. Estruturas de Dados":
+          - 05-estruturas-de-dados/index.md
+          - "5.1 Pilha e fila monotônicas": 05-estruturas-de-dados/monotonica.md
+          - "5.2 Union-Find (DSU)": 05-estruturas-de-dados/dsu.md
+          - "5.3 Sparse table": 05-estruturas-de-dados/sparse-table.md
+          - "5.4 Árvore de Fenwick (BIT)": 05-estruturas-de-dados/fenwick.md
+          - "5.5 Árvore de segmentos (segment tree)": 05-estruturas-de-dados/segtree.md
+          - "5.6 Propagação preguiçosa (lazy propagation)": 05-estruturas-de-dados/segtree-lazy.md
+          - "5.7 Como adaptar a segment tree a um problema": 05-estruturas-de-dados/segtree-adaptar.md
+          - "5.8 Variações da segment tree": 05-estruturas-de-dados/segtree-avancada.md
+          - "5.9 Decomposição em raiz quadrada e algoritmo de Mo": 05-estruturas-de-dados/sqrt.md
+          - "5.10 Treap": 05-estruturas-de-dados/treap.md
+      - "6. Programação Dinâmica":
+          - 06-programacao-dinamica/index.md
+          - "6.1 Fundamentos": 06-programacao-dinamica/fundamentos.md
+          - "6.2 Problemas clássicos": 06-programacao-dinamica/classicos.md
+          - "6.3 Problemas da mochila": 06-programacao-dinamica/mochila.md
+          - "6.4 DP em intervalos": 06-programacao-dinamica/intervalos.md
+          - "6.5 DP com máscaras de bits": 06-programacao-dinamica/bitmask.md
+          - "6.6 DP em dígitos": 06-programacao-dinamica/digitos.md
+          - "6.7 DP em árvores": 06-programacao-dinamica/arvores.md
+          - "6.8 DP com probabilidade e valor esperado": 06-programacao-dinamica/probabilidade.md
+          - "6.9 Soma sobre subconjuntos (SOS DP)": 06-programacao-dinamica/sos.md
+          - "6.10 Otimizações de DP": 06-programacao-dinamica/otimizacoes.md
+  - Grafos:
+      - "7. Grafos":
+          - 07-grafos/index.md
+          - "7.1 Conceitos e representação": 07-grafos/conceitos.md
+          - "7.2 Busca em largura (BFS)": 07-grafos/bfs.md
+          - "7.3 Busca em profundidade (DFS)": 07-grafos/dfs.md
+          - "7.4 Ordenação topológica e DAGs": 07-grafos/topologica.md
+          - "7.5 Caminhos mínimos": 07-grafos/menor-caminho.md
+          - "7.6 Árvore geradora mínima": 07-grafos/agm.md
+          - "7.7 Componentes fortemente conexas": 07-grafos/scc.md
+          - "7.8 Pontes, pontos de articulação e biconexão": 07-grafos/pontes.md
+          - "7.9 2-SAT": 07-grafos/2sat.md
+          - "7.10 Caminhos e circuitos eulerianos": 07-grafos/euler.md
+          - "7.11 Grafos funcionais": 07-grafos/funcionais.md
+      - "8. Árvores":
+          - 08-arvores/index.md
+          - "8.1 Propriedades e travessias": 08-arvores/propriedades.md
+          - "8.2 Euler tour e consultas em subárvores": 08-arvores/euler-tour.md
+          - "8.3 Menor ancestral comum (LCA)": 08-arvores/lca.md
+          - "8.4 Árvore virtual": 08-arvores/virtual.md
+          - "8.5 Mo em árvores": 08-arvores/mo.md
+          - "8.6 Rerooting": 08-arvores/rerooting.md
+          - "8.7 Small to large (DSU em árvores)": 08-arvores/small-to-large.md
+          - "8.8 Decomposição heavy-light (HLD)": 08-arvores/hld.md
+          - "8.9 Decomposição em centroides": 08-arvores/centroide.md
+      - "9. Fluxo em Redes e Emparelhamento":
+          - 09-fluxo-e-emparelhamento/index.md
+          - "9.1 Conceitos de fluxo": 09-fluxo-e-emparelhamento/conceitos.md
+          - "9.2 Ford-Fulkerson e Edmonds-Karp": 09-fluxo-e-emparelhamento/edmonds-karp.md
+          - "9.3 Algoritmo de Dinic": 09-fluxo-e-emparelhamento/dinic.md
+          - "9.4 Corte mínimo e aplicações": 09-fluxo-e-emparelhamento/corte-minimo.md
+          - "9.5 Emparelhamento bipartido": 09-fluxo-e-emparelhamento/emparelhamento.md
+          - "9.6 Fluxo de custo mínimo": 09-fluxo-e-emparelhamento/custo-minimo.md
+          - "9.7 Algoritmo húngaro": 09-fluxo-e-emparelhamento/hungaro.md
+          - "9.8 Modelagem com fluxo": 09-fluxo-e-emparelhamento/modelagem.md
+  - Matemática:
+      - "10. Teoria dos Números":
+          - 10-teoria-dos-numeros/index.md
+          - "10.1 Divisibilidade, MDC e MMC": 10-teoria-dos-numeros/divisibilidade.md
+          - "10.2 Euclides estendido e equações diofantinas": 10-teoria-dos-numeros/euclides-estendido.md
+          - "10.3 Aritmética modular": 10-teoria-dos-numeros/modular.md
+          - "10.4 Crivo de Eratóstenes": 10-teoria-dos-numeros/crivo.md
+          - "10.5 Fatoração e divisores": 10-teoria-dos-numeros/fatoracao.md
+          - "10.6 Função phi de Euler": 10-teoria-dos-numeros/phi.md
+          - "10.7 Teorema chinês do resto": 10-teoria-dos-numeros/crt.md
+          - "10.8 Primalidade e fatoração rápida": 10-teoria-dos-numeros/primalidade.md
+          - "10.9 Logaritmo discreto e raízes primitivas": 10-teoria-dos-numeros/log-discreto.md
+          - "10.10 Funções multiplicativas e inversão de Möbius": 10-teoria-dos-numeros/multiplicativas.md
+          - "Fibonacci e resultados clássicos": 10-teoria-dos-numeros/fibonacci.md
+      - "11. Combinatória e Probabilidade":
+          - 11-combinatoria-e-probabilidade/index.md
+          - "11.1 Princípios de contagem": 11-combinatoria-e-probabilidade/principios.md
+          - "11.2 Coeficientes binomiais": 11-combinatoria-e-probabilidade/binomiais.md
+          - "11.3 Distribuições e stars and bars": 11-combinatoria-e-probabilidade/stars-bars.md
+          - "11.4 Princípio da inclusão-exclusão": 11-combinatoria-e-probabilidade/inclusao-exclusao.md
+          - "11.5 Sequências notáveis": 11-combinatoria-e-probabilidade/sequencias.md
+          - "11.6 Lema de Burnside e contagem de Pólya": 11-combinatoria-e-probabilidade/burnside.md
+          - "11.7 Probabilidade e valor esperado": 11-combinatoria-e-probabilidade/probabilidade.md
+      - "12. Matrizes e Polinômios":
+          - 12-matrizes-e-polinomios/index.md
+          - "12.1 Matrizes e exponenciação de matrizes": 12-matrizes-e-polinomios/matrizes.md
+          - "12.2 Eliminação gaussiana": 12-matrizes-e-polinomios/gauss.md
+          - "12.3 Contagem de árvores geradoras (Kirchhoff)": 12-matrizes-e-polinomios/kirchhoff.md
+          - "12.4 Base XOR (eliminação em GF(2))": 12-matrizes-e-polinomios/base-xor.md
+          - "12.5 Interpolação de Lagrange": 12-matrizes-e-polinomios/lagrange.md
+          - "12.6 Transformada rápida de Fourier (FFT)": 12-matrizes-e-polinomios/fft.md
+          - "12.7 Transformada numérica (NTT)": 12-matrizes-e-polinomios/ntt.md
+      - "13. Teoria dos Jogos":
+          - 13-teoria-dos-jogos/index.md
+          - "13.1 Jogos combinatórios imparciais": 13-teoria-dos-jogos/imparciais.md
+          - "13.2 O jogo de Nim": 13-teoria-dos-jogos/nim.md
+          - "13.3 Teorema de Sprague-Grundy": 13-teoria-dos-jogos/sprague-grundy.md
+          - "13.4 Variações de Nim": 13-teoria-dos-jogos/variacoes.md
+          - "13.5 Jogos clássicos": 13-teoria-dos-jogos/classicos.md
+          - "13.6 Estratégias de simetria e emparelhamento": 13-teoria-dos-jogos/estrategias.md
+          - "13.7 Jogos partidários: Red-Blue Hackenbush": 13-teoria-dos-jogos/partidarios.md
+          - "13.8 Jogos de soma zero e minimax": 13-teoria-dos-jogos/minimax.md
+  - Strings e geometria:
+      - "14. Strings":
+          - 14-strings/index.md
+          - "14.1 Fundamentos": 14-strings/fundamentos.md
+          - "14.2 Hashing de strings": 14-strings/hashing.md
+          - "14.3 Função de prefixo e KMP": 14-strings/kmp.md
+          - "14.4 Função Z": 14-strings/z.md
+          - "14.5 Trie": 14-strings/trie.md
+          - "14.6 Aho-Corasick": 14-strings/aho-corasick.md
+          - "14.7 Suffix array e LCP": 14-strings/suffix-array.md
+          - "14.8 Autômato de sufixos": 14-strings/suffix-automaton.md
+          - "14.9 Palíndromos": 14-strings/palindromos.md
+          - "14.10 Rotação mínima e fatoração de Lyndon": 14-strings/outros.md
+      - "15. Geometria Computacional":
+          - 15-geometria/index.md
+          - "15.1 Precisão numérica": 15-geometria/precisao.md
+          - "15.2 Pontos e vetores": 15-geometria/vetores.md
+          - "15.3 Retas e segmentos": 15-geometria/retas-segmentos.md
+          - "15.4 Representações e conversões": 15-geometria/representacoes.md
+          - "15.5 Ângulos e trigonometria sem erros de sinal": 15-geometria/trigonometria.md
+          - "15.6 Polígonos": 15-geometria/poligonos.md
+          - "15.7 Fecho convexo": 15-geometria/fecho-convexo.md
+          - "15.8 Rotating calipers": 15-geometria/calipers.md
+          - "15.9 Par de pontos mais próximo": 15-geometria/par-mais-proximo.md
+          - "15.10 Algoritmos de varredura (sweep line)": 15-geometria/varredura.md
+          - "15.11 Círculos": 15-geometria/circulos.md
+          - "15.12 Interseção de semiplanos": 15-geometria/semiplanos.md
+          - "Geometria espacial": 15-geometria/espacial.md
+      - "16. Tópicos Adicionais":
+          - 16-topicos-adicionais/index.md
+          - "16.1 Problemas interativos": 16-topicos-adicionais/interativos.md
+          - "16.2 Técnicas offline": 16-topicos-adicionais/offline.md
+          - "16.3 Algoritmos aleatorizados": 16-topicos-adicionais/aleatorizacao.md
+          - "16.4 Otimizações com bitset": 16-topicos-adicionais/bitset.md
+          - "16.5 Problemas ad hoc e construtivos": 16-topicos-adicionais/ad-hoc.md
+          - "16.6 Constantes e otimizações de baixo nível": 16-topicos-adicionais/dicas.md
+  - Praticar:
+      - praticar/index.md
+      - Trilhas de treino: praticar/trilhas.md
+      - Lista de problemas: praticar/problemas.md
+  - Consulta:
+      - "A. Ambiente de Prova":
+          - a-ambiente-de-prova/index.md
+          - "A.1 Template": a-ambiente-de-prova/template.md
+          - "A.2 Compilação e execução": a-ambiente-de-prova/compilacao.md
+          - "A.3 Compilando com make": a-ambiente-de-prova/make.md
+          - "A.4 Stress testing": a-ambiente-de-prova/stress.md
+          - "A.5 Configuração do editor": a-ambiente-de-prova/editor.md
+      - "B. Tabelas de Referência":
+          - b-tabelas-de-referencia/index.md
+          - "B.1 Limites de complexidade": b-tabelas-de-referencia/limites.md
+          - "B.2 Limites dos tipos numéricos": b-tabelas-de-referencia/tipos.md
+          - "B.3 Números úteis": b-tabelas-de-referencia/numeros.md
+          - "B.4 Fórmulas matemáticas": b-tabelas-de-referencia/formulas.md
+          - "B.5 Armadilhas comuns": b-tabelas-de-referencia/armadilhas.md
+          - "B.6 Resumo de complexidades": b-tabelas-de-referencia/resumo.md
+      - "C. Glossário Português-Inglês":
+          - c-glossario/index.md
+          - "C.1 Termos do guia": c-glossario/termos.md
+          - "C.2 Expressões de enunciados": c-glossario/enunciados.md
+      - Bibliografia: referencia/bibliografia.md
   - Contribuir:
-      - Visão geral: contribuir/index.md
+      - contribuir/index.md
+      - Organização do conteúdo: contribuir/conteudo.md
       - Instalação: contribuir/instalacao.md
       - GitHub: contribuir/github.md
       - MkDocs: contribuir/mkdocs.md
