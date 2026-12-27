@@ -16,7 +16,7 @@ Depois desse valor inicial, comparamos caractere a caractere. Cada comparação 
 
 <a id="cod-z" class="ancora"></a>
 
-```cpp title="Código 14.4 · Função Z e busca de padrão"
+```cpp title="Código 14.5 · Função Z e busca de padrão"
 --8<-- "14-strings/z.cpp"
 ```
 

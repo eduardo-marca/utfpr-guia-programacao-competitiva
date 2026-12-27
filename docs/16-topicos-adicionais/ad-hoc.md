@@ -46,7 +46,7 @@ Um **invariante** é uma quantidade que as operações do problema não mudam. E
 
     A **paridade de uma permutação** é a paridade do número de inversões (pares $i < j$ com $p_i > p_j$). Trocar dois elementos quaisquer muda a paridade.
 
-Contar inversões custa $\bigO{n \log n}$ ([Código 4.6](../04-paradigmas/divisao-conquista.md#cod-merge-sort)), mas há um jeito mais simples: uma permutação com $c$ ciclos (contando os pontos fixos) é produto de exatamente $n - c$ trocas, pois cada troca de dois elementos do mesmo ciclo o divide em dois. Logo a paridade é $(n - c) \bmod 2$.
+Contar inversões custa $\bigO{n \log n}$ ([Código 4.7](../04-paradigmas/divisao-conquista.md#cod-merge-sort)), mas há um jeito mais simples: uma permutação com $c$ ciclos (contando os pontos fixos) é produto de exatamente $n - c$ trocas, pois cada troca de dois elementos do mesmo ciclo o divide em dois. Logo a paridade é $(n - c) \bmod 2$.
 
 !!! exemplo "Exemplo: Quebra-cabeça de 15"
 

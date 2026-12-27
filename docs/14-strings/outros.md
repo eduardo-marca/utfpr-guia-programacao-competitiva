@@ -24,7 +24,7 @@
 
 <a id="cod-lyndon" class="ancora"></a>
 
-```cpp title="Código 14.11 · Fatoração de Lyndon (Duval) e rotação mínima"
+```cpp title="Código 14.12 · Fatoração de Lyndon (Duval) e rotação mínima"
 --8<-- "14-strings/lyndon.cpp"
 ```
 

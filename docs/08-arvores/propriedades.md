@@ -36,7 +36,7 @@ Em árvores com pesos *não negativos* nas arestas, a mesma ideia funciona troca
 
 ## Centro
 
-A **excentricidade** de $v$ é a maior distância de $v$ a outro vértice, e o **centro** é o vértice (ou o par de vértices vizinhos) de excentricidade mínima. Como todo vértice tem um vértice mais distante numa ponta de um diâmetro, o centro é o meio do diâmetro: um vértice se o diâmetro tem comprimento par, dois se ímpar. Enraizar no centro minimiza a altura da árvore, o que é útil, por exemplo, para testar se duas árvores são isomorfas.
+A **excentricidade** de $v$ é a maior distância de $v$ a outro vértice, e o **centro** é o vértice (ou o par de vértices vizinhos) de excentricidade mínima. Como todo vértice tem um vértice mais distante numa ponta de um diâmetro, o centro é o meio do diâmetro: um vértice se o diâmetro tem comprimento par, dois se ímpar. Enraizar no centro minimiza a altura da árvore, o que é útil, por exemplo, para testar se duas árvores são isomorfas ([Seção 8.11](isomorfismo.md)).
 
 <a id="cod-arvore" class="ancora"></a>
 

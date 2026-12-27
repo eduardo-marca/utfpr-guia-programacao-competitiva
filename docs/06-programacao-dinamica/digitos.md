@@ -22,7 +22,7 @@ Os estados com `justo` ou `zeros` verdadeiros formam um único caminho de cada u
 
 <a id="cod-digitos" class="ancora"></a>
 
-```cpp title="Código 6.11 · DP em dígitos"
+```cpp title="Código 6.12 · DP em dígitos"
 --8<-- "06-programacao-dinamica/digitos.cpp"
 ```
 
@@ -36,7 +36,7 @@ Os estados com `justo` ou `zeros` verdadeiros formam um único caminho de cada u
 
 !!! exemplo "Exemplo: Outras propriedades"
 
-    -   Soma dos dígitos múltipla de $D$ (*Digit Sum*, AtCoder DP): o estado guarda a soma módulo $D$ no lugar do último dígito ([Código 6.13](#cod-digitos-mod)).
+    -   Soma dos dígitos múltipla de $D$ (*Digit Sum*, AtCoder DP): o estado guarda a soma módulo $D$ no lugar do último dígito ([Código 6.14](#cod-digitos-mod)).
 
     -   No máximo três dígitos não nulos (*Classy Numbers*, Codeforces): o estado guarda quantos já foram usados.
 
@@ -54,7 +54,7 @@ Os estados com `justo` ou `zeros` verdadeiros formam um único caminho de cada u
 
 <a id="cod-digitos-soma" class="ancora"></a>
 
-```cpp title="Código 6.12 · DP em dígitos que soma: soma dos dígitos de [0, x]"
+```cpp title="Código 6.13 · DP em dígitos que soma: soma dos dígitos de [0, x]"
 --8<-- "06-programacao-dinamica/digitos-soma.cpp"
 ```
 
@@ -78,7 +78,7 @@ Quando $x$ chega a $10^{10\,000}$ (dado como *string*, como no *Digit Sum* do At
 
 <a id="cod-digitos-mod" class="ancora"></a>
 
-```cpp title="Código 6.13 · DP em dígitos iterativa (número dado como string)"
+```cpp title="Código 6.14 · DP em dígitos iterativa (número dado como string)"
 --8<-- "06-programacao-dinamica/digitos-mod.cpp"
 ```
 
@@ -96,7 +96,7 @@ Quando $x$ chega a $10^{10\,000}$ (dado como *string*, como no *Digit Sum* do At
 
 <a id="cod-digitos-kesimo" class="ancora"></a>
 
-```cpp title="Código 6.14 · k-ésimo número com a propriedade (busca binária sobre a DP)"
+```cpp title="Código 6.15 · k-ésimo número com a propriedade (busca binária sobre a DP)"
 --8<-- "06-programacao-dinamica/digitos-kesimo.cpp"
 ```
 
@@ -117,13 +117,13 @@ Em base 2 os blocos são especialmente simples: para cada bit $i$ em que $x$ tem
 Em ambos, some ainda a contribuição do próprio $n$.
 
 <figure class="figura" markdown="span" id="fig-blocos-binarios">
-![Os números em (0, 22), com 22 = 10110_2, divididos em blocos: em cada bit 1 de n, fixamos os bits acima, colocamos 0 e deixamos livres (\ast) os bits abaixo. São 16 + 4 + 2 = 22 números.](../assets/figuras/06-programacao-dinamica/blocos-binarios.svg){ .diagrama }
+![Os números em (0, 22), com 22 = 10110_2, divididos em blocos: em cada bit 1 de n, fixamos os bits acima, colocamos 0 e deixamos livres (*) os bits abaixo. São 16 + 4 + 2 = 22 números.](../assets/figuras/06-programacao-dinamica/blocos-binarios.svg){ .diagrama }
 <figcaption markdown="span"><strong>Figura 6.1.</strong> Os números em $[0, 22)$, com $22 = 10110_2$, divididos em blocos: em cada bit 1 de $n$, fixamos os bits acima, colocamos 0 e deixamos livres ($\ast$) os bits abaixo. São $16 + 4 + 2 = 22$ números.</figcaption>
 </figure>
 
 <a id="cod-bits-contagem" class="ancora"></a>
 
-```cpp title="Código 6.15 · Bits 1 em [0, n] e números com k bits 1"
+```cpp title="Código 6.16 · Bits 1 em [0, n] e números com k bits 1"
 --8<-- "06-programacao-dinamica/bits-contagem.cpp"
 ```
 
@@ -141,7 +141,7 @@ Muitos problemas de bits envolvem pares: “quantos pares $(a, b)$ com $0 \le a 
 
 <a id="cod-bits-pares" class="ancora"></a>
 
-```cpp title="Código 6.16 · DP em bits com dois números: pares com a & b = 0"
+```cpp title="Código 6.17 · DP em bits com dois números: pares com a & b = 0"
 --8<-- "06-programacao-dinamica/bits-pares.cpp"
 ```
 

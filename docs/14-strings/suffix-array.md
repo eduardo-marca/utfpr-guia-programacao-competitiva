@@ -16,7 +16,7 @@ Para `banana`, os sufixos ordenados são `a`, `ana`, `anana`, `banana`, `na`, `n
 
 <a id="cod-suffix-array" class="ancora"></a>
 
-```cpp title="Código 14.7 · Suffix array, LCP (Kasai) e substrings distintas"
+```cpp title="Código 14.8 · Suffix array, LCP (Kasai) e substrings distintas"
 --8<-- "14-strings/suffix-array.cpp"
 ```
 

@@ -4,7 +4,7 @@
 
 **Problema.** Percorrer *todas as arestas* exatamente uma vez (CSES *Mail Delivery*: sair da agência, passar por todas as ruas e voltar). Esse é um **circuito euleriano**; se não precisa voltar ao início, é um **caminho euleriano**. Ao contrário do caminho hamiltoniano (todos os *vértices*), este tem solução linear.
 
-!!! teorema "Teorema 7.11 (Condições de existência)"
+!!! teorema "Teorema 7.13 (Condições de existência)"
 
     Considere só os vértices com arestas; eles precisam estar numa mesma componente conexa (no dirigido, conexa ignorando a direção).
 
@@ -18,7 +18,7 @@ A necessidade é simples: cada passagem por um vértice usa uma aresta de chegad
 
 <a id="cod-euler" class="ancora"></a>
 
-```cpp title="Código 7.16 · Caminho e circuito euleriano (Hierholzer)"
+```cpp title="Código 7.20 · Caminho e circuito euleriano (Hierholzer)"
 --8<-- "07-grafos/euler.cpp"
 ```
 
@@ -39,5 +39,7 @@ O código devolve vazio quando não há caminho a partir de $s$: ou o passeio n�
 !!! cuidado "Cuidado"
 
     No grafo não dirigido, cada aresta aparece nas duas listas de adjacência: marque-a como usada pelo identificador, não pelo vértice. O ponteiro `pos[u]` garante que cada lista é percorrida uma vez só; sem ele, o algoritmo vira quadrático.
+
+Quando não há circuito euleriano, o menor percurso que usa todas as arestas *pelo menos* uma vez é o problema do carteiro chinês ([Seção 9.8.2](../09-fluxo-e-emparelhamento/modelagem.md#carteiro)).
 
 <!-- apostila:fim -->

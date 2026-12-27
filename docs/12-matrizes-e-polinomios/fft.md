@@ -35,7 +35,7 @@ e duas transformadas de tamanho $n/2$ dão a de tamanho $n$ com $n$ operações 
 
 <a id="cod-fft" class="ancora"></a>
 
-```cpp title="Código 12.7 · FFT com complexos e multiplicação de polinômios"
+```cpp title="Código 12.8 · FFT com complexos e multiplicação de polinômios"
 --8<-- "12-matrizes-e-polinomios/fft.cpp"
 ```
 

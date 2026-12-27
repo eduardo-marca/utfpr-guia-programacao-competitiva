@@ -21,7 +21,7 @@ O produto de $M_i..M_k$ é uma matriz $d_i \times d_{k+1}$ e o de $M_{k+1}..M_j$
 
 <a id="cod-cadeia-matrizes" class="ancora"></a>
 
-```cpp title="Código 6.7 · Multiplicação de cadeias de matrizes"
+```cpp title="Código 6.8 · Multiplicação de cadeias de matrizes"
 --8<-- "06-programacao-dinamica/cadeia-matrizes.cpp"
 ```
 
@@ -53,7 +53,7 @@ Outro padrão comum: em cada passo retira-se um elemento de uma das *pontas* da 
 
 <a id="cod-jogo-pontas" class="ancora"></a>
 
-```cpp title="Código 6.8 · Jogo nas pontas (DP em intervalos)"
+```cpp title="Código 6.9 · Jogo nas pontas (DP em intervalos)"
 --8<-- "06-programacao-dinamica/jogo-pontas.cpp"
 ```
 

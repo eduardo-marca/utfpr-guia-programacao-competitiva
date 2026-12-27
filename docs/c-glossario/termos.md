@@ -20,7 +20,7 @@
 | busca em profundidade | *depth-first search (DFS)* | [Seção 7.3](../07-grafos/dfs.md) |
 | caminho aumentante | *augmenting path* | [Seção 9.1](../09-fluxo-e-emparelhamento/conceitos.md) |
 | caminho mínimo | *shortest path* | [Seção 7.5](../07-grafos/menor-caminho.md) |
-| centroide | *centroid* | [Seção 8.9](../08-arvores/centroide.md) |
+| centroide | *centroid* | [Seção 8.10](../08-arvores/centroide.md) |
 | coeficiente binomial | *binomial coefficient* | [Seção 11.2](../11-combinatoria-e-probabilidade/binomiais.md) |
 | componente fortemente conexa | *strongly connected component (SCC)* | [Seção 7.7](../07-grafos/scc.md) |
 | corte mínimo | *minimum cut, min-cut* | [Seção 9.4](../09-fluxo-e-emparelhamento/corte-minimo.md) |
@@ -59,7 +59,7 @@
 | teoria dos jogos | *game theory* | [Seção 13.1](../13-teoria-dos-jogos/imparciais.md) |
 | união e busca | *disjoint set union (DSU), union-find* | [Seção 5.2](../05-estruturas-de-dados/dsu.md) |
 | valor esperado, esperança | *expected value* | [Seção 11.7](../11-combinatoria-e-probabilidade/probabilidade.md) |
-| varredura | *sweep line* | [Seção 15.10](../15-geometria/varredura.md) |
+| varredura | *sweep line* | [Seção 15.11](../15-geometria/varredura.md) |
 | vértice, nó | *vertex, node* | [Seção 7.1](../07-grafos/conceitos.md) |
 
 <!-- apostila:fim -->

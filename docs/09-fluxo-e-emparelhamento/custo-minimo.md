@@ -8,7 +8,7 @@
 
     Repita o algoritmo de Ford-Fulkerson, mas aumente sempre pelo caminho de *menor custo* no grafo residual. A aresta reversa de uma aresta de custo $c$ tem custo $-c$: desfazer fluxo devolve o que foi pago.
 
-!!! teorema "Teorema 9.8"
+!!! teorema "Teorema 9.9"
 
     Se cada aumento usa um caminho de custo mínimo no residual, então, depois de enviar $f$ unidades, o fluxo tem o menor custo entre todos os fluxos de valor $f$.
 
@@ -16,11 +16,11 @@
 
     Um fluxo de valor $f$ tem custo mínimo se e somente se o seu grafo residual não tem ciclo de custo negativo (um ciclo assim poderia ser “girado” sem mudar o valor, baixando o custo). Por indução: se não havia ciclo negativo e aumentamos por um caminho mínimo, um ciclo negativo novo teria de usar arestas reversas do caminho, e combiná-lo com o caminho daria um caminho de $s$ a $t$ mais barato que o escolhido, contradição.
 
-Por causa das arestas reversas, o residual tem custos negativos, e o caminho mínimo precisaria de Bellman-Ford ([Código 7.8](../07-grafos/menor-caminho.md#cod-bellman-ford)), em $\bigO{VE}$ por aumento. Os **potenciais de Johnson** evitam isso: com $\pi(v)$ igual à distância de $s$ a $v$ na rodada anterior, o *custo reduzido* $c(u, v) + \pi(u) - \pi(v)$ de toda aresta do residual é $\ge 0$ (desigualdade triangular), e Dijkstra ([Código 7.6](../07-grafos/menor-caminho.md#cod-dijkstra)) volta a funcionar. Os custos reduzidos mudam o custo de todo caminho de $s$ a $t$ pela mesma constante $\pi(s) - \pi(t)$, então o caminho mínimo é o mesmo. Um Bellman-Ford inicial calcula os primeiros potenciais quando há custos negativos.
+Por causa das arestas reversas, o residual tem custos negativos, e o caminho mínimo precisaria de Bellman-Ford ([Código 7.11](../07-grafos/menor-caminho.md#cod-bellman-ford)), em $\bigO{VE}$ por aumento. Os **potenciais de Johnson** evitam isso: com $\pi(v)$ igual à distância de $s$ a $v$ na rodada anterior, o *custo reduzido* $c(u, v) + \pi(u) - \pi(v)$ de toda aresta do residual é $\ge 0$ (desigualdade triangular), e Dijkstra ([Código 7.8](../07-grafos/menor-caminho.md#cod-dijkstra)) volta a funcionar. Os custos reduzidos mudam o custo de todo caminho de $s$ a $t$ pela mesma constante $\pi(s) - \pi(t)$, então o caminho mínimo é o mesmo. Um Bellman-Ford inicial calcula os primeiros potenciais quando há custos negativos.
 
 <a id="cod-mcmf" class="ancora"></a>
 
-```cpp title="Código 9.7 · Fluxo de custo mínimo (Dijkstra com potenciais)"
+```cpp title="Código 9.8 · Fluxo de custo mínimo (Dijkstra com potenciais)"
 --8<-- "09-fluxo-e-emparelhamento/mcmf.cpp"
 ```
 

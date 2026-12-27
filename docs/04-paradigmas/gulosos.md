@@ -57,6 +57,58 @@ O total é $\sum p_i - \sum f_i$, e $\sum p_i$ não depende da ordem: o problema
 
 </div>
 
+## A mediana e a soma de distâncias { #mediana }
+
+**Problema.** Há $n$ pessoas nos pontos $a_1, \ldots, a_n$ de uma reta. Em que ponto $x$ elas devem se encontrar para que a soma das distâncias $\sum \abs{x - a_i}$ seja a menor possível?
+
+!!! ideia "Ideia principal"
+
+    O melhor ponto é a *mediana*, e não a média: andar com $x$ na direção em que está a maioria das pessoas sempre compensa.
+
+Com $e$ pontos à esquerda de $x$ e $d$ à direita, mover $x$ um pouco para a direita soma o passo $e$ vezes e o desconta $d$ vezes: melhora enquanto $d > e$. O equilíbrio ocorre quando metade dos pontos está de cada lado.
+
+!!! teorema "Teorema 4.2"
+
+    Com $a_1 \le \cdots \le a_n$, a soma $\sum \abs{x - a_i}$ é mínima em qualquer mediana: em $a_{(n+1)/2}$, se $n$ é ímpar, e em qualquer ponto de $[a_{n/2},\, a_{n/2+1}]$, se $n$ é par.
+
+??? prova "Demonstração"
+
+    Junte os pontos em pares: o primeiro com o último, o segundo com o penúltimo e assim por diante. Para um par $(a_i, a_j)$, com $a_i \le a_j$, vale $\abs{x - a_i} + \abs{x - a_j} \ge a_j - a_i$, com igualdade se e só se $x$ está entre os dois. A mediana está entre os dois pontos de *todos* os pares e, se $n$ é ímpar, coincide com o ponto do meio, que ficou sem par. Todos os termos são mínimos ao mesmo tempo.
+
+A mesma prova dá o valor da soma: os maiores menos os menores. Com o vetor ordenado e somas de prefixo, o custo de juntar um intervalo $a[l..r)$ sai em $\bigO{1}$. Se a pessoa $i$ tem peso $w_i > 0$ (como $w_i$ pessoas no mesmo ponto), a resposta é a **mediana ponderada**: o primeiro ponto em que o peso acumulado chega à metade do total.
+
+<a id="cod-mediana" class="ancora"></a>
+
+```cpp title="Código 4.6 · Mediana, mediana ponderada e custo de juntar um intervalo"
+--8<-- "04-paradigmas/mediana.cpp"
+```
+
+<div class="complexidade" markdown>
+
+**Tempo:** $\bigO{n} \text{ em média (sem pesos), } \bigO{n \log n} \text{ (com pesos)}$
+
+**Memória:** $\bigO{n}$
+
+</div>
+
+!!! exemplo "Exemplo: $a = (1, 2, 9, 10, 30)$"
+
+    A mediana é $9$, com soma $8 + 7 + 0 + 1 + 21 = 37$, que é $(10 + 30) - (1 + 2)$. A média, $10{,}4$, é puxada pelo $30$ e custa mais: $39{,}2$.
+
+**Reconhecendo a mediana disfarçada.**
+
+-   **Igualar todos os valores**, somando ou subtraindo $1$ por operação: o alvo é a mediana (CSES *Stick Lengths*).
+
+-   **Juntar as peças em posições consecutivas.** Se a $i$-ésima peça deve terminar em $x + i$, o custo $\abs{x + i - a_i}$ é $\abs{x - (a_i - i)}$: a resposta é a mediana dos valores $a_i - i$.
+
+-   **Distância de Manhattan no plano.** A soma se separa em $x$ e $y$: use a mediana de cada coordenada.
+
+!!! cuidado "Cuidado"
+
+    -   A mediana minimiza a soma das distâncias. Para a soma dos *quadrados*, o melhor ponto é a média; para a *maior* distância, o ponto médio entre o menor e o maior valor.
+
+    -   No plano com a distância euclidiana, a mediana de cada coordenada não serve: não há fórmula, e usa-se uma busca numérica ([Seção 3.7](../03-tecnicas-fundamentais/busca-ternaria.md)).
+
 !!! dica "Dica"
 
     Antes de programar um guloso, tente refutá-lo com contraexemplos pequenos, ou compare-o com uma força bruta via *stress testing* ([Seção A.4](../a-ambiente-de-prova/stress.md)). Gulosos errados costumam falhar em casos com 3 ou 4 elementos. Os testes do [Código 4.5](#cod-gulosos) fazem exatamente isso, comparando com todas as escolhas possíveis.

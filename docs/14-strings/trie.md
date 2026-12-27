@@ -18,7 +18,7 @@ Inteiros escritos em binário, do bit mais alto ao mais baixo, também formam um
 
 <a id="cod-trie" class="ancora"></a>
 
-```cpp title="Código 14.5 · Trie de strings e trie binária para XOR"
+```cpp title="Código 14.6 · Trie de strings e trie binária para XOR"
 --8<-- "14-strings/trie.cpp"
 ```
 

@@ -2,7 +2,7 @@
 
 <!-- apostila:inicio -->
 
-**Problema.** Há $n$ trabalhadores e $m \ge n$ tarefas; o trabalhador $i$ cobra $a_{ij}$ pela tarefa $j$. Dar uma tarefa diferente a cada trabalhador com o menor custo total (Task Assignment, CSES). É um emparelhamento perfeito de custo mínimo num bipartido completo. Com $n \le 20$, a DP em máscaras ([Código 6.9](../06-programacao-dinamica/bitmask.md#cod-tsp)) resolve; com fluxo de custo mínimo, custa $\bigO{n \cdot n^2 \log n}$. O algoritmo húngaro resolve em $\bigO{n^2 m}$, com um código curto.
+**Problema.** Há $n$ trabalhadores e $m \ge n$ tarefas; o trabalhador $i$ cobra $a_{ij}$ pela tarefa $j$. Dar uma tarefa diferente a cada trabalhador com o menor custo total (Task Assignment, CSES). É um emparelhamento perfeito de custo mínimo num bipartido completo. Com $n \le 20$, a DP em máscaras ([Código 6.10](../06-programacao-dinamica/bitmask.md#cod-tsp)) resolve; com fluxo de custo mínimo, custa $\bigO{n \cdot n^2 \log n}$. O algoritmo húngaro resolve em $\bigO{n^2 m}$, com um código curto.
 
 !!! ideia "Ideia principal"
 
@@ -12,7 +12,7 @@ Ao inserir o trabalhador $i$, o algoritmo faz uma espécie de Dijkstra sobre as 
 
 <a id="cod-hungaro" class="ancora"></a>
 
-```cpp title="Código 9.8 · Algoritmo húngaro"
+```cpp title="Código 9.9 · Algoritmo húngaro"
 --8<-- "09-fluxo-e-emparelhamento/hungaro.cpp"
 ```
 

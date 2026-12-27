@@ -18,7 +18,7 @@ A DFS não encontra caminhos mínimos, mas a ordem em que visita os vértices re
 
 <a id="cod-dfs" class="ancora"></a>
 
-```cpp title="Código 7.4 · DFS: componentes, tempos, versão iterativa, bipartição e ciclos"
+```cpp title="Código 7.5 · DFS: componentes, tempos, versão iterativa, bipartição e ciclos"
 --8<-- "07-grafos/dfs.cpp"
 ```
 

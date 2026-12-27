@@ -26,7 +26,7 @@ Avaliar a fórmula custa $\bigO{n^2}$. Quando os pontos são $0, 1, \ldots, n - 
 
 <a id="cod-lagrange" class="ancora"></a>
 
-```cpp title="Código 12.6 · Interpolação de Lagrange"
+```cpp title="Código 12.7 · Interpolação de Lagrange"
 --8<-- "12-matrizes-e-polinomios/lagrange.cpp"
 ```
 
@@ -48,6 +48,6 @@ Avaliar a fórmula custa $\bigO{n^2}$. Quando os pontos são $0, 1, \ldots, n - 
 
 !!! cuidado "Cuidado"
 
-    É preciso ter $n \le p$ e os $x_i$ distintos *módulo* $p$. O ponto $X$ pode ser enorme: só $X \bmod p$ importa. Se o problema pedir os *coeficientes* do polinômio, resolva o sistema de Vandermonde com a eliminação gaussiana ([Código 12.3](gauss.md#cod-gauss-mod)), em $\bigO{n^3}$.
+    É preciso ter $n \le p$ e os $x_i$ distintos *módulo* $p$. O ponto $X$ pode ser enorme: só $X \bmod p$ importa. Se o problema pedir os *coeficientes* do polinômio, resolva o sistema de Vandermonde com a eliminação gaussiana ([Código 12.4](gauss.md#cod-gauss-mod)), em $\bigO{n^3}$.
 
 <!-- apostila:fim -->

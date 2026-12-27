@@ -2,7 +2,7 @@
 
 <!-- apostila:inicio -->
 
-Um problema é **offline** quando todas as consultas podem ser lidas antes de responder a primeira. Isso permite reordená-las, agrupá-las ou até processá-las “de trás para frente”, o que muitas vezes troca uma estrutura de dados complicada por uma simples. Já vimos dois exemplos: o algoritmo de Mo ([Código 5.25](../05-estruturas-de-dados/sqrt.md#cod-mo)) e a conectividade dinâmica com DSU com rollback ([Código 5.5](../05-estruturas-de-dados/dsu.md#cod-conectividade-offline)). Esta seção mostra as outras técnicas mais comuns.
+Um problema é **offline** quando todas as consultas podem ser lidas antes de responder a primeira. Isso permite reordená-las, agrupá-las ou até processá-las “de trás para frente”, o que muitas vezes troca uma estrutura de dados complicada por uma simples. Já vimos dois exemplos: o algoritmo de Mo ([Código 5.27](../05-estruturas-de-dados/sqrt.md#cod-mo)) e a conectividade dinâmica com DSU com rollback ([Código 5.5](../05-estruturas-de-dados/dsu.md#cod-conectividade-offline)). Esta seção mostra as outras técnicas mais comuns.
 
 !!! dica "Dica"
 
@@ -30,7 +30,7 @@ Um problema é **offline** quando todas as consultas podem ser lidas antes de re
 
 </div>
 
-O mesmo esquema (ordenar consultas e eventos por uma coordenada e usar uma Fenwick na outra) resolve contagens 2D, como “quantos pontos com $x \le X$ e $y \le Y$”: é a varredura da [Seção 15.10](../15-geometria/varredura.md) aplicada a consultas.
+O mesmo esquema (ordenar consultas e eventos por uma coordenada e usar uma Fenwick na outra) resolve contagens 2D, como “quantos pontos com $x \le X$ e $y \le Y$”: é a varredura da [Seção 15.11](../15-geometria/varredura.md) aplicada a consultas.
 
 ## Busca binária paralela
 

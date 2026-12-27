@@ -10,7 +10,7 @@
 
 <figure class="figura" markdown="span" id="fig-virtual">
 ![Uma árvore com os vértices importantes 6, 7, 8 e 9 em destaque (à esquerda) e a sua árvore virtual (à direita), com os LCAs 3, 1 e 0. As arestas sem rótulo têm comprimento 1; os vértices 2, 4 e 5 foram comprimidos.](../assets/figuras/08-arvores/virtual.svg){ .diagrama }
-<figcaption markdown="span"><strong>Figura 8.2.</strong> Uma árvore com os vértices importantes 6, 7, 8 e 9 em destaque (à esquerda) e a sua árvore virtual (à direita), com os LCAs 3, 1 e 0. As arestas sem rótulo têm comprimento 1; os vértices 2, 4 e 5 foram comprimidos.</figcaption>
+<figcaption markdown="span"><strong>Figura 8.3.</strong> Uma árvore com os vértices importantes 6, 7, 8 e 9 em destaque (à esquerda) e a sua árvore virtual (à direita), com os LCAs 3, 1 e 0. As arestas sem rótulo têm comprimento 1; os vértices 2, 4 e 5 foram comprimidos.</figcaption>
 </figure>
 
 A construção usa a ordem $tin$ do Euler tour ([Seção 8.2](euler-tour.md)) e o LCA:
@@ -31,7 +31,7 @@ A construção usa a ordem $tin$ do Euler tour ([Seção 8.2](euler-tour.md)) e 
 
 <a id="cod-arvore-virtual" class="ancora"></a>
 
-```cpp title="Código 8.7 · Árvore virtual"
+```cpp title="Código 8.8 · Árvore virtual"
 --8<-- "08-arvores/arvore-virtual.cpp"
 ```
 
@@ -45,11 +45,11 @@ A construção usa a ordem $tin$ do Euler tour ([Seção 8.2](euler-tour.md)) e 
 
 !!! exemplo "Exemplo: Kingdom and its Cities"
 
-    Na árvore virtual, uma DP de baixo para cima conta quantos filhos de cada nó “levam” um importante até ele (por um caminho ainda não cortado). Num nó importante, cada filho que leva exige um corte (um vértice do caminho comprimido, que não é importante), e o nó passa a levar. Num nó não importante, com dois ou mais filhos que levam, removemos o próprio nó; com exatamente um, ele passa a levar. Se dois importantes são vizinhos na árvore original, a resposta é $-1$. Na [Figura 8.2](#fig-virtual), o vértice 3 recebe 6 e 7 e é removido; o 1 recebe só o 8 e o 0 recebe o 1 e o 9, e é removido: a resposta é 2.
+    Na árvore virtual, uma DP de baixo para cima conta quantos filhos de cada nó “levam” um importante até ele (por um caminho ainda não cortado). Num nó importante, cada filho que leva exige um corte (um vértice do caminho comprimido, que não é importante), e o nó passa a levar. Num nó não importante, com dois ou mais filhos que levam, removemos o próprio nó; com exatamente um, ele passa a levar. Se dois importantes são vizinhos na árvore original, a resposta é $-1$. Na [Figura 8.3](#fig-virtual), o vértice 3 recebe 6 e 7 e é removido; o 1 recebe só o 8 e o 0 recebe o 1 e o 9, e é removido: a resposta é 2.
 
 <a id="cod-isolar-importantes" class="ancora"></a>
 
-```cpp title="Código 8.8 · Árvore virtual: Kingdom and its Cities"
+```cpp title="Código 8.9 · Árvore virtual: Kingdom and its Cities"
 --8<-- "08-arvores/isolar-importantes.cpp"
 ```
 

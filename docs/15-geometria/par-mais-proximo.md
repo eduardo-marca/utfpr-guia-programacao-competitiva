@@ -10,7 +10,7 @@
 
 Os pontos da faixa ficam num `set` ordenado por $y$. Quando o $x$ de um ponto fica a mais de $d$ do atual, ele sai do conjunto (cada ponto entra e sai uma vez). Para $p$, percorremos o conjunto de $p.y - d$ até $p.y + d$.
 
-!!! teorema "Lema 15.1"
+!!! teorema "Lema 15.2"
 
     Nesse retângulo $d \times 2d$ há no máximo 8 pontos do conjunto.
 
@@ -22,7 +22,7 @@ Então cada ponto examina $\bigO{1}$ candidatos, e o total é $\bigO{n \log n}$.
 
 <a id="cod-par-proximo" class="ancora"></a>
 
-```cpp title="Código 15.8 · Par de pontos mais próximo"
+```cpp title="Código 15.10 · Par de pontos mais próximo"
 --8<-- "15-geometria/par-proximo.cpp"
 ```
 

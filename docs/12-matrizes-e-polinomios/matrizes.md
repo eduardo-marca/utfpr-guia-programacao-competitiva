@@ -52,4 +52,46 @@ O produto é *associativo*, e é isso que permite a exponenciação rápida ([Se
 
     -   O laço na ordem $i$-$l$-$j$ acessa a memória em sequência e é várias vezes mais rápido que a ordem $i$-$j$-$l$.
 
+## Recorrências pelo polinômio característico { #recorrencia }
+
+**Problema.** Para $f(n) = c_1 f(n-1) + \cdots + c_k f(n-k)$, a matriz companheira custa $\bigO{k^3 \log n}$. Com $k = 1000$, isso é inviável. Mas a matriz é quase toda de zeros, e dá para aproveitar.
+
+!!! ideia "Ideia principal"
+
+    Trate $f(i)$ como se fosse a potência $x^i$. A recorrência vira a regra $x^k = c_1 x^{k-1} + \cdots + c_k$, que baixa o grau de qualquer polinômio. Calcule $x^n$ com exponenciação rápida, reduzindo sempre, até sobrar $r_0 + r_1 x + \cdots + r_{k-1} x^{k-1}$. Então $f(n) = r_0 f(0) + \cdots + r_{k-1} f(k-1)$.
+
+**Por que funciona.** Troque, num polinômio, cada $x^i$ por $f(i)$. Usar a regra em $x^{i}$, com $i \ge k$, não muda o valor obtido, porque $f(i) = c_1 f(i-1) + \cdots + c_k f(i-k)$ é a própria recorrência. O polinômio $x^n$ tem valor $f(n)$, e o seu resto reduzido também. A regra é o mesmo que tomar o resto da divisão por $x^k - c_1 x^{k-1} - \cdots - c_k$, o **polinômio característico**.
+
+**Passos.** Leia os bits de $n$ do mais alto ao mais baixo: eleve o resto atual ao quadrado e, se o bit for 1, multiplique por $x$. O quadrado tem grau até $2k - 2$, e reduzi-lo, do maior grau para o menor, custa $\bigO{k^2}$, assim como multiplicar.
+
+<a id="cod-recorrencia" class="ancora"></a>
+
+```cpp title="Código 12.2 · Recorrência linear pelo polinômio característico"
+--8<-- "12-matrizes-e-polinomios/recorrencia.cpp"
+```
+
+<div class="complexidade" markdown>
+
+**Tempo:** $\bigO{k^2 \log n}$
+
+**Memória:** $\bigO{k}$
+
+</div>
+
+!!! exemplo "Exemplo: Fibonacci"
+
+    A regra é $x^2 = x + 1$. Então $x^4 = (x + 1)^2 = x^2 + 2x + 1 = 3x + 2$ e $x^5 = 3x^2 + 2x = 5x + 3$. Logo $f(5) = 5 f(1) + 3 f(0) = 5$.
+
+!!! dica "Dica"
+
+    -   O código só soma e multiplica: não há divisão nem inverso. Por isso funciona com módulo que não é primo, como $10^9$, e com coeficientes que não são números. No K da primeira fase de 2022 (*Kalel, o Sapo Saltador*), eles são polinômios na energia gasta.
+
+    -   Também não há subtração, então vale trocar $(+, \times)$ por $(\max, +)$: o mesmo código dá $f(n) = \max_j \big(f(n - j) + c_j\big)$ para $n$ enorme.
+
+    -   Para $k$ da ordem de $10^5$, a multiplicação e a redução são feitas com NTT ([Seção 12.7](ntt.md)), em $\bigO{k \log k \log n}$.
+
+!!! cuidado "Cuidado"
+
+    Com $k = 1$, o polinômio reduzido é só uma constante, e multiplicar por $x$ é multiplicar por $c_1$. É um bom teste para a sua implementação. Se a matriz não é a de uma recorrência, como na contagem de passeios num grafo, continue com a potência de matrizes.
+
 <!-- apostila:fim -->

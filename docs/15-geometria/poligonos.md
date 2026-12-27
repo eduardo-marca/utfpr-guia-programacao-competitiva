@@ -28,7 +28,7 @@ Uma aresta de $(x_1, y_1)$ a $(x_2, y_2)$ contém $\mdc(|x_2 - x_1|, |y_2 - y_1|
 
 <a id="cod-poligono" class="ancora"></a>
 
-```cpp title="Código 15.5 · Área, Pick, ponto em polígono e centroide"
+```cpp title="Código 15.6 · Área, Pick, ponto em polígono e centroide"
 --8<-- "15-geometria/poligono.cpp"
 ```
 

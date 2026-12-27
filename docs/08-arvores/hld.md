@@ -20,14 +20,14 @@
 
 <figure class="figura" markdown="span" id="fig-hld">
 ![Decomposição heavy-light. Arestas pesadas em traço grosso, leves tracejadas; ao lado de cada vértice, a sua posição. À direita, a numeração como vetor: as cadeias 0, 1, 3, 6 e 2, 8 são contíguas, e o caminho de 6 a 8 vira os intervalos (0, 3) e (6, 7).](../assets/figuras/08-arvores/hld.svg){ .diagrama }
-<figcaption markdown="span"><strong>Figura 8.3.</strong> Decomposição heavy-light. Arestas pesadas em traço grosso, leves tracejadas; ao lado de cada vértice, a sua posição. À direita, a numeração como vetor: as cadeias $0, 1, 3, 6$ e $2, 8$ são contíguas, e o caminho de 6 a 8 vira os intervalos $[0, 3]$ e $[6, 7]$.</figcaption>
+<figcaption markdown="span"><strong>Figura 8.4.</strong> Decomposição heavy-light. Arestas pesadas em traço grosso, leves tracejadas; ao lado de cada vértice, a sua posição. À direita, a numeração como vetor: as cadeias $0, 1, 3, 6$ e $2, 8$ são contíguas, e o caminho de 6 a 8 vira os intervalos $[0, 3]$ e $[6, 7]$.</figcaption>
 </figure>
 
 **Consultas em caminhos.** Enquanto $u$ e $v$ estão em cadeias diferentes, sobe o que tem o topo de cadeia mais *fundo*: o trecho de $\mathit{pos}(\mathit{topo}(u))$ a $\mathit{pos}(u)$ é um intervalo do caminho, e $u$ passa a ser o pai do topo. Quando ficam na mesma cadeia, o mais raso dos dois é o LCA, e falta o intervalo entre eles. O código chama uma função `f(l, r)` para cada intervalo, que pode consultar ou atualizar a estrutura sobre a numeração.
 
 <a id="cod-hld" class="ancora"></a>
 
-```cpp title="Código 8.12 · Decomposição heavy-light"
+```cpp title="Código 8.13 · Decomposição heavy-light"
 --8<-- "08-arvores/hld.cpp"
 ```
 

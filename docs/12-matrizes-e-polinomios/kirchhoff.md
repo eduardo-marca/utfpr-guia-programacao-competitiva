@@ -6,7 +6,7 @@
 
 !!! ideia "Ideia principal"
 
-    A resposta é um determinante. Monte a **matriz laplaciana** do grafo, apague uma linha e a coluna correspondente e calcule o determinante com a eliminação gaussiana módulo primo ([Código 12.3](gauss.md#cod-gauss-mod)).
+    A resposta é um determinante. Monte a **matriz laplaciana** do grafo, apague uma linha e a coluna correspondente e calcule o determinante com a eliminação gaussiana módulo primo ([Código 12.4](gauss.md#cod-gauss-mod)).
 
 !!! definicao "Definição 12.1"
 
@@ -33,7 +33,7 @@
 
 <a id="cod-kirchhoff" class="ancora"></a>
 
-```cpp title="Código 12.4 · Teorema de Kirchhoff: árvores geradoras e arborescências"
+```cpp title="Código 12.5 · Teorema de Kirchhoff: árvores geradoras e arborescências"
 --8<-- "12-matrizes-e-polinomios/kirchhoff.cpp"
 ```
 
@@ -53,6 +53,6 @@
 
 !!! cuidado "Cuidado"
 
-    O número de árvores cresce muito rápido ($K_{12}$ já tem $12^{10} \approx 6 \cdot 10^{10}$). Se o problema pede o valor exato e ele cabe em 64 bits, calcule o determinante módulo dois primos de cerca de $10^9$ e combine com o teorema chinês do resto ([Seção 10.7](../10-teoria-dos-numeros/crt.md)), ou, para $n$ pequeno, use a eliminação em `long double` ([Código 12.2](gauss.md#cod-gauss)) e arredonde.
+    O número de árvores cresce muito rápido ($K_{12}$ já tem $12^{10} \approx 6 \cdot 10^{10}$). Se o problema pede o valor exato e ele cabe em 64 bits, calcule o determinante módulo dois primos de cerca de $10^9$ e combine com o teorema chinês do resto ([Seção 10.7](../10-teoria-dos-numeros/crt.md)), ou, para $n$ pequeno, use a eliminação em `long double` ([Código 12.3](gauss.md#cod-gauss)) e arredonde.
 
 <!-- apostila:fim -->

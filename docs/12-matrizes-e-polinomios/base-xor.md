@@ -18,7 +18,7 @@ A base guarda no máximo um vetor para cada posição de bit mais alto: $base[i]
 
 <a id="cod-base-xor" class="ancora"></a>
 
-```cpp title="Código 12.5 · Base XOR (eliminação em GF(2))"
+```cpp title="Código 12.6 · Base XOR (eliminação em GF(2))"
 --8<-- "12-matrizes-e-polinomios/base-xor.cpp"
 ```
 

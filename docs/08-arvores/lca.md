@@ -65,7 +65,7 @@ Faça uma DFS anotando o vértice atual ao entrar e *após voltar de cada filho*
 
 ## Consultas em caminhos
 
-Junto com $up[j][v]$, o binary lifting pode guardar um agregado dos $2^j$ passos acima de $v$: o maior peso de aresta, a soma, o mínimo. Ao subir, combinamos os agregados dos saltos. Isso responde “qual a maior aresta no caminho $u$–$v$?” em $\bigO{\log n}$, desde que a árvore não mude. Com atualizações, use a decomposição heavy-light ([Seção 8.8](hld.md)).
+Junto com $up[j][v]$, o binary lifting pode guardar um agregado dos $2^j$ passos acima de $v$: o maior peso de aresta, a soma, o mínimo. Ao subir, combinamos os agregados dos saltos. Isso responde “qual a maior aresta no caminho $u$–$v$?” em $\bigO{\log n}$, desde que a árvore não mude. Com atualizações, use a decomposição heavy-light ([Seção 8.9](hld.md)).
 
 <a id="cod-lca-peso" class="ancora"></a>
 
@@ -75,7 +75,7 @@ Junto com $up[j][v]$, o binary lifting pode guardar um agregado dos $2^j$ passos
 
 !!! exemplo "Exemplo: Segunda melhor AGM"
 
-    Qual a árvore geradora de menor custo *diferente* da AGM $T$ encontrada por Kruskal ([Código 7.10](../07-grafos/agm.md#cod-kruskal))? Pode-se mostrar que existe uma segunda melhor que difere de $T$ em uma única troca: adicionar uma aresta $(u, v, w)$ fora de $T$ forma um ciclo com o caminho $u$–$v$ de $T$, e retiramos a maior aresta desse caminho. O custo é $\text{custo}(T) + w - \text{maior}(u, v)$, e basta minimizar sobre as arestas fora de $T$.
+    Qual a árvore geradora de menor custo *diferente* da AGM $T$ encontrada por Kruskal ([Código 7.13](../07-grafos/agm.md#cod-kruskal))? Pode-se mostrar que existe uma segunda melhor que difere de $T$ em uma única troca: adicionar uma aresta $(u, v, w)$ fora de $T$ forma um ciclo com o caminho $u$–$v$ de $T$, e retiramos a maior aresta desse caminho. O custo é $\text{custo}(T) + w - \text{maior}(u, v)$, e basta minimizar sobre as arestas fora de $T$.
 
 <a id="cod-segunda-agm" class="ancora"></a>
 

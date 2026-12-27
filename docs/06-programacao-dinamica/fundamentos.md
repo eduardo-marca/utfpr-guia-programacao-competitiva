@@ -54,7 +54,7 @@ Muitas vezes queremos não só o valor ótimo, mas também *qual* solução o at
 
 ## Economia de memória
 
-Se cada linha da tabela depende só da anterior, basta guardar duas linhas (ou até uma só, percorrida na ordem certa, como na mochila do [Código 6.6](mochila.md#cod-mochila)). Isso reduz a memória de $\bigO{n \cdot W}$ para $\bigO{W}$, o que pode ser a diferença entre **AC** e **MLE**. A reconstrução, porém, precisa da tabela inteira (ou de técnicas mais elaboradas).
+Se cada linha da tabela depende só da anterior, basta guardar duas linhas (ou até uma só, percorrida na ordem certa, como na mochila do [Código 6.7](mochila.md#cod-mochila)). Isso reduz a memória de $\bigO{n \cdot W}$ para $\bigO{W}$, o que pode ser a diferença entre **AC** e **MLE**. A reconstrução, porém, precisa da tabela inteira (ou de técnicas mais elaboradas).
 
 !!! cuidado "Cuidado"
 

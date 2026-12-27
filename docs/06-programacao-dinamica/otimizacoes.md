@@ -34,7 +34,7 @@ Se as retas chegam em ordem decrescente de inclinação, cada nova reta entra no
 
 <a id="cod-cht" class="ancora"></a>
 
-```cpp title="Código 6.20 · Convex Hull Trick com inclinações monotônicas"
+```cpp title="Código 6.21 · Convex Hull Trick com inclinações monotônicas"
 --8<-- "06-programacao-dinamica/cht.cpp"
 ```
 
@@ -58,7 +58,7 @@ Toda reta que ganha em $x$ está em algum nó do caminho até $x$: ao ser descar
 
 <a id="cod-li-chao" class="ancora"></a>
 
-```cpp title="Código 6.21 · Li Chao tree"
+```cpp title="Código 6.22 · Li Chao tree"
 --8<-- "06-programacao-dinamica/li-chao.cpp"
 ```
 
@@ -106,7 +106,7 @@ Na prática, custos como “quadrado da soma do bloco” ou “número de pares 
 
 <a id="cod-dc-opt" class="ancora"></a>
 
-```cpp title="Código 6.22 · Otimização por divisão e conquista"
+```cpp title="Código 6.23 · Otimização por divisão e conquista"
 --8<-- "06-programacao-dinamica/dc-opt.cpp"
 ```
 
@@ -120,7 +120,7 @@ Na prática, custos como “quadrado da soma do bloco” ou “número de pares 
 
 !!! nota "Observação"
 
-    O custo $C(j, i)$ deve ser $\bigO{1}$ (com somas de prefixo, por exemplo). Se ele só puder ser calculado incrementalmente (como o número de pares iguais), mantenha uma janela $[j, i)$ com dois ponteiros, como no algoritmo de Mo ([Código 5.25](../05-estruturas-de-dados/sqrt.md#cod-mo)): o movimento total dos ponteiros continua $\bigO{n \log n}$ por camada.
+    O custo $C(j, i)$ deve ser $\bigO{1}$ (com somas de prefixo, por exemplo). Se ele só puder ser calculado incrementalmente (como o número de pares iguais), mantenha uma janela $[j, i)$ com dois ponteiros, como no algoritmo de Mo ([Código 5.27](../05-estruturas-de-dados/sqrt.md#cod-mo)): o movimento total dos ponteiros continua $\bigO{n \log n}$ por camada.
 
 ## Otimização de Knuth
 
@@ -145,7 +145,7 @@ e basta testar $k$ nesse intervalo. Somando sobre todos os intervalos de um mesm
 
 <a id="cod-knuth" class="ancora"></a>
 
-```cpp title="Código 6.23 · Otimização de Knuth (juntar pilhas vizinhas)"
+```cpp title="Código 6.24 · Otimização de Knuth (juntar pilhas vizinhas)"
 --8<-- "06-programacao-dinamica/knuth.cpp"
 ```
 
@@ -169,7 +169,7 @@ Isso só funciona se $g(k)$, o melhor valor com exatamente $k$ itens, for *cônc
 
 <a id="cod-aliens" class="ancora"></a>
 
-```cpp title="Código 6.24 · Truque de Aliens"
+```cpp title="Código 6.25 · Truque de Aliens"
 --8<-- "06-programacao-dinamica/aliens.cpp"
 ```
 
@@ -190,5 +190,70 @@ em que $T$ é o custo de uma DP sem limite e $C$ cerca as inclinações.
     -   O desempate por menos itens é essencial; sem ele, a busca binária pode não encontrar nenhum $\lambda$ que use $k$ itens.
 
     -   Os valores crescem com $\lambda \cdot k$: confira se cabem em `long long`.
+
+## Slope trick { #slope-trick }
+
+**Problema.** Dado um vetor $a$, mude os valores para que ele fique não decrescente. Aumentar ou diminuir um valor em $1$ custa $1$. Qual o menor custo? A DP natural é $f_i(x)$, o menor custo para os $i$ primeiros com $b_i = x$:
+
+$$
+f_i(x) = \abs{a_i - x} + \min_{y \le x} f_{i-1}(y).
+$$
+
+O valor $x$ pode ir até $10^9$, e guardar $f_i$ ponto a ponto é inviável.
+
+!!! ideia "Ideia principal"
+
+    Se $f$ é *convexa* e linear por partes, com inclinações inteiras, guarde só os pontos em que a inclinação muda. As operações da DP viram inserções e remoções nesses pontos, sem nunca calcular $f$ ponto a ponto.
+
+**Representação.** O mínimo de $f$ é atingido num intervalo. Os pontos de quebra à esquerda dele ficam em $L$, e os da direita, em $R$. Em cada ponto a inclinação aumenta $1$, e um ponto aparece repetido quando ela aumenta mais que isso. Junto com o valor mínimo $m$, eles determinam $f$:
+
+$$
+f(x) = m + \sum_{l \in L} \max(0, l - x) + \sum_{r \in R} \max(0, x - r).
+$$
+
+Só mexemos perto do mínimo: $L$ é um heap de máximo, e $R$, de mínimo.
+
+<figure class="figura" markdown="span" id="fig-slope-trick">
+![f(x) = |x - 2| + |x - 5|: mínimo m = 3 em (2, 5), com L = 2, 2 e R = 5, 5. Os números sobre os trechos são as inclinações.](../assets/figuras/06-programacao-dinamica/slope-trick.svg){ .diagrama }
+<figcaption markdown="span"><strong>Figura 6.2.</strong> $f(x) = \abs{x - 2} + \abs{x - 5}$: mínimo $m = 3$ em $[2, 5]$, com $L = \{2, 2\}$ e $R = \{5, 5\}$. Os números sobre os trechos são as inclinações.</figcaption>
+</figure>
+
+**Somar $\max(0, x - a)$.** A inclinação aumenta $1$ à direita de $a$, e surge o ponto $a$. Se $a$ está à direita de todo $L$, ele entra em $R$ e o mínimo não muda. Se $l = \max L > a$, o mínimo sobe para o valor em $l$, isto é, $m$ aumenta $l - a$, e $l$ passa para o lado direito. Os dois casos são o mesmo código: insira $a$ em $L$, retire o maior e coloque-o em $R$. Somar $\max(0, a - x)$ é simétrico, e $\abs{x - a}$ é a soma dos dois.
+
+**Outras operações.**
+
+-   $f(x) \leftarrow \min_{y \le x} f(y)$: depois do mínimo, a função fica constante. Basta esvaziar $R$. Com $y \ge x$, esvazie $L$.
+
+-   $f(x) \leftarrow \min_{a \le d \le b} f(x - d)$ (andar entre $a$ e $b$ para a direita): a parte esquerda desliza $a$, e a direita, $b$. Um deslocamento somado a cada heap faz isso em $\bigO{1}$.
+
+<a id="cod-slope-trick" class="ancora"></a>
+
+```cpp title="Código 6.26 · Slope trick e vetor não decrescente mais próximo"
+--8<-- "06-programacao-dinamica/slope-trick.cpp"
+```
+
+<div class="complexidade" markdown>
+
+**Tempo:** $\bigO{\log n} \text{ por operação}$
+
+**Memória:** $\bigO{n}$
+
+</div>
+
+!!! exemplo "Exemplo: $a = (3, 1, 4, 2)$"
+
+    Depois de cada passo (soma do módulo e mínimo de prefixo), $R$ está vazio. Com $3$: $L = \{3\}$, $m = 0$. Com $1$: $L = \{1, 1\}$, $m = 2$. Com $4$: $L = \{1, 1, 4\}$, $m = 2$. Com $2$: $L = \{1, 1, 2, 2\}$, $m = 4$. O custo é $4$. Os máximos de $L$ foram $3, 1, 4, 2$; tomando o mínimo de trás para a frente, $b = (1, 1, 2, 2)$, que custa $2 + 0 + 2 + 0$.
+
+!!! dica "Dica"
+
+    -   Para deixar o vetor *estritamente* crescente (Codeforces 713C), use $a_i - i$: $b_i < b_{i+1}$ equivale a $b_i - i \le b_{i+1} - (i + 1)$.
+
+    -   Valor inicial obrigatório ($f(0) = 0$ e infinito fora): some $\abs{x}$ muitas vezes, para que sair de $0$ nunca compense.
+
+    -   Sinal da técnica: uma DP com um valor enorme no estado, custos em módulo ou $\max(0, \cdot)$, e transições que são mínimos sobre intervalos de tamanho fixo ou prefixos.
+
+!!! cuidado "Cuidado"
+
+    A soma de funções convexas é convexa, e o mínimo sobre uma janela deslizante também preserva a convexidade. Já o $\min(f, g)$ de duas funções convexas em geral *não* é convexo: se a transição escolhe entre dois casos assim, a técnica não vale.
 
 <!-- apostila:fim -->

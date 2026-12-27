@@ -16,7 +16,7 @@ Com $d[i]$ = raio em $t$ (contando o centro), o palíndromo correspondente em $s
 
 <a id="cod-manacher" class="ancora"></a>
 
-```cpp title="Código 14.9 · Algoritmo de Manacher"
+```cpp title="Código 14.10 · Algoritmo de Manacher"
 --8<-- "14-strings/manacher.cpp"
 ```
 
@@ -48,7 +48,7 @@ Manacher encontra os palíndromos por centro, mas não os palíndromos *distinto
 
 <a id="cod-eertree" class="ancora"></a>
 
-```cpp title="Código 14.10 · Árvore de palíndromos (eertree)"
+```cpp title="Código 14.11 · Árvore de palíndromos (eertree)"
 --8<-- "14-strings/eertree.cpp"
 ```
 

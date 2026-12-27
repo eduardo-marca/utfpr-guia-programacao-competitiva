@@ -34,7 +34,7 @@ Com fonte e sorvedouro, acrescente uma aresta $t \to s$ de capacidade infinita: 
 
 <a id="cod-demandas" class="ancora"></a>
 
-```cpp title="Código 9.9 · Fluxo com demandas (limites inferiores)"
+```cpp title="Código 9.10 · Fluxo com demandas (limites inferiores)"
 --8<-- "09-fluxo-e-emparelhamento/demandas.cpp"
 ```
 
@@ -49,5 +49,54 @@ Com fonte e sorvedouro, acrescente uma aresta $t \to s$ de capacidade infinita: 
 !!! exemplo "Exemplo: Cada linha e coluna com quantidade mínima"
 
     Numa grade, cada célula livre pode receber um objeto; cada linha $i$ precisa ter entre $p_i$ e $q_i$ objetos e cada coluna $j$, entre $r_j$ e $s_j$. Arestas $s \to \text{linha}_i$ com limites $[p_i, q_i]$, $\text{linha}_i \to \text{coluna}_j$ com $[0, 1]$ para cada célula livre e $\text{coluna}_j \to t$ com $[r_j, s_j]$: um fluxo viável é uma distribuição válida, e o menor fluxo usa o menor número de objetos.
+
+## O problema do carteiro chinês { #carteiro }
+
+**Problema.** Um carteiro sai do correio, precisa passar por *todas as ruas* pelo menos uma vez e volta ao correio. Qual é o menor percurso? Se o grafo tem um circuito euleriano ([Seção 7.10](../07-grafos/euler.md)), a resposta é a soma dos pesos. Senão, algumas ruas serão repetidas.
+
+!!! ideia "Ideia principal"
+
+    Repetir uma rua é acrescentar uma *cópia* da aresta. O percurso existe exatamente quando o grafo com as cópias é euleriano: escolha as cópias mais baratas que consertam os graus.
+
+**Grafo dirigido: fluxo de custo mínimo.** Num circuito euleriano dirigido, cada vértice tem tantas chegadas quanto saídas. Seja $\mathit{sobra}[v]$ o número de chegadas menos o de saídas. Quem tem sobra positiva precisa sair mais vezes; quem tem negativa, chegar mais vezes. Uma cópia de $u \to v$ leva uma unidade de sobra de $u$ para $v$ e custa o peso da aresta. É um transporte:
+
+-   da fonte a cada $v$ com sobra positiva, capacidade $\mathit{sobra}[v]$ e custo $0$;
+
+-   de cada $v$ com sobra negativa ao sumidouro, capacidade $-\mathit{sobra}[v]$ e custo $0$;
+
+-   cada aresta do grafo, com capacidade grande e o seu peso como custo.
+
+A resposta é a soma dos pesos mais o custo mínimo do fluxo que escoa todas as sobras. O percurso existe se e somente se os vértices que têm aresta formam uma só componente fortemente conexa. Por exemplo, com duas arestas $0 \to 1$ de peso $1$ e uma $1 \to 0$ de peso $5$, o vértice $1$ tem sobra $1$: a volta é repetida, e o total é $7 + 5 = 12$.
+
+**Grafo não dirigido: emparelhamento dos ímpares.** Agora a condição é que todo grau seja par. Os vértices de grau ímpar são sempre em número par, e as cópias formam caminhos que os ligam *dois a dois*. Calcule as distâncias entre eles e ache o emparelhamento perfeito de menor custo. O grafo não é bipartido, então o húngaro não serve; com até uns 20 ímpares, uma DP em máscaras resolve ([Seção 6.5](../06-programacao-dinamica/bitmask.md)): o menor ímpar ainda sem par escolhe o seu parceiro.
+
+<figure class="figura" markdown="span" id="fig-carteiro">
+![Os vértices 0 e 2 têm grau ímpar. O menor caminho entre eles passa por 3 e custa 5 (traço grosso), menos que a diagonal. Repetindo essas duas arestas, o percurso custa 17 + 5 = 22.](../assets/figuras/09-fluxo-e-emparelhamento/carteiro.svg){ .diagrama }
+<figcaption markdown="span"><strong>Figura 9.3.</strong> Os vértices 0 e 2 têm grau ímpar. O menor caminho entre eles passa por 3 e custa $5$ (traço grosso), menos que a diagonal. Repetindo essas duas arestas, o percurso custa $17 + 5 = 22$.</figcaption>
+</figure>
+
+<a id="cod-carteiro" class="ancora"></a>
+
+```cpp title="Código 9.11 · Carteiro chinês: grafo dirigido e não dirigido"
+--8<-- "09-fluxo-e-emparelhamento/carteiro.cpp"
+```
+
+<div class="complexidade" markdown>
+
+**Tempo:** $\bigO{m \cdot m \log n} \text{ (dirigido)}, \bigO{n^3 + 2^k k} \text{ (não dirigido, } k \text{ ímpares)}$
+
+**Memória:** $\bigO{n + m}; \bigO{n^2 + 2^k}$
+
+</div>
+
+!!! dica "Dica"
+
+    -   Para o percurso em si, acrescente as cópias ao grafo e rode o algoritmo de Hierholzer ([Código 7.20](../07-grafos/euler.md#cod-euler)).
+
+    -   **Sem voltar ao início** (dirigido, começando em $s$ e terminando onde quiser): conte uma chegada extra em $s$ e deixe uma unidade de qualquer vértice ir de graça ao sumidouro. É o ABC 486 G, em que não é preciso conexidade forte, só que $s$ alcance tudo.
+
+!!! cuidado "Cuidado"
+
+    Com ruas de mão única *e* de mão dupla no mesmo grafo, o problema é NP-difícil. Se isso aparecer, procure uma restrição do enunciado que o simplifique.
 
 <!-- apostila:fim -->

@@ -45,13 +45,59 @@ O vetor $\mathit{pai}$ forma a **árvore da BFS**: seguindo-o a partir de $t$ at
 --8<-- "07-grafos/bfs-grid.cpp"
 ```
 
+## Flood fill: regiões de uma grade { #flood-fill }
+
+**Problema.** Numa planta feita de paredes e pisos, quantas salas existem? E qual é a maior? Cada sala é uma componente conexa da grade, e o **flood fill** (“preenchimento por inundação”) marca uma componente por vez.
+
+!!! ideia "Ideia principal"
+
+    Percorra as células. Ao achar uma ainda sem região, comece uma região nova e faça uma busca a partir dela, numerando tudo o que alcançar. O número de buscas é o número de regiões.
+
+O que muda de um problema para outro é só a pergunta “posso passar desta célula para a vizinha?”. No [Código 7.3](#cod-flood-fill), ela é uma função dada por quem chama:
+
+-   **regiões da mesma cor:** as duas células têm o mesmo valor;
+
+-   **paredes que ocupam células:** as duas são piso. As paredes viram regiões de uma célula, que ignoramos;
+
+-   **paredes entre as células** (linhas desenhadas numa folha quadriculada): marque em duas matrizes os segmentos horizontais e verticais desenhados, e só passe se o segmento entre as duas células estiver livre.
+
+<a id="cod-flood-fill" class="ancora"></a>
+
+```cpp title="Código 7.3 · Flood fill com teste de passagem; regiões cercadas por linhas"
+--8<-- "07-grafos/flood-fill.cpp"
+```
+
+<div class="complexidade" markdown>
+
+**Tempo:** $\bigO{n m}$
+
+**Memória:** $\bigO{n m}$
+
+</div>
+
+!!! exemplo "Exemplo: Regiões de letras iguais"
+
+    Na grade com as linhas `aab`, `abb` e `cca`, há quatro regiões, de tamanhos 3 (`a`), 3 (`b`), 2 (`c`) e 1 (o `a` do canto, separado dos outros três).
+
+!!! dica "Dica"
+
+    Para saber o que está *cercado*, deixe uma margem de uma célula em volta do desenho e inunde a partir dela: o que a inundação de fora não alcança está dentro. É assim que `maior_regiao_fechada` resolve o problema C da primeira fase de 2022.
+
+!!! cuidado "Cuidado"
+
+    -   Uma DFS recursiva numa grade $1000 \times 1000$ pode chegar a $10^6$ chamadas aninhadas e estourar a pilha. Use a fila.
+
+    -   Marque a célula ao colocá-la na fila, e não ao retirá-la; senão ela entra várias vezes.
+
+    -   Com 8 vizinhos, duas regiões que se tocam só na diagonal viram uma. Leia com atenção qual vizinhança o enunciado usa.
+
 ## BFS 0-1
 
 Se as arestas têm peso 0 ou 1, a BFS comum não funciona, mas um `deque` resolve: ao relaxar uma aresta de peso 0, o vizinho tem a mesma distância de $u$ e entra na *frente*; com peso 1, entra no fim. O deque continua ordenado por distância, como a fila da BFS. Um vértice pode entrar mais de uma vez, mas só é melhorado quando a distância diminui, e o total continua $\bigO{n + m}$. É uma versão simplificada do algoritmo de Dijkstra ([Seção 7.5](menor-caminho.md)), sem o $\log$.
 
 <a id="cod-bfs01" class="ancora"></a>
 
-```cpp title="Código 7.3 · BFS 0-1"
+```cpp title="Código 7.4 · BFS 0-1"
 --8<-- "07-grafos/bfs01.cpp"
 ```
 

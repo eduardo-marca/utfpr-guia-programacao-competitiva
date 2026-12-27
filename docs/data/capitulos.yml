@@ -220,24 +220,33 @@
   - slug: lca
     numero: '8.3'
     titulo: Menor ancestral comum (LCA)
-  - slug: virtual
+  - slug: reconstrucao-kruskal
     numero: '8.4'
+    titulo: Árvore de reconstrução de Kruskal
+  - slug: virtual
+    numero: '8.5'
     titulo: Árvore virtual
   - slug: mo
-    numero: '8.5'
+    numero: '8.6'
     titulo: Mo em árvores
   - slug: rerooting
-    numero: '8.6'
+    numero: '8.7'
     titulo: Rerooting
   - slug: small-to-large
-    numero: '8.7'
+    numero: '8.8'
     titulo: Small to large (DSU em árvores)
   - slug: hld
-    numero: '8.8'
+    numero: '8.9'
     titulo: Decomposição heavy-light (HLD)
   - slug: centroide
-    numero: '8.9'
+    numero: '8.10'
     titulo: Decomposição em centroides
+  - slug: isomorfismo
+    numero: '8.11'
+    titulo: Isomorfismo de árvores
+  - slug: subarvore-isomorfa
+    numero: '8.12'
+    titulo: Uma árvore dentro de outra
 - pasta: 09-fluxo-e-emparelhamento
   numero: 9
   titulo: Fluxo em Redes e Emparelhamento
@@ -300,6 +309,9 @@
   - slug: multiplicativas
     numero: '10.10'
     titulo: Funções multiplicativas e inversão de Möbius
+  - slug: soma-pisos
+    numero: '10.11'
+    titulo: Soma de pisos
 - pasta: 11-combinatoria-e-probabilidade
   numero: 11
   titulo: Combinatória e Probabilidade
@@ -350,6 +362,9 @@
   - slug: ntt
     numero: '12.7'
     titulo: Transformada numérica (NTT)
+  - slug: convolucao-bits
+    numero: '12.8'
+    titulo: Convoluções XOR, AND e OR
 - pasta: 13-teoria-dos-jogos
   numero: 13
   titulo: Teoria dos Jogos
@@ -440,17 +455,20 @@
   - slug: calipers
     numero: '15.8'
     titulo: Rotating calipers
-  - slug: par-mais-proximo
+  - slug: minkowski
     numero: '15.9'
+    titulo: Soma de Minkowski
+  - slug: par-mais-proximo
+    numero: '15.10'
     titulo: Par de pontos mais próximo
   - slug: varredura
-    numero: '15.10'
+    numero: '15.11'
     titulo: Algoritmos de varredura (sweep line)
   - slug: circulos
-    numero: '15.11'
+    numero: '15.12'
     titulo: Círculos
   - slug: semiplanos
-    numero: '15.12'
+    numero: '15.13'
     titulo: Interseção de semiplanos
 - pasta: 16-topicos-adicionais
   numero: 16

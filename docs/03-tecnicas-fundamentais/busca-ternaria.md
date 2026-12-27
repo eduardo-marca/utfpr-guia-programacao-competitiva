@@ -12,7 +12,7 @@ Cada passo mantém $2/3$ do intervalo, então são necessários $\bigO{\log n}$ 
 
 <a id="cod-busca-ternaria" class="ancora"></a>
 
-```cpp title="Código 3.9 · Busca ternária em reais e em inteiros"
+```cpp title="Código 3.10 · Busca ternária em reais e em inteiros"
 --8<-- "03-tecnicas-fundamentais/busca-ternaria.cpp"
 ```
 
@@ -30,6 +30,6 @@ Cada passo mantém $2/3$ do intervalo, então são necessários $\bigO{\log n}$ 
 
 !!! dica "Dica"
 
-    Em inteiros, uma alternativa é a busca binária na “derivada”: o máximo é o primeiro $x$ com $f(x) > f(x+1)$, um predicado monótono para $f$ unimodal. Use `primeiro_verdadeiro` do [Código 3.8](busca-binaria.md#cod-busca-binaria) com `ok(x) = f(x) > f(x + 1)`.
+    Em inteiros, uma alternativa é a busca binária na “derivada”: o máximo é o primeiro $x$ com $f(x) > f(x+1)$, um predicado monótono para $f$ unimodal. Use `primeiro_verdadeiro` do [Código 3.9](busca-binaria.md#cod-busca-binaria) com `ok(x) = f(x) > f(x + 1)`.
 
 <!-- apostila:fim -->
