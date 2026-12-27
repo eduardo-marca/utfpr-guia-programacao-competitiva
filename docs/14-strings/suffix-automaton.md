@@ -24,7 +24,7 @@ Uma análise amortizada mostra que o total de passos é $\bigO{n}$ (vezes o alfa
 
 <a id="cod-suffix-automaton" class="ancora"></a>
 
-```cpp title="Código 14.8 · Autômato de sufixos com aplicações"
+```cpp title="Código 14.9 · Autômato de sufixos com aplicações"
 --8<-- "14-strings/suffix-automaton.cpp"
 ```
 

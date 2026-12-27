@@ -20,7 +20,7 @@ Isso transforma problemas de *otimização* (“qual o menor tempo?”) em probl
 
 !!! exemplo "Exemplo: Factory Machines, CSES"
 
-    Há $n$ máquinas; a máquina $i$ fabrica um produto a cada $k_i$ segundos, e todas trabalham em paralelo. Qual o menor tempo para fabricar $t$ produtos? Responder diretamente é difícil, mas *decidir* se o tempo $T$ basta é fácil: em $T$ segundos, a máquina $i$ fabrica $\floor{T / k_i}$ produtos, então $T$ basta se $\sum_i \floor{T/k_i} \ge t$. Esse predicado é monótono (mais tempo nunca atrapalha), e a resposta está entre $0$ e $t \cdot \min k_i$ (só a máquina mais rápida já basta). A função `tempo_minimo` do [Código 3.8](#cod-busca-binaria) resolve o problema em $\bigO{n \log(t \cdot \min k_i)}$.
+    Há $n$ máquinas; a máquina $i$ fabrica um produto a cada $k_i$ segundos, e todas trabalham em paralelo. Qual o menor tempo para fabricar $t$ produtos? Responder diretamente é difícil, mas *decidir* se o tempo $T$ basta é fácil: em $T$ segundos, a máquina $i$ fabrica $\floor{T / k_i}$ produtos, então $T$ basta se $\sum_i \floor{T/k_i} \ge t$. Esse predicado é monótono (mais tempo nunca atrapalha), e a resposta está entre $0$ e $t \cdot \min k_i$ (só a máquina mais rápida já basta). A função `tempo_minimo` do [Código 3.9](#cod-busca-binaria) resolve o problema em $\bigO{n \log(t \cdot \min k_i)}$.
 
 ## Busca em reais
 
@@ -28,7 +28,7 @@ Quando a resposta é um número real, não há “próximo valor”. Em vez de p
 
 <a id="cod-busca-binaria" class="ancora"></a>
 
-```cpp title="Código 3.8 · Busca binária: em vetor, na resposta e em reais"
+```cpp title="Código 3.9 · Busca binária: em vetor, na resposta e em reais"
 --8<-- "03-tecnicas-fundamentais/busca-binaria.cpp"
 ```
 

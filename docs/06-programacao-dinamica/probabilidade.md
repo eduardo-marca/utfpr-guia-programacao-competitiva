@@ -26,7 +26,7 @@ isolando $E[i]$. Logo $E[0] = n\left(\frac11 + \frac12 + \cdots + \frac1n\right)
 
 <a id="cod-probabilidade" class="ancora"></a>
 
-```cpp title="Código 6.18 · DP com probabilidade e esperança"
+```cpp title="Código 6.19 · DP com probabilidade e esperança"
 --8<-- "06-programacao-dinamica/probabilidade.cpp"
 ```
 

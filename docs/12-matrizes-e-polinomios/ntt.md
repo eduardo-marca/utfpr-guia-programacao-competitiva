@@ -8,7 +8,7 @@ Para tamanhos até $2^{k}$, o primo precisa ter a forma $c \cdot 2^k + 1$. O mai
 
 <a id="cod-ntt" class="ancora"></a>
 
-```cpp title="Código 12.8 · NTT e multiplicação módulo 998244353"
+```cpp title="Código 12.9 · NTT e multiplicação módulo 998244353"
 --8<-- "12-matrizes-e-polinomios/ntt.cpp"
 ```
 
@@ -24,7 +24,7 @@ Para tamanhos até $2^{k}$, o primo precisa ter a forma $c \cdot 2^k + 1$. O mai
 
 <a id="cod-multiplica-mod" class="ancora"></a>
 
-```cpp title="Código 12.9 · Multiplicação de polinômios com módulo qualquer (três NTTs)"
+```cpp title="Código 12.10 · Multiplicação de polinômios com módulo qualquer (três NTTs)"
 --8<-- "12-matrizes-e-polinomios/multiplica-mod.cpp"
 ```
 

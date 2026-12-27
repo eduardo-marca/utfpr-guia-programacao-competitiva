@@ -262,12 +262,15 @@ nav:
           - "8.1 Propriedades e travessias": 08-arvores/propriedades.md
           - "8.2 Euler tour e consultas em subárvores": 08-arvores/euler-tour.md
           - "8.3 Menor ancestral comum (LCA)": 08-arvores/lca.md
-          - "8.4 Árvore virtual": 08-arvores/virtual.md
-          - "8.5 Mo em árvores": 08-arvores/mo.md
-          - "8.6 Rerooting": 08-arvores/rerooting.md
-          - "8.7 Small to large (DSU em árvores)": 08-arvores/small-to-large.md
-          - "8.8 Decomposição heavy-light (HLD)": 08-arvores/hld.md
-          - "8.9 Decomposição em centroides": 08-arvores/centroide.md
+          - "8.4 Árvore de reconstrução de Kruskal": 08-arvores/reconstrucao-kruskal.md
+          - "8.5 Árvore virtual": 08-arvores/virtual.md
+          - "8.6 Mo em árvores": 08-arvores/mo.md
+          - "8.7 Rerooting": 08-arvores/rerooting.md
+          - "8.8 Small to large (DSU em árvores)": 08-arvores/small-to-large.md
+          - "8.9 Decomposição heavy-light (HLD)": 08-arvores/hld.md
+          - "8.10 Decomposição em centroides": 08-arvores/centroide.md
+          - "8.11 Isomorfismo de árvores": 08-arvores/isomorfismo.md
+          - "8.12 Uma árvore dentro de outra": 08-arvores/subarvore-isomorfa.md
       - "9. Fluxo em Redes e Emparelhamento":
           - 09-fluxo-e-emparelhamento/index.md
           - "9.1 Conceitos de fluxo": 09-fluxo-e-emparelhamento/conceitos.md
@@ -291,6 +294,7 @@ nav:
           - "10.8 Primalidade e fatoração rápida": 10-teoria-dos-numeros/primalidade.md
           - "10.9 Logaritmo discreto e raízes primitivas": 10-teoria-dos-numeros/log-discreto.md
           - "10.10 Funções multiplicativas e inversão de Möbius": 10-teoria-dos-numeros/multiplicativas.md
+          - "10.11 Soma de pisos": 10-teoria-dos-numeros/soma-pisos.md
           - "Fibonacci e resultados clássicos": 10-teoria-dos-numeros/fibonacci.md
       - "11. Combinatória e Probabilidade":
           - 11-combinatoria-e-probabilidade/index.md
@@ -310,6 +314,7 @@ nav:
           - "12.5 Interpolação de Lagrange": 12-matrizes-e-polinomios/lagrange.md
           - "12.6 Transformada rápida de Fourier (FFT)": 12-matrizes-e-polinomios/fft.md
           - "12.7 Transformada numérica (NTT)": 12-matrizes-e-polinomios/ntt.md
+          - "12.8 Convoluções XOR, AND e OR": 12-matrizes-e-polinomios/convolucao-bits.md
       - "13. Teoria dos Jogos":
           - 13-teoria-dos-jogos/index.md
           - "13.1 Jogos combinatórios imparciais": 13-teoria-dos-jogos/imparciais.md
@@ -343,10 +348,11 @@ nav:
           - "15.6 Polígonos": 15-geometria/poligonos.md
           - "15.7 Fecho convexo": 15-geometria/fecho-convexo.md
           - "15.8 Rotating calipers": 15-geometria/calipers.md
-          - "15.9 Par de pontos mais próximo": 15-geometria/par-mais-proximo.md
-          - "15.10 Algoritmos de varredura (sweep line)": 15-geometria/varredura.md
-          - "15.11 Círculos": 15-geometria/circulos.md
-          - "15.12 Interseção de semiplanos": 15-geometria/semiplanos.md
+          - "15.9 Soma de Minkowski": 15-geometria/minkowski.md
+          - "15.10 Par de pontos mais próximo": 15-geometria/par-mais-proximo.md
+          - "15.11 Algoritmos de varredura (sweep line)": 15-geometria/varredura.md
+          - "15.12 Círculos": 15-geometria/circulos.md
+          - "15.13 Interseção de semiplanos": 15-geometria/semiplanos.md
           - "Geometria espacial": 15-geometria/espacial.md
       - "16. Tópicos Adicionais":
           - 16-topicos-adicionais/index.md

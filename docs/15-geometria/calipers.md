@@ -14,7 +14,7 @@ A mesma varredura dá a **largura mínima** (a menor distância entre duas retas
 
 <a id="cod-calipers" class="ancora"></a>
 
-```cpp title="Código 15.7 · Rotating calipers: diâmetro e largura mínima"
+```cpp title="Código 15.8 · Rotating calipers: diâmetro e largura mínima"
 --8<-- "15-geometria/calipers.cpp"
 ```
 
@@ -28,6 +28,6 @@ A mesma varredura dá a **largura mínima** (a menor distância entre duas retas
 
 !!! dica "Dica"
 
-    Para o maior par de distâncias *Manhattan* não é preciso geometria: $|x_1 - x_2| + |y_1 - y_2| = \max$ das quatro combinações $\pm(x_1 - x_2) \pm (y_1 - y_2)$, então basta o máximo e o mínimo de $x + y$ e de $x - y$.
+    Para o par mais distante em *Manhattan*, não é preciso fecho convexo: bastam o máximo e o mínimo de $x + y$ e de $x - y$ ([Seção 15.2.3](vetores.md#manhattan)).
 
 <!-- apostila:fim -->

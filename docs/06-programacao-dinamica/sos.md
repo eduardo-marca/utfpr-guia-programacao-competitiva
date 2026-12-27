@@ -8,7 +8,7 @@ $$
 F[m] = \sum_{s \subseteq m} f[s].
 $$
 
-Percorrer as submáscaras de cada máscara ([Código 3.10](../03-tecnicas-fundamentais/bits.md#cod-bits)) custa $\bigO{3^n}$ no total; para $n = 20$ são $3{,}5 \cdot 10^9$ passos.
+Percorrer as submáscaras de cada máscara ([Código 3.11](../03-tecnicas-fundamentais/bits.md#cod-bits)) custa $\bigO{3^n}$ no total; para $n = 20$ são $3{,}5 \cdot 10^9$ passos.
 
 !!! ideia "Ideia principal"
 
@@ -18,7 +18,7 @@ Mais formalmente, depois de processar os bits $0, \ldots, b$, o valor em $m$ é 
 
 <a id="cod-sos" class="ancora"></a>
 
-```cpp title="Código 6.19 · SOS DP: somas sobre submáscaras e supermáscaras"
+```cpp title="Código 6.20 · SOS DP: somas sobre submáscaras e supermáscaras"
 --8<-- "06-programacao-dinamica/sos.cpp"
 ```
 
@@ -37,6 +37,8 @@ Mais formalmente, depois de processar os bits $0, \ldots, b$, o valor em $m$ é 
 !!! dica "Dica"
 
     -   A mesma varredura funciona para qualquer operação associativa e comutativa (mínimo, máximo, OR); sem inversa, só a ida.
+
+    -   Se $f$ e $g$ são transformadas, multiplicadas ponto a ponto e trazidas de volta, o resultado é uma convolução: some $f[i] \cdot g[j]$ sobre os pares com $i \mid j = m$ ([Seção 12.8](../12-matrizes-e-polinomios/convolucao-bits.md)).
 
     -   Para contar subconjuntos com $\&$ igual a zero (Jzzhu and Numbers, Codeforces 449D), calcule com `sos_sup` quantos números são supermáscaras de cada $m$ e combine com inclusão-exclusão ([Seção 11.4](../11-combinatoria-e-probabilidade/inclusao-exclusao.md)), que nada mais é que a transformada de Möbius.
 

@@ -20,7 +20,7 @@ Casos especiais tratados no código:
 
 <a id="cod-semiplanos" class="ancora"></a>
 
-```cpp title="Código 15.14 · Interseção de semiplanos"
+```cpp title="Código 15.16 · Interseção de semiplanos"
 --8<-- "15-geometria/semiplanos.cpp"
 ```
 

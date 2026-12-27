@@ -16,7 +16,7 @@ $$
 \end{cases}
 $$
 
-Com estados que se repetem, é uma DP ([Capítulo 6](../06-programacao-dinamica/index.md)): o jogo nas pontas ([Código 6.8](../06-programacao-dinamica/intervalos.md#cod-jogo-pontas)) é um minimax com memoização.
+Com estados que se repetem, é uma DP ([Capítulo 6](../06-programacao-dinamica/index.md)): o jogo nas pontas ([Código 6.9](../06-programacao-dinamica/intervalos.md#cod-jogo-pontas)) é um minimax com memoização.
 
 ## Poda alfa-beta
 

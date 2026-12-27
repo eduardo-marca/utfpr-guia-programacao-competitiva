@@ -19,7 +19,7 @@ $$
 
 <a id="cod-dp-arvore" class="ancora"></a>
 
-```cpp title="Código 6.17 · DP em árvores: conjunto independente e emparelhamento"
+```cpp title="Código 6.18 · DP em árvores: conjunto independente e emparelhamento"
 --8<-- "06-programacao-dinamica/dp-arvore.cpp"
 ```
 
@@ -35,6 +35,6 @@ $$
 
     Uma árvore com $2 \cdot 10^5$ vértices pode ser um caminho, e uma DFS recursiva com essa profundidade pode estourar a pilha. O código evita a recursão: uma BFS a partir da raiz dá uma ordem em que todo pai vem antes dos filhos; percorrê-la *de trás para frente* processa os filhos antes do pai.
 
-Quando a resposta é pedida para *todas* as raízes possíveis (por exemplo, a soma das distâncias de cada vértice a todos os outros), a técnica de *rerooting* reaproveita a DP de uma raiz para as demais em $\bigO{n}$ ([Seção 8.6](../08-arvores/rerooting.md)).
+Quando a resposta é pedida para *todas* as raízes possíveis (por exemplo, a soma das distâncias de cada vértice a todos os outros), a técnica de *rerooting* reaproveita a DP de uma raiz para as demais em $\bigO{n}$ ([Seção 8.7](../08-arvores/rerooting.md)).
 
 <!-- apostila:fim -->

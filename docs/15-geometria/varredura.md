@@ -14,10 +14,10 @@ A varredura de **Shamos-Hoey** mantém os segmentos que a reta corta, ordenados 
 
 <figure class="figura" markdown="span" id="fig-varredura">
 ![Estado da varredura: a reta corta A, B e C, nessa ordem de cima para baixo. B e C, que se cruzam mais à direita, já são vizinhos; o par foi testado quando C entrou.](../assets/figuras/15-geometria/varredura.svg){ .diagrama }
-<figcaption markdown="span"><strong>Figura 15.4.</strong> Estado da varredura: a reta corta $A$, $B$ e $C$, nessa ordem de cima para baixo. $B$ e $C$, que se cruzam mais à direita, já são vizinhos; o par foi testado quando $C$ entrou.</figcaption>
+<figcaption markdown="span"><strong>Figura 15.6.</strong> Estado da varredura: a reta corta $A$, $B$ e $C$, nessa ordem de cima para baixo. $B$ e $C$, que se cruzam mais à direita, já são vizinhos; o par foi testado quando $C$ entrou.</figcaption>
 </figure>
 
-!!! teorema "Teorema 15.2"
+!!! teorema "Teorema 15.3"
 
     Se há interseções, então no momento imediatamente anterior à mais à esquerda delas, os dois segmentos envolvidos são *vizinhos* na ordem da varredura.
 
@@ -25,7 +25,7 @@ Basta, então, testar pares que se tornam vizinhos: ao inserir um segmento, test
 
 <a id="cod-intersecao-segmentos" class="ancora"></a>
 
-```cpp title="Código 15.9 · Existe par de segmentos que se intersectam? (Shamos-Hoey)"
+```cpp title="Código 15.11 · Existe par de segmentos que se intersectam? (Shamos-Hoey)"
 --8<-- "15-geometria/intersecao-segmentos.cpp"
 ```
 
@@ -47,7 +47,7 @@ Ordenar vetores pelo ângulo é a base da varredura *angular* (girando uma semir
 
 <a id="cod-angular" class="ancora"></a>
 
-```cpp title="Código 15.10 · Ordenação angular exata"
+```cpp title="Código 15.12 · Ordenação angular exata"
 --8<-- "15-geometria/angular.cpp"
 ```
 
@@ -75,7 +75,7 @@ Com os $y$ comprimidos, cada intervalo elementar $[y_i, y_{i+1}]$ é uma folha d
 
 <a id="cod-uniao-retangulos" class="ancora"></a>
 
-```cpp title="Código 15.11 · Área da união de retângulos"
+```cpp title="Código 15.13 · Área da união de retângulos"
 --8<-- "15-geometria/uniao-retangulos.cpp"
 ```
 

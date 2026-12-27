@@ -20,7 +20,7 @@ São $\bigO{n \log n}$ movimentos no total, cada um custando $\bigO{\log n}$ num
 
 <a id="cod-small-to-large" class="ancora"></a>
 
-```cpp title="Código 8.11 · Small to large: cores distintas por subárvore"
+```cpp title="Código 8.12 · Small to large: cores distintas por subárvore"
 --8<-- "08-arvores/small-to-large.cpp"
 ```
 

@@ -2,7 +2,7 @@
 
 <!-- apostila:inicio -->
 
-**Problema.** Cada vértice tem uma cor. Muitas consultas perguntam quantas cores distintas há no caminho de $u$ até $v$ (SPOJ *COT2*). Em vetores, o algoritmo de Mo ([Seção 5.9](../05-estruturas-de-dados/sqrt.md), [Código 5.25](../05-estruturas-de-dados/sqrt.md#cod-mo)) responde isso offline; queremos transformar caminhos em intervalos.
+**Problema.** Cada vértice tem uma cor. Muitas consultas perguntam quantas cores distintas há no caminho de $u$ até $v$ (SPOJ *COT2*). Em vetores, o algoritmo de Mo ([Seção 5.9](../05-estruturas-de-dados/sqrt.md), [Código 5.27](../05-estruturas-de-dados/sqrt.md#cod-mo)) responde isso offline; queremos transformar caminhos em intervalos.
 
 Para *subárvores* não há nada novo: a subárvore de $v$ é o intervalo $[tin[v], tout[v])$ do Euler tour, e basta rodar o Mo comum sobre o vetor linearizado. Caminhos exigem um tour diferente.
 
@@ -28,7 +28,7 @@ Com $st[u] \le st[v]$ e $w = \text{lca}(u, v)$:
 
 <a id="cod-mo-arvore" class="ancora"></a>
 
-```cpp title="Código 8.9 · Mo em árvores (valores distintos em caminhos)"
+```cpp title="Código 8.10 · Mo em árvores (valores distintos em caminhos)"
 --8<-- "08-arvores/mo-arvore.cpp"
 ```
 

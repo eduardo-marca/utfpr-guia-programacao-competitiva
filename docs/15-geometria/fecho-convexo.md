@@ -14,12 +14,12 @@ O **algoritmo de Andrew** (*monotone chain*) mantém os pontos numa pilha. Para 
 
 <figure class="figura" markdown="span" id="fig-fecho">
 ![Um passo da parte de baixo do fecho: ao chegar em p, a curva h_1 → h_2 → p vira para a direita, então h_2 sai da pilha. Como h_0 → h_1 → p vira para a esquerda, h_1 fica, e p entra (traço grosso).](../assets/figuras/15-geometria/fecho.svg){ .diagrama }
-<figcaption markdown="span"><strong>Figura 15.3.</strong> Um passo da parte de baixo do fecho: ao chegar em $p$, a curva $h_1 \to h_2 \to p$ vira para a direita, então $h_2$ sai da pilha. Como $h_0 \to h_1 \to p$ vira para a esquerda, $h_1$ fica, e $p$ entra (traço grosso).</figcaption>
+<figcaption markdown="span"><strong>Figura 15.4.</strong> Um passo da parte de baixo do fecho: ao chegar em $p$, a curva $h_1 \to h_2 \to p$ vira para a direita, então $h_2$ sai da pilha. Como $h_0 \to h_1 \to p$ vira para a esquerda, $h_1$ fica, e $p$ entra (traço grosso).</figcaption>
 </figure>
 
 <a id="cod-fecho" class="ancora"></a>
 
-```cpp title="Código 15.6 · Fecho convexo (Andrew)"
+```cpp title="Código 15.7 · Fecho convexo (Andrew)"
 --8<-- "15-geometria/fecho.cpp"
 ```
 
@@ -35,7 +35,7 @@ O **algoritmo de Andrew** (*monotone chain*) mantém os pontos numa pilha. Para 
 
 !!! cuidado "Cuidado"
 
-    -   Com `<= 0`, pontos colineares nas arestas são descartados. Se o problema pede *todos* os pontos sobre a borda (como o CSES *Convex Hull*), não basta trocar para `< 0`: quando todos os pontos são colineares, a cadeia de cima repete os da de baixo. Uma solução segura é calcular o fecho sem colineares e depois acrescentar os pontos de entrada que estão em cada aresta (`no_segmento`, [Código 15.2](retas-segmentos.md#cod-segmentos)).
+    -   Com `<= 0`, pontos colineares nas arestas são descartados. Se o problema pede *todos* os pontos sobre a borda (como o CSES *Convex Hull*), não basta trocar para `< 0`: quando todos os pontos são colineares, a cadeia de cima repete os da de baixo. Uma solução segura é calcular o fecho sem colineares e depois acrescentar os pontos de entrada que estão em cada aresta (`no_segmento`, [Código 15.3](retas-segmentos.md#cod-segmentos)).
 
     -   Pontos repetidos são removidos antes (`unique`), e com menos de 3 pontos distintos o resultado tem 1 ou 2 pontos.
 

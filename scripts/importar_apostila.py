@@ -165,7 +165,7 @@ SIMBOLOS = {
     r"\ldots": "…", r"\infty": "∞", r"\oplus": "⊕", r"\mu": "μ", r"\Sigma": "Σ", r"\to": "→",
     r"\max": "max", r"\min": "min", r"\mdc": "mdc", r"\equiv": "≡", r"\sum": "∑", r"\,": " ",
     r"\ ": " ", r"\;": " ", r"\ell": "ℓ", r"\mid": "|", r"\{": "{", r"\}": "}", r"\%": "%",
-    r"\mathbin": "", r"\&": "&", r"\_": "_", r"\#": "#", r"\lfloor": "⌊", r"\rfloor": "⌋",
+    r"\mathbin": "", r"\ast": "*", r"\&": "&", r"\_": "_", r"\#": "#", r"\lfloor": "⌊", r"\rfloor": "⌋",
 }
 SUPER = str.maketrans("0123456789nkm+-", "⁰¹²³⁴⁵⁶⁷⁸⁹ⁿᵏᵐ⁺⁻")
 
@@ -178,6 +178,8 @@ def texto_simples(tex):
     tex = re.sub(r"\\bigO\{((?:[^{}]|\{[^{}]*\})*)\}", r"O(\1)", tex)
     tex = re.sub(r"\\sqrt\{([^{}]*)\}", r"√\1", tex)
     tex = re.sub(r"\\floor\{([^{}]*)\}", r"⌊\1⌋", tex)
+    tex = re.sub(r"\\abs\{((?:[^{}]|\{[^{}]*\})*)\}", r"|\1|", tex)
+    tex = re.sub(r"\\frac\{?(\d)\}?\{?(\d)\}?", r"\1/\2", tex)
     tex = re.sub(r"\^\{?([0-9nkm+-]+)\}?", lambda m: m[1].translate(SUPER), tex)
     for chave in sorted(SIMBOLOS, key=len, reverse=True):
         if chave[-1].isalpha():
@@ -416,7 +418,8 @@ class Conversor:
         chave = f"{self.cap.pasta}/{nome}"
         self.figuras[chave] = corpo
         caminho = f"../assets/figuras/{chave}.svg"
-        alt = texto_simples(re.sub(r"\\c?ref\{[^}]*\}", "", legenda)).replace("]", ")").replace("[", "(")
+        alt = re.sub(r"\\[cC]ref\{([^}]*)\}", lambda m: " ".join(self.refs[m[1]][:2]), legenda)
+        alt = texto_simples(alt).replace("]", ")").replace("[", "(")
         ident = f' id="{ancora(rotulo)}"' if rotulo else ""
         md = f'<figure class="figura" markdown="span"{ident}>\n![{alt}]({caminho}){{ .diagrama }}\n'
         if titulo:
@@ -769,6 +772,8 @@ PREAMBULO = r"""\documentclass[border=2pt,varwidth=30cm]{standalone}
 \usetikzlibrary{arrows.meta,positioning,shapes,calc,graphs,fit,backgrounds,decorations.pathreplacing,matrix}
 \input{figuras}
 \DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
 \newcommand{\bigO}[1]{\mathcal{O}\!\left(#1\right)}
 \DeclareMathOperator{\mdc}{mdc}
 \begin{document}

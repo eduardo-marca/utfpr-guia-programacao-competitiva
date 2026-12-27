@@ -24,7 +24,7 @@ A complexidade assintótica decide quase tudo, mas não tudo: dois códigos $\bi
 
 **Alocações.** Criar e destruir vetores dentro de laços (ou em cada chamada recursiva) custa caro. Declare-os fora e reutilize-os com `clear()` (que mantém a capacidade), ou use `reserve` quando o tamanho final for conhecido. Num problema com vários casos de teste, limpe só o que foi usado (os primeiros $n$ elementos), não o vetor inteiro do tamanho máximo.
 
-**Estruturas da STL.** `unordered_map` tem constante alta e é vulnerável a entradas adversárias ([Seção 2.5](../02-cpp-e-stl/associativos.md)); quando as chaves são pequenas, um vetor indexado é muito mais rápido. `set` e `map` fazem uma alocação por elemento. A recursão profunda (DFS em $10^6$ vértices) pode estourar a pilha; as versões iterativas ([Código 7.4](../07-grafos/dfs.md#cod-dfs)) evitam isso.
+**Estruturas da STL.** `unordered_map` tem constante alta e é vulnerável a entradas adversárias ([Seção 2.5](../02-cpp-e-stl/associativos.md)); quando as chaves são pequenas, um vetor indexado é muito mais rápido. `set` e `map` fazem uma alocação por elemento. A recursão profunda (DFS em $10^6$ vértices) pode estourar a pilha; as versões iterativas ([Código 7.5](../07-grafos/dfs.md#cod-dfs)) evitam isso.
 
 **Pragmas.** As linhas abaixo, no topo do arquivo (antes dos `#include`), pedem ao compilador otimizações agressivas e instruções vetoriais:
 

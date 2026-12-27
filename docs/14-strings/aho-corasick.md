@@ -23,7 +23,7 @@ Os links são calculados por BFS (nós mais rasos primeiro): o link do filho $u 
 
 <a id="cod-aho-corasick" class="ancora"></a>
 
-```cpp title="Código 14.6 · Aho-Corasick com contagem de ocorrências"
+```cpp title="Código 14.7 · Aho-Corasick com contagem de ocorrências"
 --8<-- "14-strings/aho-corasick.cpp"
 ```
 

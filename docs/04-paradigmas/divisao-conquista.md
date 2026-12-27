@@ -16,7 +16,7 @@ Ao contrário da programação dinâmica, os subproblemas são *independentes*: 
 
 O tempo de um algoritmo de divisão e conquista é descrito por uma **recorrência**. Se o problema de tamanho $n$ é dividido em $a$ subproblemas de tamanho $n/b$, e dividir e combinar custam $f(n)$, então $T(n) = a \, T(n/b) + f(n)$.
 
-!!! teorema "Teorema 4.2 (Teorema mestre, forma simplificada)"
+!!! teorema "Teorema 4.3 (Teorema mestre, forma simplificada)"
 
     Sejam $a \ge 1$, $b > 1$ e $T(n) = a\,T(n/b) + \bigO{n^d}$ com $d \ge 0$. Então
 
@@ -51,7 +51,7 @@ O **merge sort** ordena dividindo o vetor ao meio, ordenando cada metade recursi
 
 <a id="cod-merge-sort" class="ancora"></a>
 
-```cpp title="Código 4.6 · Merge sort com contagem de inversões"
+```cpp title="Código 4.7 · Merge sort com contagem de inversões"
 --8<-- "04-paradigmas/merge-sort.cpp"
 ```
 
@@ -83,7 +83,7 @@ A recorrência é $T(e) = T(e/2) + \bigO{1}$, ou seja, $\bigO{\log e}$ multiplic
 
 <a id="cod-exponenciacao" class="ancora"></a>
 
-```cpp title="Código 4.7 · Exponenciação rápida modular"
+```cpp title="Código 4.8 · Exponenciação rápida modular"
 --8<-- "04-paradigmas/exponenciacao.cpp"
 ```
 

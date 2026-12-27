@@ -12,7 +12,7 @@
 
     A cláusula $(a \lor b)$ equivale a duas implicações: $\lnot a \Rightarrow b$ e $\lnot b \Rightarrow a$. Monte o **grafo de implicações** com $2n$ vértices (um por literal) e procure contradições com SCCs.
 
-!!! teorema "Teorema 7.10"
+!!! teorema "Teorema 7.12"
 
     A fórmula é satisfazível se e somente se, para nenhuma variável $x$, os literais $x$ e $\lnot x$ estão na mesma SCC do grafo de implicações. Nesse caso, uma solução é: $x$ verdadeiro se e somente se a componente de $x$ vem *depois* da de $\lnot x$ na ordem topológica.
 
@@ -24,7 +24,7 @@ Na implementação, o literal “$x$ verdadeiro” é o vértice $2x$ e “$x$ f
 
 <a id="cod-2sat" class="ancora"></a>
 
-```cpp title="Código 7.15 · 2-SAT"
+```cpp title="Código 7.19 · 2-SAT"
 --8<-- "07-grafos/2sat.cpp"
 ```
 

@@ -114,7 +114,7 @@ ll soma = s.consulta(l, r).soma;
 
 !!! exemplo "Exemplo: Mínimo e quantas vezes ele aparece"
 
-    Com somas em intervalo, queremos o mínimo de $a[l..r]$ e quantos elementos o atingem. O nó guarda o par $(m, c)$; a junção fica com o menor $m$ e, se os dois forem iguais, soma os $c$. Somar $v$ ao trecho só muda $m$. Um uso clássico: com $a_i$ contando quantos intervalos cobrem a posição $i$, o número de posições descobertas é $c$ quando $m = 0$ (é a ideia da união de retângulos, [Código 15.11](../15-geometria/varredura.md#cod-uniao-retangulos)).
+    Com somas em intervalo, queremos o mínimo de $a[l..r]$ e quantos elementos o atingem. O nó guarda o par $(m, c)$; a junção fica com o menor $m$ e, se os dois forem iguais, soma os $c$. Somar $v$ ao trecho só muda $m$. Um uso clássico: com $a_i$ contando quantos intervalos cobrem a posição $i$, o número de posições descobertas é $c$ quando $m = 0$ (é a ideia da união de retângulos, [Código 15.13](../15-geometria/varredura.md#cod-uniao-retangulos)).
 
 <a id="cod-segtree-minimo-contagem" class="ancora"></a>
 

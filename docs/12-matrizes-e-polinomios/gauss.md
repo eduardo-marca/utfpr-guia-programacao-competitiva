@@ -22,7 +22,7 @@ O número de pivôs é o **posto** da matriz.
 
 <a id="cod-gauss" class="ancora"></a>
 
-```cpp title="Código 12.2 · Eliminação gaussiana em reais"
+```cpp title="Código 12.3 · Eliminação gaussiana em reais"
 --8<-- "12-matrizes-e-polinomios/gauss.cpp"
 ```
 
@@ -42,7 +42,7 @@ O número de pivôs é o **posto** da matriz.
 
 <a id="cod-gauss-mod" class="ancora"></a>
 
-```cpp title="Código 12.3 · Eliminação gaussiana módulo primo: posto, determinante, sistema e inversa"
+```cpp title="Código 12.4 · Eliminação gaussiana módulo primo: posto, determinante, sistema e inversa"
 --8<-- "12-matrizes-e-polinomios/gauss-mod.cpp"
 ```
 

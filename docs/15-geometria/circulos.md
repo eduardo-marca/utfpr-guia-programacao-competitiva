@@ -14,7 +14,7 @@ Um círculo é dado pelo centro $c$ e raio $r$. Aqui, as contas envolvem raízes
 
 <a id="cod-circulos" class="ancora"></a>
 
-```cpp title="Código 15.12 · Círculos: interseções, tangentes e circuncírculo"
+```cpp title="Código 15.14 · Círculos: interseções, tangentes e circuncírculo"
 --8<-- "15-geometria/circulos.cpp"
 ```
 
@@ -38,7 +38,7 @@ Um círculo é dado pelo centro $c$ e raio $r$. Aqui, as contas envolvem raízes
 
 **Problema.** Encontrar o menor círculo que contém $n$ pontos dados (por exemplo, onde pôr uma antena que alcance todas as casas com o menor raio).
 
-!!! teorema "Lema 15.3"
+!!! teorema "Lema 15.4"
 
     O círculo mínimo é único e é determinado por no máximo três pontos na sua borda: ou dois pontos diametralmente opostos, ou três pontos (o circuncírculo deles).
 
@@ -50,7 +50,7 @@ O código tem três laços encaixados: o de $i$ com $p_i$ na borda, o de $j$ com
 
 <a id="cod-circulo-minimo" class="ancora"></a>
 
-```cpp title="Código 15.13 · Círculo mínimo envolvente (Welzl)"
+```cpp title="Código 15.15 · Círculo mínimo envolvente (Welzl)"
 --8<-- "15-geometria/circulo-minimo.cpp"
 ```
 

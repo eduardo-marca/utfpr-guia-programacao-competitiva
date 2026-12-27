@@ -135,4 +135,52 @@ com $\mathit{dp}[i][0] = i$ e $\mathit{dp}[0][j] = j$. Por exemplo, a distância
 
 </div>
 
+## Dois caminhos ao mesmo tempo { #dois-caminhos }
+
+**Problema.** Numa grade $n \times n$ com valores, vá do canto superior esquerdo ao inferior direito (só para baixo ou para a direita) e volte (só para cima ou para a esquerda). Some os valores das células visitadas, contando uma única vez as repetidas. Qual é a maior soma?
+
+A volta, lida ao contrário, é outra ida: queremos *dois* caminhos de ida que, juntos, cubram a maior soma. Escolher o melhor caminho e depois o melhor segundo, dado o primeiro, não funciona. Na grade
+
+$$
+\begin{pmatrix} 0 & 0 & 1 \\ 1 & 1 & 2 \\ 0 & 1 & 0 \end{pmatrix}
+$$
+
+o melhor caminho sozinho soma $1 + 1 + 2 = 4$ (a linha do meio). Restam dois valores $1$, em cantos opostos, e o segundo caminho só pega um deles: total $5$. Mas dois caminhos de soma $3$ cobrem tudo, com total $6$: um passa pelo $1$ de cima e pelo $2$; o outro, pelos outros três valores $1$.
+
+!!! ideia "Ideia principal"
+
+    Ande com os dois caminhos *juntos*, um passo de cada por vez. Eles estão sempre na mesma diagonal, então só podem se encontrar numa célula *no mesmo passo*: basta comparar as posições atuais para não contar a célula duas vezes.
+
+Depois de $d$ passos, um caminho na linha $i$ está na coluna $d - i$. O estado é $(d, i, j)$, com as linhas $i$ e $j$ dos dois. Cada um desceu ou foi para a direita no último passo, o que dá quatro transições:
+
+$$
+\mathit{dp}_d[i][j] = \mathit{ganho} + \max
+\begin{cases}
+\mathit{dp}_{d-1}[i][j] & \text{(os dois para a direita)}, \\
+\mathit{dp}_{d-1}[i-1][j] & \text{(só o primeiro desceu)}, \\
+\mathit{dp}_{d-1}[i][j-1] & \text{(só o segundo desceu)}, \\
+\mathit{dp}_{d-1}[i-1][j-1] & \text{(os dois desceram)},
+\end{cases}
+$$
+
+em que $\mathit{ganho}$ é a soma das duas células, ou de uma só se $i = j$. Guardar as duas posições completas daria $n^4$ estados; a diagonal em comum elimina uma dimensão, e guardar só a diagonal anterior elimina outra da memória.
+
+<a id="cod-dois-caminhos" class="ancora"></a>
+
+```cpp title="Código 6.6 · Dois caminhos simultâneos numa grade"
+--8<-- "06-programacao-dinamica/dois-caminhos.cpp"
+```
+
+<div class="complexidade" markdown>
+
+**Tempo:** $\bigO{n^3}$
+
+**Memória:** $\bigO{n^2}$
+
+</div>
+
+!!! dica "Dica"
+
+    A ideia vale sempre que dois percursos interagem: escolha uma ordem de avanço em que a interação apareça no estado atual. Num DAG em ordem topológica, avance sempre o caminho que está *mais atrás*: o outro já está adiante, então o vértice novo só pode repetir o do outro caminho se for exatamente a posição atual dele. Com muitos caminhos em vez de dois, o modelo passa a ser fluxo de custo mínimo ([Seção 9.6](../09-fluxo-e-emparelhamento/custo-minimo.md)).
+
 <!-- apostila:fim -->

@@ -47,7 +47,7 @@ Os dois laços mudam um bit por passo, então fazem $\bigO{\log n}$ iterações.
 
 !!! exemplo "Exemplo: Contagem de inversões com Fenwick"
 
-    Percorra o vetor da esquerda para a direita; para cada $a[j]$, conte quantos valores já vistos são maiores que ele (`j - f.soma(a[j] + 1)`) e depois faça `f.add(a[j], 1)`. Com valores comprimidos em $[0, n)$, isso conta as inversões em $\bigO{n \log n}$, como o merge sort do [Código 4.6](../04-paradigmas/divisao-conquista.md#cod-merge-sort).
+    Percorra o vetor da esquerda para a direita; para cada $a[j]$, conte quantos valores já vistos são maiores que ele (`j - f.soma(a[j] + 1)`) e depois faça `f.add(a[j], 1)`. Com valores comprimidos em $[0, n)$, isso conta as inversões em $\bigO{n \log n}$, como o merge sort do [Código 4.7](../04-paradigmas/divisao-conquista.md#cod-merge-sort).
 
 **Atualização em intervalo.** Para “some $v$ a $a[l..r]$” com consultas *pontuais*, use uma BIT sobre o vetor de diferenças ([Seção 3.3](../03-tecnicas-fundamentais/prefixos.md)): `add(l, v)`, `add(r + 1, -v)`, e o valor de $a[i]$ é a soma do prefixo até $i$. Para atualizações *e* consultas em intervalo, note que, depois de somar $v$ em $[l, r]$, o prefixo $p(i) = a_0 + \cdots + a_{i-1}$ aumenta $v \cdot (i - l)$ para $l \le i \le r+1$ e $v \cdot (r + 1 - l)$ depois. Isso é uma função linear de $i$, e guardamos os seus coeficientes em duas BITs.
 

@@ -18,7 +18,7 @@ Ambas descem um caminho da árvore, então custam $\bigO{\log n}$ esperado. Com 
 
 <a id="cod-treap" class="ancora"></a>
 
-```cpp title="Código 5.27 · Treap (multiconjunto com k-ésimo e contagem)"
+```cpp title="Código 5.29 · Treap (multiconjunto com k-ésimo e contagem)"
 --8<-- "05-estruturas-de-dados/treap.cpp"
 ```
 
@@ -42,7 +42,7 @@ Para operar num trecho $[l, r]$, separamos a sequência em três partes (antes, 
 
 <a id="cod-treap-implicita" class="ancora"></a>
 
-```cpp title="Código 5.28 · Treap implícita (inserir, apagar, inverter, somar)"
+```cpp title="Código 5.30 · Treap implícita (inserir, apagar, inverter, somar)"
 --8<-- "05-estruturas-de-dados/treap-implicita.cpp"
 ```
 

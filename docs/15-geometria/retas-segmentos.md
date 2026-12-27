@@ -20,7 +20,7 @@ O denominador é zero se e somente se as retas são paralelas (verifique antes).
 
 <a id="cod-segmentos" class="ancora"></a>
 
-```cpp title="Código 15.2 · Retas e segmentos"
+```cpp title="Código 15.3 · Retas e segmentos"
 --8<-- "15-geometria/segmentos.cpp"
 ```
 

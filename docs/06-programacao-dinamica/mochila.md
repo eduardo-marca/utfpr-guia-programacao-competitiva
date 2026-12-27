@@ -23,7 +23,7 @@ São $n \cdot W$ estados com transição $\bigO{1}$.
 
 <a id="cod-mochila" class="ancora"></a>
 
-```cpp title="Código 6.6 · Mochila 0/1, ilimitada, limitada e soma de subconjuntos"
+```cpp title="Código 6.7 · Mochila 0/1, ilimitada, limitada e soma de subconjuntos"
 --8<-- "06-programacao-dinamica/mochila.cpp"
 ```
 

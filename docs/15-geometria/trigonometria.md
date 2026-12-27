@@ -29,11 +29,11 @@ As funções trigonométricas inversas devolvem um único ângulo, num intervalo
 
 6.  **Áreas e orientação vêm do produto vetorial**, não de $\frac{1}{2}ab\sin C$ com um ângulo calculado nem da fórmula de Heron: o sinal do produto vetorial já diz o sentido, e não há `sqrt` nem funções trigonométricas no caminho.
 
-7.  **Não ordene nem compare por ângulos calculados** quando as coordenadas são inteiras: use o produto vetorial ([Código 15.10](varredura.md#cod-angular)).
+7.  **Não ordene nem compare por ângulos calculados** quando as coordenadas são inteiras: use o produto vetorial ([Código 15.12](varredura.md#cod-angular)).
 
 <a id="cod-trig" class="ancora"></a>
 
-```cpp title="Código 15.4 · Trigonometria segura: domínio, normalização, ângulos e polares"
+```cpp title="Código 15.5 · Trigonometria segura: domínio, normalização, ângulos e polares"
 --8<-- "15-geometria/trig.cpp"
 ```
 

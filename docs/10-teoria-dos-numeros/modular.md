@@ -21,7 +21,7 @@ o que permite reduzir a cada operação e manter os números pequenos. Os módul
 
     -   A divisão *não* pode ser feita com `/`: $(a / b) \bmod m \ne (a \bmod m) / (b \bmod m)$. É preciso o inverso modular.
 
-**Exponenciação rápida.** Para $a^e \bmod m$ com $e$ grande, usamos a exponenciação rápida do [Código 4.7](../04-paradigmas/divisao-conquista.md#cod-exponenciacao): $\bigO{\log e}$ multiplicações.
+**Exponenciação rápida.** Para $a^e \bmod m$ com $e$ grande, usamos a exponenciação rápida do [Código 4.8](../04-paradigmas/divisao-conquista.md#cod-exponenciacao): $\bigO{\log e}$ multiplicações.
 
 ## Inverso modular
 

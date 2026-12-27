@@ -19,14 +19,14 @@ A volta usa `atan2(y, x)` e nunca `atan(y / x)`: este divide por zero quando $x 
 
 ## Formas da reta
 
-A [Figura 15.2](#fig-formas-reta) mostra uma mesma reta em todas as formas usuais. Cada uma é uma maneira de dizer “os pontos $X$ que satisfazem…”:
+A [Figura 15.3](#fig-formas-reta) mostra uma mesma reta em todas as formas usuais. Cada uma é uma maneira de dizer “os pontos $X$ que satisfazem…”:
 
 <figure class="figura" markdown="span" id="fig-formas-reta">
-![A reta x + 2y = 4: passa por A = (-1, \frac52) e B = (3, \frac12), tem direção v = B - A = (4, -2), normal n = (1, 2), corta os eixos em p = 4 e q = 2 e está a distância d = 4/√5 da origem, com P_0 o ponto mais próximo dela.](../assets/figuras/15-geometria/formas-reta.svg){ .diagrama }
-<figcaption markdown="span"><strong>Figura 15.2.</strong> A reta $x + 2y = 4$: passa por $A = (-1, \frac{5}{2})$ e $B = (3, \frac{1}{2})$, tem direção $v = B - A = (4, -2)$, normal $n = (1, 2)$, corta os eixos em $p = 4$ e $q = 2$ e está a distância $d = 4/\sqrt{5}$ da origem, com $P_0$ o ponto mais próximo dela.</figcaption>
+![A reta x + 2y = 4: passa por A = (-1, 5/2) e B = (3, 1/2), tem direção v = B - A = (4, -2), normal n = (1, 2), corta os eixos em p = 4 e q = 2 e está a distância d = 4/√5 da origem, com P_0 o ponto mais próximo dela.](../assets/figuras/15-geometria/formas-reta.svg){ .diagrama }
+<figcaption markdown="span"><strong>Figura 15.3.</strong> A reta $x + 2y = 4$: passa por $A = (-1, \frac{5}{2})$ e $B = (3, \frac{1}{2})$, tem direção $v = B - A = (4, -2)$, normal $n = (1, 2)$, corta os eixos em $p = 4$ e $q = 2$ e está a distância $d = 4/\sqrt{5}$ da origem, com $P_0$ o ponto mais próximo dela.</figcaption>
 </figure>
 
--   **Dois pontos $A \ne B$.** $X$ está na reta se e somente se $(B - A) \times (X - A) = 0$. É a forma do [Código 15.2](retas-segmentos.md#cod-segmentos): exata com inteiros e boa para testes de orientação.
+-   **Dois pontos $A \ne B$.** $X$ está na reta se e somente se $(B - A) \times (X - A) = 0$. É a forma do [Código 15.3](retas-segmentos.md#cod-segmentos): exata com inteiros e boa para testes de orientação.
 
 -   **Paramétrica (ponto e direção).** $X = A + t\,v$, com $t$ real e $v \ne 0$. Com $v = B - A$, $t = 0$ dá $A$ e $t = 1$ dá $B$; restringir $t$ a $[0, 1]$ dá o segmento e $t \ge 0$, a semirreta. É a forma de percorrer a reta e de parametrizar interseções.
 
@@ -85,7 +85,7 @@ No exemplo, a reduzida é $y = -\frac{x}{2} + 2$, a segmentária $\frac{x}{4} + 
 
 <a id="cod-formas" class="ancora"></a>
 
-```cpp title="Código 15.3 · Formas da reta, conversões e círculo pela equação geral"
+```cpp title="Código 15.4 · Formas da reta, conversões e círculo pela equação geral"
 --8<-- "15-geometria/formas.cpp"
 ```
 
@@ -99,11 +99,11 @@ No exemplo, a reduzida é $y = -\frac{x}{2} + 2$, a segmentária $\frac{x}{4} + 
 
 ## Formas do círculo
 
--   **Centro e raio.** $|X - C| = r$, ou $(x - x_c)^2 + (y - y_c)^2 = r^2$: a forma do [Código 15.12](circulos.md#cod-circulos).
+-   **Centro e raio.** $|X - C| = r$, ou $(x - x_c)^2 + (y - y_c)^2 = r^2$: a forma do [Código 15.14](circulos.md#cod-circulos).
 
 -   **Equação geral.** $x^2 + y^2 + Dx + Ey + F = 0$. Completando quadrados, $\left(x + \frac{D}{2}\right)^2 + \left(y + \frac{E}{2}\right)^2 = \frac{D^2 + E^2}{4} - F$: o centro é $\left(-\frac{D}{2}, -\frac{E}{2}\right)$ e $r^2 = \frac{D^2 + E^2}{4} - F$, que precisa ser positivo. Na volta, $D = -2x_c$, $E = -2y_c$ e $F = x_c^2 + y_c^2 - r^2$. Subtrair as equações gerais de dois círculos elimina $x^2 + y^2$ e dá a reta que contém os pontos de interseção (o *eixo radical*).
 
--   **Três pontos.** Não colineares, determinam um único círculo, o circuncírculo: o centro é o encontro de duas mediatrizes ([Código 15.12](circulos.md#cod-circulos)).
+-   **Três pontos.** Não colineares, determinam um único círculo, o circuncírculo: o centro é o encontro de duas mediatrizes ([Código 15.14](circulos.md#cod-circulos)).
 
 -   **Diâmetro $PQ$.** Centro $\frac{P + Q}{2}$ e raio $\frac{|P - Q|}{2}$.
 

@@ -25,7 +25,7 @@ O “filho $\ne v$” é o ponto delicado: guardando os *dois* maiores valores e
 
 <a id="cod-rerooting" class="ancora"></a>
 
-```cpp title="Código 8.10 · Rerooting: soma das distâncias e excentricidade"
+```cpp title="Código 8.11 · Rerooting: soma das distâncias e excentricidade"
 --8<-- "08-arvores/rerooting.cpp"
 ```
 

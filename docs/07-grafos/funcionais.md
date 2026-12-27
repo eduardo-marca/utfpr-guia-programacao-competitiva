@@ -24,7 +24,7 @@ Para achar o ciclo a partir de $x_0$, podemos guardar os vértices visitados, ma
 
 <a id="cod-funcional" class="ancora"></a>
 
-```cpp title="Código 7.17 · Grafos funcionais: ciclo de Floyd e binary lifting"
+```cpp title="Código 7.21 · Grafos funcionais: ciclo de Floyd e binary lifting"
 --8<-- "07-grafos/funcional.cpp"
 ```
 

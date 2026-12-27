@@ -22,7 +22,7 @@ A resposta é $\min_v dp[\text{todas}][v] + w[v][0]$. Como $S \cup \{u\} > S$ nu
 
 <a id="cod-tsp" class="ancora"></a>
 
-```cpp title="Código 6.9 · Caixeiro-viajante e designação com máscaras de bits"
+```cpp title="Código 6.10 · Caixeiro-viajante e designação com máscaras de bits"
 --8<-- "06-programacao-dinamica/tsp.cpp"
 ```
 
@@ -42,7 +42,7 @@ A resposta é $\min_v dp[\text{todas}][v] + w[v][0]$. Como $S \cup \{u\} > S$ nu
 
 **Problema.** $n$ pessoas e $n$ tarefas; a pessoa $i$ faz a tarefa $j$ com custo $c[i][j]$. Qual a atribuição (uma tarefa por pessoa) de menor custo total?
 
-Aqui basta a máscara $S$ das tarefas já atribuídas: se as pessoas são atendidas em ordem, a próxima pessoa é a de índice $|S|$ (o número de bits de $S$). Assim, $dp[S \cup \{j\}] \gets \min(\ldots,\ dp[S] + c[|S|][j])$ e são só $2^n$ estados, em $\bigO{2^n n}$ (função `designacao` do [Código 6.9](#cod-tsp)). Para $n$ grande, o algoritmo húngaro resolve o mesmo problema em $\bigO{n^3}$ ([Capítulo 9](../09-fluxo-e-emparelhamento/index.md)).
+Aqui basta a máscara $S$ das tarefas já atribuídas: se as pessoas são atendidas em ordem, a próxima pessoa é a de índice $|S|$ (o número de bits de $S$). Assim, $dp[S \cup \{j\}] \gets \min(\ldots,\ dp[S] + c[|S|][j])$ e são só $2^n$ estados, em $\bigO{2^n n}$ (função `designacao` do [Código 6.10](#cod-tsp)). Para $n$ grande, o algoritmo húngaro resolve o mesmo problema em $\bigO{n^3}$ ([Capítulo 9](../09-fluxo-e-emparelhamento/index.md)).
 
 ## DP sobre perfis (broken profile)
 
@@ -62,7 +62,7 @@ Começamos com a máscara 0 e a resposta é o número de formas de terminar com 
 
 <a id="cod-perfil" class="ancora"></a>
 
-```cpp title="Código 6.10 · DP sobre perfis: contagem de coberturas por dominós"
+```cpp title="Código 6.11 · DP sobre perfis: contagem de coberturas por dominós"
 --8<-- "06-programacao-dinamica/perfil.cpp"
 ```
 

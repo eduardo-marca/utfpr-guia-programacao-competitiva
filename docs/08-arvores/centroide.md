@@ -18,7 +18,7 @@ Cada vértice aparece em um componente por nível da recursão, e cada nível pr
 
 <a id="cod-caminhos-k" class="ancora"></a>
 
-```cpp title="Código 8.13 · Caminhos de comprimento k por decomposição em centroides"
+```cpp title="Código 8.14 · Caminhos de comprimento k por decomposição em centroides"
 --8<-- "08-arvores/caminhos-k.cpp"
 ```
 
@@ -38,7 +38,7 @@ Cada vértice aparece em um componente por nível da recursão, e cada nível pr
 
 <a id="cod-centroide" class="ancora"></a>
 
-```cpp title="Código 8.14 · Árvore de centroides (com o exemplo Xenia and Tree)"
+```cpp title="Código 8.15 · Árvore de centroides (com o exemplo Xenia and Tree)"
 --8<-- "08-arvores/centroide.cpp"
 ```
 

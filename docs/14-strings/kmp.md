@@ -55,4 +55,50 @@ O autômato é útil em DP sobre strings: “quantas strings de tamanho $n$ cont
 --8<-- "14-strings/kmp-automato.cpp"
 ```
 
+## Construção de subconjuntos { #subconjuntos }
+
+**Problema.** Quantas strings de tamanho $n$ podem ser formadas juntando blocos de uma lista, como `a`, `ab` e `ba`? A DP natural, que escolhe o próximo bloco, conta *divisões*, e não strings: `aba` é `a`+`ba` e também `ab`+`a`, e seria contada duas vezes.
+
+!!! ideia "Ideia principal"
+
+    Leia a string uma letra por vez, acompanhando *todas* as divisões possíveis ao mesmo tempo. O estado da DP é o *conjunto* das situações em que alguma divisão pode estar. Cada string leva a um único conjunto, então é contada uma única vez.
+
+**Autômatos.** Um autômato tem estados, e cada letra leva de um estado a outro. Ele é **determinístico** (DFA) se cada letra leva a exatamente um estado, como o autômato KMP, e **não determinístico** (NFA) se pode levar a vários, ou a nenhum. Um NFA aceita uma string se *algum* dos seus percursos termina num estado final. Contar strings exige um DFA: nele, cada string tem um só percurso.
+
+A **construção de subconjuntos** transforma um NFA num DFA. Os estados novos são conjuntos de estados antigos, guardados como máscaras; de um conjunto, uma letra leva à união dos destinos dos seus elementos. Um conjunto é final se contém algum estado final. Partindo do conjunto inicial, uma busca cria só os que são alcançáveis.
+
+<a id="cod-subconjuntos-automato" class="ancora"></a>
+
+```cpp title="Código 14.4 · Construção de subconjuntos e contagem de strings"
+--8<-- "14-strings/subconjuntos-automato.cpp"
+```
+
+<div class="complexidade" markdown>
+
+**Tempo:** $\bigO{D \cdot |\Sigma| \cdot (k + \log D)} \text{ e } \bigO{n D |\Sigma|} \text{ a DP, com } D \text{ conjuntos}$
+
+**Memória:** $\bigO{D \cdot |\Sigma|}$
+
+</div>
+
+!!! exemplo "Exemplo: Blocos `a`, `ab` e `ba`"
+
+    Os estados do NFA são $0$ (no limite entre dois blocos), $1$ (depois do `a` de `ab`) e $2$ (depois do `b` de `ba`). Os conjuntos alcançáveis são cinco:
+
+    | Conjunto | lendo `a` | lendo `b` | final? |
+    |---|---|---|---|
+    | $\{0\}$ | $\{0, 1\}$ | $\{2\}$ | sim |
+    | $\{0, 1\}$ | $\{0, 1\}$ | $\{0, 2\}$ | sim |
+    | $\{2\}$ | $\{0\}$ | $\emptyset$ | não |
+    | $\{0, 2\}$ | $\{0, 1\}$ | $\{2\}$ | sim |
+    | $\emptyset$ | $\emptyset$ | $\emptyset$ | não |
+
+    Com $n = 3$, são $4$ strings: `aaa`, `aab`, `aba` e `baa`. A DP por blocos daria $5$.
+
+**Quantos conjuntos?** Até $2^k$, e há casos em que quase todos aparecem: para “a $t$-ésima letra a partir do fim é `b`”, um NFA de $t + 1$ estados vira um DFA de $2^t$. Mas, na maioria dos problemas, são poucos. Antes de descartar a ideia, conte-os com o código.
+
+!!! dica "Dica"
+
+    O sinal para usar esta técnica é a frase “quantas strings *diferentes*” junto com um processo que pode gerar a mesma string de vários jeitos. Com letras fixas ou curingas no texto, faça a DP diretamente sobre as máscaras, posição por posição (ABC 484 G).
+
 <!-- apostila:fim -->

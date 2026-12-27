@@ -12,7 +12,7 @@
 
 <a id="cod-topologica" class="ancora"></a>
 
-```cpp title="Código 7.5 · Ordenação topológica (Kahn e DFS) e DP em DAG"
+```cpp title="Código 7.6 · Ordenação topológica (Kahn e DFS) e DP em DAG"
 --8<-- "07-grafos/topologica.cpp"
 ```
 
@@ -41,6 +41,51 @@ Toda DP é, no fundo, um cálculo num DAG cujos vértices são os estados e cuja
 !!! exemplo "Exemplo: Longest Flight Route, CSES"
 
     Dado um DAG, encontre o caminho com mais vértices de $1$ até $n$. Com $\mathit{maior}[v]$ inicializado como $-\infty$ (exceto na origem) e o pai de cada vértice guardado na transição, a resposta é reconstruída como na BFS.
+
+## Redução transitiva { #reducao-transitiva }
+
+**Problema.** Num projeto com muitas dependências, várias são redundantes: se $a$ vem antes de $b$ e $b$ antes de $c$, dizer que $a$ vem antes de $c$ não acrescenta nada. Qual é o menor conjunto de arestas que mantém exatamente a mesma alcançabilidade? É a **redução transitiva** do DAG, o contrário do fecho transitivo.
+
+!!! ideia "Ideia principal"
+
+    Uma aresta $u \to v$ é redundante se e somente se existe *outro* caminho de $u$ a $v$. Num DAG, todas as redundantes podem sair ao mesmo tempo.
+
+!!! teorema "Teorema 7.2"
+
+    A redução transitiva de um DAG é única: são os pares $(u, v)$ em que $u$ alcança $v$ e nenhum outro vértice está num caminho de $u$ a $v$.
+
+??? prova "Demonstração"
+
+    Um par desses precisa de aresta direta: qualquer outro caminho teria um vértice no meio. E eles bastam: se $u$ alcança $v$ com alguém no meio, dividimos o caminho em dois e repetimos em cada parte. Como não há ciclos, o processo acaba, só com pares dessa forma.
+
+<figure class="figura" markdown="span" id="fig-reducao-transitiva">
+![As arestas tracejadas são redundantes: 0 → 3 tem o caminho por 1 (ou por 2), e 2 → 4, o caminho por 3. Ficam as cinco grossas.](../assets/figuras/07-grafos/reducao-transitiva.svg){ .diagrama }
+<figcaption markdown="span"><strong>Figura 7.3.</strong> As arestas tracejadas são redundantes: $0 \to 3$ tem o caminho por 1 (ou por 2), e $2 \to 4$, o caminho por 3. Ficam as cinco grossas.</figcaption>
+</figure>
+
+**Algoritmo.** Processe os vértices do fim para o começo da ordem topológica, guardando em cada um o conjunto de vértices que ele alcança. Em $u$, percorra os sucessores do mais próximo ao mais distante *na ordem topológica*. Se $u$ já alcança $v$ por um sucessor anterior, a aresta é redundante; senão, ela fica, e $u$ passa a alcançar $v$ e tudo o que $v$ alcança. A ordem importa: um caminho alternativo até $v$ começa por um sucessor que vem antes de $v$, então ele já foi visto. Com `bitset`, cada união custa $n/64$ ([Seção 16.4](../16-topicos-adicionais/bitset.md)).
+
+<a id="cod-reducao-transitiva" class="ancora"></a>
+
+```cpp title="Código 7.7 · Redução transitiva de um DAG com bitset"
+--8<-- "07-grafos/reducao-transitiva.cpp"
+```
+
+<div class="complexidade" markdown>
+
+**Tempo:** $\bigO{m \log n + n m / 64}$
+
+**Memória:** $\bigO{n^2 / 64} \text{ palavras}$
+
+</div>
+
+!!! dica "Dica"
+
+    Com $n$ grande demais para os `bitset`s, as arestas costumam ter uma estrutura que simplifica o teste. Em Codeforces 2283F, as arestas que chegam em $i$ vêm de um intervalo $[l_i, r_i]$, com $r_i < i$. Aí, $j \to i$ é redundante se e somente se $j$ tem aresta para algum vértice $\le r_i$, e basta guardar o menor destino de cada $j$.
+
+!!! cuidado "Cuidado"
+
+    Com ciclos, a redução não é única e as arestas mínimas podem nem estar no grafo original. Comprima antes as componentes fortemente conexas ([Seção 7.7](scc.md)): cada uma com $c \ge 2$ vértices vira um ciclo de $c$ arestas, e a redução é feita na condensação.
 
 <!-- apostila:fim -->
 

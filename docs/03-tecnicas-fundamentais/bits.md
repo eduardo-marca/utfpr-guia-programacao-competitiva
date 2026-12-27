@@ -27,7 +27,7 @@
 
 <a id="cod-bits" class="ancora"></a>
 
-```cpp title="Código 3.10 · Operações com máscaras, subconjuntos e submáscaras"
+```cpp title="Código 3.11 · Operações com máscaras, subconjuntos e submáscaras"
 --8<-- "03-tecnicas-fundamentais/bits.cpp"
 ```
 
@@ -38,6 +38,44 @@
 ??? prova "Demonstração"
 
     Cada par $(s, m)$ com $s \subseteq m$ corresponde a uma escolha, para cada um dos $n$ elementos, entre três possibilidades: fora de $m$; em $m$ mas não em $s$; em $s$ (e portanto em $m$). Há $3^n$ escolhas.
+
+## Código de Gray { #gray }
+
+**Problema.** Queremos visitar todos os $2^n$ subconjuntos, mas atualizar a resposta custa caro. Na ordem $0, 1, 2, \ldots$, passar de um número ao seguinte pode trocar muitos bits: de $0111$ para $1000$, trocam os quatro.
+
+!!! ideia "Ideia principal"
+
+    O **código de Gray** é uma ordem dos números de $n$ bits em que cada um difere do anterior em *um único bit*. O $i$-ésimo é $g(i) = i \oplus (i \gg 1)$.
+
+Para $n = 3$, a ordem é $000$, $001$, $011$, $010$, $110$, $111$, $101$, $100$, ou seja, $0, 1, 3, 2, 6, 7, 5, 4$. O último também difere do primeiro em um só bit: a ordem é um ciclo.
+
+!!! teorema "Proposição 3.3"
+
+    $g(i - 1)$ e $g(i)$ diferem só no bit $t$, em que $t$ é a posição do bit 1 mais baixo de $i$. Além disso, $g$ é uma bijeção.
+
+??? prova "Demonstração"
+
+    Passar de $i - 1$ para $i$ inverte exatamente os bits $0, \ldots, t$. Então $(i - 1) \oplus i = 2^{t+1} - 1$, e $g(i - 1) \oplus g(i) = (2^{t+1} - 1) \oplus (2^t - 1) = 2^t$. Quanto à bijeção, o bit $j$ de $g(i)$ é o XOR dos bits $j$ e $j + 1$ de $i$. Do mais alto para o mais baixo, cada bit de $i$ é recuperado como o XOR dos bits de $g(i)$ da posição $j$ para cima.
+
+A proposição dá um laço muito curto: comece no conjunto vazio e, para $i = 1, \ldots, 2^n - 1$, ponha ou tire o elemento $t$. Cada subconjunto custa uma única atualização, e o que se mantém (uma soma, um XOR, um `bitset`) nunca é recalculado do zero.
+
+<a id="cod-gray" class="ancora"></a>
+
+```cpp title="Código 3.12 · Código de Gray, sua inversa e subconjuntos por trocas"
+--8<-- "03-tecnicas-fundamentais/gray.cpp"
+```
+
+<div class="complexidade" markdown>
+
+**Tempo:** $\bigO{2^n} \text{ trocas; } \bigO{\log g} \text{ a inversa}$
+
+**Memória:** $\bigO{1}$
+
+</div>
+
+!!! dica "Dica"
+
+    O código de Gray também é a resposta de problemas construtivos que pedem “uma ordem em que vizinhos diferem em um bit” (CSES *Gray Code*), isto é, um ciclo que passa por todos os vértices do hipercubo.
 
 !!! cuidado "Cuidado"
 

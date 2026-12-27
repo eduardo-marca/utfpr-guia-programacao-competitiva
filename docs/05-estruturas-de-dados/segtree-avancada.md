@@ -76,19 +76,66 @@ ll kesimo = vals[st.kth(raiz[l], raiz[r + 1], k)];  // k a partir de 0
 
     O mesmo truque das versões de prefixo responde “quantos valores de $a[l..r]$ estão em $[x, y]$?” em $\bigO{\log n}$, *online*: `query(raiz[r+1], x, y) - query(raiz[l], x, y)` (com $x, y$ comprimidos).
 
+## Merge de segment trees { #segtree-merge }
+
+**Problema.** Cada vértice de uma árvore tem um valor. Para cada vértice, qual é o $k$-ésimo menor valor da sua subárvore? Precisamos juntar os conjuntos dos filhos, e o conjunto junto ainda tem de responder a consultas de ordem.
+
+!!! ideia "Ideia principal"
+
+    Represente cada conjunto por uma segment tree dinâmica *sobre os valores*, com a contagem em cada nó. Para juntar duas, percorra-as ao mesmo tempo: onde só uma tem nó, aproveite a subárvore dela inteira, sem copiar.
+
+A função `junta(a, b)` tem três casos: se um dos nós não existe, devolve o outro; se os dois existem, soma as contagens em $a$ e junta os filhos dois a dois. As duas árvores precisam cobrir o mesmo intervalo de valores, para que os nós correspondam.
+
+<figure class="figura" markdown="span" id="fig-segtree-merge">
+![Junção de 0, 2 com 2, 3, sobre os valores de 0 a 3. Só os nós destacados existiam nas duas árvores e deram trabalho; os outros foram aproveitados.](../assets/figuras/05-estruturas-de-dados/segtree-merge.svg){ .diagrama }
+<figcaption markdown="span"><strong>Figura 5.3.</strong> Junção de $\{0, 2\}$ com $\{2, 3\}$, sobre os valores de 0 a 3. Só os nós destacados existiam nas duas árvores e deram trabalho; os outros foram aproveitados.</figcaption>
+</figure>
+
+!!! teorema "Teorema 5.2"
+
+    Começando com $m$ conjuntos de um elemento, qualquer sequência de junções custa, no total, $\bigO{m \log C}$, em que $C$ é o número de valores.
+
+??? prova "Demonstração"
+
+    As $m$ árvores iniciais têm, juntas, $\bigO{m \log C}$ nós. Cada chamada em que os dois nós existem elimina um deles (o de $b$ nunca mais é usado), e cada uma dessas faz no máximo duas chamadas que param na hora.
+
+<a id="cod-segtree-merge" class="ancora"></a>
+
+```cpp title="Código 5.22 · Merge de segment trees e k-ésimo menor da subárvore"
+--8<-- "05-estruturas-de-dados/segtree-merge.cpp"
+```
+
+<div class="complexidade" markdown>
+
+**Tempo:** $\bigO{m \log C} \text{ para todas as junções}$
+
+**Memória:** $\bigO{m \log C}$
+
+</div>
+
+!!! dica "Dica"
+
+    -   Compare com o *small to large* ([Seção 8.8](../08-arvores/small-to-large.md)): lá, cada elemento é reinserido até $\log n$ vezes, com custo total $\bigO{n \log^2 n}$. O merge tira um logaritmo e mantém a segment tree pronta para consultas.
+
+    -   O nó pode guardar qualquer resumo que se combine a partir dos filhos: depois das duas chamadas, recalcule-o. Só a folha precisa de uma regra própria para juntar dois valores.
+
+!!! cuidado "Cuidado"
+
+    A junção *destrói* $a$ e $b$. Responda às consultas sobre um filho antes de juntá-lo ao pai. Para manter as versões antigas, crie um nó novo em vez de alterar $a$, como na versão persistente.
+
 ## Merge sort tree
 
 **Problema.** Para um vetor fixo, responder muitas consultas “quantos elementos de $a[l..r]$ são $\le x$?”.
 
 !!! ideia "Ideia principal"
 
-    Cada nó da segment tree guarda o seu intervalo *ordenado*. Os vetores dos nós são exatamente os passos do merge sort ([Código 4.6](../04-paradigmas/divisao-conquista.md#cod-merge-sort)): o de um nó é a intercalação dos vetores dos filhos. Uma consulta se decompõe nos $\bigO{\log n}$ nós de sempre e, em cada um, uma busca binária conta os elementos $\le x$.
+    Cada nó da segment tree guarda o seu intervalo *ordenado*. Os vetores dos nós são exatamente os passos do merge sort ([Código 4.7](../04-paradigmas/divisao-conquista.md#cod-merge-sort)): o de um nó é a intercalação dos vetores dos filhos. Uma consulta se decompõe nos $\bigO{\log n}$ nós de sempre e, em cada um, uma busca binária conta os elementos $\le x$.
 
 Cada nível da árvore guarda os $n$ elementos uma vez, então a memória é $\bigO{n \log n}$. A consulta custa $\bigO{\log^2 n}$: $\bigO{\log n}$ nós, cada um com uma busca binária.
 
 <a id="cod-merge-sort-tree" class="ancora"></a>
 
-```cpp title="Código 5.22 · Merge sort tree"
+```cpp title="Código 5.23 · Merge sort tree"
 --8<-- "05-estruturas-de-dados/merge-sort-tree.cpp"
 ```
 
@@ -116,7 +163,7 @@ A marca pendente de um nó é o próprio $\mathit{mx}_1$: ao descer, cada filho 
 
 <a id="cod-segtree-beats" class="ancora"></a>
 
-```cpp title="Código 5.23 · Segment tree beats (chmin, soma e máximo)"
+```cpp title="Código 5.24 · Segment tree beats (chmin, soma e máximo)"
 --8<-- "05-estruturas-de-dados/segtree-beats.cpp"
 ```
 
