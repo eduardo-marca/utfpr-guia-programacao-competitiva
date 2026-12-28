@@ -1,6 +1,7 @@
 # Árvore geradora mínima
 
-<!-- animacao:kruskal -->
+<!-- animacao:kruskal antes:cod-kruskal -->
+<!-- animacao:prim antes:cod-prim -->
 
 <!-- apostila:inicio -->
 

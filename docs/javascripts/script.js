@@ -53,6 +53,16 @@ const Resolvidos = {
       /* navegação privada: as marcas valem só nesta página */
     }
   },
+  /* Lê de novo antes de gravar: outra aba pode ter mudado as marcas. */
+  marca(url, feito) {
+    const conjunto = this.le();
+    if (feito) conjunto.add(url);
+    else conjunto.delete(url);
+    this.grava(conjunto);
+    document.querySelectorAll(".problema__feito").forEach((caixa) => {
+      if (caixa.dataset.problema === url) caixa.checked = feito;
+    });
+  },
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -93,15 +103,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   caixas.forEach((caixa) => {
     caixa.checked = feitos.has(caixa.dataset.problema);
-    caixa.addEventListener("change", () => {
-      if (caixa.checked) feitos.add(caixa.dataset.problema);
-      else feitos.delete(caixa.dataset.problema);
-      Resolvidos.grava(feitos);
-      caixas.forEach((outra) => {
-        if (outra.dataset.problema === caixa.dataset.problema) outra.checked = caixa.checked;
-      });
-      filtra();
-    });
+  });
+  document.addEventListener("change", (e) => {
+    if (!e.target.matches(".problema__feito")) return;
+    Resolvidos.marca(e.target.dataset.problema, e.target.checked);
+    filtra();
   });
 
   if (formulario) {

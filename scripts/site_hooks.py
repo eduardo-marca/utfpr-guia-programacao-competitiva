@@ -6,8 +6,11 @@
 - marcadores que podem ser usados em qualquer página:
     <!-- capitulos -->             quadro dos 16 capítulos
     <!-- problemas:todos -->       lista completa, com filtros
+    <!-- simulados -->             os simulados, com o gabarito fechado
+    <!-- maratona:provas -->       tabela de assuntos por prova
     <!-- animacao:NOME -->         animação de docs/javascripts/animacoes.js
     <!-- editorial... -->          ver scripts/editoriais.py
+    <!-- trilha:N -->, <!-- treino -->   ver scripts/trilhas.py
 """
 
 import re
@@ -16,6 +19,7 @@ from html import escape
 from pathlib import Path
 
 import editoriais
+import trilhas as montador
 import yaml
 
 DADOS = Path(__file__).resolve().parents[1] / "docs" / "data"
@@ -23,7 +27,12 @@ NIVEIS = {"essencial": "Essencial", "importante": "Importante", "avancado": "Ava
 DIFICULDADES = {1: "Iniciante", 2: "Fácil", 3: "Médio", 4: "Difícil"}
 CAMPOS = {"nome", "url", "juiz", "nivel", "tecnica", "objetivo"}
 
-capitulos, topicos, problemas, extras = [], {}, {}, {}
+# Provas no Codeforces: (fase, ano) -> gym. Prova nova na tabela entra aqui.
+PROVAS = {("Primeira fase", 2023): 104555, ("Primeira fase", 2024): 105327, ("Primeira fase", 2025): 106073,
+          ("Primeira fase", 2026): 106679, ("Final", 2023): 104736, ("Final", 2024): 105505, ("Final", 2025): 106178,
+          ("Final", 2026): 106849}
+
+capitulos, topicos, problemas, extras, trilhas, simulados, maratona = [], {}, {}, {}, {}, [], {}
 
 
 def _le(nome):
@@ -47,12 +56,15 @@ def _confere():
 
 def on_config(config):
     capitulos[:] = _le("capitulos.yml")
-    for destino, nome in ((topicos, "topicos.yml"), (problemas, "problemas.yml"), (extras, "problemas-site.yml")):
+    simulados[:] = _le("simulados.yml")
+    for destino, nome in ((topicos, "topicos.yml"), (problemas, "problemas.yml"), (extras, "problemas-site.yml"),
+                          (trilhas, "trilhas.yml"), (maratona, "maratona.yml")):
         destino.clear()
         destino.update(_le(nome))
     _confere()
     editoriais.carrega(_le)
     editoriais.confere(p["url"] for lista in [*problemas.values(), *extras.values()] for p in lista)
+    montador.confere(trilhas, topicos)
     return config
 
 
@@ -135,6 +147,56 @@ def _todos():
     return "\n\n".join(partes)
 
 
+# --- simulados e provas -----------------------------------------------------
+def _simulados(base):
+    """Na lista, só letra, nome e juiz: o nível e a técnica ficam no gabarito."""
+    partes = []
+    for n, s in enumerate(simulados, 1):
+        lista, gabarito = [], []
+        for letra, p in zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", s["problemas"]):
+            cap = next(c for c in capitulos if c["pasta"] == p["capitulo"])
+            url, nome = escape(p["url"], quote=True), escape(p["nome"])
+            lista.append(
+                f'<li class="problema"><input type="checkbox" class="problema__feito" data-problema="{url}" '
+                f'aria-label="Marcar {nome} como resolvido"><span class="problema__corpo"><b class="problema__letra">{letra}</b>'
+                f'<a href="{url}" target="_blank" rel="noopener">{nome}</a>'
+                f'<span class="problema__juiz">{escape(p["juiz"])}</span></span></li>')
+            gabarito.append(f'<tr><th scope="row">{letra}</th><td>{nome}{editoriais.do_problema(p["url"], p["nome"])}</td><td>{escape(p["tecnica"])}</td><td>{_nivel(p["nivel"])}</td>'
+                            f'<td><a href="{base}{cap["pasta"]}/">{cap["numero"]}. {escape(cap["titulo"])}</a></td></tr>')
+        partes.append(
+            f'## Simulado {n}: {s["titulo"]} {{ #simulado-{n} }}\n\n{s["formato"]}\n\n'
+            f'<ul class="problemas">{"".join(lista)}</ul>\n\n'
+            f'<details class="gabarito"><summary>Gabarito do simulado {n}: só abra no fim</summary>'
+            '<table><thead><tr><th></th><th>Problema</th><th>Técnica</th><th>Nível</th><th>Capítulo</th></tr></thead>'
+            f'<tbody>{"".join(gabarito)}</tbody></table></details>')
+    return "\n\n".join(partes)
+
+
+def _provas(base):
+    """Tabela capítulo x prova; cada letra leva ao problema no Codeforces."""
+    provas = maratona["provas"]
+    fases = list(dict.fromkeys(p["fase"] for p in provas))
+    grupos = "".join(f'<th colspan="{sum(p["fase"] == f for p in provas)}" scope="colgroup" class="provas__fase">{f}</th>' for f in fases)
+    inicio = {next(i for i, p in enumerate(provas) if p["fase"] == f) for f in fases}
+    borda = [' class="provas__fase"' if i in inicio else "" for i in range(len(provas))]
+    anos = "".join(f'<th scope="col"{b}>{p["ano"]}</th>' for p, b in zip(provas, borda))
+    linhas = []
+    for c in maratona["capitulos"]:
+        cap = next(x for x in capitulos if x["pasta"] == c["pasta"])
+        celulas = []
+        for prova, letras, b in zip(provas, c["letras"], borda):
+            gym = PROVAS.get((prova["fase"], prova["ano"]))
+            links = [f'<a href="https://codeforces.com/gym/{gym}/problem/{l}" target="_blank" rel="noopener" '
+                     f'aria-label="Problema {l}, {prova["fase"]} de {prova["ano"]}">{l}</a>' if gym else l for l in letras.split()]
+            celulas.append(f'<td{b}>{" ".join(links) or "–"}</td>')
+        linhas.append(f'<tr><th scope="row"><a href="{base}{c["pasta"]}/">{cap["numero"]}. {escape(c["nome"])}</a></th>{"".join(celulas)}'
+                      f'<td class="provas__fase provas__total">{c["total"]}</td><td>{c["ate3"]}</td></tr>')
+    return ('<div class="provas"><table><thead>'
+            f'<tr><td></td>{grupos}<td colspan="2" class="provas__fase"></td></tr>'
+            f'<tr><th scope="col">Capítulo</th>{anos}<th scope="col" class="provas__fase">Total</th><th scope="col">Até ★★★</th></tr></thead>'
+            f'<tbody>{"".join(linhas)}</tbody></table></div>')
+
+
 # --- capítulos e seções -----------------------------------------------------
 def _numerados():
     return [c for c in capitulos if isinstance(c["numero"], int)]
@@ -195,6 +257,8 @@ def _cabecalho(chave, markdown, n_problemas):
     atalhos = []
     if n := len(re.findall(r'^\s*--8<-- "', markdown, re.M)):
         atalhos.append(f'<span>{n} {"código" if n == 1 else "códigos"}</span>')
+    if "<!-- animacao:" in markdown:
+        atalhos.append('<a href="#animacao">Animação</a>')
     if "## Exemplos e detalhes" in markdown:
         atalhos.append('<a href="#exemplos-e-detalhes">Exemplos e detalhes</a>')
     if n_problemas:
@@ -229,8 +293,13 @@ def on_page_markdown(markdown, *, page, config, files):
 
     base = "../" * page.url.count("/")
     markdown = markdown.replace("<!-- capitulos -->", _quadro(base))
+    if "<!-- simulados -->" in markdown:
+        markdown = markdown.replace("<!-- simulados -->", _simulados(base))
+    if "<!-- maratona:provas -->" in markdown:
+        markdown = markdown.replace("<!-- maratona:provas -->", _provas(base))
     if "<!-- problemas:todos -->" in markdown:
         markdown = markdown.replace("<!-- problemas:todos -->", _todos())
     markdown = editoriais.substitui(markdown, sys.modules[__name__])
+    markdown = montador.substitui(markdown, base, trilhas, sys.modules[__name__])
     return re.sub(r"<!-- animacao:([\w-]+) -->",
                   r'<div class="animacao" data-animacao="\1"><noscript>Ative o JavaScript para ver a animação.</noscript></div>', markdown)

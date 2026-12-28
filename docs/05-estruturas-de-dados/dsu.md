@@ -1,6 +1,6 @@
 # Union-Find (DSU)
 
-<!-- animacao:dsu -->
+<!-- animacao:dsu antes:cod-dsu -->
 
 <!-- apostila:inicio -->
 

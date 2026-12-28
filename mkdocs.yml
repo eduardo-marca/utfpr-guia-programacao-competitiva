@@ -160,6 +160,7 @@ plugins:
 
 hooks:
   - scripts/pdf_markers.py
+  - scripts/posiciona_animacoes.py
   - scripts/site_hooks.py
 
 watch:
@@ -172,10 +173,12 @@ not_in_nav: |
 
 extra_css:
   - stylesheets/style.css
+  - stylesheets/treino.css
   - stylesheets/pdf.css
 
 extra_javascript:
   - javascripts/script.js
+  - javascripts/treino.js
   - javascripts/animacoes.js
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
@@ -369,8 +372,11 @@ nav:
   - Praticar:
       - praticar/index.md
       - Trilhas de treino: praticar/trilhas.md
+      - Meu treino: praticar/treino.md
       - Lista de problemas: praticar/problemas.md
       - Editoriais comentados: editoriais/index.md
+      - Simulados: praticar/simulados.md
+      - O que cai na Maratona: praticar/o-que-cai.md
   - Consulta:
       - "A. Ambiente de Prova":
           - a-ambiente-de-prova/index.md

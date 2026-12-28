@@ -106,7 +106,7 @@ def _lista(contest, caminho, site):
     for p in contest["problemas"]:
         nome, url = escape(p["nome"]), escape(p["url"], quote=True)
         itens.append(
-            f'<li class="problema"><input type="checkbox" class="problema__feito" data-problema="{url}" aria-label="Marcar {nome} como resolvido">'
+            f'<li class="problema" data-sem-revisao><input type="checkbox" class="problema__feito" data-problema="{url}" aria-label="Marcar {nome} como resolvido">'
             f'<span class="problema__corpo"><a href="{caminho}{p["letra"].lower()}/">{p["letra"]}. {nome}</a>'
             f'<span class="problema__juiz">{escape(p["nota"])}</span></span>{site._nivel(p["nivel"])}</li>')
     return f'<ul class="problemas">{"".join(itens)}</ul>'

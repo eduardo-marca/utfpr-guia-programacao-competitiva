@@ -1,0 +1,227 @@
+# Gerado por scripts/importar_apostila.py; não edite à mão.
+provas:
+- fase: Primeira fase
+  ano: 2023
+- fase: Primeira fase
+  ano: 2024
+- fase: Primeira fase
+  ano: 2025
+- fase: Primeira fase
+  ano: 2026
+- fase: Final
+  ano: 2023
+- fase: Final
+  ano: 2024
+- fase: Final
+  ano: 2025
+- fase: Final
+  ano: 2026
+capitulos:
+- pasta: 01-introducao
+  nome: Introdução
+  letras:
+  - A F
+  - A
+  - A
+  - C
+  - ''
+  - ''
+  - ''
+  - ''
+  total: 5
+  ate3: 5
+- pasta: 02-cpp-e-stl
+  nome: C++ e STL
+  letras:
+  - H
+  - ''
+  - J L
+  - ''
+  - D
+  - A
+  - ''
+  - G
+  total: 6
+  ate3: 5
+- pasta: 03-tecnicas-fundamentais
+  nome: Técnicas fundamentais
+  letras:
+  - E I L
+  - L
+  - C G M
+  - A H L
+  - ''
+  - ''
+  - H
+  - ''
+  total: 11
+  ate3: 9
+- pasta: 04-paradigmas
+  nome: Paradigmas
+  letras:
+  - ''
+  - H L
+  - G
+  - ''
+  - E
+  - F K
+  - ''
+  - E M
+  total: 8
+  ate3: 5
+- pasta: 05-estruturas-de-dados
+  nome: Estruturas de dados
+  letras:
+  - ''
+  - G J
+  - ''
+  - G H
+  - E
+  - C H
+  - C E L
+  - B H
+  total: 12
+  ate3: 4
+- pasta: 06-programacao-dinamica
+  nome: Programação dinâmica
+  letras:
+  - C H
+  - F K
+  - D H K
+  - B J
+  - A K L
+  - C E
+  - B I
+  - K L
+  total: 18
+  ate3: 9
+- pasta: 07-grafos
+  nome: Grafos
+  letras:
+  - C D M
+  - B J
+  - D
+  - I J L M
+  - M
+  - B H
+  - A
+  - ''
+  total: 14
+  ate3: 8
+- pasta: 08-arvores
+  nome: Árvores
+  letras:
+  - ''
+  - G
+  - E
+  - N
+  - J
+  - G
+  - ''
+  - ''
+  total: 5
+  ate3: 3
+- pasta: 09-fluxo-e-emparelhamento
+  nome: Fluxo
+  letras:
+  - ''
+  - ''
+  - ''
+  - E
+  - ''
+  - D
+  - G
+  - ''
+  total: 3
+  ate3: 1
+- pasta: 10-teoria-dos-numeros
+  nome: Teoria dos números
+  letras:
+  - ''
+  - H I
+  - B F
+  - ''
+  - F I
+  - ''
+  - B D F
+  - ''
+  total: 9
+  ate3: 7
+- pasta: 11-combinatoria-e-probabilidade
+  nome: Combinatória
+  letras:
+  - K
+  - C
+  - F K
+  - B D K
+  - ''
+  - I L
+  - ''
+  - C
+  total: 10
+  ate3: 5
+- pasta: 12-matrizes-e-polinomios
+  nome: Matrizes e polinômios
+  letras:
+  - K
+  - D
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  total: 2
+  ate3: 0
+- pasta: 13-teoria-dos-jogos
+  nome: Jogos
+  letras:
+  - ''
+  - ''
+  - ''
+  - ''
+  - B
+  - ''
+  - ''
+  - ''
+  total: 1
+  ate3: 1
+- pasta: 14-strings
+  nome: Strings
+  letras:
+  - ''
+  - C
+  - B
+  - G
+  - ''
+  - ''
+  - J
+  - ''
+  total: 4
+  ate3: 1
+- pasta: 15-geometria
+  nome: Geometria
+  letras:
+  - G J
+  - ''
+  - ''
+  - ''
+  - G H
+  - J
+  - L
+  - I
+  total: 7
+  ate3: 4
+- pasta: 16-topicos-adicionais
+  nome: Tópicos adicionais
+  letras:
+  - B
+  - E
+  - I
+  - F I
+  - C
+  - ''
+  - C E I K
+  - A D F J
+  total: 14
+  ate3: 12

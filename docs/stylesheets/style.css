@@ -230,6 +230,9 @@
 .md-typeset .filtros { background: var(--superficie); border-radius: .25rem; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); margin: 1rem 0; padding: .9rem; }
 .md-typeset .filtros label { color: var(--md-default-fg-color--light); display: flex; flex-direction: column; font-size: .68rem; gap: .25rem; }
 .md-typeset .filtros :is(input, select) { background: var(--md-default-bg-color); border: .05rem solid var(--md-default-fg-color--light); border-radius: .15rem; color: var(--md-default-fg-color); font: inherit; font-size: .78rem; height: 1.9rem; min-width: 0; padding: 0 .5rem; width: 100%; }
+/* seta própria: a do navegador fica colada na borda */
+.md-typeset .filtros select { appearance: none; -webkit-appearance: none; background-image: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="m2.500 4.500 3.500 3.500 3.500-3.500" fill="none" stroke="%23566277" stroke-width="1.600"/></svg>'); background-position: right .6rem center; background-repeat: no-repeat; background-size: .7rem; cursor: pointer; padding-right: 1.6rem; text-overflow: ellipsis; }
+[data-md-color-scheme="slate"] .md-typeset .filtros select { background-image: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="m2.500 4.500 3.500 3.500 3.500-3.500" fill="none" stroke="%23a9b6ca" stroke-width="1.600"/></svg>'); }
 .md-typeset .filtros__total { color: var(--md-default-fg-color--light); font-size: .74rem; }
 
 /* --- Editoriais comentados ------------------------------------------------------------- */
@@ -249,6 +252,17 @@
 .contest .problema__juiz { font-weight: 400; margin-left: .6rem; }
 .md-typeset .contest > p { font-size: .74rem; margin: 0; }
 .editorial__vizinhos { display: flex; flex-wrap: wrap; font-size: .74rem; gap: .3rem 1.4rem; margin-bottom: .9rem; }
+
+/* --- Simulados e provas ------------------------------------------------------------------ */
+.problema__letra { display: inline-block; min-width: 1.3rem; }
+.md-typeset .gabarito td:nth-child(4) { white-space: nowrap; }
+.md-typeset .provas table { font-size: .68rem; }
+.md-typeset .provas table:not([class]) :is(th, td) { min-width: 0; padding: .4em .4em; white-space: nowrap; }
+.md-typeset .provas tr > :first-child { background: var(--superficie); left: 0; position: sticky; z-index: 1; }
+.md-typeset .provas tbody th { font-weight: 400; text-align: left; }
+.md-typeset .provas :is(td, thead tr:first-child th) { text-align: center; }
+.md-typeset .provas .provas__fase { border-left: .05rem solid var(--md-default-fg-color--lighter); }
+.provas__total { font-weight: 700; }
 
 /* --- Animações ------------------------------------------------------------------------- */
 .md-typeset .animacao { border: .05rem solid var(--md-default-fg-color--lighter); border-radius: .25rem; margin: 1.4rem 0; overflow: hidden; }
@@ -276,10 +290,14 @@
 .animacao .fora { opacity: .35; }
 .animacao .aresta line { stroke: var(--md-default-fg-color--light); stroke-width: 1.4; }
 .animacao .aresta.feito line { stroke: var(--feito-borda); stroke-width: 4; }
+.animacao .aresta.candidata line { stroke: var(--ativo-borda); stroke-dasharray: 6 4; stroke-width: 3; }
+.animacao .aresta.corte line { stroke: var(--alvo-borda); stroke-dasharray: 3 4; stroke-width: 4; }
 .animacao .ponta { fill: var(--md-default-fg-color--light); }
 .animacao .fundo { fill: var(--md-default-bg-color); }
 .animacao .seta { fill: none; stroke: var(--tinta); stroke-width: 1.4; }
 .animacao .caminho { fill: none; stroke: var(--feito-borda); stroke-width: 3; }
+.animacao .salto { fill: none; stroke: var(--ativo-borda); stroke-width: 2.4; }
+.animacao .salto.recusado { stroke: var(--alvo-borda); stroke-dasharray: 5 4; }
 .animacao .tentativa { stroke: var(--ativo-borda); stroke-dasharray: 5 4; stroke-width: 2; }
 
 @media screen and (max-width: 44.9375em) {
