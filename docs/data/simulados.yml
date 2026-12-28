@@ -1,0 +1,346 @@
+# Gerado por scripts/importar_apostila.py; não edite à mão.
+- titulo: Aquecimento
+  formato: 8 problemas, 3 horas, individual. Depois dos Capítulos 1 a 4 e do começo dos Capítulos 6, 7 e 10.
+  problemas:
+  - nome: Almost Prime
+    url: https://codeforces.com/problemset/problem/26/A
+    juiz: Codeforces 26A
+    nivel: 1
+    tecnica: fatoração
+    capitulo: 10-teoria-dos-numeros
+  - nome: Counting Rooms
+    url: https://cses.fi/problemset/task/1192
+    juiz: CSES 1192
+    nivel: 1
+    tecnica: DFS em grade
+    capitulo: 07-grafos
+  - nome: Dice Combinations
+    url: https://cses.fi/problemset/task/1633
+    juiz: CSES 1633
+    nivel: 1
+    tecnica: contagem
+    capitulo: 06-programacao-dinamica
+  - nome: Maximum Subarray Sum
+    url: https://cses.fi/problemset/task/1643
+    juiz: CSES 1643
+    nivel: 1
+    tecnica: Kadane
+    capitulo: 03-tecnicas-fundamentais
+  - nome: Movie Festival
+    url: https://cses.fi/problemset/task/1629
+    juiz: CSES 1629
+    nivel: 1
+    tecnica: guloso (intervalos)
+    capitulo: 04-paradigmas
+  - nome: Next Round
+    url: https://codeforces.com/problemset/problem/158/A
+    juiz: Codeforces 158A
+    nivel: 1
+    tecnica: leitura cuidadosa
+    capitulo: 01-introducao
+  - nome: Restaurant Customers
+    url: https://cses.fi/problemset/task/1619
+    juiz: CSES 1619
+    nivel: 1
+    tecnica: ordenar eventos
+    capitulo: 02-cpp-e-stl
+  - nome: Two Knights
+    url: https://cses.fi/problemset/task/1072
+    juiz: CSES 1072
+    nivel: 2
+    tecnica: fórmula; long long
+    capitulo: 01-introducao
+- titulo: Primeira fase I
+  formato: 10 problemas, 5 horas, em equipe.
+  problemas:
+  - nome: Advertising Agency
+    url: https://codeforces.com/problemset/problem/1475/E
+    juiz: Codeforces 1475E
+    nivel: 2
+    tecnica: binomiais
+    capitulo: 11-combinatoria-e-probabilidade
+  - nome: Boats Competition
+    url: https://codeforces.com/problemset/problem/1399/C
+    juiz: Codeforces 1399C
+    nivel: 1
+    tecnica: força bruta
+    capitulo: 04-paradigmas
+  - nome: Book Shop
+    url: https://cses.fi/problemset/task/1158
+    juiz: CSES 1158
+    nivel: 1
+    tecnica: mochila
+    capitulo: 06-programacao-dinamica
+  - nome: Factory Machines
+    url: https://cses.fi/problemset/task/1620
+    juiz: CSES 1620
+    nivel: 2
+    tecnica: busca binária na resposta
+    capitulo: 03-tecnicas-fundamentais
+  - nome: Forest Queries
+    url: https://cses.fi/problemset/task/1652
+    juiz: CSES 1652
+    nivel: 2
+    tecnica: prefixos 2D
+    capitulo: 03-tecnicas-fundamentais
+  - nome: Fox And Names
+    url: https://codeforces.com/problemset/problem/510/C
+    juiz: Codeforces 510C
+    nivel: 2
+    tecnica: ordenação topológica
+    capitulo: 07-grafos
+  - nome: Maximum White Subtree
+    url: https://codeforces.com/problemset/problem/1324/F
+    juiz: Codeforces 1324F
+    nivel: 3
+    tecnica: rerooting
+    capitulo: 08-arvores
+  - nome: Message Route
+    url: https://cses.fi/problemset/task/1667
+    juiz: CSES 1667
+    nivel: 1
+    tecnica: BFS
+    capitulo: 07-grafos
+  - nome: Row GCD
+    url: https://codeforces.com/problemset/problem/1458/A
+    juiz: Codeforces 1458A
+    nivel: 2
+    tecnica: MDC
+    capitulo: 10-teoria-dos-numeros
+  - nome: Sum of Three Values
+    url: https://cses.fi/problemset/task/1641
+    juiz: CSES 1641
+    nivel: 2
+    tecnica: dois ponteiros
+    capitulo: 03-tecnicas-fundamentais
+- titulo: Primeira fase II
+  formato: 12 problemas, 5 horas, em equipe. Mais difícil que o anterior.
+  problemas:
+  - nome: Alice and the List of Presents
+    url: https://codeforces.com/problemset/problem/1236/B
+    juiz: Codeforces 1236B
+    nivel: 2
+    tecnica: princípio multiplicativo
+    capitulo: 11-combinatoria-e-probabilidade
+  - nome: Camp Schedule
+    url: https://codeforces.com/problemset/problem/1137/B
+    juiz: Codeforces 1137B
+    nivel: 2
+    tecnica: bordas
+    capitulo: 14-strings
+  - nome: Kefa and Dishes
+    url: https://codeforces.com/problemset/problem/580/D
+    juiz: Codeforces 580D
+    nivel: 3
+    tecnica: bitmask
+    capitulo: 06-programacao-dinamica
+  - nome: Ladrilhos
+    url: https://judge.beecrowd.com/pt/problems/view/2246
+    juiz: beecrowd 2246 (SBC 2016)
+    nivel: 1
+    tecnica: flood fill
+    capitulo: 07-grafos
+  - nome: Mania de Par
+    url: https://judge.beecrowd.com/pt/problems/view/1931
+    juiz: beecrowd 1931 (SBC 2015)
+    nivel: 2
+    tecnica: Dijkstra com paridade
+    capitulo: 07-grafos
+  - nome: News Distribution
+    url: https://codeforces.com/problemset/problem/1167/C
+    juiz: Codeforces 1167C
+    nivel: 2
+    tecnica: DSU
+    capitulo: 05-estruturas-de-dados
+  - nome: Removal Game
+    url: https://cses.fi/problemset/task/1097
+    juiz: CSES 1097
+    nivel: 2
+    tecnica: intervalos
+    capitulo: 06-programacao-dinamica
+  - nome: Rescue Nibel!
+    url: https://codeforces.com/problemset/problem/1420/D
+    juiz: Codeforces 1420D
+    nivel: 3
+    tecnica: varredura e binomiais
+    capitulo: 11-combinatoria-e-probabilidade
+  - nome: Room Allocation
+    url: https://cses.fi/problemset/task/1164
+    juiz: CSES 1164
+    nivel: 2
+    tecnica: priority_queue
+    capitulo: 02-cpp-e-stl
+  - nome: Subarray Distinct Values
+    url: https://cses.fi/problemset/task/2428
+    juiz: CSES 2428
+    nivel: 2
+    tecnica: janela com map
+    capitulo: 02-cpp-e-stl
+  - nome: T-primes
+    url: https://codeforces.com/problemset/problem/230/B
+    juiz: Codeforces 230B
+    nivel: 2
+    tecnica: crivo
+    capitulo: 10-teoria-dos-numeros
+  - nome: Two Arrays
+    url: https://codeforces.com/problemset/problem/1288/C
+    juiz: Codeforces 1288C
+    nivel: 2
+    tecnica: stars and bars
+    capitulo: 11-combinatoria-e-probabilidade
+- titulo: Final Brasileira I
+  formato: 12 problemas, 5 horas, em equipe.
+  problemas:
+  - nome: Barcelonian Distance
+    url: https://codeforces.com/problemset/problem/1032/D
+    juiz: Codeforces 1032D
+    nivel: 3
+    tecnica: retas
+    capitulo: 15-geometria
+  - nome: Checkposts
+    url: https://codeforces.com/problemset/problem/427/C
+    juiz: Codeforces 427C
+    nivel: 3
+    tecnica: SCC
+    capitulo: 07-grafos
+  - nome: Elevator Rides
+    url: https://cses.fi/problemset/task/1653
+    juiz: CSES 1653
+    nivel: 3
+    tecnica: bitmask
+    capitulo: 06-programacao-dinamica
+  - nome: Good Substrings
+    url: https://codeforces.com/problemset/problem/271/D
+    juiz: Codeforces 271D
+    nivel: 3
+    tecnica: hashing ou trie
+    capitulo: 14-strings
+  - nome: Nested Ranges Check
+    url: https://cses.fi/problemset/task/2168
+    juiz: CSES 2168
+    nivel: 3
+    tecnica: ordenação com dois critérios
+    capitulo: 02-cpp-e-stl
+  - nome: Palindrome Game (hard version)
+    url: https://codeforces.com/problemset/problem/1527/B2
+    juiz: Codeforces 1527B2
+    nivel: 3
+    tecnica: análise de casos
+    capitulo: 13-teoria-dos-jogos
+  - nome: Police Chase
+    url: https://cses.fi/problemset/task/1695
+    juiz: CSES 1695
+    nivel: 2
+    tecnica: corte mínimo
+    capitulo: 09-fluxo-e-emparelhamento
+  - nome: Power Products
+    url: https://codeforces.com/problemset/problem/1225/D
+    juiz: Codeforces 1225D
+    nivel: 3
+    tecnica: fatoração
+    capitulo: 10-teoria-dos-numeros
+  - nome: Sereja and Brackets
+    url: https://codeforces.com/problemset/problem/380/C
+    juiz: Codeforces 380C
+    nivel: 3
+    tecnica: segment tree com nó composto
+    capitulo: 05-estruturas-de-dados
+  - nome: Throwing Dice
+    url: https://cses.fi/problemset/task/1096
+    juiz: CSES 1096
+    nivel: 2
+    tecnica: recorrência linear
+    capitulo: 12-matrizes-e-polinomios
+  - nome: Tree Queries
+    url: https://codeforces.com/problemset/problem/1328/E
+    juiz: Codeforces 1328E
+    nivel: 3
+    tecnica: LCA
+    capitulo: 08-arvores
+  - nome: Yet Another Counting Problem
+    url: https://codeforces.com/problemset/problem/1342/C
+    juiz: Codeforces 1342C
+    nivel: 2
+    tecnica: periodicidade
+    capitulo: 10-teoria-dos-numeros
+- titulo: Final Brasileira II
+  formato: 13 problemas, 5 horas, em equipe. Exige os capítulos avançados.
+  problemas:
+  - nome: Compress Words
+    url: https://codeforces.com/problemset/problem/1200/E
+    juiz: Codeforces 1200E
+    nivel: 3
+    tecnica: KMP ou hashing
+    capitulo: 14-strings
+  - nome: Coprime Subsequences
+    url: https://codeforces.com/problemset/problem/803/F
+    juiz: Codeforces 803F
+    nivel: 3
+    tecnica: Möbius
+    capitulo: 10-teoria-dos-numeros
+  - nome: Cut and Stick
+    url: https://codeforces.com/problemset/problem/1514/D
+    juiz: Codeforces 1514D
+    nivel: 3
+    tecnica: aleatorização
+    capitulo: 16-topicos-adicionais
+  - nome: Fools and Roads
+    url: https://codeforces.com/problemset/problem/191/C
+    juiz: Codeforces 191C
+    nivel: 3
+    tecnica: LCA e diferenças
+    capitulo: 08-arvores
+  - nome: Giant Pizza
+    url: https://cses.fi/problemset/task/1684
+    juiz: CSES 1684
+    nivel: 3
+    tecnica: 2-SAT
+    capitulo: 07-grafos
+  - nome: Grid Coloring I
+    url: https://cses.fi/problemset/task/3311
+    juiz: CSES 3311
+    nivel: 2
+    tecnica: construtivo
+    capitulo: 16-topicos-adicionais
+  - nome: Lomsat gelral
+    url: https://codeforces.com/problemset/problem/600/E
+    juiz: Codeforces 600E
+    nivel: 4
+    tecnica: small to large
+    capitulo: 08-arvores
+  - nome: Maximize Mex
+    url: https://codeforces.com/problemset/problem/1139/E
+    juiz: Codeforces 1139E
+    nivel: 4
+    tecnica: emparelhamento incremental
+    capitulo: 09-fluxo-e-emparelhamento
+  - nome: Nearest vectors
+    url: https://codeforces.com/problemset/problem/598/C
+    juiz: Codeforces 598C
+    nivel: 4
+    tecnica: ordenação angular
+    capitulo: 15-geometria
+  - nome: Number Of Permutations
+    url: https://codeforces.com/problemset/problem/1207/D
+    juiz: Codeforces 1207D
+    nivel: 3
+    tecnica: inclusão-exclusão
+    capitulo: 11-combinatoria-e-probabilidade
+  - nome: Petya and Graph
+    url: https://codeforces.com/problemset/problem/1082/G
+    juiz: Codeforces 1082G
+    nivel: 4
+    tecnica: corte mínimo (fecho)
+    capitulo: 09-fluxo-e-emparelhamento
+  - nome: Slimes
+    url: https://atcoder.jp/contests/dp/tasks/dp_n
+    juiz: AtCoder DP
+    nivel: 3
+    tecnica: intervalos
+    capitulo: 06-programacao-dinamica
+  - nome: Two Divisors
+    url: https://codeforces.com/problemset/problem/1366/D
+    juiz: Codeforces 1366D
+    nivel: 3
+    tecnica: crivo
+    capitulo: 10-teoria-dos-numeros

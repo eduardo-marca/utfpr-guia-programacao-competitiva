@@ -8,11 +8,11 @@ O site segue a organização da apostila de programação competitiva: os mesmos
 |---|---|
 | `docs/NN-capitulo/` | as páginas de cada capítulo |
 | `docs/a-…`, `b-…`, `c-…` | os apêndices: ambiente de prova, tabelas e glossário |
-| `docs/praticar/` | trilhas de treino e lista de problemas |
+| `docs/praticar/` | trilhas de treino, lista de problemas, simulados e assuntos das provas |
 | `docs/data/topicos.yml` | nível, resumo e técnicas de cada página |
 | `docs/data/problemas-site.yml` | problemas que só existem no site |
 | `docs/data/trilhas.yml` | tópicos e problemas de cada etapa da trilha |
-| `docs/data/capitulos.yml`, `problemas.yml` | gerados a partir da apostila; não edite |
+| `docs/data/capitulos.yml`, `problemas.yml`, `simulados.yml`, `maratona.yml` | gerados a partir da apostila; não edite |
 | `docs/javascripts/animacoes.js` | as animações passo a passo |
 | `codigos/` | os códigos da apostila, incluídos nas páginas; não edite |
 | `scripts/site_hooks.py` | monta cabeçalhos, índices e listas de problemas |
@@ -51,7 +51,9 @@ python scripts/importar_apostila.py ../Apostila-Maratona
 O comando precisa de `pandoc`, `pdflatex` e `pdftocairo`. Use `--sem-figuras` para pular as figuras. Depois, rode `mkdocs serve` e revise a diferença com `git diff`. A automação usa o pandoc 3.1.3, do Ubuntu 24.04; outra versão pode mudar a formatação de páginas que não foram alteradas.
 
 !!! nota "O que não vai para o site"
-    As soluções comentadas do livro de exercícios ficam só no PDF. O site traz os nomes, os links, os níveis e as técnicas dos problemas.
+    As soluções comentadas do livro de exercícios ficam só no PDF. O site traz os nomes, os links, os níveis e as técnicas dos problemas, os simulados com o gabarito (só técnica e nível) e a seção "O que cai na Maratona".
+
+    Quando uma prova nova entra na tabela de "O que cai na Maratona", acrescente o endereço dela no Codeforces em `PROVAS`, em `scripts/site_hooks.py`, e na tabela do fim da página.
 
 ## Acrescentar um problema
 
