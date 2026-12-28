@@ -1,4 +1,3 @@
 - Animações para mais algoritmos (lazy propagation, LCA, fluxo, suffix array).
 - Escrever "Exemplos e detalhes" nas páginas que ainda só têm o texto da apostila.
 - Completar o objetivo dos problemas que só mostram a técnica.
-- Gerar o site também nos pull requests, antes do merge.
