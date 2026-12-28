@@ -1,6 +1,6 @@
 # Árvore de Fenwick (BIT)
 
-<!-- animacao:fenwick -->
+<!-- animacao:fenwick antes:cod-fenwick -->
 
 <!-- apostila:inicio -->
 

@@ -1,6 +1,6 @@
 # Busca em profundidade (DFS)
 
-<!-- animacao:dfs -->
+<!-- animacao:dfs antes:cod-dfs -->
 
 <!-- apostila:inicio -->
 

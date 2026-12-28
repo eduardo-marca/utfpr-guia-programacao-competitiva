@@ -1,0 +1,41 @@
+/* Trilha com progresso (praticar/trilhas) e página Meu treino. */
+.md-typeset .continuar { background: var(--superficie); border-left: .2rem solid var(--ativo-borda); border-radius: 0 .2rem .2rem 0; padding: .7rem 1rem; }
+.md-typeset .continuar[hidden], .md-typeset .trilha__progresso[hidden] { display: none; }
+.md-typeset .continuar p { margin: .15rem 0; }
+
+.md-typeset .trilha__progresso { align-items: center; display: flex; flex-wrap: wrap; font-size: .72rem; gap: .4rem 1rem; }
+.md-typeset .trilha progress { accent-color: #1d8a4e; flex: 0 1 12rem; height: .5rem; min-width: 6rem; }
+.trilha__conta { color: var(--md-default-fg-color--light); font-variant-numeric: tabular-nums; }
+.md-typeset .trilha__grupo { color: var(--titulo); font-weight: 600; margin: 1.4rem 0 .3rem; }
+
+.md-typeset ul.passos { list-style: none; margin: 0; padding: 0; }
+.md-typeset ul.passos > li.passo { border-top: .05rem solid var(--md-default-fg-color--lighter); display: grid; gap: .7rem; grid-template-columns: auto minmax(0, 1fr); margin: 0; padding: .55rem 0; scroll-margin-top: 6rem; }
+.md-typeset ul.passos > li.passo:last-child { border-bottom: .05rem solid var(--md-default-fg-color--lighter); }
+.passo__estudado { accent-color: #1d8a4e; cursor: pointer; height: .9rem; margin: .25rem 0 0; width: .9rem; }
+.md-typeset .passo__titulo { font-weight: 600; }
+.passo__resumo { color: var(--md-default-fg-color--light); display: block; font-size: .74rem; line-height: 1.5; }
+.md-typeset .passo--feito .passo__titulo { color: var(--md-default-fg-color--light); }
+.md-typeset details.passo__problemas, .md-typeset details.passo__problemas:focus-within { background: none; border: 0; box-shadow: none; font-size: inherit; margin: .15rem 0 0; padding: 0; }
+.md-typeset details.passo__problemas > summary { color: var(--md-typeset-a-color); font-size: .72rem; font-weight: 400; margin: 0; min-height: 0; padding: .1rem 1.2rem .1rem 0; width: fit-content; }
+.md-typeset details.passo__problemas > summary::before { display: none; }
+.md-typeset details.passo__problemas > summary::after { height: .9rem; right: 0; top: .2rem; width: .9rem; }
+.md-typeset details.passo__problemas > ul.problemas { margin: .3rem 0 .4rem; }
+
+.md-typeset :is(.treino, .trilha, .revisao, .copia, .problema__refazer) button:not(.md-button) { background: var(--md-default-bg-color); border: .05rem solid var(--md-default-fg-color--light); border-radius: .15rem; color: var(--md-default-fg-color); cursor: pointer; font-size: .7rem; padding: .3rem .7rem; }
+.md-typeset :is(.treino, .trilha, .revisao, .copia, .problema__refazer) button:not(.md-button):hover { background: var(--superficie); }
+.md-typeset .treino button[aria-pressed="true"] { background: var(--feito); border-color: var(--feito-borda); color: var(--tinta); font-weight: 600; }
+.md-typeset .treino .filtros { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.2rem), 1fr)); }
+.md-typeset .treino .filtros .md-button { align-self: end; cursor: pointer; font-size: .78rem; height: 1.9rem; margin: 0; padding: 0 1rem; }
+.md-typeset .sessao__topo { align-items: center; display: flex; flex-wrap: wrap; font-size: .76rem; gap: .4rem 1.2rem; margin-bottom: 0; }
+.sessao__tempo { color: var(--titulo); font-size: 1.1rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+.md-typeset :is(.treino, .revisao) .problema { grid-template-columns: minmax(0, 1fr) auto; }
+.md-typeset .assunto-oculto :is(.problema__tecnica, .problema__objetivo) { display: none; }
+.problema__acoes { align-items: center; display: flex; flex-wrap: wrap; font-size: .7rem; gap: .4rem; grid-column: 1 / -1; }
+.problema__quando { color: var(--md-default-fg-color--light); }
+.md-typeset .problema__refazer { color: var(--md-default-fg-color--light); display: block; font-size: .7rem; margin-top: .2rem; }
+.md-typeset .copia { display: flex; flex-wrap: wrap; gap: .6rem; }
+.copia [role="status"] { flex-basis: 100%; font-size: .74rem; }
+
+@media print {
+  .continuar, .trilha__progresso, .passo__estudado, .treino, .copia, .problema__refazer { display: none !important; }
+}

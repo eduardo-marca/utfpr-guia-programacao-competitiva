@@ -11,10 +11,12 @@ O site segue a organização da apostila de programação competitiva: os mesmos
 | `docs/praticar/` | trilhas de treino, lista de problemas, simulados e assuntos das provas |
 | `docs/data/topicos.yml` | nível, resumo e técnicas de cada página |
 | `docs/data/problemas-site.yml` | problemas que só existem no site |
+| `docs/data/trilhas.yml` | tópicos e problemas de cada etapa da trilha |
 | `docs/data/capitulos.yml`, `problemas.yml`, `simulados.yml`, `maratona.yml` | gerados a partir da apostila; não edite |
 | `docs/javascripts/animacoes.js` | as animações passo a passo |
 | `codigos/` | os códigos da apostila, incluídos nas páginas; não edite |
 | `scripts/site_hooks.py` | monta cabeçalhos, índices e listas de problemas |
+| `scripts/trilhas.py`, `docs/javascripts/treino.js` | a trilha com progresso e a página Meu treino |
 | `scripts/importar_apostila.py` | traz o conteúdo da apostila para o site |
 
 ## O que vem da apostila
@@ -76,6 +78,18 @@ Se o problema já está na lista da apostila, bastam `url` e `objetivo`: o objet
 | 3 | Médio | 1700 a 2000 |
 | 4 | Difícil | 2100 ou mais |
 
+## Mudar a trilha
+
+Os tópicos de cada etapa ficam em `docs/data/trilhas.yml`, na ordem de estudo. Os problemas recomendados são escolhidos sozinhos: até três por página, primeiro os essenciais e depois os mais fáceis. Se a escolha não ficar boa, liste os endereços em `problemas`, no fim do mesmo arquivo:
+
+```yaml
+problemas:
+  05-estruturas-de-dados/dsu:
+  - https://cses.fi/problemset/task/1676  # Road Construction
+```
+
+O problema precisa estar na lista do site. O texto de cada etapa fica em `docs/praticar/trilhas.md`.
+
 ## Criar uma página
 
 Use uma página nova só quando o assunto não couber em uma seção que já existe:
@@ -96,4 +110,12 @@ Explique na ordem da apostila: um problema concreto, a ideia principal, o funcio
 
 - Descreva a figura no texto alternativo, para quem usa leitor de tela.
 - Não use só a cor para diferenciar elementos.
-- Para mostrar uma animação, escreva `<!-- animacao:bfs -->` com o nome dela em `docs/javascripts/animacoes.js`. Cada animação é uma lista de passos, cada um com um desenho e uma frase.
+- Para mostrar uma animação, escreva `<!-- animacao:NOME -->`, com o nome dela em `docs/javascripts/animacoes.js`. Cada animação é uma lista de passos, cada um com um desenho e uma frase.
+- Para que ela apareça no meio do texto da apostila, junto da explicação, escreva o comentário logo depois do título e diga antes de que lugar ela entra. Pode ser o `id` de um código ou figura, ou o começo de uma linha entre aspas:
+
+    ```markdown
+    <!-- animacao:prim antes:cod-prim -->
+    <!-- animacao:trie antes:"## Trie binária" -->
+    ```
+
+    O comentário fica fora do trecho importado, então a importação não o apaga. Se o lugar deixar de existir, a animação volta para o topo da página e o `mkdocs build` avisa. Quem faz isso é `scripts/posiciona_animacoes.py`.

@@ -1,6 +1,6 @@
 # Árvore de segmentos (segment tree)
 
-<!-- animacao:segtree -->
+<!-- animacao:segtree antes:cod-segtree -->
 
 <!-- apostila:inicio -->
 

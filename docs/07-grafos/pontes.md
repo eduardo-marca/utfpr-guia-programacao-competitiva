@@ -1,5 +1,7 @@
 # Pontes, pontos de articulação e biconexão
 
+<!-- animacao:pontes antes:"## Componentes biconexas" -->
+
 <!-- apostila:inicio -->
 
 **Problema.** Numa rede (grafo não dirigido e conexo), quais conexões, se removidas, a desconectam (CSES *Necessary Roads*)? E quais vértices (CSES *Necessary Cities*)?

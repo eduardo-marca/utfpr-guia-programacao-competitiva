@@ -1,6 +1,6 @@
 # Busca binária
 
-<!-- animacao:busca-binaria -->
+<!-- animacao:busca-binaria antes:"## Busca binária na resposta" -->
 
 <!-- apostila:inicio -->
 

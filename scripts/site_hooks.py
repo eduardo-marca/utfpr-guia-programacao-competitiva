@@ -9,12 +9,15 @@
     <!-- simulados -->             os simulados, com o gabarito fechado
     <!-- maratona:provas -->       tabela de assuntos por prova
     <!-- animacao:NOME -->         animação de docs/javascripts/animacoes.js
+    <!-- trilha:N -->, <!-- treino -->   ver scripts/trilhas.py
 """
 
 import re
+import sys
 from html import escape
 from pathlib import Path
 
+import trilhas as montador
 import yaml
 
 DADOS = Path(__file__).resolve().parents[1] / "docs" / "data"
@@ -27,7 +30,7 @@ PROVAS = {("Primeira fase", 2023): 104555, ("Primeira fase", 2024): 105327, ("Pr
           ("Primeira fase", 2026): 106679, ("Final", 2023): 104736, ("Final", 2024): 105505, ("Final", 2025): 106178,
           ("Final", 2026): 106849}
 
-capitulos, topicos, problemas, extras, simulados, maratona = [], {}, {}, {}, [], {}
+capitulos, topicos, problemas, extras, trilhas, simulados, maratona = [], {}, {}, {}, {}, [], {}
 
 
 def _le(nome):
@@ -52,10 +55,12 @@ def _confere():
 def on_config(config):
     capitulos[:] = _le("capitulos.yml")
     simulados[:] = _le("simulados.yml")
-    for destino, nome in ((maratona, "maratona.yml"), (topicos, "topicos.yml"), (problemas, "problemas.yml"), (extras, "problemas-site.yml")):
+    for destino, nome in ((topicos, "topicos.yml"), (problemas, "problemas.yml"), (extras, "problemas-site.yml"),
+                          (trilhas, "trilhas.yml"), (maratona, "maratona.yml")):
         destino.clear()
         destino.update(_le(nome))
     _confere()
+    montador.confere(trilhas, topicos)
     return config
 
 
@@ -245,6 +250,8 @@ def _cabecalho(chave, markdown, n_problemas):
     atalhos = []
     if n := len(re.findall(r'^\s*--8<-- "', markdown, re.M)):
         atalhos.append(f'<span>{n} {"código" if n == 1 else "códigos"}</span>')
+    if "<!-- animacao:" in markdown:
+        atalhos.append('<a href="#animacao">Animação</a>')
     if "## Exemplos e detalhes" in markdown:
         atalhos.append('<a href="#exemplos-e-detalhes">Exemplos e detalhes</a>')
     if n_problemas:
@@ -284,5 +291,6 @@ def on_page_markdown(markdown, *, page, config, files):
         markdown = markdown.replace("<!-- maratona:provas -->", _provas(base))
     if "<!-- problemas:todos -->" in markdown:
         markdown = markdown.replace("<!-- problemas:todos -->", _todos())
+    markdown = montador.substitui(markdown, base, trilhas, sys.modules[__name__])
     return re.sub(r"<!-- animacao:([\w-]+) -->",
                   r'<div class="animacao" data-animacao="\1"><noscript>Ative o JavaScript para ver a animação.</noscript></div>', markdown)

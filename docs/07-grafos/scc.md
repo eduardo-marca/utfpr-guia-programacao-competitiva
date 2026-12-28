@@ -1,5 +1,7 @@
 # Componentes fortemente conexas
 
+<!-- animacao:scc antes:cod-scc -->
+
 <!-- apostila:inicio -->
 
 **Problema.** Num grafo dirigido, quais vértices conseguem chegar uns aos outros? Em CSES *Flight Routes Check*, pergunta-se se todo vértice alcança todos os outros; em *Planets and Kingdoms*, pede-se para agrupar os vértices mutuamente alcançáveis.
