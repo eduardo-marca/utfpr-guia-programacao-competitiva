@@ -7,12 +7,15 @@
     <!-- capitulos -->             quadro dos 16 capítulos
     <!-- problemas:todos -->       lista completa, com filtros
     <!-- animacao:NOME -->         animação de docs/javascripts/animacoes.js
+    <!-- trilha:N -->, <!-- treino -->   ver scripts/trilhas.py
 """
 
 import re
+import sys
 from html import escape
 from pathlib import Path
 
+import trilhas as montador
 import yaml
 
 DADOS = Path(__file__).resolve().parents[1] / "docs" / "data"
@@ -20,7 +23,7 @@ NIVEIS = {"essencial": "Essencial", "importante": "Importante", "avancado": "Ava
 DIFICULDADES = {1: "Iniciante", 2: "Fácil", 3: "Médio", 4: "Difícil"}
 CAMPOS = {"nome", "url", "juiz", "nivel", "tecnica", "objetivo"}
 
-capitulos, topicos, problemas, extras = [], {}, {}, {}
+capitulos, topicos, problemas, extras, trilhas = [], {}, {}, {}, {}
 
 
 def _le(nome):
@@ -44,10 +47,12 @@ def _confere():
 
 def on_config(config):
     capitulos[:] = _le("capitulos.yml")
-    for destino, nome in ((topicos, "topicos.yml"), (problemas, "problemas.yml"), (extras, "problemas-site.yml")):
+    for destino, nome in ((topicos, "topicos.yml"), (problemas, "problemas.yml"), (extras, "problemas-site.yml"),
+                          (trilhas, "trilhas.yml")):
         destino.clear()
         destino.update(_le(nome))
     _confere()
+    montador.confere(trilhas, topicos)
     return config
 
 
@@ -222,5 +227,6 @@ def on_page_markdown(markdown, *, page, config, files):
     markdown = markdown.replace("<!-- capitulos -->", _quadro(base))
     if "<!-- problemas:todos -->" in markdown:
         markdown = markdown.replace("<!-- problemas:todos -->", _todos())
+    markdown = montador.substitui(markdown, base, trilhas, sys.modules[__name__])
     return re.sub(r"<!-- animacao:([\w-]+) -->",
                   r'<div class="animacao" data-animacao="\1"><noscript>Ative o JavaScript para ver a animação.</noscript></div>', markdown)

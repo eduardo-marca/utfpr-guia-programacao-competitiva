@@ -11,10 +11,12 @@ O site segue a organização da apostila de programação competitiva: os mesmos
 | `docs/praticar/` | trilhas de treino e lista de problemas |
 | `docs/data/topicos.yml` | nível, resumo e técnicas de cada página |
 | `docs/data/problemas-site.yml` | problemas que só existem no site |
+| `docs/data/trilhas.yml` | tópicos e problemas de cada etapa da trilha |
 | `docs/data/capitulos.yml`, `problemas.yml` | gerados a partir da apostila; não edite |
 | `docs/javascripts/animacoes.js` | as animações passo a passo |
 | `codigos/` | os códigos da apostila, incluídos nas páginas; não edite |
 | `scripts/site_hooks.py` | monta cabeçalhos, índices e listas de problemas |
+| `scripts/trilhas.py`, `docs/javascripts/treino.js` | a trilha com progresso e a página Meu treino |
 | `scripts/importar_apostila.py` | traz o conteúdo da apostila para o site |
 
 ## O que vem da apostila
@@ -73,6 +75,18 @@ Se o problema já está na lista da apostila, bastam `url` e `objetivo`: o objet
 | 2 | Fácil | 1300 a 1600 |
 | 3 | Médio | 1700 a 2000 |
 | 4 | Difícil | 2100 ou mais |
+
+## Mudar a trilha
+
+Os tópicos de cada etapa ficam em `docs/data/trilhas.yml`, na ordem de estudo. Os problemas recomendados são escolhidos sozinhos: até três por página, primeiro os essenciais e depois os mais fáceis. Se a escolha não ficar boa, liste os endereços em `problemas`, no fim do mesmo arquivo:
+
+```yaml
+problemas:
+  05-estruturas-de-dados/dsu:
+  - https://cses.fi/problemset/task/1676  # Road Construction
+```
+
+O problema precisa estar na lista do site. O texto de cada etapa fica em `docs/praticar/trilhas.md`.
 
 ## Criar uma página
 

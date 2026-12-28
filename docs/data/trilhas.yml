@@ -1,0 +1,73 @@
+# Tópicos de cada etapa de docs/praticar/trilhas.md. Este arquivo é editado à mão.
+#   nivel:  nível máximo dos problemas recomendados na etapa (1 a 4)
+#   grupos: título do grupo e as páginas, na ordem de estudo
+#   problemas (opcional, no fim): troca os problemas escolhidos para uma página
+# Sem escolha manual, cada página recebe até três problemas dela: primeiro os
+# essenciais, depois os mais fáceis, sem repetir o que já apareceu na trilha.
+etapas:
+- nivel: 1
+  grupos:
+    Introdução: [01-introducao/o-que-e, 01-introducao/ambiente, 01-introducao/juizes, 01-introducao/lendo-problema, 01-introducao/io-rapido, 01-introducao/depuracao, 01-introducao/maratona, 01-introducao/estrategia]
+    C++ e STL: [02-cpp-e-stl/primeiros-passos, 02-cpp-e-stl/recursos, 02-cpp-e-stl/tipos, 02-cpp-e-stl/sequenciais, 02-cpp-e-stl/algoritmos, 02-cpp-e-stl/associativos, 02-cpp-e-stl/adaptadores]
+    Ambiente de prova: [a-ambiente-de-prova/template, a-ambiente-de-prova/compilacao]
+- nivel: 2
+  grupos:
+    Técnicas fundamentais: [03-tecnicas-fundamentais/complexidade, 03-tecnicas-fundamentais/ordenacao, 03-tecnicas-fundamentais/prefixos, 03-tecnicas-fundamentais/dois-ponteiros, 03-tecnicas-fundamentais/janela, 03-tecnicas-fundamentais/busca-binaria, 03-tecnicas-fundamentais/busca-ternaria, 03-tecnicas-fundamentais/bits]
+    Paradigmas: [04-paradigmas/busca-completa, 04-paradigmas/backtracking, 04-paradigmas/gulosos, 04-paradigmas/divisao-conquista]
+    Ambiente de prova: [a-ambiente-de-prova/stress]
+- nivel: 2
+  grupos:
+    Grafos: [07-grafos/conceitos, 07-grafos/bfs, 07-grafos/dfs, 07-grafos/topologica, 07-grafos/menor-caminho, 07-grafos/agm]
+    Programação dinâmica: [06-programacao-dinamica/fundamentos, 06-programacao-dinamica/classicos, 06-programacao-dinamica/mochila]
+    Estruturas de dados: [05-estruturas-de-dados/monotonica, 05-estruturas-de-dados/dsu, 05-estruturas-de-dados/sparse-table, 05-estruturas-de-dados/fenwick, 05-estruturas-de-dados/segtree]
+    Matemática: [10-teoria-dos-numeros/divisibilidade, 10-teoria-dos-numeros/modular, 10-teoria-dos-numeros/crivo, 10-teoria-dos-numeros/fatoracao, 11-combinatoria-e-probabilidade/principios, 11-combinatoria-e-probabilidade/binomiais]
+    Strings, geometria e jogos: [14-strings/hashing, 14-strings/kmp, 15-geometria/vetores, 15-geometria/retas-segmentos, 15-geometria/poligonos, 13-teoria-dos-jogos/imparciais, 13-teoria-dos-jogos/nim]
+- nivel: 3
+  grupos:
+    Programação dinâmica: [06-programacao-dinamica/intervalos, 06-programacao-dinamica/bitmask, 06-programacao-dinamica/digitos, 06-programacao-dinamica/arvores]
+    Grafos e árvores: [07-grafos/scc, 07-grafos/pontes, 07-grafos/2sat, 07-grafos/funcionais, 08-arvores/propriedades, 08-arvores/euler-tour, 08-arvores/lca, 08-arvores/rerooting]
+    Estruturas de dados: [05-estruturas-de-dados/segtree-lazy, 05-estruturas-de-dados/segtree-adaptar, 05-estruturas-de-dados/sqrt]
+    Fluxo: [09-fluxo-e-emparelhamento/conceitos, 09-fluxo-e-emparelhamento/dinic, 09-fluxo-e-emparelhamento/corte-minimo, 09-fluxo-e-emparelhamento/emparelhamento]
+    Matemática e jogos: [10-teoria-dos-numeros/phi, 10-teoria-dos-numeros/crt, 11-combinatoria-e-probabilidade/inclusao-exclusao, 11-combinatoria-e-probabilidade/probabilidade, 12-matrizes-e-polinomios/matrizes, 12-matrizes-e-polinomios/gauss, 12-matrizes-e-polinomios/base-xor, 13-teoria-dos-jogos/sprague-grundy]
+    Strings e geometria: [14-strings/trie, 14-strings/suffix-array, 15-geometria/fecho-convexo, 15-geometria/varredura]
+- nivel: 4
+  grupos:
+    Comece por aqui: [08-arvores/hld, 08-arvores/centroide, 09-fluxo-e-emparelhamento/custo-minimo, 09-fluxo-e-emparelhamento/modelagem, 06-programacao-dinamica/otimizacoes, 12-matrizes-e-polinomios/fft, 12-matrizes-e-polinomios/ntt, 14-strings/aho-corasick, 14-strings/suffix-automaton, 15-geometria/circulos, 16-topicos-adicionais/offline]
+
+problemas:
+  04-paradigmas/divisao-conquista:
+  - https://cses.fi/problemset/task/1095  # Exponentiation
+  - https://cses.fi/problemset/task/2205  # Gray Code
+  06-programacao-dinamica/fundamentos:
+  - https://cses.fi/problemset/task/1637  # Removing Digits
+  - https://cses.fi/problemset/task/1633  # Dice Combinations
+  - https://cses.fi/problemset/task/1638  # Grid Paths I
+  06-programacao-dinamica/classicos:
+  - https://cses.fi/problemset/task/1634  # Minimizing Coins
+  - https://cses.fi/problemset/task/1145  # Increasing Subsequence
+  - https://cses.fi/problemset/task/1639  # Edit Distance
+  06-programacao-dinamica/mochila:
+  - https://cses.fi/problemset/task/1158  # Book Shop
+  - https://cses.fi/problemset/task/1745  # Money Sums
+  - https://cses.fi/problemset/task/1093  # Two Sets II
+  10-teoria-dos-numeros/modular:
+  - https://cses.fi/problemset/task/1712  # Exponentiation II
+  - https://cses.fi/problemset/task/1715  # Creating Strings II
+  10-teoria-dos-numeros/crivo:
+  - https://cses.fi/problemset/task/1713  # Counting Divisors
+  - https://codeforces.com/problemset/problem/230/B  # T-primes
+  - https://codeforces.com/problemset/problem/17/A  # Noldbach problem
+  11-combinatoria-e-probabilidade/principios:
+  - https://cses.fi/problemset/task/1072  # Two Knights
+  - https://codeforces.com/problemset/problem/1236/B  # Alice and the List of Presents
+  11-combinatoria-e-probabilidade/binomiais:
+  - https://cses.fi/problemset/task/1079  # Binomial Coefficients
+  - https://cses.fi/problemset/task/1716  # Distributing Apples
+  - https://cses.fi/problemset/task/2064  # Bracket Sequences I
+  15-geometria/vetores:
+  - https://codeforces.com/problemset/problem/227/A  # Where do I Turn?
+  - https://cses.fi/problemset/task/2189  # Point Location Test
+  15-geometria/retas-segmentos:
+  - https://cses.fi/problemset/task/2190  # Line Segment Intersection
+  15-geometria/fecho-convexo:
+  - https://cses.fi/problemset/task/2195  # Convex Hull
