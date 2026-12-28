@@ -1,5 +1,7 @@
 # Divisão e conquista
 
+<!-- animacao:merge-sort antes:cod-merge-sort -->
+
 <!-- apostila:inicio -->
 
 A **divisão e conquista** resolve um problema em três etapas:

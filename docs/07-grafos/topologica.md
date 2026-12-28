@@ -1,6 +1,7 @@
 # Ordenação topológica e DAGs
 
-<!-- animacao:topologica -->
+<!-- animacao:topologica antes:"**Via DFS.**" -->
+<!-- animacao:topologica-dfs antes:cod-topologica -->
 
 <!-- apostila:inicio -->
 

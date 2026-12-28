@@ -1,6 +1,6 @@
 # Problemas da mochila
 
-<!-- animacao:mochila -->
+<!-- animacao:mochila antes:cod-mochila -->
 
 <!-- apostila:inicio -->
 
