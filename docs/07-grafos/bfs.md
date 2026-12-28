@@ -1,6 +1,6 @@
 # Busca em largura (BFS)
 
-<!-- animacao:bfs -->
+<!-- animacao:bfs antes:cod-bfs -->
 
 <!-- apostila:inicio -->
 

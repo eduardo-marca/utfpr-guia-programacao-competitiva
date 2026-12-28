@@ -187,6 +187,8 @@ def _cabecalho(chave, markdown, n_problemas):
     atalhos = []
     if n := len(re.findall(r'^\s*--8<-- "', markdown, re.M)):
         atalhos.append(f'<span>{n} {"código" if n == 1 else "códigos"}</span>')
+    if "<!-- animacao:" in markdown:
+        atalhos.append('<a href="#animacao">Animação</a>')
     if "## Exemplos e detalhes" in markdown:
         atalhos.append('<a href="#exemplos-e-detalhes">Exemplos e detalhes</a>')
     if n_problemas:

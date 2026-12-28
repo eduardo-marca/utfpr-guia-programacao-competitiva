@@ -1,6 +1,6 @@
 # Menor ancestral comum (LCA)
 
-<!-- animacao:lca -->
+<!-- animacao:lca antes:cod-lca -->
 
 <!-- apostila:inicio -->
 

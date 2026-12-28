@@ -256,6 +256,8 @@
 .animacao .fora { opacity: .35; }
 .animacao .aresta line { stroke: var(--md-default-fg-color--light); stroke-width: 1.4; }
 .animacao .aresta.feito line { stroke: var(--feito-borda); stroke-width: 4; }
+.animacao .aresta.candidata line { stroke: var(--ativo-borda); stroke-dasharray: 6 4; stroke-width: 3; }
+.animacao .aresta.corte line { stroke: var(--alvo-borda); stroke-dasharray: 3 4; stroke-width: 4; }
 .animacao .ponta { fill: var(--md-default-fg-color--light); }
 .animacao .fundo { fill: var(--md-default-bg-color); }
 .animacao .seta { fill: none; stroke: var(--tinta); stroke-width: 1.4; }

@@ -160,6 +160,7 @@ plugins:
 
 hooks:
   - scripts/pdf_markers.py
+  - scripts/posiciona_animacoes.py
   - scripts/site_hooks.py
 
 watch:

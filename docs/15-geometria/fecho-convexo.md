@@ -1,6 +1,6 @@
 # Fecho convexo
 
-<!-- animacao:fecho -->
+<!-- animacao:fecho antes:cod-fecho -->
 
 <!-- apostila:inicio -->
 

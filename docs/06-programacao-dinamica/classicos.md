@@ -1,5 +1,7 @@
 # Problemas clássicos
 
+<!-- animacao:lis antes:cod-lis -->
+
 <!-- apostila:inicio -->
 
 ## Troco

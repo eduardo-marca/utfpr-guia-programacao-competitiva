@@ -1,6 +1,6 @@
 # Crivo de Eratóstenes
 
-<!-- animacao:crivo -->
+<!-- animacao:crivo antes:"## Crivo linear" -->
 
 <!-- apostila:inicio -->
 

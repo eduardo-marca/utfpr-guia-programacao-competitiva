@@ -1,6 +1,6 @@
 # Janela deslizante
 
-<!-- animacao:janela -->
+<!-- animacao:janela antes:cod-janela -->
 
 <!-- apostila:inicio -->
 

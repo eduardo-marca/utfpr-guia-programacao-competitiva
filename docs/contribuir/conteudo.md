@@ -94,4 +94,12 @@ Explique na ordem da apostila: um problema concreto, a ideia principal, o funcio
 
 - Descreva a figura no texto alternativo, para quem usa leitor de tela.
 - Não use só a cor para diferenciar elementos.
-- Para mostrar uma animação, escreva `<!-- animacao:bfs -->` com o nome dela em `docs/javascripts/animacoes.js`. Cada animação é uma lista de passos, cada um com um desenho e uma frase.
+- Para mostrar uma animação, escreva `<!-- animacao:NOME -->`, com o nome dela em `docs/javascripts/animacoes.js`. Cada animação é uma lista de passos, cada um com um desenho e uma frase.
+- Para que ela apareça no meio do texto da apostila, junto da explicação, escreva o comentário logo depois do título e diga antes de que lugar ela entra. Pode ser o `id` de um código ou figura, ou o começo de uma linha entre aspas:
+
+    ```markdown
+    <!-- animacao:prim antes:cod-prim -->
+    <!-- animacao:trie antes:"## Trie binária" -->
+    ```
+
+    O comentário fica fora do trecho importado, então a importação não o apaga. Se o lugar deixar de existir, a animação volta para o topo da página e o `mkdocs build` avisa. Quem faz isso é `scripts/posiciona_animacoes.py`.

@@ -1,6 +1,7 @@
 # Caminhos mínimos
 
-<!-- animacao:dijkstra -->
+<!-- animacao:dijkstra antes:cod-dijkstra -->
+<!-- animacao:bellman-ford antes:cod-bellman-ford -->
 
 <!-- apostila:inicio -->
 

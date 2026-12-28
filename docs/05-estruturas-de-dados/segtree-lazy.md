@@ -1,6 +1,6 @@
 # Propagação preguiçosa (lazy propagation)
 
-<!-- animacao:lazy -->
+<!-- animacao:lazy antes:cod-segtree-lazy -->
 
 <!-- apostila:inicio -->
 

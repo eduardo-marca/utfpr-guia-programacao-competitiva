@@ -1,6 +1,6 @@
 # Pilha e fila monotônicas
 
-<!-- animacao:monotonica -->
+<!-- animacao:monotonica antes:cod-monotonica -->
 
 <!-- apostila:inicio -->
 
