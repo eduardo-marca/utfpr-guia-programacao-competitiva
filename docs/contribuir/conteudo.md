@@ -12,6 +12,8 @@ O site segue a organização da apostila de programação competitiva: os mesmos
 | `docs/data/topicos.yml` | nível, resumo e técnicas de cada página |
 | `docs/data/problemas-site.yml` | problemas que só existem no site |
 | `docs/data/capitulos.yml`, `problemas.yml` | gerados a partir da apostila; não edite |
+| `docs/data/editoriais.yml` | links para editoriais de cada problema |
+| `docs/editoriais/`, `codigos/editoriais/`, `docs/data/editoriais-comentados.yml` | gerados a partir dos Editoriais Comentados; não edite, exceto `docs/editoriais/index.md` |
 | `docs/javascripts/animacoes.js` | as animações passo a passo |
 | `codigos/` | os códigos da apostila, incluídos nas páginas; não edite |
 | `scripts/site_hooks.py` | monta cabeçalhos, índices e listas de problemas |
@@ -73,6 +75,30 @@ Se o problema já está na lista da apostila, bastam `url` e `objetivo`: o objet
 | 2 | Fácil | 1300 a 1600 |
 | 3 | Médio | 1700 a 2000 |
 | 4 | Difícil | 2100 ou mais |
+
+## Acrescentar um editorial
+
+O link aparece junto do problema em todas as páginas do site. Os editoriais ficam em `docs/data/editoriais.yml`, ligados pela URL do problema, e a importação da apostila não mexe nesse arquivo:
+
+```yaml
+https://cses.fi/problemset/task/1676:
+  - url: https://usaco.guide/problems/cses-1676-road-construction/solution
+    fonte: USACO Guide
+    idioma: en
+```
+
+- Abra o link antes e confira se ele explica **aquele** problema. Só o código, sem explicação, não ajuda quem travou.
+- Prefira, nesta ordem: um texto bem explicado em português, o editorial oficial e o de outra fonte. Um problema pode ter mais de um.
+- `idioma` é `pt`, `en`, `es`, `ru` ou `ja`.
+- Para um texto que está no próprio site, troque `url` por `pagina`, com o caminho dentro de `docs/` e sem `.md`.
+
+Os **Editoriais Comentados** entram sozinhos, sem passar por esse arquivo. Eles vêm de outro repositório, e quem tem acesso atualiza com:
+
+```bash
+python scripts/importar_editoriais.py ../Editoriais-Comentados ../Apostila-Maratona
+```
+
+Correções nesses textos são feitas no repositório de origem.
 
 ## Criar uma página
 

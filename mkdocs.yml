@@ -166,6 +166,10 @@ watch:
   - codigos
   - scripts/site_hooks.py
 
+# Uma página por problema: chega-se a elas pela lista de editoriais
+not_in_nav: |
+  /editoriais/*/*.md
+
 extra_css:
   - stylesheets/style.css
   - stylesheets/pdf.css
@@ -366,6 +370,7 @@ nav:
       - praticar/index.md
       - Trilhas de treino: praticar/trilhas.md
       - Lista de problemas: praticar/problemas.md
+      - Editoriais comentados: editoriais/index.md
   - Consulta:
       - "A. Ambiente de Prova":
           - a-ambiente-de-prova/index.md

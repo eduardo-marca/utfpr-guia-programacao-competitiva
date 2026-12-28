@@ -1,0 +1,2650 @@
+# Editoriais dos problemas do site, ligados pela URL do problema.
+#
+# Este arquivo é editado à mão: a importação da apostila não o altera. Só entra
+# link aberto e conferido, que explique de fato aquele problema.
+#
+#   URL do problema:
+#     - url:    endereço do editorial (ou "pagina", para um texto do site,
+#               como editoriais/abc488/d)
+#       fonte:  quem publicou, como aparece no link
+#       idioma: pt, en, es, ru ou ja
+#
+# Os Editoriais Comentados não precisam ser listados aqui: entram sozinhos.
+# Como acrescentar um editorial: docs/contribuir/conteudo.md.
+
+# AtCoder DP, Frog 1
+https://atcoder.jp/contests/dp/tasks/dp_a:
+  - url: https://atcoder.jp/contests/dp/editorial/17280
+    fonte: usuário do AtCoder
+    idioma: en
+
+# AtCoder DP, Knapsack 1
+https://atcoder.jp/contests/dp/tasks/dp_d:
+  - url: https://atcoder.jp/contests/dp/editorial/17283
+    fonte: usuário do AtCoder
+    idioma: en
+
+# AtCoder DP, Knapsack 2
+https://atcoder.jp/contests/dp/tasks/dp_e:
+  - url: https://atcoder.jp/contests/dp/editorial/17284
+    fonte: usuário do AtCoder
+    idioma: en
+
+# AtCoder DP, LCS
+https://atcoder.jp/contests/dp/tasks/dp_f:
+  - url: https://atcoder.jp/contests/dp/editorial/17285
+    fonte: usuário do AtCoder
+    idioma: en
+
+# AtCoder, Longest Path
+https://atcoder.jp/contests/dp/tasks/dp_g:
+  - url: https://codeforces.com/blog/entry/155078
+    fonte: "pedriwnl, no Codeforces"
+    idioma: en
+
+# AtCoder DP, Coins
+https://atcoder.jp/contests/dp/tasks/dp_i:
+  - url: https://codeforces.com/blog/entry/155078
+    fonte: "pedriwnl, no Codeforces"
+    idioma: en
+
+# AtCoder DP, Sushi
+https://atcoder.jp/contests/dp/tasks/dp_j:
+  - url: https://codeforces.com/blog/entry/155078
+    fonte: "pedriwnl, no Codeforces"
+    idioma: en
+
+# AtCoder, Stones
+https://atcoder.jp/contests/dp/tasks/dp_k:
+  - url: https://codeforces.com/blog/entry/155078
+    fonte: "pedriwnl, no Codeforces"
+    idioma: en
+
+# AtCoder DP, Deque
+https://atcoder.jp/contests/dp/tasks/dp_l:
+  - url: https://codeforces.com/blog/entry/155078
+    fonte: "pedriwnl, no Codeforces"
+    idioma: en
+
+# AtCoder DP, Slimes
+https://atcoder.jp/contests/dp/tasks/dp_n:
+  - url: https://codeforces.com/blog/entry/155078
+    fonte: "pedriwnl, no Codeforces"
+    idioma: en
+
+# AtCoder DP, Matching
+https://atcoder.jp/contests/dp/tasks/dp_o:
+  - url: https://codeforces.com/blog/entry/155078
+    fonte: "pedriwnl, no Codeforces"
+    idioma: en
+  - url: https://usaco.guide/problems/ac-matching/solution
+    fonte: USACO Guide
+    idioma: en
+
+# AtCoder DP, Independent Set
+https://atcoder.jp/contests/dp/tasks/dp_p:
+  - url: https://codeforces.com/blog/entry/155078
+    fonte: "pedriwnl, no Codeforces"
+    idioma: en
+  - url: https://usaco.guide/problems/ac-independent-set/solution
+    fonte: USACO Guide
+    idioma: en
+
+# AtCoder DP, Digit Sum
+https://atcoder.jp/contests/dp/tasks/dp_s:
+  - url: https://codeforces.com/blog/entry/155078
+    fonte: "pedriwnl, no Codeforces"
+    idioma: en
+
+# AtCoder Library Practice Contest, C, Floor Sum
+https://atcoder.jp/contests/practice2/tasks/practice2_c:
+  - url: https://atcoder.jp/contests/practice2/editorial/100
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder, Range Affine Range Sum
+https://atcoder.jp/contests/practice2/tasks/practice2_k:
+  - url: https://atcoder.jp/contests/practice2/editorial/100
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder, Game on Tree
+https://atcoder.jp/contests/agc017/tasks/agc017_d:
+  - url: https://atcoder.jp/img/agc017/editorial.pdf
+    fonte: AtCoder
+    idioma: en
+  - url: https://usaco.guide/problems/ac-game-on-tree/solution
+    fonte: USACO Guide
+    idioma: en
+
+# AtCoder, Strange Nim
+https://atcoder.jp/contests/arc091/tasks/arc091_d:
+  - url: https://img.atcoder.jp/arc091/editorial.pdf
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder, Decayed Bridges
+https://atcoder.jp/contests/abc120/tasks/abc120_d:
+  - url: https://img.atcoder.jp/abc120/editorial.pdf
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder, Path and Subsequence
+https://atcoder.jp/contests/arc150/tasks/arc150_c:
+  - url: https://atcoder.jp/contests/arc150/editorial/4999
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder ABC167 D, Teleporter
+https://atcoder.jp/contests/abc167/tasks/abc167_d:
+  - url: https://img.atcoder.jp/abc167/editorial.pdf
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder, Interval Game 2
+https://atcoder.jp/contests/abc206/tasks/abc206_f:
+  - url: https://atcoder.jp/contests/abc206/editorial/2108
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder ABC 212 H, Nim Counting
+https://atcoder.jp/contests/abc212/tasks/abc212_h:
+  - url: https://atcoder.jp/contests/abc212/editorial/2375
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder ABC 217 H, Snuketoon
+https://atcoder.jp/contests/abc217/tasks/abc217_h:
+  - url: https://atcoder.jp/contests/abc217/editorial/2620
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder, Foreign Friends
+https://atcoder.jp/contests/abc245/tasks/abc245_g:
+  - url: https://atcoder.jp/contests/abc245/editorial/3663
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder ABC 283 Ex, Popcount Sum
+https://atcoder.jp/contests/abc283/tasks/abc283_h:
+  - url: https://atcoder.jp/contests/abc283/editorial/5474
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder, Count Connected Components
+https://atcoder.jp/contests/abc284/tasks/abc284_c:
+  - url: https://atcoder.jp/contests/abc284/editorial/5499
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder, Count Simple Paths
+https://atcoder.jp/contests/abc284/tasks/abc284_e:
+  - url: https://atcoder.jp/contests/abc284/editorial/5498
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder, Escape Route
+https://atcoder.jp/contests/abc405/tasks/abc405_d:
+  - url: https://atcoder.jp/contests/abc405/editorial/13036
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder ABC 484 G, Wildcard Construction
+https://atcoder.jp/contests/abc484/tasks/abc484_g:
+  - url: https://atcoder.jp/contests/abc484/editorial/29008
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder ABC 486 G, Automaton Testing
+https://atcoder.jp/contests/abc486/tasks/abc486_g:
+  - url: https://atcoder.jp/contests/abc486/editorial/29661
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder ABC 487 G, D///v///s///ble
+https://atcoder.jp/contests/abc487/tasks/abc487_g:
+  - url: https://atcoder.jp/contests/abc487/editorial/30229
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder ABC 488 G, Simple Math ?
+https://atcoder.jp/contests/abc488/tasks/abc488_g:
+  - url: https://atcoder.jp/contests/abc488/editorial/30231
+    fonte: AtCoder
+    idioma: en
+
+# AtCoder ABC 489 F, Koch Curve
+https://atcoder.jp/contests/abc489/tasks/abc489_f:
+  - url: https://atcoder.jp/contests/abc489/editorial/30233
+    fonte: AtCoder
+    idioma: ja
+
+# AtCoder ABC 489 G, LCA Hash
+https://atcoder.jp/contests/abc489/tasks/abc489_g:
+  - url: https://atcoder.jp/contests/abc489/editorial/30311
+    fonte: AtCoder
+    idioma: en
+
+# Codeforces 1A, Theatre Square
+https://codeforces.com/problemset/problem/1/A:
+  - url: https://codeforces.com/blog/entry/85
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1C, Ancient Berland Circus
+https://codeforces.com/problemset/problem/1/C:
+  - url: https://codeforces.com/blog/entry/85
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 4A, Watermelon
+https://codeforces.com/problemset/problem/4/A:
+  - url: https://codeforces.com/blog/entry/178
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-watermelon/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 4C, Registration System
+https://codeforces.com/problemset/problem/4/C:
+  - url: https://codeforces.com/blog/entry/178
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 17A, Noldbach problem
+https://codeforces.com/problemset/problem/17/A:
+  - url: https://codeforces.com/blog/entry/451
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 17E, Palisection
+https://codeforces.com/problemset/problem/17/E:
+  - url: https://codeforces.com/blog/entry/451
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 20C, Dijkstra?
+https://codeforces.com/problemset/problem/20/C:
+  - url: https://usaco.guide/problems/cf-dijkstra/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 26A, Almost Prime
+https://codeforces.com/problemset/problem/26/A:
+  - url: https://codeforces.com/blog/entry/610
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Indian Summer
+https://codeforces.com/problemset/problem/44/A:
+  - url: https://codeforces.com/blog/entry/833
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 55D, Beautiful numbers
+https://codeforces.com/problemset/problem/55/D:
+  - url: https://codeforces.com/blog/entry/1109
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 61E, Enemy is weak
+https://codeforces.com/problemset/problem/61/E:
+  - url: https://codeforces.com/blog/entry/1347
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 71A, Way Too Long Words
+https://codeforces.com/problemset/problem/71/A:
+  - url: https://codeforces.com/blog/entry/1624
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 78C, Beaver Game
+https://codeforces.com/problemset/problem/78/C:
+  - url: https://codeforces.com/blog/entry/1812
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 86D, Powerful array
+https://codeforces.com/problemset/problem/86/D:
+  - url: https://codeforces.com/blog/entry/2028
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 87E, Mogohu-Rea Idol
+https://codeforces.com/problemset/problem/87/E:
+  - url: https://codeforces.com/blog/entry/2121
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 118E, Bertown roads
+https://codeforces.com/problemset/problem/118/E:
+  - url: https://codeforces.com/blog/entry/2822
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 123D, String
+https://codeforces.com/problemset/problem/123/D:
+  - url: https://codeforces.com/blog/entry/3047
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 126B, Password
+https://codeforces.com/problemset/problem/126/B:
+  - url: https://codeforces.com/blog/entry/3140
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 158A, Next Round
+https://codeforces.com/problemset/problem/158/A:
+  - url: https://codeforces.com/blog/entry/4089
+    fonte: usuário do Codeforces
+    idioma: en
+
+# Codeforces 161D, Distance in Tree
+https://codeforces.com/problemset/problem/161/D:
+  - url: https://codeforces.com/blog/entry/4097
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 163E, e-Government
+https://codeforces.com/problemset/problem/163/E:
+  - url: https://codeforces.com/blog/entry/4187
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 165E, Compatible Numbers
+https://codeforces.com/problemset/problem/165/E:
+  - url: https://codeforces.com/blog/entry/4124
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 166B, Polygons
+https://codeforces.com/problemset/problem/166/B:
+  - url: https://codeforces.com/blog/entry/4173
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 185A, Plant
+https://codeforces.com/problemset/problem/185/A:
+  - url: https://codeforces.com/blog/entry/4488
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 191C, Fools and Roads
+https://codeforces.com/problemset/problem/191/C:
+  - url: https://codeforces.com/blog/entry/4634
+    fonte: Codeforces
+    idioma: ru
+
+# Codeforces 208E, Blood Cousins
+https://codeforces.com/problemset/problem/208/E:
+  - url: https://codeforces.com/blog/entry/4930
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 213C, Relay Race
+https://codeforces.com/problemset/problem/213/C:
+  - url: https://codeforces.com/blog/entry/4982
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 222E, Decoding Genome
+https://codeforces.com/problemset/problem/222/E:
+  - url: https://codeforces.com/blog/entry/5251
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 227A, Where do I Turn?
+https://codeforces.com/problemset/problem/227/A:
+  - url: https://codeforces.com/blog/entry/5378
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Dragons
+https://codeforces.com/problemset/problem/230/A:
+  - url: https://codeforces.com/blog/entry/5437
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 230B, T-primes
+https://codeforces.com/problemset/problem/230/B:
+  - url: https://codeforces.com/blog/entry/5437
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 231A, Team
+https://codeforces.com/problemset/problem/231/A:
+  - url: https://codeforces.com/blog/entry/5486
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-team/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 235C, Cyclical Quest
+https://codeforces.com/problemset/problem/235/C:
+  - url: https://codeforces.com/blog/entry/5592
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 237E, Build String
+https://codeforces.com/problemset/problem/237/E:
+  - url: https://codeforces.com/blog/entry/5648
+    fonte: Codeforces
+    idioma: ru
+
+# Codeforces 242E, XOR on Segment
+https://codeforces.com/problemset/problem/242/E:
+  - url: https://codeforces.com/blog/entry/5837
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 271D, Good Substrings
+https://codeforces.com/problemset/problem/271/D:
+  - url: https://codeforces.com/blog/entry/6662
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 276C, Little Girl and Maximum Sum
+https://codeforces.com/problemset/problem/276/C:
+  - url: https://codeforces.com/blog/entry/6779
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-little-girl-and-maximum-sum/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 277A, Learning Languages
+https://codeforces.com/problemset/problem/277/A:
+  - url: https://codeforces.com/blog/entry/6815
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 277E, Binary Tree on Plane
+https://codeforces.com/problemset/problem/277/E:
+  - url: https://codeforces.com/blog/entry/6815
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 280C, Game on Tree
+https://codeforces.com/problemset/problem/280/C:
+  - url: https://codeforces.com/blog/entry/6939
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 300C, Beautiful Numbers
+https://codeforces.com/problemset/problem/300/C:
+  - url: https://codeforces.com/blog/entry/7497
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 319C, Kalila and Dimna in the Logging Industry
+https://codeforces.com/problemset/problem/319/C:
+  - url: https://codeforces.com/blog/entry/8166
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 321C, Ciel the Commander
+https://codeforces.com/problemset/problem/321/C:
+  - url: https://codeforces.com/blog/entry/8192
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 321E, Ciel and Gondolas
+https://codeforces.com/problemset/problem/321/E:
+  - url: https://codeforces.com/blog/entry/8192
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 339D, Xenia and Bit Operations
+https://codeforces.com/problemset/problem/339/D:
+  - url: https://codeforces.com/blog/entry/8725
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 342E, Xenia and Tree
+https://codeforces.com/problemset/problem/342/E:
+  - url: https://codeforces.com/blog/entry/8800
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/plat/centroid#problem-cf-342E
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 343D, Water Tree
+https://codeforces.com/problemset/problem/343/D:
+  - url: https://codeforces.com/blog/entry/8860
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 371C, Hamburgers
+https://codeforces.com/problemset/problem/371/C:
+  - url: https://codeforces.com/blog/entry/9876
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 380C, Sereja and Brackets
+https://codeforces.com/problemset/problem/380/C:
+  - url: https://codeforces.com/blog/entry/10363
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 427C, Checkposts
+https://codeforces.com/problemset/problem/427/C:
+  - url: https://codeforces.com/blog/entry/12082
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 427D, Match & Catch
+https://codeforces.com/problemset/problem/427/D:
+  - url: https://codeforces.com/blog/entry/12082
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 429D, Tricky Function
+https://codeforces.com/problemset/problem/429/D:
+  - url: https://codeforces.com/blog/entry/12265
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 432D, Prefixes and Suffixes
+https://codeforces.com/problemset/problem/432/D:
+  - url: https://codeforces.com/blog/entry/12310
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 438D, The Child and Sequence
+https://codeforces.com/problemset/problem/438/D:
+  - url: https://codeforces.com/blog/entry/12513
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/adv/segtree-beats#problem-cf-438D
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 439D, Devu and his Brother
+https://codeforces.com/problemset/problem/439/D:
+  - url: https://codeforces.com/blog/entry/12545
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Jzzhu and Cities
+https://codeforces.com/problemset/problem/449/B:
+  - url: https://codeforces.com/blog/entry/13112
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 449D, Jzzhu and Numbers
+https://codeforces.com/problemset/problem/449/D:
+  - url: https://codeforces.com/blog/entry/13112
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Jzzhu and Children
+https://codeforces.com/problemset/problem/450/A:
+  - url: https://codeforces.com/blog/entry/13112
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 451E, Devu and Flowers
+https://codeforces.com/problemset/problem/451/E:
+  - url: https://codeforces.com/blog/entry/13181
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 455A, Boredom
+https://codeforces.com/problemset/problem/455/A:
+  - url: https://codeforces.com/blog/entry/13336
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, The Classic Problem
+https://codeforces.com/problemset/problem/464/E:
+  - url: https://codeforces.com/blog/entry/13694
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 498C, Array and Operations
+https://codeforces.com/problemset/problem/498/C:
+  - url: https://codeforces.com/blog/entry/15353
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 510C, Fox And Names
+https://codeforces.com/problemset/problem/510/C:
+  - url: https://codeforces.com/blog/entry/16173
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-fox-and-names/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 510E, Fox And Dinner
+https://codeforces.com/problemset/problem/510/E:
+  - url: https://codeforces.com/blog/entry/16173
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 528D, Fuzzy Search
+https://codeforces.com/problemset/problem/528/D:
+  - url: https://codeforces.com/blog/entry/17020
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 535D, Tavas and Malekas
+https://codeforces.com/problemset/problem/535/D:
+  - url: https://codeforces.com/blog/entry/17401
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 547C, Mike and Foam
+https://codeforces.com/problemset/problem/547/C:
+  - url: https://codeforces.com/blog/entry/18126
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Divisibility by Eight
+https://codeforces.com/problemset/problem/550/C:
+  - url: https://codeforces.com/blog/entry/18329
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Ohana Cleans Up
+https://codeforces.com/problemset/problem/554/B:
+  - url: https://codeforces.com/blog/entry/18842
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, President and Roads
+https://codeforces.com/problemset/problem/567/E:
+  - url: https://codeforces.com/blog/entry/19604
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 570D, Tree Requests
+https://codeforces.com/problemset/problem/570/D:
+  - url: https://codeforces.com/blog/entry/19770
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 577B, Modulo Sum
+https://codeforces.com/problemset/problem/577/B:
+  - url: https://codeforces.com/blog/entry/20226
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 578C, Weakness and Poorness
+https://codeforces.com/problemset/problem/578/C:
+  - url: https://codeforces.com/blog/entry/20368
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Kefa and Park
+https://codeforces.com/problemset/problem/580/C:
+  - url: https://codeforces.com/blog/entry/20468
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 580D, Kefa and Dishes
+https://codeforces.com/problemset/problem/580/D:
+  - url: https://codeforces.com/blog/entry/20468
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 587C, Duff in the Army
+https://codeforces.com/problemset/problem/587/C:
+  - url: https://codeforces.com/blog/entry/20971
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 598C, Nearest vectors
+https://codeforces.com/problemset/problem/598/C:
+  - url: https://codeforces.com/blog/entry/21590
+    fonte: Codeforces
+    idioma: ru
+
+# Codeforces 600D, Area of Two Circles' Intersection
+https://codeforces.com/problemset/problem/600/D:
+  - url: https://codeforces.com/blog/entry/21827
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 600E, Lomsat gelral
+https://codeforces.com/problemset/problem/600/E:
+  - url: https://codeforces.com/blog/entry/21827
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-lomsat-gelral/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 603C, Lieges of Legendre
+https://codeforces.com/problemset/problem/603/C:
+  - url: https://codeforces.com/blog/entry/21885
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 609E, Minimum spanning tree for each edge
+https://codeforces.com/problemset/problem/609/E:
+  - url: https://codeforces.com/blog/entry/22187
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-mst-for-each-edge/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 613D, Kingdom and its Cities
+https://codeforces.com/problemset/problem/613/D:
+  - url: https://codeforces.com/blog/entry/22832
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 615D, Multipliers
+https://codeforces.com/problemset/problem/615/D:
+  - url: https://codeforces.com/blog/entry/22658
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 617E, XOR and Favorite Number
+https://codeforces.com/problemset/problem/617/E:
+  - url: https://codeforces.com/blog/entry/22971
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 622F, The Sum of the k-th Powers
+https://codeforces.com/problemset/problem/622/F:
+  - url: https://codeforces.com/blog/entry/23442
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 628D, Magic Numbers
+https://codeforces.com/problemset/problem/628/D:
+  - url: https://codeforces.com/blog/entry/43203
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-magic-numbers/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 631E, Product Sum
+https://codeforces.com/problemset/problem/631/E:
+  - url: https://codeforces.com/blog/entry/43551
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 632E, Thief in a Shop
+https://codeforces.com/problemset/problem/632/E:
+  - url: https://codeforces.com/blog/entry/43493
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-thief-in-a-shop/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 653D, Delivery Bears
+https://codeforces.com/problemset/problem/653/D:
+  - url: https://codeforces.com/blog/entry/43886
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 662C, Binary Table
+https://codeforces.com/problemset/problem/662/C:
+  - url: https://codeforces.com/blog/entry/44408
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 679A, Bear and Prime 100
+https://codeforces.com/problemset/problem/679/A:
+  - url: https://codeforces.com/blog/entry/45310
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 687B, Remainders Game
+https://codeforces.com/problemset/problem/687/B:
+  - url: https://codeforces.com/blog/entry/45770
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 702C, Cellular Network
+https://codeforces.com/problemset/problem/702/C:
+  - url: https://codeforces.com/blog/entry/46324
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-cellular-network/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 706D, Vasiliy's Multiset
+https://codeforces.com/problemset/problem/706/D:
+  - url: https://codeforces.com/blog/entry/46510
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Centroids
+https://codeforces.com/problemset/problem/709/E:
+  - url: https://codeforces.com/blog/entry/46763
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Generate a String
+https://codeforces.com/problemset/problem/710/E:
+  - url: https://codeforces.com/blog/entry/46761
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 713C, Sonya and Problem Without a Legend
+https://codeforces.com/problemset/problem/713/C:
+  - url: https://codeforces.com/blog/entry/47821
+    fonte: tutorial de slope trick no Codeforces
+    idioma: en
+
+# Codeforces, Complete The Graph
+https://codeforces.com/problemset/problem/715/B:
+  - url: https://codeforces.com/blog/entry/47169
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Transformation: from A to B
+https://codeforces.com/problemset/problem/727/A:
+  - url: https://codeforces.com/blog/entry/47773
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Anton and Tree
+https://codeforces.com/problemset/problem/734/E:
+  - url: https://codeforces.com/blog/entry/48397
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 768E, Game of Stones
+https://codeforces.com/problemset/problem/768/E:
+  - url: https://codeforces.com/blog/entry/50550
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 776D, The Door Problem
+https://codeforces.com/problemset/problem/776/D:
+  - url: https://codeforces.com/blog/entry/50622
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Police Stations
+https://codeforces.com/problemset/problem/796/D:
+  - url: https://codeforces.com/blog/entry/51527
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 803F, Coprime Subsequences
+https://codeforces.com/problemset/problem/803/F:
+  - url: https://codeforces.com/blog/entry/51768
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Sagheer and Apple Tree
+https://codeforces.com/problemset/problem/812/E:
+  - url: https://codeforces.com/blog/entry/52318
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 813F, Bipartite Checking
+https://codeforces.com/problemset/problem/813/F:
+  - url: https://codeforces.com/blog/entry/52410
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 840D, Destiny
+https://codeforces.com/problemset/problem/840/D:
+  - url: https://codeforces.com/blog/entry/53943
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 845G, Shortest Path Problem?
+https://codeforces.com/problemset/problem/845/G:
+  - url: https://codeforces.com/blog/entry/53986
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Arpa and a game with Mojtaba
+https://codeforces.com/problemset/problem/850/C:
+  - url: https://codeforces.com/blog/entry/54317
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 863F, Almost Permutation
+https://codeforces.com/problemset/problem/863/F:
+  - url: https://codeforces.com/blog/entry/54708
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 868F, Yet Another Minimization Problem
+https://codeforces.com/problemset/problem/868/F:
+  - url: https://codeforces.com/blog/entry/55046
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 888E, Maximum Subsequence
+https://codeforces.com/problemset/problem/888/E:
+  - url: https://codeforces.com/blog/entry/55701
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-maximum-subsequence/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 895C, Square Subsets
+https://codeforces.com/problemset/problem/895/C:
+  - url: https://codeforces.com/blog/entry/56028
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 906D, Power Tower
+https://codeforces.com/problemset/problem/906/D:
+  - url: https://codeforces.com/blog/entry/56601
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 917B, MADMAX
+https://codeforces.com/problemset/problem/917/B:
+  - url: https://codeforces.com/blog/entry/57420
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 932G, Palindrome Partition
+https://codeforces.com/problemset/problem/932/G:
+  - url: https://codeforces.com/blog/entry/57796
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Fifa and Fafa
+https://codeforces.com/problemset/problem/935/C:
+  - url: https://codeforces.com/blog/entry/57889
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 940F, Machine Learning
+https://codeforces.com/problemset/problem/940/F:
+  - url: https://codeforces.com/blog/entry/58033
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 954I, Yet Another String Matching Problem
+https://codeforces.com/problemset/problem/954/I:
+  - url: https://codeforces.com/blog/entry/58519
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 958E2, Guard Duty (medium)
+https://codeforces.com/problemset/problem/958/E2:
+  - url: https://assets.codeforces.com/files/helvetic/helvetic-coding-contest-2018-editorial.pdf
+    fonte: PDF da prova
+    idioma: en
+
+# Codeforces 993E, Nikita and Order Statistics
+https://codeforces.com/problemset/problem/993/E:
+  - url: https://codeforces.com/blog/entry/60047
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1000E, We Need More Bosses
+https://codeforces.com/problemset/problem/1000/E:
+  - url: https://codeforces.com/blog/entry/60288
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Polycarp and Div 3
+https://codeforces.com/problemset/problem/1005/D:
+  - url: https://codeforces.com/blog/entry/60511
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1009G, Allowed Letters
+https://codeforces.com/problemset/problem/1009/G:
+  - url: https://codeforces.com/blog/entry/60630
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1011A, Stages
+https://codeforces.com/problemset/problem/1011/A:
+  - url: https://codeforces.com/blog/entry/60851
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1029A, Many Equal Substrings
+https://codeforces.com/problemset/problem/1029/A:
+  - url: https://codeforces.com/blog/entry/61439
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1029C, Maximal Intersection
+https://codeforces.com/problemset/problem/1029/C:
+  - url: https://codeforces.com/blog/entry/61439
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1032D, Barcelonian Distance
+https://codeforces.com/problemset/problem/1032/D:
+  - url: https://codeforces.com/blog/entry/63324
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1033C, Permutation Game
+https://codeforces.com/problemset/problem/1033/C:
+  - url: https://codeforces.com/blog/entry/62287
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1036C, Classy Numbers
+https://codeforces.com/problemset/problem/1036/C:
+  - url: https://codeforces.com/blog/entry/61727
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1036E, Covered Points
+https://codeforces.com/problemset/problem/1036/E:
+  - url: https://codeforces.com/blog/entry/61727
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1037D, Valid BFS?
+https://codeforces.com/problemset/problem/1037/D:
+  - url: https://codeforces.com/blog/entry/61606
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1059D, Nature Reserve
+https://codeforces.com/problemset/problem/1059/D:
+  - url: https://codeforces.com/blog/entry/62238
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1063B, Labyrinth
+https://codeforces.com/problemset/problem/1063/B:
+  - url: https://codeforces.com/blog/entry/62455
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1082G, Petya and Graph
+https://codeforces.com/problemset/problem/1082/G:
+  - url: https://codeforces.com/blog/entry/63544
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1092F, Tree with Maximum Cost
+https://codeforces.com/problemset/problem/1092/F:
+  - url: https://codeforces.com/blog/entry/63961
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1093E, Intersection of Permutations
+https://codeforces.com/problemset/problem/1093/E:
+  - url: https://codeforces.com/blog/entry/63877
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1095F, Make It Connected
+https://codeforces.com/problemset/problem/1095/F:
+  - url: https://codeforces.com/blog/entry/64130
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1096G, Lucky Tickets
+https://codeforces.com/problemset/problem/1096/G:
+  - url: https://codeforces.com/blog/entry/64156
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1097B, Petr and a Combination Lock
+https://codeforces.com/problemset/problem/1097/B:
+  - url: https://codeforces.com/blog/entry/64310
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1100F, Ivan and Burgers
+https://codeforces.com/problemset/problem/1100/F:
+  - url: https://codeforces.com/blog/entry/64545
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1101G, (Zero XOR Subset)-less
+https://codeforces.com/problemset/problem/1101/G:
+  - url: https://codeforces.com/blog/entry/64483
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1106F, Lunar New Year and a Recursive Sequence
+https://codeforces.com/problemset/problem/1106/F:
+  - url: https://codeforces.com/blog/entry/64928
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1114E, Arithmetic Progression
+https://codeforces.com/problemset/problem/1114/E:
+  - url: https://codeforces.com/blog/entry/65136
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1137B, Camp Schedule
+https://codeforces.com/problemset/problem/1137/B:
+  - url: https://codeforces.com/blog/entry/65825
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1139D, Steps to One
+https://codeforces.com/problemset/problem/1139/D:
+  - url: https://codeforces.com/blog/entry/66101
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1139E, Maximize Mex
+https://codeforces.com/problemset/problem/1139/E:
+  - url: https://codeforces.com/blog/entry/66101
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1142C, U2
+https://codeforces.com/problemset/problem/1142/C:
+  - url: https://codeforces.com/blog/entry/66301
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1163C2, Power Transmission (Hard Edition)
+https://codeforces.com/problemset/problem/1163/C2:
+  - url: https://codeforces.com/blog/entry/66943
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1167B, Lost Numbers
+https://codeforces.com/problemset/problem/1167/B:
+  - url: https://codeforces.com/blog/entry/67058
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1167C, News Distribution
+https://codeforces.com/problemset/problem/1167/C:
+  - url: https://codeforces.com/blog/entry/67058
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1175F, The Number of Subpermutations
+https://codeforces.com/problemset/problem/1175/F:
+  - url: https://codeforces.com/blog/entry/67484
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1182E, Product Oriented Recurrence
+https://codeforces.com/problemset/problem/1182/E:
+  - url: https://codeforces.com/blog/entry/67614
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1187E, Tree Painting
+https://codeforces.com/problemset/problem/1187/E:
+  - url: https://codeforces.com/blog/entry/68111
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-tree-painting/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 1194D, 1-2-K Game
+https://codeforces.com/problemset/problem/1194/D:
+  - url: https://codeforces.com/blog/entry/68405
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1200E, Compress Words
+https://codeforces.com/problemset/problem/1200/E:
+  - url: https://codeforces.com/blog/entry/69035
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1201C, Maximum Median
+https://codeforces.com/problemset/problem/1201/C:
+  - url: https://codeforces.com/blog/entry/68911
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/silver/binary-search#problem-cf-1201C
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 1202E, You Are Given Some Strings...
+https://codeforces.com/problemset/problem/1202/E:
+  - url: https://codeforces.com/blog/entry/68972
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1207D, Number Of Permutations
+https://codeforces.com/problemset/problem/1207/D:
+  - url: https://codeforces.com/blog/entry/69314
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1225D, Power Products
+https://codeforces.com/problemset/problem/1225/D:
+  - url: https://codeforces.com/blog/entry/70898
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-power-products/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 1236B, Alice and the List of Presents
+https://codeforces.com/problemset/problem/1236/B:
+  - url: https://codeforces.com/blog/entry/70654
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1245F, Daniel and Spring Cleaning
+https://codeforces.com/problemset/problem/1245/F:
+  - url: https://codeforces.com/blog/entry/71080
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1251F, Red-White Fence
+https://codeforces.com/problemset/problem/1251/F:
+  - url: https://codeforces.com/blog/entry/70860
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1288C, Two Arrays
+https://codeforces.com/problemset/problem/1288/C:
+  - url: https://codeforces.com/blog/entry/73105
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1288F, Red-Blue Graph
+https://codeforces.com/problemset/problem/1288/F:
+  - url: https://codeforces.com/blog/entry/73105
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1294C, Product of Three Numbers
+https://codeforces.com/problemset/problem/1294/C:
+  - url: https://codeforces.com/blog/entry/73274
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1295D, Same GCDs
+https://codeforces.com/problemset/problem/1295/D:
+  - url: https://codeforces.com/blog/entry/73467
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1312D, Count the Arrays
+https://codeforces.com/problemset/problem/1312/D:
+  - url: https://codeforces.com/blog/entry/74640
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1324F, Maximum White Subtree
+https://codeforces.com/problemset/problem/1324/F:
+  - url: https://codeforces.com/blog/entry/74714
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1326D2, Prefix-Suffix Palindrome (Hard version)
+https://codeforces.com/problemset/problem/1326/D2:
+  - url: https://codeforces.com/blog/entry/74961
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1328E, Tree Queries
+https://codeforces.com/problemset/problem/1328/E:
+  - url: https://codeforces.com/blog/entry/75246
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1342C, Yet Another Counting Problem
+https://codeforces.com/problemset/problem/1342/C:
+  - url: https://codeforces.com/blog/entry/76633
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1342E, Placing Rooks
+https://codeforces.com/problemset/problem/1342/E:
+  - url: https://codeforces.com/blog/entry/76633
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1349A, Orac and LCM
+https://codeforces.com/problemset/problem/1349/A:
+  - url: https://codeforces.com/blog/entry/77284
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-orac-and-lcm/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 1352G, Special Permutation
+https://codeforces.com/problemset/problem/1352/G:
+  - url: https://codeforces.com/blog/entry/77161
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Two Arrays And Swaps
+https://codeforces.com/problemset/problem/1353/B:
+  - url: https://codeforces.com/blog/entry/77373
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1365B, Trouble Sort
+https://codeforces.com/problemset/problem/1365/B:
+  - url: https://codeforces.com/blog/entry/78504
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1366D, Two Divisors
+https://codeforces.com/problemset/problem/1366/D:
+  - url: https://codeforces.com/blog/entry/78735
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1398C, Good Subarrays
+https://codeforces.com/problemset/problem/1398/C:
+  - url: https://codeforces.com/blog/entry/81506
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-good-subarrays/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 1399C, Boats Competition
+https://codeforces.com/problemset/problem/1399/C:
+  - url: https://codeforces.com/blog/entry/81082
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Tree Tag
+https://codeforces.com/problemset/problem/1404/B:
+  - url: https://codeforces.com/blog/entry/82366
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Game of Pairs
+https://codeforces.com/problemset/problem/1404/D:
+  - url: https://codeforces.com/blog/entry/82366
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1416D, Graph and Queries
+https://codeforces.com/problemset/problem/1416/D:
+  - url: https://codeforces.com/blog/entry/83036
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1420D, Rescue Nibel!
+https://codeforces.com/problemset/problem/1420/D:
+  - url: https://codeforces.com/blog/entry/82978
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1451D, Circle Game
+https://codeforces.com/problemset/problem/1451/D:
+  - url: https://codeforces.com/blog/entry/84885
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1458A, Row GCD
+https://codeforces.com/problemset/problem/1458/A:
+  - url: https://codeforces.com/blog/entry/85750
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1462E1, Close Tuples (easy version)
+https://codeforces.com/problemset/problem/1462/E1:
+  - url: https://codeforces.com/blog/entry/85594
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1462E2, Close Tuples (hard version)
+https://codeforces.com/problemset/problem/1462/E2:
+  - url: https://codeforces.com/blog/entry/85594
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-close-tuples/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 1475E, Advertising Agency
+https://codeforces.com/problemset/problem/1475/E:
+  - url: https://codeforces.com/blog/entry/87188
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1503A, Balance the Bits
+https://codeforces.com/problemset/problem/1503/A:
+  - url: https://codeforces.com/blog/entry/89319
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Count the Arrays
+https://codeforces.com/problemset/problem/1513/E:
+  - url: https://codeforces.com/blog/entry/89550
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1514D, Cut and Stick
+https://codeforces.com/problemset/problem/1514/D:
+  - url: https://codeforces.com/blog/entry/89810
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1520D, Same Differences
+https://codeforces.com/problemset/problem/1520/D:
+  - url: https://codeforces.com/blog/entry/90342
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1520F1, Guess the K-th Zero (Easy version)
+https://codeforces.com/problemset/problem/1520/F1:
+  - url: https://codeforces.com/blog/entry/90342
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/problems/cf-guess-the-k-th-zero-easy/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 1520F2, Guess the K-th Zero (Hard version)
+https://codeforces.com/problemset/problem/1520/F2:
+  - url: https://codeforces.com/blog/entry/90342
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1527B2, Palindrome Game (hard version)
+https://codeforces.com/problemset/problem/1527/B2:
+  - url: https://codeforces.com/blog/entry/90939
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1537D, Deleting Divisors
+https://codeforces.com/problemset/problem/1537/D:
+  - url: https://codeforces.com/blog/entry/91381
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1706E, Qpwoeirut and Vertices
+https://codeforces.com/problemset/problem/1706/E:
+  - url: https://codeforces.com/blog/entry/105008
+    fonte: Codeforces
+    idioma: en
+  - url: https://usaco.guide/plat/kruskal-tree#problem-cf-1706E
+    fonte: USACO Guide
+    idioma: en
+
+# Codeforces 1746F, Kazaee
+https://codeforces.com/problemset/problem/1746/F:
+  - url: https://codeforces.com/blog/entry/108011
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1771F, Hossam and Range Minimum Query
+https://codeforces.com/problemset/problem/1771/F:
+  - url: https://codeforces.com/blog/entry/110092
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 1800G, Symmetree
+https://codeforces.com/problemset/problem/1800/G:
+  - url: https://codeforces.com/blog/entry/113477
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, 1D Eraser
+https://codeforces.com/problemset/problem/1873/D:
+  - url: https://codeforces.com/blog/entry/120634
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Ticket Hoarding
+https://codeforces.com/problemset/problem/1951/C:
+  - url: https://codeforces.com/blog/entry/128116
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Stay or Mirror
+https://codeforces.com/problemset/problem/2129/B:
+  - url: https://codeforces.com/blog/entry/145152
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Game on Array
+https://codeforces.com/problemset/problem/2147/D:
+  - url: https://codeforces.com/blog/entry/146633
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Quadratic Jumps
+https://codeforces.com/problemset/problem/2231/F:
+  - url: https://codeforces.com/blog/entry/153910
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Omsk Programmers
+https://codeforces.com/problemset/problem/2236/C:
+  - url: https://codeforces.com/blog/entry/154496
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Friendly Gifts
+https://codeforces.com/problemset/problem/2236/E:
+  - url: https://codeforces.com/blog/entry/154496
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Annoying the Ghost
+https://codeforces.com/problemset/problem/2237/B:
+  - url: https://codeforces.com/blog/entry/154603
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Unstable Elements
+https://codeforces.com/problemset/problem/2242/C:
+  - url: https://codeforces.com/blog/entry/155047
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces, Product of Closures
+https://codeforces.com/problemset/problem/2242/E:
+  - url: https://codeforces.com/blog/entry/155047
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 2278D, Lock and Unlock
+https://codeforces.com/contest/2278/problem/D:
+  - url: https://codeforces.com/blog/entry/158300
+    fonte: Codeforces
+    idioma: en
+
+# Codeforces 2283F, Minimize the Graph
+https://codeforces.com/contest/2283/problem/F:
+  - url: https://codeforces.com/blog/entry/158495
+    fonte: Codeforces
+    idioma: en
+
+# CSES 1068, Weird Algorithm
+https://cses.fi/problemset/task/1068:
+  - url: https://usaco.guide/general/input-output#problem-cses-1068
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1073, Towers
+https://cses.fi/problemset/task/1073:
+  - url: https://usaco.guide/problems/cses-1073-towers/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1074, Stick Lengths
+https://cses.fi/problemset/task/1074:
+  - url: https://usaco.guide/problems/cses-1074-stick-lengths/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Sliding Window Median
+https://cses.fi/problemset/task/1076:
+  - url: https://usaco.guide/problems/cses-1076-sliding-median/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Sliding Window Cost
+https://cses.fi/problemset/task/1077:
+  - url: https://usaco.guide/problems/cses-1077-sliding-cost/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1079, Binomial Coefficients
+https://cses.fi/problemset/task/1079:
+  - url: https://usaco.guide/gold/combo#problem-cses-1079
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1081, Common Divisors
+https://cses.fi/problemset/task/1081:
+  - url: https://usaco.guide/problems/cses-1081-common-divisors/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Sum of Divisors
+https://cses.fi/problemset/task/1082:
+  - url: https://usaco.guide/problems/cses-1082-sum-of-divisors/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1084, Apartments
+https://cses.fi/problemset/task/1084:
+  - url: https://usaco.guide/problems/cses-1084-apartments/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1085, Array Division
+https://cses.fi/problemset/task/1085:
+  - url: https://usaco.guide/problems/cses-1085-array-division/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Ferris Wheel
+https://cses.fi/problemset/task/1090:
+  - url: https://usaco.guide/problems/cses-1090-ferris-wheel/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1091, Concert Tickets
+https://cses.fi/problemset/task/1091:
+  - url: https://usaco.guide/problems/cses-1091-concert-tickets/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1093, Two Sets II
+https://cses.fi/problemset/task/1093:
+  - url: https://usaco.guide/problems/cses-1093-two-sets-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1095, Exponentiation
+https://cses.fi/problemset/task/1095:
+  - url: https://usaco.guide/gold/modular#problem-cses-1095
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Throwing Dice
+https://cses.fi/problemset/task/1096:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES, Removal Game
+https://cses.fi/problemset/task/1097:
+  - url: https://codeforces.com/blog/entry/70018
+    fonte: "icecuber, no Codeforces"
+    idioma: en
+
+# CSES 1098, Nim Game II
+https://cses.fi/problemset/task/1098:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES 1099, Stair Game
+https://cses.fi/problemset/task/1099:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES 1110, Minimal Rotation
+https://cses.fi/problemset/task/1110:
+  - url: https://usaco.guide/problems/cses-1110-minimal-rotation/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1111, Longest Palindrome
+https://cses.fi/problemset/task/1111:
+  - url: https://usaco.guide/adv/string-search#problem-cses-1111
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Required Substring
+https://cses.fi/problemset/task/1112:
+  - url: https://codeforces.com/blog/entry/95004
+    fonte: "dutin, no Codeforces"
+    idioma: en
+
+# CSES, Tree Matching
+https://cses.fi/problemset/task/1130:
+  - url: https://usaco.guide/gold/dp-trees#problem-cses-1130
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1131, Tree Diameter
+https://cses.fi/problemset/task/1131:
+  - url: https://usaco.guide/problems/cses-1131-tree-diameter/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Tree Distances I
+https://cses.fi/problemset/task/1132:
+  - url: https://usaco.guide/problems/cses-1132-tree-distances-i/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1133, Tree Distances II
+https://cses.fi/problemset/task/1133:
+  - url: https://usaco.guide/problems/cses-1133-tree-distances-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Distance Queries
+https://cses.fi/problemset/task/1135:
+  - url: https://usaco.guide/plat/binary-jump#problem-cses-1135
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1136, Counting Paths
+https://cses.fi/problemset/task/1136:
+  - url: https://codeforces.com/blog/entry/79048
+    fonte: "Jon.Snow, no Codeforces"
+    idioma: en
+
+# CSES, Subtree Queries
+https://cses.fi/problemset/task/1137:
+  - url: https://usaco.guide/gold/tree-euler#problem-cses-1137
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1138, Path Queries
+https://cses.fi/problemset/task/1138:
+  - url: https://usaco.guide/problems/cses-1138-path-queries/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1139, Distinct Colors
+https://cses.fi/problemset/task/1139:
+  - url: https://usaco.guide/problems/cses-1139-distinct-colors/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1140, Projects
+https://cses.fi/problemset/task/1140:
+  - url: https://codeforces.com/blog/entry/70018
+    fonte: "icecuber, no Codeforces"
+    idioma: en
+
+# CSES 1141, Playlist
+https://cses.fi/problemset/task/1141:
+  - url: https://usaco.guide/gold/sliding-window#problem-cses-1141
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1142, Advertisement
+https://cses.fi/problemset/task/1142:
+  - url: https://usaco.guide/problems/cses-1142-advertisement/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Hotel Queries
+https://cses.fi/problemset/task/1143:
+  - url: https://usaco.guide/plat/segtree-ext#problem-cses-1143
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1144, Salary Queries
+https://cses.fi/problemset/task/1144:
+  - url: https://usaco.guide/problems/cses-1144-salary-queries/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Increasing Subsequence
+https://cses.fi/problemset/task/1145:
+  - url: https://usaco.guide/gold/lis#problem-cses-1145
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Book Shop
+https://cses.fi/problemset/task/1158:
+  - url: https://usaco.guide/problems/cses-1158-book-shop/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Planets Queries II
+https://cses.fi/problemset/task/1160:
+  - url: https://usaco.guide/problems/cses-1160-planets-queries-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1163, Traffic Lights
+https://cses.fi/problemset/task/1163:
+  - url: https://usaco.guide/problems/cses-1163-traffic-lights/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Room Allocation
+https://cses.fi/problemset/task/1164:
+  - url: https://usaco.guide/silver/priority-queues#problem-cses-1164
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Subarray Sum Queries
+https://cses.fi/problemset/task/1190:
+  - url: https://usaco.guide/plat/segtree-ext#problem-cses-1190
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Counting Rooms
+https://cses.fi/problemset/task/1192:
+  - url: https://usaco.guide/silver/flood-fill#problem-cses-1192
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Labyrinth
+https://cses.fi/problemset/task/1193:
+  - url: https://usaco.guide/problems/cses-1193-labyrinth/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1194, Monsters
+https://cses.fi/problemset/task/1194:
+  - url: https://usaco.guide/problems/cses-1194-monsters/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1195, Flight Discount
+https://cses.fi/problemset/task/1195:
+  - url: https://usaco.guide/problems/cses-1195-flight-discount/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Flight Routes
+https://cses.fi/problemset/task/1196:
+  - url: https://usaco.guide/problems/cses-1196-flight-routes/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Cycle Finding
+https://cses.fi/problemset/task/1197:
+  - url: https://usaco.guide/problems/cses-1197-negative-cycle-finding/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1202, Investigation
+https://cses.fi/problemset/task/1202:
+  - url: https://usaco.guide/problems/cses-1202-investigation/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Restaurant Customers
+https://cses.fi/problemset/task/1619:
+  - url: https://usaco.guide/problems/cses-1619-restaurant-customers/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Factory Machines
+https://cses.fi/problemset/task/1620:
+  - url: https://usaco.guide/problems/cses-1620-factory-machines/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Distinct Numbers
+https://cses.fi/problemset/task/1621:
+  - url: https://usaco.guide/problems/cses-1621-distinct-numbers/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Creating Strings
+https://cses.fi/problemset/task/1622:
+  - url: https://usaco.guide/bronze/complete-rec#problem-cses-1622
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Apple Division
+https://cses.fi/problemset/task/1623:
+  - url: https://usaco.guide/bronze/complete-rec#problem-cses-1623
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Chessboard and Queens
+https://cses.fi/problemset/task/1624:
+  - url: https://usaco.guide/bronze/complete-rec#problem-cses-1624
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Meet in the Middle
+https://cses.fi/problemset/task/1628:
+  - url: https://usaco.guide/gold/meet-in-the-middle#problem-cses-1628
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Movie Festival
+https://cses.fi/problemset/task/1629:
+  - url: https://usaco.guide/silver/greedy-sorting#problem-cses-1629
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Tasks and Deadlines
+https://cses.fi/problemset/task/1630:
+  - url: https://usaco.guide/problems/cses-1630-tasks--deadlines/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1632, Movie Festival II
+https://cses.fi/problemset/task/1632:
+  - url: https://usaco.guide/problems/cses-1632-movie-festival-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Dice Combinations
+https://cses.fi/problemset/task/1633:
+  - url: https://usaco.guide/gold/knapsack#problem-cses-1633
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Minimizing Coins
+https://cses.fi/problemset/task/1634:
+  - url: https://usaco.guide/problems/cses-1634-minimizing-coins/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Coin Combinations I
+https://cses.fi/problemset/task/1635:
+  - url: https://usaco.guide/problems/cses-1635-coin-combinations-i-unordered/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Coin Combinations II
+https://cses.fi/problemset/task/1636:
+  - url: https://usaco.guide/problems/cses-1636-coin-combinations-ii-ordered/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1637, Removing Digits
+https://cses.fi/problemset/task/1637:
+  - url: https://codeforces.com/blog/entry/70018
+    fonte: "icecuber, no Codeforces"
+    idioma: en
+
+# CSES, Grid Paths I
+https://cses.fi/problemset/task/1638:
+  - url: https://usaco.guide/gold/paths-grids#problem-cses-1638
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Edit Distance
+https://cses.fi/problemset/task/1639:
+  - url: https://usaco.guide/problems/cses-1639-edit-distance/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Sum of Two Values
+https://cses.fi/problemset/task/1640:
+  - url: https://usaco.guide/problems/cses-1640-sum-of-two-values/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Sum of Three Values
+https://cses.fi/problemset/task/1641:
+  - url: https://usaco.guide/problems/cses-1641-sum-of-three-values/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Maximum Subarray Sum
+https://cses.fi/problemset/task/1643:
+  - url: https://usaco.guide/silver/more-prefix-sums#problem-cses-1643
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Nearest Smaller Values
+https://cses.fi/problemset/task/1645:
+  - url: https://usaco.guide/gold/stacks#problem-cses-1645
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Static Range Minimum Queries
+https://cses.fi/problemset/task/1647:
+  - url: https://usaco.guide/plat/DC-SRQ#problem-cses-1647
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Dynamic Range Sum Queries
+https://cses.fi/problemset/task/1648:
+  - url: https://usaco.guide/plat/sqrt#problem-cses-1648
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Dynamic Range Minimum Queries
+https://cses.fi/problemset/task/1649:
+  - url: https://usaco.guide/gold/PURS#problem-cses-1649
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Range Xor Queries
+https://cses.fi/problemset/task/1650:
+  - url: https://usaco.guide/problems/cses-1650-range-xor-queries/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1651, Range Update Queries
+https://cses.fi/problemset/task/1651:
+  - url: https://usaco.guide/problems/cses-1651-range-update-queries/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Forest Queries
+https://cses.fi/problemset/task/1652:
+  - url: https://usaco.guide/silver/more-prefix-sums#problem-cses-1652
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Elevator Rides
+https://cses.fi/problemset/task/1653:
+  - url: https://usaco.guide/problems/cses-1653-elevator-rides/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, SOS Bit Problem
+https://cses.fi/problemset/task/1654:
+  - url: https://usaco.guide/problems/cses-1654-bit-problem/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Maximum Xor Subarray
+https://cses.fi/problemset/task/1655:
+  - url: https://usaco.guide/problems/cses-1655-maximum-xor-subarray/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Subarray Sums I
+https://cses.fi/problemset/task/1660:
+  - url: https://usaco.guide/problems/cses-1660-subarray-sums-i/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Subarray Sums II
+https://cses.fi/problemset/task/1661:
+  - url: https://usaco.guide/problems/cses-1661-subarray-sums-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1662, Subarray Divisibility
+https://cses.fi/problemset/task/1662:
+  - url: https://usaco.guide/problems/cses-1662-subarray-divisibility/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Building Roads
+https://cses.fi/problemset/task/1666:
+  - url: https://usaco.guide/silver/graph-traversal#problem-cses-1666
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Message Route
+https://cses.fi/problemset/task/1667:
+  - url: https://usaco.guide/gold/unweighted-shortest-paths#problem-cses-1667
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1668, Building Teams
+https://cses.fi/problemset/task/1668:
+  - url: https://usaco.guide/silver/graph-traversal#problem-cses-1668
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1669, Round Trip
+https://cses.fi/problemset/task/1669:
+  - url: https://codeforces.com/blog/entry/118068
+    fonte: "samudra_mitra, no Codeforces"
+    idioma: en
+
+# CSES, Shortest Routes I
+https://cses.fi/problemset/task/1671:
+  - url: https://usaco.guide/gold/shortest-paths#problem-cses-1671
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Shortest Routes II
+https://cses.fi/problemset/task/1672:
+  - url: https://usaco.guide/gold/shortest-paths#problem-cses-1672
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1673, High Score
+https://cses.fi/problemset/task/1673:
+  - url: https://codeforces.com/blog/entry/118068
+    fonte: "samudra_mitra, no Codeforces"
+    idioma: en
+
+# CSES 1674, Subordinates
+https://cses.fi/problemset/task/1674:
+  - url: https://usaco.guide/silver/intro-tree#problem-cses-1674
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Road Reparation
+https://cses.fi/problemset/task/1675:
+  - url: https://usaco.guide/gold/mst#problem-cses-1675
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1676, Road Construction
+https://cses.fi/problemset/task/1676:
+  - url: https://usaco.guide/problems/cses-1676-road-construction/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Round Trip II
+https://cses.fi/problemset/task/1678:
+  - url: https://usaco.guide/gold/toposort#problem-cses-1678
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Course Schedule
+https://cses.fi/problemset/task/1679:
+  - url: https://usaco.guide/gold/toposort#problem-cses-1679
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Longest Flight Route
+https://cses.fi/problemset/task/1680:
+  - url: https://usaco.guide/gold/toposort#problem-cses-1680
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Game Routes
+https://cses.fi/problemset/task/1681:
+  - url: https://usaco.guide/problems/cses-1681-game-routes/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Flight Routes Check
+https://cses.fi/problemset/task/1682:
+  - url: https://usaco.guide/problems/cses-1682-flight-routes-check/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Planets and Kingdoms
+https://cses.fi/problemset/task/1683:
+  - url: https://usaco.guide/problems/cses-1683-planets--kingdoms/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Giant Pizza
+https://cses.fi/problemset/task/1684:
+  - url: https://usaco.guide/adv/SCC#problem-cses-1684
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1685, New Flight Routes
+https://cses.fi/problemset/task/1685:
+  - url: https://usaco.guide/problems/cses-1685-new-flight-routes/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Coin Collector
+https://cses.fi/problemset/task/1686:
+  - url: https://usaco.guide/problems/cses-1686-coin-collector/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Company Queries I
+https://cses.fi/problemset/task/1687:
+  - url: https://usaco.guide/plat/binary-jump#problem-cses-1687
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1688, Company Queries II
+https://cses.fi/problemset/task/1688:
+  - url: https://usaco.guide/problems/cses-1688-company-queries-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Hamiltonian Flights
+https://cses.fi/problemset/task/1690:
+  - url: https://usaco.guide/gold/dp-bitmasks#problem-cses-1690
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Mail Delivery
+https://cses.fi/problemset/task/1691:
+  - url: https://codeforces.com/blog/entry/118068
+    fonte: "samudra_mitra, no Codeforces"
+    idioma: en
+
+# CSES, De Bruijn Sequence
+https://cses.fi/problemset/task/1692:
+  - url: https://usaco.guide/adv/eulerian-tours#problem-cses-1692
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Teleporters Path
+https://cses.fi/problemset/task/1693:
+  - url: https://codeforces.com/blog/entry/118068
+    fonte: "samudra_mitra, no Codeforces"
+    idioma: en
+
+# CSES, Download Speed
+https://cses.fi/problemset/task/1694:
+  - url: https://usaco.guide/problems/cses-1694-download-speed/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Police Chase
+https://cses.fi/problemset/task/1695:
+  - url: https://usaco.guide/problems/cses-1695-police-chase/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1696, School Dance
+https://cses.fi/problemset/task/1696:
+  - url: https://usaco.guide/adv/max-flow#problem-cses-1696
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Forbidden Cities
+https://cses.fi/problemset/task/1705:
+  - url: https://usaco.guide/adv/BCC-2CC#problem-cses-1705
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1711, Distinct Routes
+https://cses.fi/problemset/task/1711:
+  - url: https://usaco.guide/problems/cses-1711-distinct-routes/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1712, Exponentiation II
+https://cses.fi/problemset/task/1712:
+  - url: https://usaco.guide/problems/cses-1712-exponentiation-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1713, Counting Divisors
+https://cses.fi/problemset/task/1713:
+  - url: https://usaco.guide/gold/divisibility#problem-cses-1713
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1715, Creating Strings II
+https://cses.fi/problemset/task/1715:
+  - url: https://usaco.guide/problems/cses-1715-creating-strings-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1716, Distributing Apples
+https://cses.fi/problemset/task/1716:
+  - url: https://usaco.guide/problems/cses-1716-distributing-apples/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1717, Christmas Party
+https://cses.fi/problemset/task/1717:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES 1722, Fibonacci Numbers
+https://cses.fi/problemset/task/1722:
+  - url: https://usaco.guide/plat/matrix-expo#problem-cses-1722
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1723, Graph Paths I
+https://cses.fi/problemset/task/1723:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES 1724, Graph Paths II
+https://cses.fi/problemset/task/1724:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES, Dice Probability
+https://cses.fi/problemset/task/1725:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES, Candy Lottery
+https://cses.fi/problemset/task/1727:
+  - url: https://usaco.guide/gold/combo#problem-cses-1727
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Inversion Probability
+https://cses.fi/problemset/task/1728:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES 1729, Stick Game
+https://cses.fi/problemset/task/1729:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES 1730, Nim Game I
+https://cses.fi/problemset/task/1730:
+  - url: https://usaco.guide/adv/game-theory#problem-cses-1730
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1731, Word Combinations
+https://cses.fi/problemset/task/1731:
+  - url: https://usaco.guide/adv/string-search#problem-cses-1731
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1732, Finding Borders
+https://cses.fi/problemset/task/1732:
+  - url: https://usaco.guide/problems/cses-1732-finding-borders/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1733, Finding Periods
+https://cses.fi/problemset/task/1733:
+  - url: https://usaco.guide/problems/cses-1733-finding-periods/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Distinct Values Queries
+https://cses.fi/problemset/task/1734:
+  - url: https://usaco.guide/problems/cses-1734-distinct-values-queries/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Range Updates and Sums
+https://cses.fi/problemset/task/1735:
+  - url: https://usaco.guide/plat/RURQ#problem-cses-1735
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Range Queries and Copies
+https://cses.fi/problemset/task/1737:
+  - url: https://usaco.guide/adv/persistent#problem-cses-1737
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Forest Queries II
+https://cses.fi/problemset/task/1739:
+  - url: https://usaco.guide/plat/2DRQ#problem-cses-1739
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Intersection Points
+https://cses.fi/problemset/task/1740:
+  - url: https://usaco.guide/plat/range-sweep#problem-cses-1740
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1744, Rectangle Cutting
+https://cses.fi/problemset/task/1744:
+  - url: https://codeforces.com/blog/entry/70018
+    fonte: "icecuber, no Codeforces"
+    idioma: en
+
+# CSES 1745, Money Sums
+https://cses.fi/problemset/task/1745:
+  - url: https://usaco.guide/problems/cses-1745-money-sums/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1746, Array Description
+https://cses.fi/problemset/task/1746:
+  - url: https://usaco.guide/problems/cses-1746-array-description/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1749, List Removals
+https://cses.fi/problemset/task/1749:
+  - url: https://usaco.guide/problems/cses-1749-list-removals/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Planets Queries I
+https://cses.fi/problemset/task/1750:
+  - url: https://usaco.guide/problems/cses-1750-planets-queries-i/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Planets Cycles
+https://cses.fi/problemset/task/1751:
+  - url: https://usaco.guide/problems/cses-1751-planets-cycles/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 1753, String Matching
+https://cses.fi/problemset/task/1753:
+  - url: https://usaco.guide/problems/cses-1753-string-matching/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 2064, Bracket Sequences I
+https://cses.fi/problemset/task/2064:
+  - url: https://usaco.guide/adv/catalan#problem-cses-2064
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Cut and Paste
+https://cses.fi/problemset/task/2072:
+  - url: https://usaco.guide/adv/treaps#problem-cses-2072
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Substring Reversals
+https://cses.fi/problemset/task/2073:
+  - url: https://usaco.guide/problems/cses-2073-substring-reversals/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Finding a Centroid
+https://cses.fi/problemset/task/2079:
+  - url: https://usaco.guide/problems/cses-2079-finding-a-centroid/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Fixed-Length Paths I
+https://cses.fi/problemset/task/2080:
+  - url: https://usaco.guide/problems/cses-2080-fixed-length-paths-i/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Fixed-Length Paths II
+https://cses.fi/problemset/task/2081:
+  - url: https://usaco.guide/problems/cses-2081-fixed-length-paths-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Houses and Schools
+https://cses.fi/problemset/task/2087:
+  - url: https://usaco.guide/problems/cses-2087-houses-and-schools/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, New Roads Queries
+https://cses.fi/problemset/task/2101:
+  - url: https://usaco.guide/problems/cses-2101-new-roads-queries/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Finding Patterns
+https://cses.fi/problemset/task/2102:
+  - url: https://usaco.guide/adv/string-search#problem-finding-patterns
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Counting Patterns
+https://cses.fi/problemset/task/2103:
+  - url: https://codeforces.com/blog/entry/95004
+    fonte: "dutin, no Codeforces"
+    idioma: en
+
+# CSES, Pattern Positions
+https://cses.fi/problemset/task/2104:
+  - url: https://codeforces.com/blog/entry/95004
+    fonte: "dutin, no Codeforces"
+    idioma: en
+
+# CSES, Distinct Substrings
+https://cses.fi/problemset/task/2105:
+  - url: https://codeforces.com/blog/entry/95004
+    fonte: "dutin, no Codeforces"
+    idioma: en
+
+# CSES, Repeating Substring
+https://cses.fi/problemset/task/2106:
+  - url: https://codeforces.com/blog/entry/95004
+    fonte: "dutin, no Codeforces"
+    idioma: en
+
+# CSES, Substring Order I
+https://cses.fi/problemset/task/2108:
+  - url: https://codeforces.com/blog/entry/95004
+    fonte: "dutin, no Codeforces"
+    idioma: en
+
+# CSES, Substring Order II
+https://cses.fi/problemset/task/2109:
+  - url: https://codeforces.com/blog/entry/95004
+    fonte: "dutin, no Codeforces"
+    idioma: en
+
+# CSES, Substring Distribution
+https://cses.fi/problemset/task/2110:
+  - url: https://codeforces.com/blog/entry/95004
+    fonte: "dutin, no Codeforces"
+    idioma: en
+
+# CSES 2129, Task Assignment
+https://cses.fi/problemset/task/2129:
+  - url: https://usaco.guide/adv/min-cost-flow#problem-cses-2129
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Path Queries II
+https://cses.fi/problemset/task/2134:
+  - url: https://usaco.guide/problems/cses-2134-path-queries-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 2138, Reachable Nodes
+https://cses.fi/problemset/task/2138:
+  - url: https://usaco.guide/problems/cses-2138-reachable-nodes/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Josephus Queries
+https://cses.fi/problemset/task/2164:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES, Prefix Sum Queries
+https://cses.fi/problemset/task/2166:
+  - url: https://usaco.guide/problems/cses-2166-prefix-sum-queries/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Counting Tilings
+https://cses.fi/problemset/task/2181:
+  - url: https://usaco.guide/adv/dp-broken-profile#problem-cses-2181
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 2182, Divisor Analysis
+https://cses.fi/problemset/task/2182:
+  - url: https://usaco.guide/problems/cses-2182-divisor-analysis/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 2185, Prime Multiples
+https://cses.fi/problemset/task/2185:
+  - url: https://usaco.guide/problems/cses-2185-prime-multiples/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Bracket Sequences II
+https://cses.fi/problemset/task/2187:
+  - url: https://usaco.guide/problems/cses-2187-bracket-sequences-ii/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 2189, Point Location Test
+https://cses.fi/problemset/task/2189:
+  - url: https://usaco.guide/plat/geo-pri#problem-point
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Line Segment Intersection
+https://cses.fi/problemset/task/2190:
+  - url: https://usaco.guide/plat/geo-pri#problem-line
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 2191, Polygon Area
+https://cses.fi/problemset/task/2191:
+  - url: https://usaco.guide/plat/geo-pri#problem-polygon
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 2192, Point in Polygon
+https://cses.fi/problemset/task/2192:
+  - url: https://usaco.guide/plat/geo-pri#problem-polygon2
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 2193, Polygon Lattice Points
+https://cses.fi/problemset/task/2193:
+  - url: https://usaco.guide/plat/geo-pri#problem-lattice
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Grundy's Game
+https://cses.fi/problemset/task/2207:
+  - url: https://codeforces.com/blog/entry/82103
+    fonte: "divyamsingal01, no Codeforces"
+    idioma: en
+
+# CSES, Counting Numbers
+https://cses.fi/problemset/task/2220:
+  - url: https://usaco.guide/problems/cses-2220-counting-numbers/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES 2413, Counting Towers
+https://cses.fi/problemset/task/2413:
+  - url: https://codeforces.com/blog/entry/111675
+    fonte: "UnexpectedValue, no Codeforces"
+    idioma: en
+
+# CSES 2417, Counting Coprime Pairs
+https://cses.fi/problemset/task/2417:
+  - url: https://usaco.guide/problems/cses-2417-counting-coprime-pairs/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Palindrome Queries
+https://cses.fi/problemset/task/2420:
+  - url: https://codeforces.com/blog/entry/95004
+    fonte: "dutin, no Codeforces"
+    idioma: en
+
+# CSES, Subarray Distinct Values
+https://cses.fi/problemset/task/2428:
+  - url: https://usaco.guide/problems/cses-2428-subarray-distinct-values/solution
+    fonte: USACO Guide
+    idioma: en
+
+# CSES, Hidden Permutation
+https://cses.fi/problemset/task/3139:
+  - url: https://codeforces.com/blog/entry/142894
+    fonte: "Sul_A., no Codeforces"
+    idioma: en
+
+# CSES, Sliding Window Minimum
+https://cses.fi/problemset/task/3221:
+  - url: https://codeforces.com/blog/entry/142894
+    fonte: "Sul_A., no Codeforces"
+    idioma: en
+
+# CSES, Maximum Manhattan Distances
+https://cses.fi/problemset/task/3410:
+  - url: https://usaco.guide/problems/cses-3410-maximum-manhattan-distances/solution
+    fonte: USACO Guide
+    idioma: en
+
+# Library Checker, Point Set Range Composite
+https://judge.yosupo.jp/problem/point_set_range_composite:
+  - url: https://usaco.guide/plat/segtree-ext#problem-ys-PointSetRangeComposite
+    fonte: USACO Guide
+    idioma: en
+
+# Library Checker, Range Affine Range Sum
+https://judge.yosupo.jp/problem/range_affine_range_sum:
+  - url: https://usaco.guide/problems/ys-range-affine-range-sum/solution
+    fonte: USACO Guide
+    idioma: en
+
+# SPOJ, Horrible Queries
+https://www.spoj.com/problems/HORRIBLE:
+  - url: https://usaco.guide/plat/RURQ#problem-spoj-HorribleQueries
+    fonte: USACO Guide
+    idioma: en

@@ -1,0 +1,139 @@
+"""Editoriais dos problemas, usados por site_hooks.py.
+
+Duas fontes, ligadas aos problemas pela URL:
+
+- docs/data/editoriais.yml, editado à mão: links para editoriais de fora e
+  para páginas do site;
+- docs/data/editoriais-comentados.yml, gerado por importar_editoriais.py: os
+  editoriais do projeto, em docs/editoriais/.
+
+Marcadores: <!-- editorial:CONTEST/LETRA -->, <!-- editorial:CONTEST --> e
+<!-- editoriais:todos -->.
+"""
+
+import logging
+import re
+from html import escape
+from pathlib import Path
+
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+IDIOMAS = {"pt": "português", "en": "inglês", "es": "espanhol", "ru": "russo", "ja": "japonês"}
+CAMPOS = {"url", "pagina", "fonte", "idioma"}
+
+links, contests = {}, []
+base = ""  # caminho da página atual até a raiz do site
+
+
+def _chave(url):
+    """O mesmo problema tem mais de um endereço no Codeforces."""
+    url = re.sub(r"codeforces\.com/problemset/problem/(\w+)/", r"codeforces.com/contest/\1/problem/", url)
+    return url.rstrip("/")
+
+
+def carrega(le):
+    links.clear()
+    contests[:] = le("editoriais-comentados.yml")
+    for c in contests:
+        for p in c["problemas"]:
+            links.setdefault(_chave(p["url"]), []).append(
+                {"pagina": f'editoriais/{c["id"]}/{p["letra"].lower()}', "fonte": "deste guia", "idioma": "pt"})
+    for url, lista in le("editoriais.yml").items():
+        for e in lista:
+            if set(e) - CAMPOS or ("url" in e) == ("pagina" in e) or not e.get("fonte") or e.get("idioma") not in IDIOMAS:
+                raise ValueError(f"editoriais.yml: em {url}, use url ou pagina, fonte e idioma ({', '.join(IDIOMAS)}): {e}")
+            if "pagina" in e and not (DOCS / f'{e["pagina"]}.md').exists():
+                raise ValueError(f"editoriais.yml: em {url}, a página docs/{e['pagina']}.md não existe.")
+            links.setdefault(_chave(url), []).append(e)
+
+
+def confere(urls):
+    """Um link que não aparece em nenhum problema é quase sempre erro de digitação."""
+    conhecidas = {_chave(u) for u in urls} | {_chave(p["url"]) for c in contests for p in c["problemas"]}
+    if sobra := sorted(set(links) - conhecidas):
+        logging.getLogger("mkdocs.hooks").warning("editoriais.yml tem problemas que não estão no site: %s", ", ".join(sobra))
+
+
+def _anotados(url):
+    return links.get(_chave(url), [])
+
+
+def situacao(url):
+    """Para o filtro da lista: "pt", "outro" ou vazio."""
+    es = _anotados(url)
+    return "pt" if any(e["idioma"] == "pt" for e in es) else "outro" if es else ""
+
+
+def do_problema(url, nome="", menos=None):
+    itens = []
+    for e in _anotados(url):
+        if menos and e.get("pagina") == menos:
+            continue
+        idioma = IDIOMAS[e["idioma"]]
+        rotulo = f' aria-label="Editorial de {escape(nome, quote=True)}: {escape(e["fonte"], quote=True)}, em {idioma}"' if nome else ""
+        if "pagina" in e:
+            itens.append(f'<a href="{base}{e["pagina"]}/"{rotulo}>{escape(e["fonte"])}</a> (em {idioma})')
+        else:
+            itens.append(f'<a href="{escape(e["url"], quote=True)}" target="_blank" rel="noopener"{rotulo}>{escape(e["fonte"])}</a> (em {idioma})')
+    if not itens:
+        return ""
+    titulo = "Editorial" if len(itens) == 1 else "Editoriais"
+    return f'<span class="problema__editorial">{titulo}: {", ".join(itens)}</span>'
+
+
+# --- páginas de docs/editoriais ----------------------------------------------
+def _cabecalho(contest, i, site):
+    p, vizinhos = contest["problemas"][i], []
+    if i:
+        a = contest["problemas"][i - 1]
+        vizinhos.append(f'<a href="../{a["letra"].lower()}/">← {a["letra"]}. {escape(a["nome"])}</a>')
+    if i + 1 < len(contest["problemas"]):
+        a = contest["problemas"][i + 1]
+        vizinhos.append(f'<a href="../{a["letra"].lower()}/">{a["letra"]}. {escape(a["nome"])} →</a>')
+    url, nome = escape(p["url"], quote=True), escape(p["nome"])
+    outros = do_problema(p["url"], p["nome"], menos=f'editoriais/{contest["id"]}/{p["letra"].lower()}')
+    return (
+        f'<div class="topico editorial"><p class="topico__dados"><span><a href="../">{escape(contest["titulo"])}</a>, problema {p["letra"]}</span>'
+        f'<span>{escape(p["nota"])}</span>{site._nivel(p["nivel"])}</p>'
+        f'<p class="topico__dados"><label class="editorial__feito"><input type="checkbox" class="problema__feito" data-problema="{url}"> Resolvido</label>'
+        f'<a href="{url}" target="_blank" rel="noopener">Enunciado original</a></p>'
+        + (f'<p class="topico__dados">{outros}</p>' if outros else "")
+        + f'<details class="editorial__tecnicas"><summary>Técnicas (já é uma dica)</summary><p>{escape(p["tecnica"])}</p></details>'
+        + f'<nav class="editorial__vizinhos" aria-label="Problemas de {escape(contest["titulo"], quote=True)}">{"".join(vizinhos)}</nav></div>')
+
+
+def _lista(contest, caminho, site):
+    itens = []
+    for p in contest["problemas"]:
+        nome, url = escape(p["nome"]), escape(p["url"], quote=True)
+        itens.append(
+            f'<li class="problema"><input type="checkbox" class="problema__feito" data-problema="{url}" aria-label="Marcar {nome} como resolvido">'
+            f'<span class="problema__corpo"><a href="{caminho}{p["letra"].lower()}/">{p["letra"]}. {nome}</a>'
+            f'<span class="problema__juiz">{escape(p["nota"])}</span></span>{site._nivel(p["nivel"])}</li>')
+    return f'<ul class="problemas">{"".join(itens)}</ul>'
+
+
+def _todos(site):
+    grupos = {"AtCoder": [], "Codeforces": []}
+    for c in reversed(contests):
+        grupos["AtCoder" if "atcoder.jp" in c["url"] else "Codeforces"].append(c)
+    partes = []
+    for juiz, cs in grupos.items():
+        partes.append(f"## {juiz}")
+        for c in cs:
+            partes.append(f'<details class="contest"><summary>{escape(c["titulo"])}<span class="problema__juiz">{escape(c["data"].split(",")[0])}</span></summary>'
+                          f'<p><a href="{c["id"]}/">Sobre a prova</a></p>{_lista(c, c["id"] + "/", site)}</details>')
+    return "\n\n".join(partes)
+
+
+def substitui(markdown, site):
+    if "<!-- editoriais:todos -->" in markdown:
+        markdown = markdown.replace("<!-- editoriais:todos -->", _todos(site))
+
+    def pagina(m):
+        contest = next(c for c in contests if c["id"] == m[1])
+        if not m[2]:
+            return (f'<p class="topico__dados"><span>{escape(contest["data"])}</span>'
+                    f'<a href="{escape(contest["url"], quote=True)}" target="_blank" rel="noopener">Página da prova</a></p>\n\n{_lista(contest, "", site)}')
+        return _cabecalho(contest, next(i for i, p in enumerate(contest["problemas"]) if p["letra"].lower() == m[2]), site)
+
+    return re.sub(r"<!-- editorial:(\w+)(?:/(\w+))? -->", pagina, markdown)

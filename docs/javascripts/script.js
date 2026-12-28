@@ -76,6 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const mostra =
           (!f.capitulo.value || d.capitulo === f.capitulo.value) &&
           (!f.nivel.value || d.nivel === f.nivel.value) &&
+          (!f.editorial.value || (f.editorial.value === "pt" ? d.editorial === "pt" : d.editorial !== "")) &&
           (!f.situacao.value || (f.situacao.value === "feito") === feito) &&
           palavras.every((p) => texto.includes(p));
         item.hidden = !mostra;

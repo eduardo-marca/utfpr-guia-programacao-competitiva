@@ -18,4 +18,5 @@ plugins:
         - index.md
         - praticar/*
         - referencia/*
+        - editoriais/*
         - contribuir/*

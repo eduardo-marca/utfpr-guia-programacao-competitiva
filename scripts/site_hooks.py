@@ -7,12 +7,15 @@
     <!-- capitulos -->             quadro dos 16 capítulos
     <!-- problemas:todos -->       lista completa, com filtros
     <!-- animacao:NOME -->         animação de docs/javascripts/animacoes.js
+    <!-- editorial... -->          ver scripts/editoriais.py
 """
 
 import re
+import sys
 from html import escape
 from pathlib import Path
 
+import editoriais
 import yaml
 
 DADOS = Path(__file__).resolve().parents[1] / "docs" / "data"
@@ -48,6 +51,8 @@ def on_config(config):
         destino.clear()
         destino.update(_le(nome))
     _confere()
+    editoriais.carrega(_le)
+    editoriais.confere(p["url"] for lista in [*problemas.values(), *extras.values()] for p in lista)
     return config
 
 
@@ -92,11 +97,12 @@ def _problema(p, atributos=""):
     url = escape(p["url"], quote=True)
     nome = escape(p["nome"])
     return (
-        f'<li class="problema"{atributos}>'
+        f'<li class="problema"{atributos} data-editorial="{editoriais.situacao(p["url"])}">'
         f'<input type="checkbox" class="problema__feito" data-problema="{url}" aria-label="Marcar {nome} como resolvido">'
         f'<span class="problema__corpo"><a href="{url}" target="_blank" rel="noopener">{nome}</a>'
         f'<span class="problema__juiz">{escape(p["juiz"])}</span>{objetivo}'
-        f'<span class="problema__tecnica">{escape(p["tecnica"])}</span></span>{_nivel(p["nivel"])}</li>'
+        f'<span class="problema__tecnica">{escape(p["tecnica"])}</span>'
+        f'{editoriais.do_problema(p["url"], p["nome"])}</span>{_nivel(p["nivel"])}</li>'
     )
 
 
@@ -114,7 +120,9 @@ def _todos():
         f'<label>Capítulo<select name="capitulo"><option value="">Todos</option>{opcoes}</select></label>'
         f'<label>Nível<select name="nivel"><option value="">Todos</option>{niveis}</select></label>'
         '<label>Situação<select name="situacao"><option value="">Todos</option><option value="falta">A resolver</option>'
-        '<option value="feito">Resolvidos</option></select></label></form>'
+        '<option value="feito">Resolvidos</option></select></label>'
+        '<label>Editorial<select name="editorial"><option value="">Todos</option><option value="sim">Com editorial</option>'
+        '<option value="pt">Em português</option></select></label></form>'
         f'<p class="filtros__total" id="filtros-total" aria-live="polite">{total} problemas</p>'
     )
     partes = [filtros]
@@ -196,6 +204,7 @@ def _cabecalho(chave, markdown, n_problemas):
 
 
 def on_page_markdown(markdown, *, page, config, files):
+    editoriais.base = "../" * page.url.count("/")
     chave = page.file.src_uri.removesuffix(".md")
     pasta, _, slug = chave.partition("/")
     cap = next((c for c in capitulos if c["pasta"] == pasta), None)
@@ -222,5 +231,6 @@ def on_page_markdown(markdown, *, page, config, files):
     markdown = markdown.replace("<!-- capitulos -->", _quadro(base))
     if "<!-- problemas:todos -->" in markdown:
         markdown = markdown.replace("<!-- problemas:todos -->", _todos())
+    markdown = editoriais.substitui(markdown, sys.modules[__name__])
     return re.sub(r"<!-- animacao:([\w-]+) -->",
                   r'<div class="animacao" data-animacao="\1"><noscript>Ative o JavaScript para ver a animação.</noscript></div>', markdown)
