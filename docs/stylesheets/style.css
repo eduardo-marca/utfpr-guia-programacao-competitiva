@@ -230,6 +230,17 @@
 .md-typeset .filtros :is(input, select) { background: var(--md-default-bg-color); border: .05rem solid var(--md-default-fg-color--light); border-radius: .15rem; color: var(--md-default-fg-color); font: inherit; font-size: .78rem; height: 1.9rem; min-width: 0; padding: 0 .5rem; width: 100%; }
 .md-typeset .filtros__total { color: var(--md-default-fg-color--light); font-size: .74rem; }
 
+/* --- Simulados e provas ------------------------------------------------------------------ */
+.problema__letra { display: inline-block; min-width: 1.3rem; }
+.md-typeset .gabarito td:nth-child(4) { white-space: nowrap; }
+.md-typeset .provas table { font-size: .68rem; }
+.md-typeset .provas table:not([class]) :is(th, td) { min-width: 0; padding: .4em .4em; white-space: nowrap; }
+.md-typeset .provas tr > :first-child { background: var(--superficie); left: 0; position: sticky; z-index: 1; }
+.md-typeset .provas tbody th { font-weight: 400; text-align: left; }
+.md-typeset .provas :is(td, thead tr:first-child th) { text-align: center; }
+.md-typeset .provas .provas__fase { border-left: .05rem solid var(--md-default-fg-color--lighter); }
+.provas__total { font-weight: 700; }
+
 /* --- Animações ------------------------------------------------------------------------- */
 .md-typeset .animacao { border: .05rem solid var(--md-default-fg-color--lighter); border-radius: .25rem; margin: 1.4rem 0; overflow: hidden; }
 .md-typeset .animacao__titulo { background: var(--superficie); border-bottom: .05rem solid var(--md-default-fg-color--lighter); color: var(--titulo); font-size: .74rem; font-weight: 600; margin: 0; padding: .5rem .9rem; }

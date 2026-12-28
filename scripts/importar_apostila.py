@@ -15,7 +15,10 @@ O que ele faz:
 - os códigos .cpp são copiados para codigos/<NN-capitulo>/ e incluídos nas
   páginas com "--8<--" (nunca edite as cópias: corrija na apostila);
 - as figuras TikZ viram SVG em docs/assets/figuras/;
-- as listas por nível do livro de exercícios viram docs/data/problemas.yml;
+- as listas por nível do livro de exercícios viram docs/data/problemas.yml, e
+  os simulados, docs/data/simulados.yml;
+- a seção "O que cai na Maratona" vira docs/praticar/o-que-cai.md, com a
+  tabela por prova em docs/data/maratona.yml;
 - seções novas entram no menu (mkdocs.yml) e em docs/data/topicos.yml, com
   nível e resumo provisórios.
 
@@ -79,6 +82,7 @@ ADAPTACOES = [
     (r"usado na apostila", "usado no guia"),
     (r"apareceram na apostila", "apareceram no guia"),
     (r"um código da apostila", "um código do guia"),
+    (r"do capítulo da\s+apostila com a teoria", "do capítulo com a teoria"),
     (r"dos assuntos da apostila", "dos assuntos do guia"),
     (r"Os nomes que a apostila já usa", "Os nomes que o guia já usa"),
     (r"As mesmas tabelas estão no caderno de consulta\.", ""),
@@ -231,6 +235,18 @@ class Capitulo:
     @property
     def paginas(self):
         return [s for s in self.secoes if not IGNORADAS.search(s.label)]
+
+
+class PaginaAvulsa:
+    """Uma \\section fora dos capítulos: vira uma página sem número."""
+
+    pasta, numero = "praticar", ""
+
+    def __init__(self, arquivo):
+        tex = sem_comentarios(arquivo.read_text(encoding="utf-8"))
+        titulo, fim = grupo(tex, tex.index("\\section{") + 8)
+        self.titulo = texto_simples(titulo)
+        self.corpo = re.sub(r"^\s*\\label\{[^}]*\}", "", tex[fim:])
 
 
 def expande_inputs(tex, raiz):
@@ -451,6 +467,9 @@ class Conversor:
 
     def tabular(self, corpo):
         """Tabela em Markdown. As linhas \\multicolumn viram linhas de grupo."""
+        if "\\cmidrule" in corpo:  # cabeçalho em dois níveis: a tabela por prova
+            self.provas = le_provas(corpo, self.capitulos)
+            return self.guarda("<!-- maratona:provas -->")
         corpo = re.sub(r"\\(toprule|midrule|bottomrule|addlinespace|hline|endhead|endfirsthead|endfoot)(\[[^\]]*\])?", "", corpo)
         linhas = []
         for linha in divide(corpo, "\\\\"):
@@ -636,6 +655,7 @@ class Conversor:
         tex = troca_macro(tex, "ref", 1, lambda o, a: self.guarda(self.link(a[0], curto=True), "I"))
         tex = troca_macro(tex, "cite", 1, self.cita)
         tex = troca_macro(tex, "termo", 1, lambda o, a: "\\textbf{" + a[0] + "}")
+        tex = troca_macro(tex, "nivel", 1, lambda o, a: "★" * int(a[0]) + "☆" * (4 - int(a[0])))
         tex = troca_macro(tex, "ingles", 1, lambda o, a: "(\\emph{" + a[0] + "})")
         tex = troca_macro(tex, "veredito", 1, lambda o, a: "\\textbf{" + a[0] + "}")
         tex = troca_macro(tex, "texorpdfstring", 2, lambda o, a: a[0])
@@ -895,6 +915,51 @@ def le_problemas(apostila, capitulos):
     return problemas
 
 
+def le_simulados(apostila):
+    """Os simulados do livro de exercícios, com o gabarito (sem soluções)."""
+    pasta = apostila / "pratica" / "A-listas-mistas"
+    simulados = []
+
+    def simulado(o, a):
+        arquivo, titulo, formato = a
+        ps = []
+        tex = sem_comentarios((pasta / f"{arquivo}.tex").read_text(encoding="utf-8"))
+        troca_macro(tex, "problemamisto", 6, lambda o, a: ps.append(a) or "")
+        simulados.append({
+            "titulo": texto_simples(titulo), "formato": texto_simples(formato),
+            "problemas": [{"nome": texto_simples(nome), "url": url.replace("\\", ""), "juiz": texto_simples(juiz),
+                           "nivel": int(nivel), "tecnica": texto_simples(tecnica), "capitulo": cap}
+                          for nome, url, juiz, nivel, cap, tecnica in ps]})
+        return ""
+
+    troca_macro(sem_comentarios((pasta / "capitulo.tex").read_text(encoding="utf-8")), "simulado", 3, simulado)
+    return simulados
+
+
+def le_provas(corpo, capitulos):
+    """Tabela "capítulo x prova" de O que cai na Maratona.
+
+    As duas primeiras linhas são o cabeçalho: os grupos (fases) e os anos.
+    """
+    corpo = re.sub(r"\\(toprule|midrule|bottomrule)|\\cmidrule(\([^)]*\))?\{[^}]*\}", "", corpo)
+    linhas = [[c.strip() for c in divide(l, "&")] for l in divide(corpo, "\\\\") if l.strip()]
+    fases = []
+    for celula in linhas[0]:
+        if celula.startswith("\\multicolumn"):
+            _, args, _ = argumentos(celula, 12, 3)
+            fases += [texto_simples(args[2])] * int(args[0])
+    provas = [{"fase": f, "ano": int(ano)} for f, ano in zip(fases, linhas[1][2:], strict=False)]
+    pastas = {str(c.numero): c.pasta for c in capitulos}
+    itens = []
+    for linha in linhas[2:]:
+        letras = ["" if c == "--" else c for c in linha[2 : 2 + len(provas)]]
+        total, ate3 = map(int, linha[2 + len(provas) :])
+        if sum(len(l.split()) for l in letras) != total:
+            raise ValueError(f"O que cai na Maratona: o total do capítulo {linha[0]} não bate com as letras")
+        itens.append({"pasta": pastas[linha[0]], "nome": texto_simples(linha[1]), "letras": letras, "total": total, "ate3": ate3})
+    return {"provas": provas, "capitulos": itens}
+
+
 # --------------------------------------------------------------------------
 def grava_pagina(caminho, titulo, md, titulo_antigo=None):
     """Troca só o trecho importado; cria a página se ela não existir."""
@@ -1038,8 +1103,10 @@ def monta_resumo(indice, base, avisos):
         partes.append("## Seções alteradas\n\n" + "\n".join(f"- {nome(k)}" for k in alteradas))
     outros = [("códigos", "codigos/"), ("figuras", "docs/assets/figuras/")]
     contas = [f"{n} {t}" for t, p in outros if (n := sum(m.startswith(p) for m in mudou))]
-    if "docs/data/problemas.yml" in mudou:
-        contas.append("lista de problemas")
+    for arquivo, nome_ in (("data/problemas.yml", "lista de problemas"), ("data/simulados.yml", "simulados"),
+                           ("praticar/o-que-cai.md", "O que cai na Maratona"), ("data/maratona.yml", "tabela por prova")):
+        if f"docs/{arquivo}" in mudou:
+            contas.append(nome_)
     if contas:
         partes.append("**Também mudaram:** " + ", ".join(contas) + ".")
     if avisos:
@@ -1098,6 +1165,17 @@ def main():
     opcoes = dict(allow_unicode=True, sort_keys=False, width=1000)
     (dados / "capitulos.yml").write_text(aviso + yaml.safe_dump(indice, **opcoes), encoding="utf-8")
     (dados / "problemas.yml").write_text(aviso + yaml.safe_dump(le_problemas(apostila, capitulos), **opcoes), encoding="utf-8")
+    # uma cópia da apostila sem estes arquivos não apaga o que já está no site
+    if (apostila / "pratica/A-listas-mistas/capitulo.tex").exists():
+        simulados = le_simulados(apostila)
+        for p in (p for s in simulados for p in s["problemas"]):
+            p["capitulo"] = refs[p["capitulo"]][2].split("/")[0]
+        (dados / "simulados.yml").write_text(aviso + yaml.safe_dump(simulados, **opcoes), encoding="utf-8")
+    if (arquivo_temas := apostila / "pratica/B-provas-sbc/temas.tex").exists():
+        temas = PaginaAvulsa(arquivo_temas)
+        conv.provas = None
+        grava_pagina("praticar/o-que-cai.md", temas.titulo, conv.pagina(temas.corpo, temas, "praticar/o-que-cai.md"))
+        (dados / "maratona.yml").write_text(aviso + yaml.safe_dump(conv.provas, **opcoes), encoding="utf-8")
     usadas = {c for cap in capitulos for t in [cap.intro] + [s.corpo for s in cap.secoes]
               for m in re.finditer(r"\\cite(?:\[[^\]]*\])?\{([^}]*)\}", t) for c in map(str.strip, m[1].split(","))}
     grava_bibliografia(bib, usadas)

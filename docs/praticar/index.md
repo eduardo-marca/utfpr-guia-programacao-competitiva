@@ -8,6 +8,8 @@ Ler sobre um algoritmo não é o mesmo que saber usá-lo. O que faz diferença �
 
 - **[Trilhas de treino](trilhas.md):** cinco etapas, do primeiro problema à Final Brasileira, com o que estudar em cada uma e quando passar para a próxima.
 - **[Lista de problemas](problemas.md):** todos os problemas do guia, com filtros por capítulo, nível e técnica. Marque os que resolver; as marcas ficam salvas no seu navegador.
+- **[Simulados](simulados.md):** cinco listas com assuntos misturados, sem dizer a técnica, para fazer com tempo marcado.
+- **[O que cai na Maratona](o-que-cai.md):** os assuntos das provas de 2023 a 2026, para escolher o que treinar primeiro.
 
 ## Como tirar mais de cada problema
 

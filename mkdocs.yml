@@ -366,6 +366,8 @@ nav:
       - praticar/index.md
       - Trilhas de treino: praticar/trilhas.md
       - Lista de problemas: praticar/problemas.md
+      - Simulados: praticar/simulados.md
+      - O que cai na Maratona: praticar/o-que-cai.md
   - Consulta:
       - "A. Ambiente de Prova":
           - a-ambiente-de-prova/index.md
