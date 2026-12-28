@@ -228,6 +228,9 @@
 .md-typeset .filtros { background: var(--superficie); border-radius: .25rem; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); margin: 1rem 0; padding: .9rem; }
 .md-typeset .filtros label { color: var(--md-default-fg-color--light); display: flex; flex-direction: column; font-size: .68rem; gap: .25rem; }
 .md-typeset .filtros :is(input, select) { background: var(--md-default-bg-color); border: .05rem solid var(--md-default-fg-color--light); border-radius: .15rem; color: var(--md-default-fg-color); font: inherit; font-size: .78rem; height: 1.9rem; min-width: 0; padding: 0 .5rem; width: 100%; }
+/* seta própria: a do navegador fica colada na borda */
+.md-typeset .filtros select { appearance: none; -webkit-appearance: none; background-image: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="m2.500 4.500 3.500 3.500 3.500-3.500" fill="none" stroke="%23566277" stroke-width="1.600"/></svg>'); background-position: right .6rem center; background-repeat: no-repeat; background-size: .7rem; cursor: pointer; padding-right: 1.6rem; text-overflow: ellipsis; }
+[data-md-color-scheme="slate"] .md-typeset .filtros select { background-image: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="m2.500 4.500 3.500 3.500 3.500-3.500" fill="none" stroke="%23a9b6ca" stroke-width="1.600"/></svg>'); }
 .md-typeset .filtros__total { color: var(--md-default-fg-color--light); font-size: .74rem; }
 
 /* --- Animações ------------------------------------------------------------------------- */
