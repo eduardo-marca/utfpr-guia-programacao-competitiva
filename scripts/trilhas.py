@@ -104,7 +104,7 @@ def _treino(trilhas, site):
                 banco[p["url"]] = site._problema(
                     p, f' data-nivel="{p["nivel"]}" data-etapa="{etapa_de.get(p["url"], "")}"'
                        f' data-paginas="{" ".join(paginas_de.get(p["url"], []))}" data-capitulo="{escape(cap["titulo"], quote=True)}"')
-    etapas = "".join(f'<option value="{n}">Até a etapa {n} da trilha</option>' for n in range(1, len(trilhas["etapas"]) + 1))
+    etapas = "".join(f'<option value="{n}">Até a etapa {n}</option>' for n in range(1, len(trilhas["etapas"]) + 1))
     niveis = "".join(f'<option value="{n}">{"★" * n} {t}</option>' for n, t in DIFICULDADES.items())
     return (
         '<noscript><p>Ative o JavaScript para usar esta página.</p></noscript>'

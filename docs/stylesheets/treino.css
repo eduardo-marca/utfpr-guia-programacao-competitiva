@@ -15,7 +15,7 @@
 .md-typeset .passo__titulo { font-weight: 600; }
 .passo__resumo { color: var(--md-default-fg-color--light); display: block; font-size: .74rem; line-height: 1.5; }
 .md-typeset .passo--feito .passo__titulo { color: var(--md-default-fg-color--light); }
-.md-typeset details.passo__problemas { background: none; border: 0; font-size: inherit; margin: .15rem 0 0; padding: 0; }
+.md-typeset details.passo__problemas, .md-typeset details.passo__problemas:focus-within { background: none; border: 0; box-shadow: none; font-size: inherit; margin: .15rem 0 0; padding: 0; }
 .md-typeset details.passo__problemas > summary { color: var(--md-typeset-a-color); font-size: .72rem; font-weight: 400; margin: 0; min-height: 0; padding: .1rem 1.2rem .1rem 0; width: fit-content; }
 .md-typeset details.passo__problemas > summary::before { display: none; }
 .md-typeset details.passo__problemas > summary::after { height: .9rem; right: 0; top: .2rem; width: .9rem; }
