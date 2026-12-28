@@ -222,6 +222,8 @@
 .problema__juiz { color: var(--md-default-fg-color--light); font-size: .7rem; }
 .problema__objetivo { display: block; font-size: .74rem; line-height: 1.5; }
 .problema__tecnica { color: var(--md-default-fg-color--light); display: block; font-size: .7rem; line-height: 1.5; }
+.problema__editorial { color: var(--md-default-fg-color--light); display: block; font-size: .7rem; line-height: 1.7; }
+.md-typeset .problema__editorial a, .md-typeset .problema:has(:checked) .problema__editorial a { color: var(--md-typeset-a-color); font-weight: 500; margin: 0; text-decoration: underline; }
 .nivel { color: #8a5a00; font-size: .7rem; letter-spacing: .05em; white-space: nowrap; }
 [data-md-color-scheme="slate"] .nivel { color: #ffcf70; }
 
@@ -232,6 +234,24 @@
 .md-typeset .filtros select { appearance: none; -webkit-appearance: none; background-image: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="m2.500 4.500 3.500 3.500 3.500-3.500" fill="none" stroke="%23566277" stroke-width="1.600"/></svg>'); background-position: right .6rem center; background-repeat: no-repeat; background-size: .7rem; cursor: pointer; padding-right: 1.6rem; text-overflow: ellipsis; }
 [data-md-color-scheme="slate"] .md-typeset .filtros select { background-image: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="m2.500 4.500 3.500 3.500 3.500-3.500" fill="none" stroke="%23a9b6ca" stroke-width="1.600"/></svg>'); }
 .md-typeset .filtros__total { color: var(--md-default-fg-color--light); font-size: .74rem; }
+
+/* --- Editoriais comentados ------------------------------------------------------------- */
+.md-typeset .editorial .problema__editorial { font-size: inherit; }
+.editorial__feito { align-items: center; cursor: pointer; display: inline-flex; gap: .4rem; }
+.editorial__feito .problema__feito { top: 0; }
+.md-typeset details:is(.editorial__tecnicas, .contest) { background: none; border: 0; border-radius: 0; font-size: inherit; margin: 0 0 .9rem; padding: 0; }
+.md-typeset details:is(.editorial__tecnicas, .contest) > summary { color: var(--md-default-fg-color); margin: 0; padding-left: 0; }
+.md-typeset details:is(.editorial__tecnicas, .contest) > summary::before { display: none; }
+.md-typeset details.editorial__tecnicas { font-size: .7rem; }
+.md-typeset details.editorial__tecnicas > summary { font-weight: 400; min-height: 0; padding-block: .1rem; width: fit-content; }
+.md-typeset details.editorial__tecnicas > summary::after { top: .1rem; }
+.md-typeset details.editorial__tecnicas p { margin: .2rem 0 0; }
+.md-typeset details.contest { border-top: .05rem solid var(--md-default-fg-color--lighter); margin: 0; }
+.md-typeset details.contest > summary { padding-block: .55rem; }
+.md-typeset details.contest > summary::after { top: .6rem; }
+.contest .problema__juiz { font-weight: 400; margin-left: .6rem; }
+.md-typeset .contest > p { font-size: .74rem; margin: 0; }
+.editorial__vizinhos { display: flex; flex-wrap: wrap; font-size: .74rem; gap: .3rem 1.4rem; margin-bottom: .9rem; }
 
 /* --- Simulados e provas ------------------------------------------------------------------ */
 .problema__letra { display: inline-block; min-width: 1.3rem; }

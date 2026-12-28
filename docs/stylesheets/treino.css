@@ -29,7 +29,7 @@
 .md-typeset .sessao__topo { align-items: center; display: flex; flex-wrap: wrap; font-size: .76rem; gap: .4rem 1.2rem; margin-bottom: 0; }
 .sessao__tempo { color: var(--titulo); font-size: 1.1rem; font-variant-numeric: tabular-nums; font-weight: 600; }
 .md-typeset :is(.treino, .revisao) .problema { grid-template-columns: minmax(0, 1fr) auto; }
-.md-typeset .assunto-oculto :is(.problema__tecnica, .problema__objetivo) { display: none; }
+.md-typeset .assunto-oculto :is(.problema__tecnica, .problema__objetivo, .problema__editorial) { display: none; }
 .problema__acoes { align-items: center; display: flex; flex-wrap: wrap; font-size: .7rem; gap: .4rem; grid-column: 1 / -1; }
 .problema__quando { color: var(--md-default-fg-color--light); }
 .md-typeset .problema__refazer { color: var(--md-default-fg-color--light); display: block; font-size: .7rem; margin-top: .2rem; }

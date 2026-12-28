@@ -9,6 +9,7 @@
     <!-- simulados -->             os simulados, com o gabarito fechado
     <!-- maratona:provas -->       tabela de assuntos por prova
     <!-- animacao:NOME -->         animação de docs/javascripts/animacoes.js
+    <!-- editorial... -->          ver scripts/editoriais.py
     <!-- trilha:N -->, <!-- treino -->   ver scripts/trilhas.py
 """
 
@@ -17,6 +18,7 @@ import sys
 from html import escape
 from pathlib import Path
 
+import editoriais
 import trilhas as montador
 import yaml
 
@@ -60,6 +62,8 @@ def on_config(config):
         destino.clear()
         destino.update(_le(nome))
     _confere()
+    editoriais.carrega(_le)
+    editoriais.confere(p["url"] for lista in [*problemas.values(), *extras.values()] for p in lista)
     montador.confere(trilhas, topicos)
     return config
 
@@ -105,11 +109,12 @@ def _problema(p, atributos=""):
     url = escape(p["url"], quote=True)
     nome = escape(p["nome"])
     return (
-        f'<li class="problema"{atributos}>'
+        f'<li class="problema"{atributos} data-editorial="{editoriais.situacao(p["url"])}">'
         f'<input type="checkbox" class="problema__feito" data-problema="{url}" aria-label="Marcar {nome} como resolvido">'
         f'<span class="problema__corpo"><a href="{url}" target="_blank" rel="noopener">{nome}</a>'
         f'<span class="problema__juiz">{escape(p["juiz"])}</span>{objetivo}'
-        f'<span class="problema__tecnica">{escape(p["tecnica"])}</span></span>{_nivel(p["nivel"])}</li>'
+        f'<span class="problema__tecnica">{escape(p["tecnica"])}</span>'
+        f'{editoriais.do_problema(p["url"], p["nome"])}</span>{_nivel(p["nivel"])}</li>'
     )
 
 
@@ -127,7 +132,9 @@ def _todos():
         f'<label>Capítulo<select name="capitulo"><option value="">Todos</option>{opcoes}</select></label>'
         f'<label>Nível<select name="nivel"><option value="">Todos</option>{niveis}</select></label>'
         '<label>Situação<select name="situacao"><option value="">Todos</option><option value="falta">A resolver</option>'
-        '<option value="feito">Resolvidos</option></select></label></form>'
+        '<option value="feito">Resolvidos</option></select></label>'
+        '<label>Editorial<select name="editorial"><option value="">Todos</option><option value="sim">Com editorial</option>'
+        '<option value="pt">Em português</option></select></label></form>'
         f'<p class="filtros__total" id="filtros-total" aria-live="polite">{total} problemas</p>'
     )
     partes = [filtros]
@@ -154,7 +161,7 @@ def _simulados(base):
                 f'aria-label="Marcar {nome} como resolvido"><span class="problema__corpo"><b class="problema__letra">{letra}</b>'
                 f'<a href="{url}" target="_blank" rel="noopener">{nome}</a>'
                 f'<span class="problema__juiz">{escape(p["juiz"])}</span></span></li>')
-            gabarito.append(f'<tr><th scope="row">{letra}</th><td>{nome}</td><td>{escape(p["tecnica"])}</td><td>{_nivel(p["nivel"])}</td>'
+            gabarito.append(f'<tr><th scope="row">{letra}</th><td>{nome}{editoriais.do_problema(p["url"], p["nome"])}</td><td>{escape(p["tecnica"])}</td><td>{_nivel(p["nivel"])}</td>'
                             f'<td><a href="{base}{cap["pasta"]}/">{cap["numero"]}. {escape(cap["titulo"])}</a></td></tr>')
         partes.append(
             f'## Simulado {n}: {s["titulo"]} {{ #simulado-{n} }}\n\n{s["formato"]}\n\n'
@@ -261,6 +268,7 @@ def _cabecalho(chave, markdown, n_problemas):
 
 
 def on_page_markdown(markdown, *, page, config, files):
+    editoriais.base = "../" * page.url.count("/")
     chave = page.file.src_uri.removesuffix(".md")
     pasta, _, slug = chave.partition("/")
     cap = next((c for c in capitulos if c["pasta"] == pasta), None)
@@ -291,6 +299,7 @@ def on_page_markdown(markdown, *, page, config, files):
         markdown = markdown.replace("<!-- maratona:provas -->", _provas(base))
     if "<!-- problemas:todos -->" in markdown:
         markdown = markdown.replace("<!-- problemas:todos -->", _todos())
+    markdown = editoriais.substitui(markdown, sys.modules[__name__])
     markdown = montador.substitui(markdown, base, trilhas, sys.modules[__name__])
     return re.sub(r"<!-- animacao:([\w-]+) -->",
                   r'<div class="animacao" data-animacao="\1"><noscript>Ative o JavaScript para ver a animação.</noscript></div>', markdown)

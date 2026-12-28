@@ -61,7 +61,9 @@
     document.addEventListener("change", (e) => {
       if (!e.target.matches(".problema__feito")) return;
       const url = e.target.dataset.problema;
-      const corpo = e.target.closest(".problema").querySelector(".problema__corpo");
+      /* nos editoriais, há problemas que não estão nas listas e não entram na fila */
+      const corpo = e.target.closest(".problema:not([data-sem-revisao])")?.querySelector(".problema__corpo");
+      if (!corpo) return;
       corpo.querySelector(".problema__refazer")?.remove();
       if (!e.target.checked || Revisao.le()[url]) return;
       const linha = cria("span", "Precisou de ajuda? ", { class: "problema__refazer", role: "status" });
