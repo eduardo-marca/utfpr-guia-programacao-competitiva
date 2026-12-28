@@ -246,6 +246,113 @@
       },
     },
 
+    lazy: {
+      titulo: "Lazy propagation: duas somas em intervalo e uma consulta",
+      passos() {
+        const a = [2, 1, 3, 4, 5, 2, 6, 1];
+        const nos = [];
+        const junta = (v) => (nos[v].s = nos[2 * v].s + nos[2 * v + 1].s);
+        const monta = (v, l, r, prof) => {
+          nos[v] = { v, l, r, prof, s: a[l], marca: 0 };
+          if (l === r) return;
+          const m = (l + r) >> 1;
+          monta(2 * v, l, m, prof + 1);
+          monta(2 * v + 1, m + 1, r, prof + 1);
+          junta(v);
+        };
+        monta(1, 0, 7, 0);
+        let estado = {};
+        const passos = [];
+        const pos = (no) => [((no.l + no.r + 1) / 2) * 56 + 6, 24 + no.prof * 62];
+        const quadro = (t, extra = {}) => {
+          let d = "";
+          nos.forEach((no) => {
+            const [x, y] = pos(no);
+            [2 * no.v, 2 * no.v + 1].forEach((f) => {
+              if (!nos[f]) return;
+              const [fx, fy] = pos(nos[f]);
+              d += `<g class="aresta"><line x1="${x}" y1="${y + 14}" x2="${fx}" y2="${fy - 14}"/></g>`;
+            });
+          });
+          nos.forEach((no) => {
+            const [x, y] = pos(no);
+            d += `<g class="celula ${extra[no.v] || estado[no.v] || ""}"><rect x="${x - 23}" y="${y - 14}" width="46" height="28" rx="4"/>${texto(x, y + 5, no.s)}</g>` + texto(x, y + 27, no.l === no.r ? no.l : `${no.l}..${no.r}`, "rotulo contorno");
+            if (no.marca) d += `<g class="celula ativo"><rect x="${x + 25}" y="${y - 10}" width="28" height="20" rx="10"/>${texto(x + 39, y + 4, `+${no.marca}`, "miudo forte")}</g>`;
+          });
+          passos.push({ desenho: svg(460, 246, d), texto: t });
+        };
+        const nome = ({ l, r }) => (l === r ? `[${l}]` : `[${l}, ${r}]`);
+        /* A folha não tem filhos: a marca dela não seria usada. */
+        const aplica = (v, x) => {
+          const no = nos[v];
+          no.s += x * (no.r - no.l + 1);
+          if (no.l < no.r) no.marca += x;
+        };
+        const desce = (v) => {
+          const x = nos[v].marca;
+          if (!x) return false;
+          aplica(2 * v, x);
+          aplica(2 * v + 1, x);
+          nos[v].marca = 0;
+          quadro(`${nome(nos[v])} é coberto só em parte e tem a marca +${x}. Antes de descer, a marca passa para os dois filhos.`, { [v]: "ativo", [2 * v]: "alvo", [2 * v + 1]: "alvo" });
+          return true;
+        };
+        const fora = (no, l, r) => no.r < l || r < no.l;
+        const dentro = (no, l, r) => l <= no.l && no.r <= r;
+        const somar = (l, r, x) => {
+          estado = {};
+          const mudou = [];
+          const vai = (v) => {
+            const no = nos[v];
+            if (fora(no, l, r)) {
+              estado[v] = "fora";
+              quadro(`${nome(no)} não toca em [${l}, ${r}]: nada muda.`);
+            } else if (dentro(no, l, r)) {
+              const [antes, marca, k] = [no.s, no.marca, no.r - no.l + 1];
+              aplica(v, x);
+              estado[v] = "feito";
+              quadro(`${nome(no)} está todo dentro: a soma vai de ${antes} para ${antes} + ${k}·${x} = ${no.s}. ${marca ? `A marca nova se junta à antiga: ${marca} + ${x} = ${no.marca}.` : `A marca +${x} avisa que os filhos estão atrasados, e paramos aqui.`}`);
+            } else {
+              estado[v] = "ativo";
+              if (!desce(v)) quadro(`somar(${l}, ${r}, ${x}): ${nome(no)} é coberto só em parte e não tem marca. Desce para os dois filhos.`);
+              vai(2 * v);
+              vai(2 * v + 1);
+              junta(v);
+              mudou.push(v);
+            }
+          };
+          vai(1);
+          estado = {};
+          quadro(`Na volta, cada nó aberto é recalculado pelos filhos: ${mudou.map((v) => `${nome(nos[v])} = ${nos[v].s}`).join(", ")}.`, Object.fromEntries(mudou.map((v) => [v, "alvo"])));
+        };
+        quadro("Cada nó guarda a soma do seu intervalo. Vamos somar 5 em [0, 5], somar 2 em [2, 3] e consultar [1, 3].");
+        somar(0, 5, 5);
+        somar(2, 3, 2);
+        const [ql, qr] = [1, 3];
+        let total = 0;
+        estado = {};
+        const consulta = (v) => {
+          const no = nos[v];
+          if (fora(no, ql, qr)) {
+            estado[v] = "fora";
+            quadro(`${nome(no)} não toca em [${ql}, ${qr}]: contribui com 0.`);
+          } else if (dentro(no, ql, qr)) {
+            estado[v] = "feito";
+            total += no.s;
+            quadro(`${nome(no)} está todo dentro: usa ${no.s}. ${no.marca ? `A marca +${no.marca} pode ficar, porque a soma deste nó já está certa. ` : ""}Total: ${total}.`);
+          } else {
+            estado[v] = "ativo";
+            if (!desce(v)) quadro(`soma(${ql}, ${qr}): ${nome(no)} é coberto só em parte e não tem marca. Desce para os dois filhos.`);
+            consulta(2 * v);
+            consulta(2 * v + 1);
+          }
+        };
+        consulta(1);
+        quadro(`Resposta: ${total}. As marcas que sobraram só descem se alguma operação precisar passar por elas.`);
+        return passos;
+      },
+    },
+
     fenwick: {
       titulo: "Fenwick: soma do prefixo até 7 e atualização em 3",
       passos() {
@@ -447,6 +554,73 @@
             }
           });
         quadro(`Árvore geradora mínima com 5 arestas e custo ${total}.`);
+        return passos;
+      },
+    },
+
+    lca: {
+      titulo: "LCA de 12 e 9 com binary lifting",
+      passos() {
+        const pai = [0, 0, 0, 1, 1, 3, 4, 2, 5, 6, 8, 10, 11];
+        const xs = [110, 100, 220, 60, 140, 60, 140, 220, 60, 140, 60, 60, 60];
+        const LOG = 4;
+        const prof = [];
+        pai.forEach((p, v) => (prof[v] = v ? prof[p] + 1 : 0));
+        const up = [pai];
+        for (let j = 1; j < LOG; j++) up[j] = pai.map((_, v) => up[j - 1][up[j - 1][v]]);
+        const nos = xs.map((x, v) => [x, 24 + prof[v] * 46]);
+        const ar = pai.map((p, v) => [p, v]).slice(1);
+        const passos = [];
+        const linhas = [];
+        let a = 12;
+        let b = 9;
+        /* Salto: curva por fora da árvore, cheia se foi feito e tracejada se foi recusado. */
+        const salto = (u, v, lado, aceito) => {
+          const [x1, y1] = nos[u];
+          const [x2, y2] = nos[v];
+          const cx = lado < 0 ? Math.min(x1, x2) - 50 : Math.max(x1, x2) + 50;
+          return `<path class="salto ${aceito ? "" : "recusado"}" d="M${x1 + lado * 17} ${y1}Q${cx} ${(y1 + y2) / 2} ${x2 + lado * 17} ${y2}"/>`;
+        };
+        const quadro = (t, { saltos = "", alvos = [], fim = -1, trilha = [] } = {}) => {
+          let d = grafo(nos, ar, { no: (i) => (i === fim ? "feito" : i === a || i === b ? "ativo" : alvos.includes(i) ? "alvo" : ""), aresta: (i) => (trilha.includes(i + 1) ? "feito" : "") }) + saltos;
+          if (fim < 0) d += texto(nos[a][0] + 27, nos[a][1] + 5, "a", "forte") + texto(nos[b][0] - 27, nos[b][1] + 5, "b", "forte");
+          d += texto(268, 30, `a = ${a}, profundidade ${prof[a]}`, "esquerda") + texto(268, 52, `b = ${b}, profundidade ${prof[b]}`, "esquerda");
+          ["salto", "a iria a", "b iria a", "sobe?"].forEach((c, k) => (d += texto(290 + k * 46, 100, c, "rotulo")));
+          for (let k = 0; k < LOG; k++) {
+            const linha = linhas[k] || [1 << (LOG - 1 - k), "", "", ""];
+            const cl = k === linhas.length - 1 && fim < 0 ? "ativo" : "";
+            linha.forEach((c, i) => (d += `<g class="celula ${cl}"><rect x="${267 + i * 46}" y="${110 + k * 34}" width="46" height="34"/>${texto(290 + i * 46, 132 + k * 34, c)}</g>`));
+          }
+          passos.push({ desenho: svg(456, 370, d), texto: t });
+        };
+        const [u, v] = [a, b];
+        quadro("Para cada vértice, a tabela up guarda o ancestral a 1, 2, 4 e 8 passos. Queremos o ancestral comum mais profundo de a e b.");
+        const dif = prof[a] - prof[b];
+        for (let j = 0; j < LOG; j++) {
+          if (!((dif >> j) & 1)) continue;
+          const w = up[j][a];
+          quadro(`Primeiro, igualar as profundidades: a precisa subir ${dif} = 1 + 2. Salto de ${1 << j}: ${a} vai para ${w}.`, { saltos: salto(a, w, -1, true), alvos: [w] });
+          a = w;
+        }
+        quadro(`a e b estão na profundidade ${prof[a]} e são diferentes. Agora os dois sobem juntos, tentando do maior salto para o menor.`);
+        for (let j = LOG - 1; j >= 0; j--) {
+          const [x, y] = [up[j][a], up[j][b]];
+          const sobe = x !== y;
+          linhas.push([1 << j, x, y, sobe ? "sim" : "não"]);
+          quadro(
+            sobe
+              ? `Salto de ${1 << j}: ${x} e ${y} são diferentes, então o LCA está acima deles. Os dois sobem.`
+              : `Salto de ${1 << j}: os dois cairiam em ${x}${1 << j > prof[a] ? " (quem passa da raiz fica nela)" : ""}. É um ancestral comum, mas talvez não o mais profundo: ninguém sobe.`,
+            { saltos: salto(a, x, -1, sobe) + salto(b, y, 1, sobe), alvos: [x, y] },
+          );
+          if (sobe) [a, b] = [x, y];
+        }
+        const c = pai[a];
+        const trilha = [];
+        [u, v].forEach((w) => {
+          for (; w !== c; w = pai[w]) trilha.push(w);
+        });
+        quadro(`Acabaram os saltos: ${a} e ${b} são filhos diferentes do LCA, que é o pai deles, ${c}. A distância entre ${u} e ${v} é ${prof[u]} + ${prof[v]} − 2·${prof[c]} = ${trilha.length}.`, { fim: c, trilha });
         return passos;
       },
     },
