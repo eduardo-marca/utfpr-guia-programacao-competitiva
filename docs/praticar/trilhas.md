@@ -20,7 +20,7 @@ Para quem sabe programar, mas nunca competiu. Além dos problemas de cada tópic
 
 ## Etapa 2: fundamentos
 
-As técnicas que aparecem dentro de quase todo problema. O [meet in the middle](../04-paradigmas/meet-in-the-middle.md) pode esperar. Para praticar mais, use os capítulos [3](problemas.md#cap-3) e [4](problemas.md#cap-4) até o nível ★★.
+As técnicas que aparecem dentro de quase todo problema. O [meet in the middle](../04-paradigmas/meet-in-the-middle.md) pode esperar. Para praticar mais, use os capítulos [3](problemas.md#cap-3) e [4](problemas.md#cap-4) até o nível ★★. No fim, faça o [simulado 1](simulados.md#simulado-1), se já tiver visto o começo de programação dinâmica, grafos e teoria dos números; senão, deixe-o para o meio da etapa 3.
 
 **Passe adiante quando** olhar os limites da entrada e dizer, antes de programar, qual complexidade cabe no tempo. [Testar com problemas sorteados](treino.md?assuntos=2&nivel=2)
 
@@ -28,7 +28,7 @@ As técnicas que aparecem dentro de quase todo problema. O [meet in the middle](
 
 ## Etapa 3: núcleo da primeira fase
 
-O que resolve a maior parte dos problemas acessíveis de uma primeira fase. É a etapa mais longa: alterne os grupos em vez de esgotar um por vez. Complete com os níveis ★ e ★★ dos capítulos correspondentes e com uma prova anterior em equipe.
+O que resolve a maior parte dos problemas acessíveis de uma primeira fase. É a etapa mais longa: alterne os grupos em vez de esgotar um por vez. Complete com os níveis ★ e ★★ dos capítulos correspondentes, com o [simulado 2](simulados.md#simulado-2) em equipe e com uma prova anterior.
 
 **Passe adiante quando** a maior parte dos problemas ★★ sair sem dicas em até uma hora. [Testar com problemas sorteados](treino.md?assuntos=3&nivel=2)
 
@@ -36,7 +36,7 @@ O que resolve a maior parte dos problemas acessíveis de uma primeira fase. É a
 
 ## Etapa 4: disputar a vaga
 
-Os tópicos intermediários, que separam as equipes no alto do placar da primeira fase. Complete com o nível ★★★ e com uma prova anterior da Maratona a cada duas semanas.
+Os tópicos intermediários, que separam as equipes no alto do placar da primeira fase. Complete com o nível ★★★, com o [simulado 3](simulados.md#simulado-3) e com uma prova anterior da Maratona a cada duas semanas.
 
 **Passe adiante quando** a equipe resolver com folga, em provas anteriores, o número de problemas que classificou naquele ano.
 
@@ -44,7 +44,7 @@ Os tópicos intermediários, que separam as equipes no alto do placar da primeir
 
 ## Etapa 5: Final Brasileira e além
 
-Aqui a equipe se divide: cada pessoa se aprofunda em dois ou três temas, e todas mantêm o núcleo em dia. Depois dos tópicos abaixo, siga para as outras páginas marcadas como *Avançado* em cada capítulo e para o nível ★★★★. Já não há ordem fixa: deixem os assuntos das provas recentes guiarem a escolha.
+Aqui a equipe se divide: cada pessoa se aprofunda em dois ou três temas, e todas mantêm o núcleo em dia. Depois dos tópicos abaixo, siga para as outras páginas marcadas como *Avançado* em cada capítulo, para o nível ★★★★ e para os simulados [4](simulados.md#simulado-4) e [5](simulados.md#simulado-5). Já não há ordem fixa: deixem [o que cai na Maratona](o-que-cai.md) guiar a escolha.
 
 <!-- trilha:5 -->
 
@@ -57,7 +57,7 @@ Com cerca de dez horas por semana, uma divisão que funciona:
 | 2 h | Teoria: uma ou duas seções. Digite o código em vez de copiar e teste-o. |
 | 3 h | Problemas do assunto da semana, um nível acima do confortável. |
 | 1 h | Um problema de um assunto *antigo*, sem consultar nada: um da [fila de revisão](treino.md#revisao) ou um [sorteado](treino.md?assuntos=estudados). |
-| 3 h | Uma prova anterior, em equipe quando possível (cinco horas a cada duas semanas). |
+| 3 h | Um [simulado](simulados.md) ou uma [prova anterior](o-que-cai.md#provas), em equipe quando possível (cinco horas a cada duas semanas). |
 | 1 h | *Upsolving*: resolver depois da prova o que ficou para trás. |
 
 Se faltar tempo, corte a teoria nova antes do *upsolving*: é nele que você descobre o que não sabia.
@@ -72,8 +72,8 @@ Não tente a trilha inteira. Para uma equipe que já cumpriu a etapa 1:
 | 3 e 4 | Grafos ([BFS](../07-grafos/bfs.md), [DFS](../07-grafos/dfs.md), [Dijkstra](../07-grafos/menor-caminho.md), [Kruskal](../07-grafos/agm.md)) e [DSU](../05-estruturas-de-dados/dsu.md). |
 | 5 | Programação dinâmica: [fundamentos](../06-programacao-dinamica/fundamentos.md), [mochila](../06-programacao-dinamica/mochila.md) e os [clássicos](../06-programacao-dinamica/classicos.md). |
 | 6 | Matemática: [MDC](../10-teoria-dos-numeros/divisibilidade.md), [módulo](../10-teoria-dos-numeros/modular.md), [crivo](../10-teoria-dos-numeros/crivo.md) e [binomiais](../11-combinatoria-e-probabilidade/binomiais.md). |
-| 7 | [Fenwick](../05-estruturas-de-dados/fenwick.md) ou [segment tree](../05-estruturas-de-dados/segtree.md), e uma prova de cinco horas. |
-| 8 | Nada novo: uma prova, revisão do material impresso e da [estratégia](../01-introducao/estrategia.md). |
+| 7 | [Fenwick](../05-estruturas-de-dados/fenwick.md) ou [segment tree](../05-estruturas-de-dados/segtree.md), e um [simulado](simulados.md) de cinco horas. |
+| 8 | Nada novo: um simulado, revisão do material impresso e da [estratégia](../01-introducao/estrategia.md). |
 
 !!! dica "Em equipe"
 
