@@ -63,7 +63,7 @@ def on_config(config):
         destino.update(_le(nome))
     _confere()
     editoriais.carrega(_le)
-    editoriais.confere(p["url"] for lista in [*problemas.values(), *extras.values()] for p in lista)
+    editoriais.confere(p for lista in [*problemas.values(), *extras.values()] for p in lista)
     montador.confere(trilhas, topicos)
     return config
 
@@ -299,7 +299,7 @@ def on_page_markdown(markdown, *, page, config, files):
         markdown = markdown.replace("<!-- maratona:provas -->", _provas(base))
     if "<!-- problemas:todos -->" in markdown:
         markdown = markdown.replace("<!-- problemas:todos -->", _todos())
-    markdown = editoriais.substitui(markdown, sys.modules[__name__])
+    markdown = editoriais.substitui(markdown, sys.modules[__name__], chave)
     markdown = montador.substitui(markdown, base, trilhas, sys.modules[__name__])
     return re.sub(r"<!-- animacao:([\w-]+) -->",
                   r'<div class="animacao" data-animacao="\1"><noscript>Ative o JavaScript para ver a animação.</noscript></div>', markdown)
