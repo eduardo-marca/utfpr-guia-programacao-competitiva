@@ -202,10 +202,16 @@ def _numerados():
     return [c for c in capitulos if isinstance(c["numero"], int)]
 
 
-def _balao(numero):
-    return (f'<svg class="balao balao--{numero}" viewBox="0 0 40 58" aria-hidden="true"><path class="balao__fio" d="M20 44q-5 5 0 9t0 5"/>'
-            f'<path class="balao__corpo" d="M20 2c10 0 17 7.500 17 17.500 0 11-9 19-14.500 21.500l2 3.500h-9l2-3.500C12 38.500 3 30.500 3 19.500 3 9.500 10 2 20 2z"/>'
-            f'<text x="20" y="26" text-anchor="middle">{numero}</text></svg>')
+def _balao(numero, enche=False):
+    """Balão do capítulo. Com enche=True ele começa vazio, e script.js sobe o nível da cor."""
+    desenho = '<path class="balao__corpo" d="M20 2c10 0 17 7.500 17 17.500 0 11-9 19-14.500 21.500l2 3.500h-9l2-3.500C12 38.500 3 30.500 3 19.500 3 9.500 10 2 20 2z"/>'
+    if enche:
+        # o desenho vazio fica embaixo; o colorido, recortado na altura do nível, por cima
+        desenho = (f'<g class="balao__vazio">{desenho}</g>'
+                   f'<clipPath id="nivel-{numero}"><rect class="balao__nivel" y="58" width="40" height="58"/></clipPath>'
+                   f'<g clip-path="url(#nivel-{numero})">{desenho}<path class="balao__brilho" d="M7.500 15.500q1-5.500 6-8"/></g>')
+    return (f'<svg class="balao balao--{numero}" viewBox="0 0 40 58" aria-hidden="true">'
+            f'<path class="balao__fio" d="M20 44q-5 5 0 9t0 5"/>{desenho}<text x="20" y="26" text-anchor="middle">{numero}</text></svg>')
 
 
 def _quadro(base):
@@ -214,7 +220,7 @@ def _quadro(base):
         n = len(_do_capitulo(c["pasta"]))
         urls = escape(" ".join(p["url"] for p in _do_capitulo(c["pasta"])), quote=True)
         itens.append(
-            f'<li><a class="capitulo" href="{base}{c["pasta"]}/">{_balao(c["numero"])}'
+            f'<li><a class="capitulo" href="{base}{c["pasta"]}/">{_balao(c["numero"], enche=True)}'
             f'<span class="capitulo__texto"><span class="capitulo__titulo">{escape(c["titulo"])}</span>'
             f'<span class="capitulo__dados" data-urls="{urls}">{len(c["secoes"])} seções, {n} problemas</span></span></a></li>')
     return f'<ol class="quadro">{"".join(itens)}</ol>'

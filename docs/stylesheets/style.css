@@ -172,9 +172,13 @@
 .balao--9 { --cor: var(--balao-9); } .balao--10 { --cor: var(--balao-10); } .balao--11 { --cor: var(--balao-11); } .balao--12 { --cor: var(--balao-12); }
 .balao--13 { --cor: var(--balao-13); } .balao--14 { --cor: var(--balao-14); } .balao--15 { --cor: var(--balao-15); } .balao--16 { --cor: var(--balao-16); }
 
-/* No quadro, só tem cor o capítulo com algum problema resolvido */
-.capitulo:not(.capitulo--comecado) .balao__corpo { fill: var(--md-default-bg-color); }
-.md-typeset .capitulo:not(.capitulo--comecado) .balao text { fill: var(--tinta); }
+/* No quadro, a cor sobe conforme os problemas resolvidos; o brilho é do capítulo completo */
+.balao .balao__vazio .balao__corpo { fill: var(--md-default-bg-color); }
+.md-typeset .capitulo:not(.capitulo--numero-coberto) .balao text { fill: var(--tinta); }
+/* contorno da cor do balão: o número continua legível com o nível no meio dele */
+.capitulo--numero-coberto .balao text { paint-order: stroke; stroke: var(--cor); stroke-linejoin: round; stroke-width: 4; }
+.balao__brilho { fill: none; stroke: #fff; stroke-linecap: round; stroke-width: 2.5; visibility: hidden; }
+.capitulo--completo .balao__brilho { visibility: visible; }
 
 .md-typeset .abertura { align-items: center; color: var(--md-default-fg-color--light); display: flex; font-size: .8rem; gap: .7rem; margin: 0 0 .5rem; }
 .md-typeset .abertura + h1 { margin-top: 0; }

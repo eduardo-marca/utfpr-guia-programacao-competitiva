@@ -116,12 +116,33 @@ document.addEventListener("DOMContentLoaded", () => {
     filtra();
   }
 
-  /* Quadro da página inicial: o balão enche conforme os problemas resolvidos. */
+  /* Ao voltar para a página ou marcar em outra aba, os balões acompanham. */
+  encheBaloes();
+  window.addEventListener("pageshow", (e) => e.persisted && encheBaloes());
+  window.addEventListener("storage", encheBaloes);
+});
+
+/* Quadro da página inicial: a cor sobe na proporção dos problemas resolvidos do
+   capítulo. O primeiro já cobre o bico do balão, para o começo ser visível,
+   e o topo só fecha com o último. */
+function encheBaloes() {
+  const VAZIO = 58;
+  const NUMERO = 24; /* pouco acima da base do número */
+  const BICO = 40;
+  const QUASE = 6;
+  const CHEIO = 0;
+  const feitos = Resolvidos.le();
   document.querySelectorAll(".capitulo__dados[data-urls]").forEach((dados) => {
     const urls = dados.dataset.urls.split(" ").filter(Boolean);
     const n = urls.filter((u) => feitos.has(u)).length;
-    if (!n) return;
-    dados.textContent += `, ${n} ${n === 1 ? "resolvido" : "resolvidos"}`;
-    dados.closest(".capitulo").classList.add("capitulo--comecado");
+    const completo = n > 0 && n === urls.length;
+    const nivel = completo ? CHEIO : n ? BICO - (BICO - QUASE) * (n / urls.length) : VAZIO;
+    const capitulo = dados.closest(".capitulo");
+    capitulo.querySelector(".balao__nivel").setAttribute("y", nivel);
+    capitulo.classList.toggle("capitulo--numero-coberto", nivel < NUMERO);
+    capitulo.classList.toggle("capitulo--completo", completo);
+    dados.dataset.total ??= dados.textContent;
+    const resolvidos = completo ? "todos resolvidos" : `${n} ${n === 1 ? "resolvido" : "resolvidos"}`;
+    dados.textContent = n ? `${dados.dataset.total}, ${resolvidos}` : dados.dataset.total;
   });
-});
+}
