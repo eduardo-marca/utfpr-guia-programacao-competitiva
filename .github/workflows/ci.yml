@@ -5,15 +5,14 @@ on:
     branches:
       - master 
       - main
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -31,13 +30,22 @@ jobs:
 
       - run: mkdocs build
 
-      - uses: actions/configure-pages@v5
+      # Nos pull requests, o site fica para baixar na página da execução
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site
+          retention-days: 7
 
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
+  # Só a main publica
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
 
     runs-on: ubuntu-latest
@@ -51,5 +59,7 @@ jobs:
       id-token: write
 
     steps:
+      - uses: actions/configure-pages@v5
+
       - id: deployment
         uses: actions/deploy-pages@v4

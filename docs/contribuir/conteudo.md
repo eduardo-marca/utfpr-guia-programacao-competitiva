@@ -34,15 +34,19 @@ O que está **fora** dos comentários é só do site e nunca é apagado. É ali 
 
 ## Atualizar a partir da apostila
 
-Este passo é para quem tem acesso ao repositório da apostila. Com os dois repositórios na mesma pasta:
+A atualização é automática. Quando o conteúdo da `main` da apostila muda, uma automação naquele repositório importa tudo e abre um *pull request* aqui, na branch `apostila/atualizacao`. O site só muda quando alguém revisa e faz o merge.
+
+- Se outra mudança entrar na apostila antes do merge, o mesmo *pull request* é atualizado. O que você tiver editado nele fora dos comentários é mantido.
+- Uma seção nova entra sozinha no menu e em `docs/data/topicos.yml`, com nível e resumo provisórios. Confira os dois no próprio *pull request* e, para mostrar problemas na página, acrescente `tecnicas`.
+- Se uma seção sai da apostila, a página continua no site e o *pull request* avisa.
+
+Quem tem acesso ao repositório da apostila também pode importar no próprio computador, com os dois repositórios na mesma pasta:
 
 ```bash
 python scripts/importar_apostila.py ../Apostila-Maratona
 ```
 
-O comando precisa de `pandoc`, `pdflatex` e `pdftocairo`. Use `--sem-figuras` para pular as figuras. Depois, rode `mkdocs serve` e revise a diferença com `git diff`.
-
-Uma seção nova precisa de uma linha em `docs/data/topicos.yml` e de outra no menu, em `mkdocs.yml`.
+O comando precisa de `pandoc`, `pdflatex` e `pdftocairo`. Use `--sem-figuras` para pular as figuras. Depois, rode `mkdocs serve` e revise a diferença com `git diff`. A automação usa o pandoc 3.1.3, do Ubuntu 24.04; outra versão pode mudar a formatação de páginas que não foram alteradas.
 
 !!! nota "O que não vai para o site"
     As soluções comentadas do livro de exercícios ficam só no PDF. O site traz os nomes, os links, os níveis e as técnicas dos problemas.
