@@ -110,7 +110,7 @@ def _treino(trilhas, site):
         '<noscript><p>Ative o JavaScript para usar esta página.</p></noscript>'
         '<section class="treino" id="treino" data-search-exclude>'
         '<form class="filtros" id="sorteio"><label>Assuntos<select name="assuntos">'
-        f'<option value="">Todo o guia</option><option value="estudados">Só os que já estudei</option>{etapas}</select></label>'
+        f'<option value="">Todo o guia</option><option value="estudados">Já estudados</option>{etapas}</select></label>'
         f'<label>Nível<select name="nivel"><option value="">Todos</option>{niveis}</select></label>'
         '<label>Quantidade<select name="quantos"><option>1</option><option selected>3</option><option>5</option></select></label>'
         '<button type="submit" class="md-button md-button--primary">Sortear</button></form>'
