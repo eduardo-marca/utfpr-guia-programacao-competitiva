@@ -359,6 +359,11 @@
   juiz: Codeforces 2278D
   nivel: 1
   tecnica: mediana
+- nome: Enigma
+  url: https://judge.beecrowd.com/pt/problems/view/2880
+  juiz: beecrowd 2880 (SBC 2018)
+  nivel: 1
+  tecnica: busca completa
 - nome: Maximal Intersection
   url: https://codeforces.com/problemset/problem/1029/C
   juiz: Codeforces 1029C
@@ -407,11 +412,6 @@
   nivel: 3
   tecnica: escalonamento de intervalos; guloso com multiset
   essencial: true
-- nome: Enigma
-  url: https://judge.beecrowd.com/pt/problems/view/2880
-  juiz: beecrowd 2880 (SBC 2018)
-  nivel: 3
-  tecnica: DP no resto
 - nome: Meet in the Middle
   url: https://cses.fi/problemset/task/1628
   juiz: CSES
