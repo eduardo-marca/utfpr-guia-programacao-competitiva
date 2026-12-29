@@ -9,7 +9,14 @@
 (() => {
   /* Configuração do app web, do console do Firebase. Não é segredo: quem protege os
      dados são as regras de firebase/firestore.rules. */
-  const FIREBASE = null;
+  const FIREBASE = {
+    apiKey: "AIzaSyBms_Bpz9Bamg8M02eBfPli2M03NW72FY0",
+    authDomain: "guia-utfpr.firebaseapp.com",
+    projectId: "guia-utfpr",
+    storageBucket: "guia-utfpr.firebasestorage.app",
+    messagingSenderId: "118859583781",
+    appId: "1:118859583781:web:686cb9c0eafcbbd01e0acc",
+  };
 
   const ESPERA = 1500; /* junta marcas seguidas em uma gravação só */
   const VALIDADE = 60000; /* antes disso, não busca de novo sem mudança local */
