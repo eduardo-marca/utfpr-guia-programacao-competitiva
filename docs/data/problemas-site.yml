@@ -50,11 +50,6 @@
   juiz: Codeforces EDU
   nivel: 1
   tecnica: busca binária, prefix sum
-- nome: K-th Zero
-  url: https://codeforces.com/edu/course/2/lesson/6/1/practice/contest/283911/problem/E
-  juiz: Codeforces EDU
-  nivel: 2
-  tecnica: busca binária, segment tree
 - url: https://cses.fi/problemset/task/1620
   objetivo: Encontre o menor tempo necessário para produzir uma quantidade desejada de produtos.
 - url: https://cses.fi/problemset/task/1085
@@ -161,14 +156,14 @@
   juiz: Codeforces
   nivel: 2
   tecnica: guloso, strings
-- nome: Fractional Knapsack
-  url: https://www.geeksforgeeks.org/dsa/fractional-knapsack-problem
-  juiz: GeeksforGeeks
+- nome: Cheese
+  url: https://atcoder.jp/contests/abc229/tasks/abc229_c
+  juiz: AtCoder
   nivel: 1
-  tecnica: guloso, knapsack
-- nome: Overlapping Intervals
-  url: https://www.geeksforgeeks.org/dsa/merging-intervals
-  juiz: GeeksforGeeks
+  tecnica: guloso, mochila fracionária
+- nome: Union of Interval
+  url: https://atcoder.jp/contests/abc256/tasks/abc256_d
+  juiz: AtCoder
   nivel: 1
   tecnica: guloso, intervalos
 05-estruturas-de-dados/dsu:
