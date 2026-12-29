@@ -3,6 +3,11 @@
 .md-typeset .continuar[hidden], .md-typeset .trilha__progresso[hidden] { display: none; }
 .md-typeset .continuar p { margin: .15rem 0; }
 
+/* Número de problemas a refazer hoje, no menu; no celular, um ponto no botão que abre o menu. */
+.aviso-revisao { background: #d99a00; border-radius: .5rem; color: #172033; display: inline-block; font-size: .6rem; font-weight: 600; line-height: .8rem; margin-left: .35rem; min-width: .8rem; padding: 0 .2rem; text-align: center; }
+.menu--aviso { position: relative; }
+.menu--aviso::after { background: #d99a00; border-radius: 50%; content: ""; height: .4rem; position: absolute; right: .25rem; top: .3rem; width: .4rem; }
+
 .md-typeset .trilha__progresso { align-items: center; display: flex; flex-wrap: wrap; font-size: .72rem; gap: .4rem 1rem; }
 .md-typeset .trilha progress { accent-color: #1d8a4e; flex: 0 1 12rem; height: .5rem; min-width: 6rem; }
 .trilha__conta { color: var(--md-default-fg-color--light); font-variant-numeric: tabular-nums; }

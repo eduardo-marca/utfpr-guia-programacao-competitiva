@@ -80,6 +80,38 @@
     });
   }
 
+  /* --- Em todo o site: quantos problemas há para refazer hoje --------------- */
+  function avisaRevisao() {
+    /* "Meu treino" só está no menu dentro de Praticar; nas outras páginas, o número vai em Praticar */
+    const links = [...document.querySelectorAll("a.md-tabs__link, a.md-nav__link")].filter(
+      (a) => !a.hash && /\/praticar\/(treino\/)?$/.test(a.pathname)
+    );
+    const inicio = document.getElementById("para-hoje");
+    const atualiza = () => {
+      const n = vencidas();
+      const texto = conta(n, "problema a refazer", "problemas a refazer");
+      document.querySelectorAll(".aviso-revisao").forEach((e) => e.remove());
+      document.querySelector('.md-header__button[for="__drawer"]')?.classList.toggle("menu--aviso", n > 0);
+      if (n) {
+        links.forEach((a) => {
+          const numero = cria("span", n, { class: "aviso-revisao", role: "img", "aria-label": texto, title: texto });
+          (a.querySelector(".md-ellipsis") ?? a).append(numero);
+        });
+      }
+      if (!inicio) return;
+      const p = cria("p", "Para hoje: ");
+      p.append(cria("a", texto, { href: "praticar/treino/#revisao" }));
+      inicio.replaceChildren(p);
+      inicio.hidden = !n;
+    };
+    document.addEventListener("progresso", atualiza);
+    window.addEventListener("storage", atualiza);
+    window.addEventListener("pageshow", (e) => e.persisted && atualiza());
+    /* a aba pode ter ficado aberta de um dia para o outro */
+    document.addEventListener("visibilitychange", atualiza);
+    atualiza();
+  }
+
   /* --- Trilha ---------------------------------------------------------------- */
   function montaTrilha() {
     const etapas = [...document.querySelectorAll(".trilha")];
@@ -181,6 +213,13 @@
         const tecnica = li.querySelector(".problema__tecnica");
         tecnica.textContent = `${li.dataset.capitulo}: ${tecnica.textContent}`;
       }
+      return li;
+    };
+
+    /* saiu das listas do guia, mas segue na fila: sem isto, contaria no aviso e não daria para tirar */
+    const desenhaAvulso = (url) => {
+      const li = cria("li", "", { class: "problema" });
+      li.append(/^https?:/.test(url) ? cria("a", url, { href: url }) : cria("span", url));
       return li;
     };
 
@@ -304,13 +343,11 @@
     /* --- revisão --- */
     function mostraRevisao() {
       const alvo = document.getElementById("revisao-lista");
-      const fila = Object.entries(Revisao.le())
-        .filter(([url]) => problemas.has(url))
-        .sort((a, b) => a[1].quando - b[1].quando);
+      const fila = Object.entries(Revisao.le()).sort((a, b) => a[1].quando - b[1].quando);
       if (!fila.length) return alvo.replaceChildren(cria("p", "Nenhum problema na fila."));
       const lista = cria("ul", "", { class: "problemas" });
       fila.forEach(([url, { passo, quando }]) => {
-        const li = desenha(url, false);
+        const li = problemas.has(url) ? desenha(url, false) : desenhaAvulso(url);
         const acoes = cria("div", "", { class: "problema__acoes" });
         if (quando <= Date.now()) {
           acoes.append(
@@ -384,6 +421,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     ofereceRevisao();
+    avisaRevisao();
     montaTrilha();
     montaTreino();
   });

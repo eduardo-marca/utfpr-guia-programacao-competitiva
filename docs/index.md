@@ -19,6 +19,8 @@ Teoria, códigos testados e problemas para treinar para a Maratona SBC e o ICPC,
 
 </div>
 
+<div id="para-hoje" class="continuar" hidden></div>
+
 ## Os 16 capítulos
 
 São os mesmos da apostila, com a mesma numeração. Como na maratona, cada um tem o seu balão: ele enche conforme você marca os problemas resolvidos do capítulo e só fica cheio quando você resolve todos.
