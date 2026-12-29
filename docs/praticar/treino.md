@@ -12,7 +12,7 @@ Na prova, ninguém diz qual técnica usar. Aqui os problemas vêm **sem o assunt
 
 Problema que só saiu com ajuda ainda não foi aprendido. Os que você marcar no treino como "Com ajuda" ou "Não saiu" voltam para cá depois de 7 dias. A cada vez que você refaz sem consultar nada, o intervalo cresce: 21 dias, depois 60. Então o problema sai da fila.
 
-Nas listas do guia, ao marcar um problema como resolvido, aparece a opção de trazê-lo para esta fila.
+Nas listas do guia, ao marcar um problema como resolvido, aparece a opção de trazê-lo para esta fila. No dia de refazer, o aviso aparece na página inicial, na trilha e no menu, com o número de problemas; eles continuam marcados como resolvidos.
 
 <div id="revisao-lista"></div>
 
