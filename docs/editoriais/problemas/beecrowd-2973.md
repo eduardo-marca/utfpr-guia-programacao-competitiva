@@ -88,6 +88,6 @@ Os extremos são $1$ e o total de pipocas. Com esse tempo, uma pessoa sozinha co
 
     -   Fazer `lo = meio` no lugar de `lo = meio + 1`. Com dois valores no intervalo, o laço não termina.
 
-**No guia:** [Seção 3.6](../../03-tecnicas-fundamentais/busca-binaria.md) (busca binária na resposta) e [Seção 4.4](../../04-paradigmas/gulosos.md) (algoritmos gulosos).
+**No guia:** [Seção 3.6](../../03-tecnicas-fundamentais/busca-binaria.md#busca-binária-na-resposta) (busca binária na resposta) e [Seção 4.4](../../04-paradigmas/gulosos.md) (algoritmos gulosos).
 
 **Testes:** os 3 exemplos oficiais, 400 casos aleatórios com até 7 sacos contra todas as divisões possíveis e um caso com $10^5$ sacos. Sem envio ao juiz.

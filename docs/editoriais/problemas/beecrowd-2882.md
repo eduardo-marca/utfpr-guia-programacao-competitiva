@@ -86,6 +86,6 @@ Aqui $F(V, E)$ é o custo de um fluxo máximo. O limite teórico do Dinic, $V^2 
 
     -   Comparar o fluxo com a soma dos estoques. Pode sobrar gasolina.
 
-**No guia:** [Seção 3.6](../../03-tecnicas-fundamentais/busca-binaria.md) (busca binária na resposta), [Seção 9.3](../../09-fluxo-e-emparelhamento/dinic.md) (Dinic) e [Seção 9.8](../../09-fluxo-e-emparelhamento/modelagem.md) (modelagem com fluxo).
+**No guia:** [Seção 3.6](../../03-tecnicas-fundamentais/busca-binaria.md#busca-binária-na-resposta) (busca binária na resposta), [Seção 9.3](../../09-fluxo-e-emparelhamento/dinic.md) (Dinic) e [Seção 9.8](../../09-fluxo-e-emparelhamento/modelagem.md) (modelagem com fluxo).
 
 **Testes:** os 3 exemplos oficiais, 400 casos aleatórios com até 4 postos e 4 refinarias, 166 deles impossíveis, contra a condição de corte verificada em todos os grupos de postos, e três casos com $P = R = 1000$ e $C = 20\,000$. Sem envio ao juiz.
