@@ -2022,6 +2022,11 @@
   juiz: Kattis
   nivel: 2
   tecnica: Euclid's game
+- nome: Left Right
+  url: https://lightoj.com/problem/left-right
+  juiz: LightOJ
+  nivel: 2
+  tecnica: Northcott
 - nome: 1-2-K Game
   url: https://codeforces.com/problemset/problem/1194/D
   juiz: Codeforces 1194D
