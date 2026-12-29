@@ -20,6 +20,7 @@ O site segue a organização da apostila de programação competitiva: os mesmos
 | `codigos/` | os códigos da apostila, incluídos nas páginas; não edite |
 | `scripts/site_hooks.py` | monta cabeçalhos, índices e listas de problemas |
 | `scripts/trilhas.py`, `docs/javascripts/treino.js` | a trilha com progresso e a página Meu treino |
+| `docs/javascripts/conta.js`, `conta-firebase.js` | a [conta e a sincronização](contas.md) do progresso |
 | `scripts/importar_apostila.py` | traz o conteúdo da apostila para o site |
 
 ## O que vem da apostila

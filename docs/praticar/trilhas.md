@@ -6,7 +6,7 @@ description: Cinco etapas de treino, do primeiro problema à Final Brasileira, c
 
 Ler o guia inteiro antes de resolver problemas não funciona: a teoria se perde sem prática, e a prova chega antes do fim. Esta trilha divide o conteúdo em cinco etapas. Cada uma diz o que estudar, o que resolver e **quando passar para a próxima**. Comece pela primeira etapa cujo critério de saída você ainda não cumpre.
 
-Em cada tópico, leia a página, resolva os problemas recomendados e marque a caixa. O progresso fica salvo neste navegador; em [Meu treino](treino.md#copia-do-progresso) dá para levá-lo a outro computador.
+Em cada tópico, leia a página, resolva os problemas recomendados e marque a caixa. O progresso fica salvo neste navegador; com uma [conta](treino.md#conta), ele acompanha você em outros aparelhos.
 
 <div id="continuar" class="continuar" hidden></div>
 

@@ -36,7 +36,8 @@ function marcaLargas() {
 }
 window.addEventListener("resize", marcaLargas);
 
-/* Problemas resolvidos: guardados só no navegador de quem usa o site. */
+/* Problemas resolvidos: guardados no navegador e, para quem entra com uma conta,
+   sincronizados por conta.js, que escuta o evento "progresso". */
 const Resolvidos = {
   chave: "guia-utfpr:resolvidos",
   le() {
@@ -52,6 +53,7 @@ const Resolvidos = {
     } catch {
       /* navegação privada: as marcas valem só nesta página */
     }
+    document.dispatchEvent(new Event("progresso"));
   },
   /* Lê de novo antes de gravar: outra aba pode ter mudado as marcas. */
   marca(url, feito) {
@@ -66,7 +68,6 @@ const Resolvidos = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  const feitos = Resolvidos.le();
   const caixas = document.querySelectorAll(".problema__feito");
 
   const formulario = document.getElementById("filtros");
@@ -101,9 +102,13 @@ document.addEventListener("DOMContentLoaded", () => {
       : "Nenhum problema com esses filtros. Limpe a busca ou escolha outro nível.";
   };
 
-  caixas.forEach((caixa) => {
-    caixa.checked = feitos.has(caixa.dataset.problema);
-  });
+  const marcaCaixas = () => {
+    const feitos = Resolvidos.le();
+    caixas.forEach((caixa) => {
+      caixa.checked = feitos.has(caixa.dataset.problema);
+    });
+  };
+  marcaCaixas();
   document.addEventListener("change", (e) => {
     if (!e.target.matches(".problema__feito")) return;
     Resolvidos.marca(e.target.dataset.problema, e.target.checked);
@@ -116,7 +121,11 @@ document.addEventListener("DOMContentLoaded", () => {
     filtra();
   }
 
-  /* Ao voltar para a página ou marcar em outra aba, os balões acompanham. */
+  /* Ao voltar para a página ou marcar em outra aba ou aparelho, tudo acompanha. */
+  window.addEventListener("storage", () => {
+    marcaCaixas();
+    filtra();
+  });
   encheBaloes();
   window.addEventListener("pageshow", (e) => e.persisted && encheBaloes());
   window.addEventListener("storage", encheBaloes);

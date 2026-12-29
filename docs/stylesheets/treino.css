@@ -34,6 +34,8 @@
 .problema__quando { color: var(--md-default-fg-color--light); }
 .md-typeset .problema__refazer { color: var(--md-default-fg-color--light); display: block; font-size: .7rem; margin-top: .2rem; }
 .md-typeset .copia { display: flex; flex-wrap: wrap; gap: .6rem; }
+.md-typeset .copia p { flex-basis: 100%; margin: 0; }
+.md-typeset .copia button:disabled { cursor: default; opacity: .55; }
 .copia [role="status"] { flex-basis: 100%; font-size: .74rem; }
 
 @media print {
