@@ -14,7 +14,8 @@ O site segue a organização da apostila de programação competitiva: os mesmos
 | `docs/data/trilhas.yml` | tópicos e problemas de cada etapa da trilha |
 | `docs/data/capitulos.yml`, `problemas.yml`, `simulados.yml`, `maratona.yml` | gerados a partir da apostila; não edite |
 | `docs/data/editoriais.yml` | links para editoriais de cada problema |
-| `docs/editoriais/`, `codigos/editoriais/`, `docs/data/editoriais-comentados.yml` | gerados a partir dos Editoriais Comentados; não edite, exceto `docs/editoriais/index.md` |
+| `docs/editoriais/problemas/`, `codigos/editoriais/problemas/` | editoriais escritos para o site, um por problema |
+| o resto de `docs/editoriais/` e `codigos/editoriais/`, `docs/data/editoriais-comentados.yml` | gerados a partir dos Editoriais Comentados; não edite, exceto `docs/editoriais/index.md` |
 | `docs/javascripts/animacoes.js` | as animações passo a passo |
 | `codigos/` | os códigos da apostila, incluídos nas páginas; não edite |
 | `scripts/site_hooks.py` | monta cabeçalhos, índices e listas de problemas |
@@ -95,6 +96,31 @@ https://cses.fi/problemset/task/1676:
 - Prefira, nesta ordem: um texto bem explicado em português, o editorial oficial e o de outra fonte. Um problema pode ter mais de um.
 - `idioma` é `pt`, `en`, `es`, `ru` ou `ja`.
 - Para um texto que está no próprio site, troque `url` por `pagina`, com o caminho dentro de `docs/` e sem `.md`.
+
+### Escrever um editorial
+
+Os editoriais escritos para o site ficam em `docs/editoriais/problemas/`, um arquivo por problema, com o nome `juiz-código` (`cses-1646.md`, `beecrowd-2963.md`). O código fica em `codigos/editoriais/problemas/`, com o mesmo nome, e as figuras em `docs/assets/figuras/editoriais/problemas/`. Nenhuma importação mexe nessas pastas.
+
+Copie um dos que já existem e troque o conteúdo. O começo do arquivo diz de que problema ele trata:
+
+```markdown
+---
+title: "Static Range Sum Queries"
+description: "Editorial em português de Static Range Sum Queries, do CSES."
+problema: https://cses.fi/problemset/task/1646
+---
+
+# Static Range Sum Queries
+
+<!-- editorial:problema -->
+```
+
+O problema precisa estar na lista do site: dela vêm o nível, a técnica e o nome do juiz. O link aparece sozinho em todas as páginas em que o problema está, sem mexer em `editoriais.yml`.
+
+- Escreva para quem já programa em C++ e travou: mostre como chegar à ideia, por que a tentativa ingênua falha e por que a solução está correta.
+- Siga a ordem dos outros: enunciado resumido com os limites, duas ou três dicas, solução com um exemplo passo a passo, complexidade, código, erros comuns, a página do guia que ensina a técnica e o que foi testado.
+- Resuma o enunciado com as suas palavras e confira os limites na página do problema ou no caderno da prova. Não copie nem traduza outros editoriais; se consultar um, dê o crédito e o link.
+- Teste o código nos exemplos oficiais e, quando der, contra uma força bruta. Só diga que passou no juiz se você enviou.
 
 Os **Editoriais Comentados** entram sozinhos, sem passar por esse arquivo. Eles vêm de outro repositório, e quem tem acesso atualiza com:
 
