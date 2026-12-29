@@ -170,6 +170,7 @@ watch:
 # Uma página por problema: chega-se a elas pela lista de editoriais
 not_in_nav: |
   /editoriais/*/*.md
+  /privacidade.md
 
 extra_css:
   - stylesheets/style.css
@@ -179,6 +180,7 @@ extra_css:
 extra_javascript:
   - javascripts/script.js
   - javascripts/treino.js
+  - javascripts/conta.js
   - javascripts/animacoes.js
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
@@ -404,4 +406,5 @@ nav:
       - Instalação: contribuir/instalacao.md
       - GitHub: contribuir/github.md
       - MkDocs: contribuir/mkdocs.md
+      - Contas e sincronização: contribuir/contas.md
       - PDF: contribuir/pdf.md

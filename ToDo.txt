@@ -1,3 +1,7 @@
 - Animações para mais algoritmos (lazy propagation, LCA, fluxo, suffix array).
 - Escrever "Exemplos e detalhes" nas páginas que ainda só têm o texto da apostila.
 - Completar o objetivo dos problemas que só mostram a técnica.
+
+Decisões pendentes:
+- E-mail do guia: confirmar se pode usar o nome da UTFPR, criar o endereço, trocar o contato em docs/privacidade.md e o e-mail de suporte do Firebase.
+- União dos repositórios do site, da apostila e dos editoriais.

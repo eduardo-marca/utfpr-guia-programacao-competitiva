@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Regras do Firestore do guia. Para aplicar: console do Firebase, Firestore,
+// aba Rules, cole este arquivo e publique.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Um documento por conta: só o dono lê, grava e apaga.
+    match /progresso/{uid} {
+      function dono() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function valido(d) {
+        return d.keys().hasOnly(['resolvidos', 'estudados', 'revisao', 'atualizado'])
+          && d.keys().hasAll(['resolvidos', 'estudados', 'revisao', 'atualizado'])
+          && d.resolvidos is list && d.resolvidos.size() <= 5000
+          && d.estudados is list && d.estudados.size() <= 1000
+          && d.revisao is map && d.revisao.size() <= 5000
+          && d.atualizado == request.time;
+      }
+      allow get, delete: if dono();
+      allow create, update: if dono() && valido(request.resource.data);
+    }
+  }
+}

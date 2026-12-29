@@ -1,5 +1,6 @@
 /* Trilha com progresso, sorteio de treino, fila de revisão e cópia do progresso.
-   Tudo fica no navegador; os problemas resolvidos são os de script.js. */
+   Tudo fica no navegador (e na conta, se houver: conta.js); os problemas
+   resolvidos são os de script.js. */
 (() => {
   const DIA = 86400000;
   const INTERVALOS = [7, 21, 60]; /* dias até refazer, a cada acerto */
@@ -21,6 +22,7 @@
         } catch {
           /* navegação privada: nada é guardado */
         }
+        document.dispatchEvent(new Event("progresso"));
       },
     };
   };
@@ -375,6 +377,7 @@
       arquivo.value = "";
     });
 
+    window.addEventListener("storage", mostraRevisao);
     mostraSessao();
     mostraRevisao();
   }

@@ -16,8 +16,16 @@ Nas listas do guia, ao marcar um problema como resolvido, aparece a opção de t
 
 <div id="revisao-lista"></div>
 
+## Conta { #conta }
+
+Entre com o Google para ter o mesmo progresso no computador e no celular. A conta é opcional: sem ela, tudo continua salvo só neste navegador.
+
+No primeiro login, as marcas deste navegador se somam às da conta. Ao sair, elas saem do navegador e ficam na conta, para que outra pessoa possa usar o mesmo computador. O treino em andamento, com o cronômetro, não é sincronizado. Veja [o que guardamos e como apagar](../privacidade.md).
+
+<div id="conta-quadro" class="copia"></div>
+
 ## Cópia do progresso { #copia-do-progresso }
 
-Tópicos estudados, problemas resolvidos e revisões ficam só neste navegador. Baixe uma cópia para não perder o progresso ou para continuar em outro computador. Restaurar soma as marcas do arquivo às que já estão aqui, sem apagar nada.
+Sem conta, tópicos estudados, problemas resolvidos e revisões ficam só neste navegador. Baixe uma cópia para não perder o progresso ou para levá-lo a outro computador. Restaurar soma as marcas do arquivo às que já estão aqui, sem apagar nada.
 
 <div id="copia" class="copia"></div>

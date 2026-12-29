@@ -20,3 +20,4 @@ plugins:
         - referencia/*
         - editoriais/*
         - contribuir/*
+        - privacidade.md
