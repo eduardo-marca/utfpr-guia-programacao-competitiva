@@ -15,6 +15,4 @@ Os problemas estão do mais resolvido para o menos resolvido no Codeforces, até
 
 <!-- editorial:sbc2023 -->
 
-**Ordem de ataque.** A, F e L são a abertura; I vem logo depois, com a ideia clássica da paridade de prefixos. M e E têm enunciados longos para soluções curtas: não se assustem com o tamanho. C e G parecem difíceis, mas são técnicas conhecidas com um detalhe: a LIS que precisa ser desfeita e o fecho convexo que mantém os pontos alinhados. B é o divisor de águas: quem brinca com casos pequenos no papel acha o padrão dos blocos. Dos difíceis, H exige só heaps e uma DP bem pensada; K é quase direto para quem tem a NTT no caderno.
-
-**O que ficou de fora.** O J pede o ponto de um retângulo mais distante de $10^5$ jogadores. O caminho natural é o diagrama de Voronoi (a resposta está num vértice dele, no cruzamento dele com a borda ou num canto), que o guia não cobre.
+**Ordem de ataque.** A, F e L são a abertura; I vem logo depois, com a ideia clássica da paridade de prefixos. M e E têm enunciados longos para soluções curtas: não se assustem com o tamanho. C e G parecem difíceis, mas são técnicas conhecidas com um detalhe: a LIS que precisa ser desfeita e o fecho convexo que mantém os pontos alinhados. B é o divisor de águas: quem brinca com casos pequenos no papel acha o padrão dos blocos. Dos difíceis, H exige só heaps e uma DP bem pensada; K é quase direto para quem tem a NTT no caderno. O J tem poucos aceitos porque pede uma triangulação de Delaunay: sem ela no caderno, deixem-no para o fim.

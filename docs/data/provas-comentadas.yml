@@ -180,7 +180,7 @@
   url: https://codeforces.com/gym/106073
   fase: Primeira fase
   ano: 2025
-  data: 13 problemas, 12 com editorial
+  data: 13 problemas, 13 com editorial
   problemas:
   - letra: J
     nome: João João
@@ -260,13 +260,12 @@
     nivel: 4
     nota: 24 aceitos
     tecnica: raiz quadrada de árvore
-    sem_editorial: true
 - id: final2025
   titulo: Final Brasileira de 2025
   url: https://codeforces.com/gym/106178
   fase: Final
   ano: 2025
-  data: 12 problemas, 11 com editorial
+  data: 12 problemas, 12 com editorial
   problemas:
   - letra: J
     nome: Judgmental Crowd
@@ -340,7 +339,6 @@
     nivel: 4
     nota: 0 equipes
     tecnica: corte mínimo em grafo planar; busca em função côncava
-    sem_editorial: true
 - id: sbc2024
   titulo: Primeira fase de 2024
   url: https://codeforces.com/gym/105327
@@ -425,7 +423,7 @@
   url: https://codeforces.com/gym/105505
   fase: Final
   ano: 2024
-  data: 12 problemas, 11 com editorial
+  data: 12 problemas, 12 com editorial
   problemas:
   - letra: A
     nome: Append and Panic!
@@ -499,13 +497,12 @@
     nivel: 4
     nota: 0 equipes
     tecnica: distância de edição; busca binária; RMQ
-    sem_editorial: true
 - id: sbc2023
   titulo: Primeira fase de 2023
   url: https://codeforces.com/gym/104555
   fase: Primeira fase
   ano: 2023
-  data: 13 problemas, 12 com editorial
+  data: 13 problemas, 13 com editorial
   problemas:
   - letra: A
     nome: Altura Mínima
@@ -585,7 +582,6 @@
     nivel: 4
     nota: 49 aceitos
     tecnica: diagrama de Voronoi
-    sem_editorial: true
 - id: final2023
   titulo: Final Brasileira de 2023
   url: https://codeforces.com/gym/104736
