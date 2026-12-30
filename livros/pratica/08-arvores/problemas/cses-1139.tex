@@ -1,0 +1,35 @@
+\dadosproblema{
+  titulo   = {Distinct Colors},
+  fonte    = {CSES 1139},
+  url      = {https://cses.fi/problemset/task/1139},
+  nivel    = 3,
+  tecnicas = {small to large},
+  teoria   = {sec:arvores:small-to-large},
+}
+\begin{enunciado}
+Cada vértice de uma árvore com raiz $1$ tem uma cor. Para cada vértice,
+conte as cores distintas na sua subárvore.
+Limites: $n \le 2 \cdot 10^5$; cores até $10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Guardar o conjunto de cores de cada subárvore e juntar os
+  conjuntos dos filhos custa $\bigO{n^2}$ numa árvore em linha. Por quê?
+\item E se cada vértice herdasse o conjunto do filho maior, sem copiar,
+  e só inserisse os menores nele?
+\end{dicas}
+\begin{solucao}
+\emph{Small to large} (\apostila{cod:small-to-large}): cada vértice
+herda o maior conjunto entre os dos filhos (com \cpp|swap|, em
+$\bigO{1}$) e insere nele os elementos dos menores. Um elemento só muda
+de conjunto quando vai para um conjunto pelo menos do tamanho do seu, e
+o conjunto que o contém pelo menos dobra a cada mudança: no máximo
+$\log n$ mudanças por elemento, cada uma $\bigO{\log n}$ num \cpp|set|.
+
+Alternativa offline: com o Euler tour, cada subárvore é um intervalo, e
+o problema vira ``cores distintas em intervalos'', resolvido com
+Fenwick ordenando as consultas pelo fim (\apostila{sec:arvores:euler-tour}).
+
+\complexidade{\bigO{n \log^2 n}}{\bigO{n}}
+
+\codigo{cses-1139.cpp}{Distinct Colors}
+\end{solucao}

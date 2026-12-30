@@ -1,0 +1,48 @@
+\dadosproblema{
+  titulo   = {Removing Digits},
+  fonte    = {CSES 1637},
+  url      = {https://cses.fi/problemset/task/1637},
+  nivel    = 1,
+  tecnicas = {DP de otimização sobre o valor},
+  teoria   = {sec:dp:fundamentos},
+}
+\begin{enunciado}
+Começamos com um inteiro $n$. Em cada passo, escolhemos um dos dígitos
+do número atual e o subtraímos do número. Qual é o menor número de
+passos para chegar a $0$?
+Limite: $n \le 10^6$.
+\end{enunciado}
+\begin{dicas}
+\item O número só diminui. Pense no problema para todos os valores de
+  $0$ até $n$, não só para $n$.
+\item Se você soubesse a resposta para cada número menor que $x$, como
+  calcularia a de $x$?
+\item $dp[x] = 1 + \min dp[x - d]$, com $d$ percorrendo os dígitos não
+  nulos de $x$, e $dp[0] = 0$.
+\end{dicas}
+\begin{solucao}
+Seja $dp[x]$ o menor número de passos de $x$ até $0$. O primeiro passo
+a partir de $x$ subtrai algum dígito $d \neq 0$ de $x$ e leva a $x - d$,
+de onde ainda são necessários $dp[x - d]$ passos. Logo
+\[
+  dp[x] = 1 + \min_{d \text{ dígito de } x,\ d \ne 0} dp[x - d],
+  \qquad dp[0] = 0.
+\]
+Todo $x \ge 1$ tem um dígito não nulo, então o mínimo nunca é vazio.
+Como $x - d < x$, calcular $x$ em ordem crescente já respeita as
+dependências. Os dígitos saem com \cpp|y % 10| e \cpp|y /= 10|.
+
+Por exemplo, $31 \to 28 \to 20 \to 18 \to 10 \to 9 \to 0$: são $6$
+passos, e a DP confirma que não dá para fazer menos.
+
+\complexidade{\bigO{n \log_{10} n}}{\bigO{n}}
+
+\codigo{cses-1637.cpp}{Removing Digits}
+
+\begin{nota}
+  Aqui o guloso ``subtraia sempre o maior dígito'' também dá a resposta
+  certa (comparando com a DP, ele acerta todo $n \le 10^6$), mas provar
+  isso dá trabalho. A DP é correta por construção e
+  cabe nos limites: na prova, prefira o que você consegue justificar.
+\end{nota}
+\end{solucao}

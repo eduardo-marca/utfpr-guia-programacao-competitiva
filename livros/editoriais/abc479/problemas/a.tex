@@ -1,0 +1,46 @@
+\dadoseditorial{
+  titulo   = {Odd Index Sum},
+  url      = {https://atcoder.jp/contests/abc479/tasks/abc479_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {laço, paridade},
+}
+
+\begin{enunciado}
+É dada uma sequência $A_1, \ldots, A_N$. Imprima a soma dos termos de
+índice ímpar: $A_1 + A_3 + A_5 + \cdots$
+
+\textbf{Limites:} $1 \le N \le 100$; $1 \le A_i \le 100$; valores inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item O que precisa ser ímpar: o valor ou a posição?
+\item Se o seu laço começa em $0$, quais índices correspondem às posições
+  $1, 3, 5, \ldots$ do enunciado?
+\end{dicas}
+
+\bloco{Solução}
+Lemos os termos em ordem, com o índice $i$ de $1$ a $N$, e somamos $A_i$
+quando $i$ é ímpar. Contar a partir de $1$ deixa o código igual ao
+enunciado. Quem guarda a sequência em um vetor de C++, que começa em $0$,
+deve somar os índices \emph{pares} do vetor.
+
+\begin{exemplo}[segundo exemplo do enunciado]
+$A = (2, 7, 1, 8, 2, 8)$. As posições ímpares são $1$, $3$ e $5$, com
+valores $2$, $1$ e $2$. A soma é $5$.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Somar os \emph{valores} ímpares. No segundo exemplo, isso daria
+    $7 + 1 = 8$.
+  \item Usar índices a partir de $0$ e somar os índices ímpares do vetor.
+    O resultado seria a soma das posições pares.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:recursos}.}
+\testes{os 3 exemplos oficiais e 2000 sequências aleatórias, contra um laço
+de passo 2. Sem envio ao juiz.}

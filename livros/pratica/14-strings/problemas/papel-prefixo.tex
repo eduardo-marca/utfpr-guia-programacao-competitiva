@@ -1,0 +1,31 @@
+\dadosproblema{
+  titulo   = {Função de prefixo e função Z à mão},
+  nivel    = 1,
+  tecnicas = {simulação de KMP e Z},
+  teoria   = {sec:strings:kmp},
+}
+\begin{enunciado}
+Para $s = \texttt{aabaaab}$:
+\begin{enumerate}[label=(\alph*)]
+  \item calcule a função de prefixo $\pi$;
+  \item calcule a função Z (com $z[0] = 0$);
+  \item quais são as bordas de $s$, e qual é o menor período?
+  \item em que posições \texttt{aab} aparece em $s$?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item $\pi[i]$: maior borda de $s[0..i]$. $z[i]$: maior prefixo comum
+  entre $s$ e $s[i..]$.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $\pi = (0, 1, 0, 1, 2, 2, 3)$. Por exemplo, $\pi[5] = 2$:
+    \texttt{aabaaa} termina com \texttt{aa}, mas não com \texttt{aab}.
+  \item $z = (0, 1, 0, 2, 3, 1, 0)$. Por exemplo, $z[4] = 3$: a partir
+    da posição $4$ lemos \texttt{aab}, que é o começo de $s$.
+  \item A maior borda é $\pi[6] = 3$ (\texttt{aab}), e $\pi[2] = 0$:
+    a única borda é \texttt{aab}. O menor período é $7 - 3 = 4$.
+  \item Nas posições $0$ e $4$: exatamente onde $z[i] \ge 3$ (ou $i =
+    0$).
+\end{enumerate}
+\end{solucao}

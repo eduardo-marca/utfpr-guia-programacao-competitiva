@@ -1,0 +1,47 @@
+\dadosproblema{
+  titulo   = {Round Trip},
+  fonte    = {CSES 1669},
+  url      = {https://cses.fi/problemset/task/1669},
+  nivel    = 2,
+  tecnicas = {DFS; encontrar um ciclo},
+  teoria   = {sec:grafos:dfs},
+}
+\begin{enunciado}
+Há $n$ cidades e $m$ estradas de mão dupla (sem estradas repetidas).
+Encontre uma viagem que começa e termina na mesma cidade, passa por
+pelo menos duas outras e não repete cidades no meio: imprima o número
+de cidades da viagem (a primeira contada duas vezes) e as cidades, ou
+\texttt{IMPOSSIBLE}.
+Limites: $n \le 10^5$; $m \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Se o grafo não tem ciclos, é uma floresta. Como a DFS percebe que
+  não é?
+\item Numa DFS de grafo não dirigido, uma aresta para um vértice já
+  visitado que não é o pai leva a um ancestral.
+\item O ciclo é essa aresta mais o caminho da árvore entre os dois
+  vértices; guarde o pai de cada vértice.
+\end{dicas}
+\begin{solucao}
+Numa DFS de um grafo não dirigido, toda aresta liga um vértice a um
+ancestral ou a um descendente; não há arestas ``de lado''. Então, ao
+olhar a aresta $u - v$ com $v$ já visitado e $v$ diferente do pai de
+$u$, encontramos um ciclo: $v$ é ancestral de $u$, e o ciclo é o
+caminho da árvore de $v$ até $u$, mais a aresta de volta. Subindo pelos
+pais a partir de $u$ até chegar em $v$, temos as cidades. Como não há
+estradas repetidas, o ciclo tem pelo menos $3$ cidades.
+
+Ignorar só o \emph{pai} é o detalhe importante: sem ele, cada aresta da
+árvore, vista de volta, pareceria um ciclo $u \to v \to u$. Se nenhuma
+busca encontra uma aresta assim, o grafo é uma floresta, e a resposta é
+\texttt{IMPOSSIBLE}.
+
+A DFS do código é iterativa, com o índice da próxima aresta de cada
+vértice; a pilha é exatamente o caminho da raiz até o vértice atual.
+Com $n = 10^5$ a recursão costuma funcionar, mas num caminho longo ela
+pode estourar a pilha em alguns juízes (\apostila{sec:grafos:dfs}).
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\codigo{cses-1669.cpp}{Round Trip}
+\end{solucao}

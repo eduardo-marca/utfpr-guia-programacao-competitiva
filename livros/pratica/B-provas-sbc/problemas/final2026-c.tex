@@ -1,0 +1,45 @@
+\dadosproblema{
+  titulo   = {C. Clumsy Courier},
+  fonte    = {Final Brasileira 2026, problema C},
+  url      = {https://codeforces.com/gym/106849/problem/C},
+  nivel    = 2,
+  tecnicas = {DP; binomial; eixos independentes},
+  teoria   = {sec:combinatoria:binomiais},
+}
+\begin{enunciado}
+Conte os caminhos de $(1, 1)$ a $(R, C)$ em uma grade com exatamente $U$
+passos para cima e $L$ para a esquerda, sem sair da grade e podendo repetir
+cruzamentos. Responda módulo $998\,244\,353$. Limites: $R, C, U, L \le 2000$.
+\end{enunciado}
+\begin{dicas}
+  \item Um passo vertical muda alguma coisa no movimento horizontal?
+  \item Conte os caminhos em cada eixo separadamente. De quantas formas um
+    caminho vertical e um horizontal podem ser intercalados?
+  \item Em um eixo, o total de passos é fixo. Que estado basta para contar os
+    caminhos que não saem da grade?
+\end{dicas}
+\begin{solucao}
+\paragraph{Separe os eixos.} Os passos verticais não mudam a coluna, nem os
+horizontais a linha. Um caminho na grade é um caminho vertical com
+$a = R - 1 + 2U$ passos, um horizontal com $b = C - 1 + 2L$ passos e a
+escolha de como intercalar os dois:
+\[
+  \binom{a + b}{a} \cdot V \cdot H .
+\]
+
+\paragraph{Um eixo.} $V$ conta os caminhos de $1$ a $R$ com $a$ passos de
+$\pm 1$, sem sair de $[1, R]$. O número de passos para trás já está fixo pelo
+total. Uma DP por passo e posição faz no máximo $6000 \cdot 2000 = 12$ milhões
+de contas.
+
+\paragraph{Exemplo.} Com $R = C = 3$ e $U = L = 1$, são $4$ passos em cada
+eixo, $V = H = 2$ e $\binom{8}{4} = 70$. A resposta é $70 \cdot 2 \cdot 2 =
+280$.
+
+\paragraph{Uma tentativa que falha.} A DP direta precisa de linha, coluna,
+$U$ e $L$ ao mesmo tempo, e nem cabe na memória.
+
+\complexidade{\bigO{R(R + U) + C(C + L)}}{\bigO{R + U + C + L}}
+
+\codigo{final2026-c.cpp}{C. Clumsy Courier (Final 2026)}
+\end{solucao}

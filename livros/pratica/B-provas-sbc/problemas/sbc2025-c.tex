@@ -1,0 +1,38 @@
+\dadosproblema{
+  titulo   = {C. Collatz polynomial},
+  fonte    = {Maratona SBC 2025, primeira fase, problema C},
+  url      = {https://codeforces.com/gym/106073/problem/C},
+  nivel    = 1,
+  tecnicas = {simulação com bits},
+  teoria   = {sec:fundamentos:bits},
+}
+\begin{enunciado}
+Um polinômio de grau $n \le 20$ tem coeficientes $0$ ou $1$. Se ele tem
+termo constante, multiplique-o por $x + 1$, some $1$ e apague os termos com
+coeficiente $2$. Se não tem, divida-o por $x$. Quantas operações até chegar
+a $1$?
+\end{enunciado}
+\begin{dicas}
+  \item Apagar os termos com coeficiente $2$ é fazer contas módulo quanto?
+    Como guardar o polinômio em um inteiro?
+  \item Que operações de bits correspondem a multiplicar por $x + 1$, somar
+    $1$ e dividir por $x$? O grau pode crescer sem parar?
+\end{dicas}
+\begin{solucao}
+Apagar os coeficientes $2$ é fazer contas módulo $2$, e um polinômio com
+coeficientes $0$ e $1$ é um número em binário. Nessa representação:
+\begin{itemize}
+  \item multiplicar por $x$ é \cpp|p << 1|, então $(x + 1) p$ é
+    \cpp|p ^ (p << 1)|, e somar $1$ é \cpp|^ 1|;
+  \item dividir por $x$ é \cpp|p >> 1|.
+\end{itemize}
+
+\paragraph{Termina rápido?} A multiplicação aumenta o grau em $1$ e anula o
+termo constante ($1 + 1$). Depois dela vem pelo menos uma divisão, então o
+grau não cresce ao longo do processo. O número tem no máximo $22$ bits, e a
+simulação é curta. Para $x^3 + 1$ são $11$ operações.
+
+\complexidade{\bigO{\text{passos}}}{\bigO{1}}
+
+\codigo{sbc2025-c.cpp}{C. Collatz polynomial (2025)}
+\end{solucao}

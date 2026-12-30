@@ -1,0 +1,100 @@
+% =====================================================================
+%  editoriais.tex — macros dos Editoriais Comentados. Carregado só por
+%  editoriais.tex (na raiz), depois dos demais arquivos de config/.
+%
+%  Contest (editoriais/<id>/contest.tex):
+%    \contest{id}{Título}{url}{data}   abre o capítulo do contest
+%    \problemaeditorial{D}             lê editoriais/<id>/problemas/d.tex
+%
+%  Problema (editoriais/<id>/problemas/<letra>.tex), nesta ordem:
+%    \dadoseditorial{titulo={...}, url={...}, pontos=400, nivel=2,
+%                    tecnicas={...}}
+%      (no Codeforces, rating=1700 no lugar de pontos=400)
+%    \begin{enunciado} ... \end{enunciado}
+%    \begin{dicas} \item ... \end{dicas}
+%    \bloco{Solução}   observações, ideia ingênua, correção, exemplo
+%    \complexidade{...}{...}
+%    \codigoeditorial  inclui codigos/<letra>.cpp
+%    \begin{erroscomuns} \item ... \end{erroscomuns}
+%    \naapostila{texto com \apostila{sec:...}}
+%    \testes{o que foi testado}
+%
+%  \nivel e \apostila     ver config/referencias.tex
+%  \letrasha             letra cirílica sha (título do ABC 470 G)
+% =====================================================================
+\makeatletter
+
+% --- Contest ---------------------------------------------------------------
+\newcommand{\dircontest}{.}
+\newcommand{\contest}[4]{%
+  \renewcommand{\dircontest}{editoriais/#1}%
+  \renewcommand{\dircodigos}{editoriais/#1/codigos}%
+  \def\ed@contest{#2}%
+  \chapter{#2}\label{contest:#1}%
+  {\small\color{cornota}\faCalendar*[regular]\enspace #4\quad\textbullet\quad
+   \faLink\enspace\url{#3}\par}}
+
+% A seção de cada problema leva a letra dele, e não um número.
+\def\ed@letra{}
+\renewcommand{\thesection}{\ed@letra}
+\AtBeginDocument{\renewcommand{\theHsection}{\thechapter.\ed@letra}}
+
+% \problemaeditorial{D}
+\newcommand{\problemaeditorial}[1]{%
+  \clearpage
+  \def\ed@letra{#1}%
+  \lowercase{\def\ed@arquivo{#1}}%
+  \input{\dircontest/problemas/\ed@arquivo}}
+
+% --- Problema --------------------------------------------------------------
+\pgfkeys{/editorial/.is family, /editorial,
+  titulo/.store in=\ed@titulo,
+  url/.store in=\ed@url,
+  pontos/.code={\def\ed@nota{#1\ pontos}},
+  rating/.code={\def\ed@nota{\emph{rating} #1}},
+  nivel/.store in=\ed@nivel,
+  tecnicas/.store in=\ed@tecnicas,
+}
+\newcommand{\dadoseditorial}[1]{%
+  \pgfkeys{/editorial,#1}%
+  \section{\ed@titulo}%
+  \label{prob:\dircontest:\ed@letra}%
+  {\small\color{cornota}%
+   \href{\ed@url}{\ed@contest, problema \ed@letra}%
+   \quad\textbullet\quad \ed@nota%
+   \quad\textbullet\quad \nivel{\ed@nivel}\par\nobreak
+   \textbf{Técnicas:} \ed@tecnicas\par}}
+
+\newcommand{\bloco}[1]{\subsection*{#1}}
+\titlespacing*{\subsection}{0pt}{0.9em plus 0.3em}{0.1em}
+
+\newenvironment{enunciado}{\bloco{Enunciado}%
+  \begin{tcolorbox}[enhanced, breakable, colback=fundocodigo,
+    colframe=bordacodigo, boxrule=0.5pt, arc=2pt, left=6pt, right=6pt,
+    top=4pt, bottom=4pt, before skip=0.4em, after skip=0.8em,
+    before upper={\setlength{\parskip}{0.5em}}]}{\end{tcolorbox}}
+
+\newenvironment{dicas}{\bloco{Dicas}%
+  \begin{enumerate}[label=\textbf{Dica~\arabic*.},leftmargin=*]}{%
+  \end{enumerate}}
+
+\newcommand{\codigoeditorial}{\bloco{Código}%
+  \codigo{\ed@arquivo.cpp}{\ed@titulo}}
+
+\newenvironment{erroscomuns}{%
+  \begin{cuidado}[erros comuns]\begin{itemize}[leftmargin=1.2em]}{%
+  \end{itemize}\end{cuidado}}
+
+\newcommand{\naapostila}[1]{\par\noindent
+  \textcolor{corprincipal}{\faBook}\enspace\textbf{Na apostila:} #1\par}
+\newcommand{\testes}[1]{\par\noindent
+  \textcolor{corprincipal}{\faCheck}\enspace\textbf{Testes:} #1\par}
+
+% --- Letra cirílica sha -----------------------------------------------------
+% Não existe na codificação T1; é desenhada com três hastes e uma base. Fica
+% aqui, e não no contest, porque o sumário é lido antes dele.
+\DeclareRobustCommand{\letrasha}{\mbox{\kern.07em
+  \rule{.11em}{1.5ex}\rule{.2em}{.1em}\rule{.11em}{1.5ex}%
+  \rule{.2em}{.1em}\rule{.11em}{1.5ex}\kern.07em}}
+
+\makeatother

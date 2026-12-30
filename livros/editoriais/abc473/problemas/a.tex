@@ -1,0 +1,58 @@
+\dadoseditorial{
+  titulo   = {Second Half Sum},
+  url      = {https://atcoder.jp/contests/abc473/tasks/abc473_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {laços, vetores},
+}
+
+\begin{enunciado}
+É dada uma sequência $A_1, \ldots, A_N$, com $N$ par. Calcule a soma dos
+elementos da segunda metade, isto é, de $A_{N/2+1}$ até $A_N$.
+
+\textbf{Limites:} $2 \le N \le 100$, com $N$ par; $1 \le A_i \le 100$;
+valores inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Contando a partir de $1$, qual é a primeira posição que entra na soma?
+\item É preciso guardar a sequência, ou dá para decidir durante a leitura?
+\end{dicas}
+
+\bloco{Solução}
+A primeira metade tem as posições de $1$ a $N/2$. Entram na soma as
+posições $i$ com $i > N/2$. Basta ler os valores em ordem e somar os que
+satisfazem essa condição, sem guardar a sequência.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $N = 8$, a segunda metade começa na posição $5$ e soma
+$4 + 2 + 5 + 6 = 17$:
+\begin{center}
+\begin{tikzpicture}
+  \foreach \v [count=\i from 1] in {1, 3, 7, 8, 4, 2, 5, 6} {
+    \ifnum\i>4
+      \node[celula, destaque] (c\i) at (0.8*\i, 0) {\v};
+    \else
+      \node[celula] (c\i) at (0.8*\i, 0) {\v};
+    \fi
+    \node[indice, below=0pt of c\i] {\i};
+  }
+\end{tikzpicture}
+\end{center}
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Errar o começo em uma posição. Com índices a partir de $1$, a
+    condição é \cpp|i > n / 2|. Num vetor indexado a partir de $0$, ela é
+    \cpp|i >= n / 2|.
+  \item Somar a primeira metade em vez da segunda.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:recursos}.}
+\testes{os 3 exemplos oficiais e $5000$ sequências aleatórias, contra a
+soma dos $N/2$ últimos elementos retirados do fim do vetor. Sem envio ao
+juiz.}

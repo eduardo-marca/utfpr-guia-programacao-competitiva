@@ -1,0 +1,102 @@
+% =====================================================================
+%  Prática — Capítulo: Strings
+%  Problemas: pratica/14-strings/problemas/<id>.tex
+%  Soluções:  pratica/14-strings/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:strings}{Strings}
+\diretoriopratica{14-strings}
+
+Este capítulo pratica o \apostila{cap:strings}. Muitos problemas de
+strings pedem uma resposta que a força bruta dá em $\bigO{n^2}$ e que
+uma das funções da apostila (prefixo, Z, Manacher) dá em $\bigO{n}$;
+o trabalho é traduzir a pergunta para o que a função calcula (bordas,
+períodos, prefixos comuns, palíndromos). O capítulo começa com um
+roteiro; depois vêm três problemas resolvidos, quatro exercícios com
+dicas, dois exercícios de papel e a lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Qual ferramenta}
+\label{sec:pratica:strings:roteiro}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  comparar substrings quaisquer muitas vezes
+    & hashing
+    & \apostila*{sec:strings:hashing} \\
+  ocorrências de um padrão; bordas; períodos
+    & função de prefixo (KMP)
+    & \apostila*{sec:strings:kmp} \\
+  prefixo comum de $s$ com cada sufixo
+    & função Z
+    & \apostila*{sec:strings:z} \\
+  muitas palavras; prefixos; XOR máximo
+    & trie
+    & \apostila*{sec:strings:trie} \\
+  muitos padrões ao mesmo tempo
+    & Aho-Corasick
+    & \apostila*{sec:strings:aho-corasick} \\
+  strings \emph{diferentes}, que podem ser geradas de vários jeitos
+    & construção de subconjuntos
+    & \apostila*{sec:strings:subconjuntos} \\
+  substrings distintas; ordem dos sufixos
+    & suffix array e LCP
+    & \apostila*{sec:strings:suffix-array} \\
+  palíndromos
+    & Manacher; eertree
+    & \apostila*{sec:strings:palindromos} \\
+  rotações
+    & rotação mínima (Lyndon)
+    & \apostila*{sec:strings:outros} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Bordas e períodos.} Três fatos resolvem muitos problemas:
+as bordas de $s$ são a cadeia $\pi[n-1], \pi[\pi[n-1] - 1], \ldots$; $p$
+é período se e só se $n - p$ é borda; e $p$ é período se e só se $z[p]
+= n - p$. Os problemas deste capítulo usam os três.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:strings:resolvidos}
+
+\resolvido{cses-1732}
+\resolvido{cses-1731}
+\resolvido{cses-1111}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:strings:exercicios}
+
+\exercicio{cses-1753}
+\exercicio{cses-1733}
+\exercicio{cf-126b}
+\exercicio{cses-1110}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:strings:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-prefixo}
+\exercicio{papel-hash}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:strings:lista}
+
+Os problemas do \apostila{cap:strings} que não foram usados acima, por
+nível. Para os juízes sem \emph{rating} (CSES), o nível é uma
+estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

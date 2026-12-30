@@ -1,0 +1,12 @@
+% Resumo: compilação, execução e depuração (Apêndice A).
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+  Normal & \texttt{g++ -std=c++17 -O2 -Wall -Wextra -Wshadow A.cpp -o A} \\
+  Depuração & \texttt{g++ -std=c++17 -g -Wall -fsanitize=address,undefined -D\_GLIBCXX\_DEBUG A.cpp -o A} \\
+  Com \texttt{dbg} & acrescente \texttt{-DLOCAL} \\
+  Executar & \texttt{./A < A1.in > A1.res \&\& diff -b A1.res A1.out} \\
+  Stress & \texttt{./stress.sh sol.cpp bruta.cpp gerador.cpp 1000} \\
+\end{tabularx}
+
+\textbf{Antes de enviar:} $n$ mínimo e máximo; \texttt{long long}; variáveis
+reinicializadas entre casos; formato da saída; arquivos de debug removidos;
+mais armadilhas no fim do caderno.

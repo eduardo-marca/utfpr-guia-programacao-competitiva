@@ -1,0 +1,45 @@
+\dadosproblema{
+  titulo   = {Count the Arrays},
+  fonte    = {Codeforces 1312D},
+  url      = {https://codeforces.com/problemset/problem/1312/D},
+  nivel    = 3,
+  tecnicas = {contar por etapas independentes},
+  teoria   = {sec:combinatoria:principios},
+}
+\begin{enunciado}
+Conte os vetores de tamanho $n$ com valores de $1$ a $m$ tais que
+exatamente um par de posições tem valores iguais e existe uma posição
+$i$ tal que o vetor é estritamente crescente até $i$ e estritamente
+decrescente a partir de $i$. Responda módulo $998244353$.
+Limites: $2 \le n \le m \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Quantos valores distintos o vetor tem? Escolha-os primeiro.
+\item O máximo é o pico e não pode ser o valor repetido. Qual valor se
+  repete, e onde ficam as duas cópias?
+\item Cada um dos outros valores vai para a esquerda ou para a direita
+  do pico, e a ordem de cada lado é forçada.
+\end{dicas}
+\begin{solucao}
+O vetor tem $n - 1$ valores distintos: escolha-os, $\binom{m}{n-1}$
+maneiras. O maior é o pico, e não pode se repetir (as duas cópias
+ficariam vizinhas do lado crescente ou do decrescente). O valor
+repetido é um dos outros $n - 2$, e as duas cópias ficam uma de cada
+lado do pico. Cada um dos $n - 3$ valores restantes escolhe um lado,
+$2^{n-3}$ maneiras; depois disso, a ordem de cada lado é forçada
+(crescente à esquerda, decrescente à direita). Pelo princípio
+multiplicativo (\apostila{sec:combinatoria:principios}), a resposta é
+\[
+  \binom{m}{n-1}(n - 2)\,2^{n-3},
+\]
+e $0$ para $n = 2$. Com $n = 3$ e $m = 4$: $\binom{4}{2} \cdot 1 \cdot
+1 = 6$ (por exemplo, $1, 3, 1$).
+
+O jeito de pensar é o mais útil: dividir a construção em etapas
+independentes e conferir que cada vetor sai de exatamente uma
+sequência de escolhas.
+
+\complexidade{\bigO{n \log p}}{\bigO{1}}
+
+\codigo{cf-1312d.cpp}{Count the Arrays}
+\end{solucao}

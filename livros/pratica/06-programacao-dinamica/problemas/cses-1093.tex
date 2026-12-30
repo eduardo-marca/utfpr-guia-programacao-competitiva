@@ -1,0 +1,56 @@
+\dadosproblema{
+  titulo   = {Two Sets II},
+  fonte    = {CSES 1093},
+  url      = {https://cses.fi/problemset/task/1093},
+  nivel    = 2,
+  tecnicas = {mochila 0/1 de contagem; contagem dupla},
+  teoria   = {sec:dp:mochila},
+}
+\begin{enunciado}
+De quantas formas os números $1, 2, \ldots, n$ podem ser divididos em
+dois conjuntos com a mesma soma? Trocar os dois conjuntos de lugar não
+conta como uma forma nova. Imprima a resposta módulo $10^9 + 7$.
+Limite: $n \le 500$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Reduzindo a uma mochila.} A soma de todos os números é $S =
+n(n+1)/2$. Se $S$ é ímpar, não há divisão. Senão, cada conjunto tem soma
+$S/2$, e basta escolher o primeiro: o segundo é o complemento e tem soma
+$S/2$ automaticamente. O problema vira contar subconjuntos de
+$\{1, \ldots, n\}$ com soma $S/2$, a mochila 0/1 de contagem
+(\apostila{sec:dp:mochila}):
+\[
+  cnt[s] \mathrel{+}= cnt[s - i] \quad \text{para cada número } i,
+  \text{ com } s \text{ decrescente.}
+\]
+Percorrer $s$ de trás para frente garante que cada número é usado no
+máximo uma vez. Para $n = 500$, $S/2 = 62\,625$, então são cerca de
+$500 \cdot 62\,625 \approx 3 \cdot 10^7$ operações.
+
+\paragraph{A armadilha: cada divisão conta duas vezes.} Cada divisão
+$\{A, B\}$ aparece duas vezes na contagem: escolhendo $A$ e escolhendo
+$B$. A resposta é a metade, mas \textbf{não} dá para fazer
+\cpp|cnt[S/2] / 2| depois do módulo. Se o valor real é $2k$, o resto
+guardado é $2k \bmod (10^9 + 7)$, que pode ser ímpar; aí a divisão
+inteira dá um número errado. Há duas saídas corretas:
+\begin{itemize}
+  \item multiplicar pelo inverso de $2$ módulo $p$, que é $(p + 1)/2$
+    (\apostila{cod:inverso});
+  \item evitar a contagem dupla: fixar o número $n$ no segundo conjunto
+    e contar só subconjuntos de $\{1, \ldots, n - 1\}$ com soma $S/2$.
+    Cada divisão tem exatamente um lado sem o $n$, então é contada uma
+    vez.
+\end{itemize}
+O código usa a segunda, que não precisa de aritmética modular além da
+soma. O teste confere as duas para $n = 500$.
+
+\complexidade{\bigO{n S}}{\bigO{S}}
+
+\codigo{cses-1093.cpp}{Two Sets II}
+
+\begin{cuidado}
+  Divisão e resto não comutam: $(a / 2) \bmod p$ é diferente de
+  $(a \bmod p) / 2$ em geral. Sempre que uma resposta modular precisar
+  ser dividida, use o inverso ou reformule a contagem.
+\end{cuidado}
+\end{solucao}

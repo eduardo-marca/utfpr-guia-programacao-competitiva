@@ -4,4 +4,3 @@
 
 Decisões pendentes:
 - E-mail do guia: confirmar se pode usar o nome da UTFPR, criar o endereço, trocar o contato em docs/privacidade.md e o e-mail de suporte do Firebase.
-- União dos repositórios do site, da apostila e dos editoriais.

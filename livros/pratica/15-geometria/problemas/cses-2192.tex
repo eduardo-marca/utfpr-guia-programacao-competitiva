@@ -1,0 +1,43 @@
+\dadosproblema{
+  titulo   = {Point in Polygon},
+  fonte    = {CSES 2192},
+  url      = {https://cses.fi/problemset/task/2192},
+  nivel    = 2,
+  tecnicas = {teste do raio; aritmética inteira},
+  teoria   = {sec:geometria:poligonos},
+}
+\begin{enunciado}
+Dado um polígono simples de $n$ vértices inteiros e $m$ pontos inteiros,
+diga para cada ponto se ele está dentro (\texttt{INSIDE}), fora
+(\texttt{OUTSIDE}) ou na borda (\texttt{BOUNDARY}) do polígono.
+Limites: $n, m \le 1000$; coordenadas até $10^9$ em valor absoluto.
+\end{enunciado}
+\begin{solucao}
+\paragraph{O raio.} Partindo do ponto $q$, trace uma semirreta
+horizontal para a direita. Ela entra e sai do polígono a cada aresta
+que cruza: $q$ está dentro se e só se o número de cruzamentos é ímpar
+(\apostila{sec:geometria:poligonos}). Antes disso, cada aresta é
+testada para ver se contém $q$: $q$ é colinear com a aresta
+($\mathrm{ccw} = 0$) e está entre as pontas (produto escalar de $a - q$
+e $b - q$ menor ou igual a zero).
+
+\paragraph{O caso difícil: o raio passa por um vértice.} Se o raio passa
+exatamente por um vértice, as duas arestas que chegam nele podem contar
+os dois cruzamentos, nenhum ou um só. A regra que resolve é tratar cada
+aresta como o intervalo semiaberto $[y_{\min}, y_{\max})$ em $y$: um
+vértice no topo de uma aresta não conta para ela. Assim, um vértice em
+que o polígono ``atravessa'' a altura de $q$ conta uma vez, e um bico
+(as duas arestas do mesmo lado) conta zero ou duas. Arestas horizontais
+nunca contam. Por exemplo, o raio de $(2, 2)$ no triângulo $(0, 0), (4,
+2), (0, 4)$ passa pelo vértice $(4, 2)$: só a aresta de baixo conta, e
+o ponto está dentro.
+
+\paragraph{Sem ponto flutuante.} O lado em que $q$ está em relação a
+uma aresta sai do sinal de $\mathrm{ccw}$, que é exato com \cpp|ll|:
+com coordenadas até $10^9$, o produto vetorial fica abaixo de $8 \cdot
+10^{18}$. Não é preciso calcular onde o raio cruza a aresta.
+
+\complexidade{\bigO{nm}}{\bigO{n}}
+
+\codigo{cses-2192.cpp}{Point in Polygon}
+\end{solucao}

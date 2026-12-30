@@ -1,0 +1,36 @@
+\dadosproblema{
+  titulo   = {Longest Palindrome},
+  fonte    = {CSES 1111},
+  url      = {https://cses.fi/problemset/task/1111},
+  nivel    = 2,
+  tecnicas = {Manacher},
+  teoria   = {sec:strings:palindromos},
+}
+\begin{enunciado}
+Encontre a maior substring palíndroma de $s$ (qualquer uma, se houver
+mais de uma).
+Limites: $\abs{s} \le 10^6$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Expandir dos centros.} Todo palíndromo tem um centro (uma
+letra, se o tamanho é ímpar, ou o espaço entre duas, se é par).
+Expandindo a partir de cada um dos $2n - 1$ centros enquanto as letras
+dos dois lados forem iguais, achamos todos os palíndromos maximais.
+Mas, em \texttt{aaa\ldots a}, cada expansão anda até a borda: $\bigO{n^2}$.
+
+\paragraph{Manacher.} O algoritmo de Manacher (\apostila{cod:manacher})
+reaproveita expansões anteriores. Dentro de um palíndromo já
+encontrado que termina em $r$, o centro $i$ tem um espelho $i'$ do
+outro lado, e o palíndromo em $i$ é pelo menos tão grande quanto o
+de $i'$ (limitado a não passar de $r$). A expansão só continua além de
+$r$, e $r$ só cresce, então o total é $\bigO{n}$. Para tratar os
+centros pares e ímpares da mesma forma, o código intercala
+\texttt{\#} entre as letras.
+
+Para \texttt{aybabtu}, o maior palíndromo é \texttt{bab}, com centro
+no \texttt{a} do meio.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1111.cpp}{Longest Palindrome}
+\end{solucao}

@@ -1,0 +1,93 @@
+\dadoseditorial{
+  titulo   = {Concatenation of Prefixes},
+  url      = {https://atcoder.jp/contests/abc480/tasks/abc480_d},
+  pontos   = 400,
+  nivel    = 2,
+  tecnicas = {somas de prefixo, busca binária},
+}
+
+\begin{enunciado}
+Dada uma sequência $A_1, \ldots, A_N$, a sequência $B$ é formada
+escrevendo, um depois do outro, os prefixos de $A$ de tamanho
+$1, 2, \ldots, N$. Ela tem $N(N+1)/2$ elementos. Responda a $Q$ consultas:
+dados $L$ e $R$, calcule $B_L + B_{L+1} + \cdots + B_R$.
+
+\textbf{Limites:} $1 \le N, Q \le 10^5$; $-10^8 \le A_i \le 10^8$;
+$1 \le L \le R \le N(N+1)/2$.
+\end{enunciado}
+
+\begin{dicas}
+\item Se você soubesse calcular $f(x) = B_1 + \cdots + B_x$, como
+  responderia a uma consulta?
+\item Os $x$ primeiros elementos de $B$ são alguns blocos inteiros e um
+  pedaço do bloco seguinte. Quanto vale a soma de um bloco? E a do pedaço?
+\item Quantos blocos inteiros cabem em $x$ elementos? Os $k$ primeiros
+  blocos têm $k(k+1)/2$ elementos ao todo.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: basta saber somar um começo de $B$.} Se
+$f(x) = B_1 + \cdots + B_x$, a resposta de uma consulta é
+$f(R) - f(L - 1)$.
+
+\textbf{Observação 2: tudo em $B$ é prefixo de $A$.} Chame de bloco $i$ o
+trecho $(A_1, \ldots, A_i)$. Com $P_i = A_1 + \cdots + A_i$, a soma do bloco
+$i$ é $P_i$. E o \emph{começo} de um bloco, com $j$ elementos, também é um
+prefixo de $A$: a sua soma é $P_j$, qualquer que seja o bloco.
+
+\textbf{Juntando as duas.} Seja $k$ o maior número com $k(k+1)/2 \le x$, ou
+seja, quantos blocos inteiros cabem em $x$ elementos. Sobram
+$j = x - k(k+1)/2$ elementos, que são o começo do bloco $k + 1$. Então
+\[ f(x) = \underbrace{P_1 + P_2 + \cdots + P_k}_{\text{blocos inteiros}}
+   + \underbrace{P_j}_{\text{pedaço}}. \]
+A primeira parte é uma soma de prefixo \emph{das somas de prefixo}. Com
+$\mathit{PP}_k = P_1 + \cdots + P_k$ também calculado de antemão,
+\[ f(x) = \mathit{PP}_k + P_j. \]
+Para achar $k$, fazemos busca binária: $k(k+1)/2$ cresce com $k$.
+
+\textbf{Por que a ideia ingênua falha.} Montar $B$ e fazer as somas de
+prefixo nela seria imediato, mas $B$ pode ter $5\,000\,050\,000$ elementos.
+Não cabe na memória nem no tempo.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Para $A = (1, 10, 100, 1000)$, os blocos de $B$ são:
+\begin{center}
+\begin{tikzpicture}[x=11mm]
+  \foreach \v [count=\i] in {1, 1, 10, 1, 10, 100, 1, 10, 100, 1000}
+    \node[celula, minimum width=11mm] at (\i, 0) {\v};
+  \foreach \i in {1,...,10} \node[indice] at (\i, -0.65) {\i};
+  \foreach \a/\b/\t in {1/1/1, 2/3/2, 4/6/3, 7/10/4}
+    \draw[thick] (\a - 0.42, 0.55) -- node[above, rotulo] {bloco \t}
+      (\b + 0.42, 0.55);
+\end{tikzpicture}
+\end{center}
+Temos $P = (1, 11, 111, 1111)$ e $\mathit{PP} = (1, 12, 123, 1234)$. Na
+consulta $L = 3$, $R = 6$:
+\begin{itemize}
+  \item $f(6)$: cabem $k = 3$ blocos e nada sobra, então
+    $f(6) = \mathit{PP}_3 = 123$;
+  \item $f(2)$: cabe $k = 1$ bloco e sobra $j = 1$ elemento, então
+    $f(2) = \mathit{PP}_1 + P_1 = 2$.
+\end{itemize}
+A resposta é $123 - 2 = 121$.
+\end{exemplo}
+
+\complexidade{\bigO{N + Q \log N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Ler $L$ e $R$ em \cpp|int|. Eles chegam a cerca de $5 \cdot 10^9$.
+  \item Calcular $k(k+1)/2$ em \cpp|int|: com $k = 10^5$, o produto é cerca
+    de $10^{10}$. A resposta também precisa de \cpp|long long|, pois chega
+    a cerca de $5 \cdot 10^{17}$ em módulo.
+  \item Achar $k$ com \cpp|sqrt| sem corrigir o resultado. Se usar a raiz,
+    ajuste $k$ em uma unidade para cima ou para baixo depois.
+  \item Acessar $P_{N+1}$ quando $x$ é o tamanho total de $B$. Na fórmula
+    acima isso não acontece, porque nesse caso $k = N$ e $j = 0$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:prefixos,sec:fundamentos:busca-binaria}.}
+\testes{os 2 exemplos oficiais, todas as consultas de 300 sequências
+aleatórias com $N \le 8$ contra a sequência $B$ montada por inteiro e 2
+casos com $N = Q = 10^5$ e valores extremos. Sem envio ao juiz.}

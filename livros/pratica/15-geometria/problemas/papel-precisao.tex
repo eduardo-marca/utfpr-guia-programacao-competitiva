@@ -1,0 +1,37 @@
+\dadosproblema{
+  titulo   = {Onde a precisão falha},
+  nivel    = 2,
+  tecnicas = {ponto flutuante; estouro},
+  teoria   = {sec:geometria:precisao},
+}
+\begin{enunciado}
+Explique o que dá errado em cada trecho e como corrigir.
+\begin{enumerate}[label=(\alph*)]
+  \item \cpp|if (x + y == z)|, com \cpp|double x = 0.1, y = 0.2, z = 0.3|.
+  \item Produto vetorial de pontos com coordenadas inteiras até $10^9$,
+    calculado em \cpp|int|, ou em \cpp|double|.
+  \item \cpp|acos(dot(u, v) / (len(u) * len(v)))| para vetores quase
+    paralelos.
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item $0{,}1$ não tem representação exata em binário.
+\item De que tamanho fica um produto de duas diferenças de coordenadas?
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item Em \cpp|double|, $0{,}1 + 0{,}2$ não é igual a $0{,}3$: a
+    comparação dá falso. Compare com tolerância, \cpp|fabs(x + y - z) < EPS|
+    (\apostila{sec:geometria:precisao}), ou, melhor, trabalhe com
+    inteiros quando a entrada é inteira.
+  \item As diferenças chegam a $2 \cdot 10^9$ (já estoura \cpp|int|) e o
+    produto vetorial a $8 \cdot 10^{18}$. Em \cpp|double|, só $53$ bits
+    de mantissa: números desse tamanho perdem as unidades, e um produto
+    vetorial que devia dar $0$ ou $\pm 1$ pode sair com o sinal errado.
+    Use \cpp|long long|, que vai até cerca de $9{,}2 \cdot 10^{18}$.
+  \item Pelo arredondamento, o quociente pode sair um pouco maior que
+    $1$, e \cpp|acos| devolve \texttt{nan}. Limite o argumento a
+    $[-1, 1]$ antes, ou use \cpp|atan2(cross, dot)|, que não tem esse
+    problema.
+\end{enumerate}
+\end{solucao}

@@ -1,0 +1,70 @@
+\dadoseditorial{
+  titulo   = {Break a Stick},
+  url      = {https://atcoder.jp/contests/abc472/tasks/abc472_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {soma acumulada, busca completa},
+}
+
+\begin{enunciado}
+Uma vareta tem $N - 1$ marcas, que a dividem em $N$ partes de comprimentos
+$L_1, \ldots, L_N$, nessa ordem. Escolha uma marca e quebre a vareta ali.
+Qual é a menor diferença possível, em valor absoluto, entre os comprimentos
+dos dois pedaços?
+
+\textbf{Limites:} $2 \le N \le 100$; $1 \le L_i \le 10^5$; valores
+inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item São só $N - 1$ lugares para quebrar. Dá para testar todos?
+\item Se você conhece o comprimento total e o do pedaço da esquerda, o da
+  direita sai de uma subtração.
+\end{dicas}
+
+\bloco{Solução}
+Seja $T$ a soma de todas as partes. Se quebramos depois da parte $i$, o
+pedaço da esquerda mede $E = L_1 + \cdots + L_i$, e o da direita mede
+$T - E$. A diferença é
+\[ |E - (T - E)|. \]
+Percorremos $i$ de $1$ a $N - 1$, somando $L_i$ a $E$ em cada passo, e
+guardamos a menor diferença. Todas as quebras possíveis são testadas, e por
+isso o mínimo está certo.
+
+Com $N \le 100$, refazer as duas somas em cada marca também passa: são menos
+de $10^4$ parcelas. A soma acumulada é mais curta e serviria até para $N$
+muito maior.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+$L = (5, 2, 3, 8)$ e $T = 18$.
+\begin{center}\small
+\begin{tabular}{cccc}
+  \toprule
+  quebra depois da parte & $E$ & $T - E$ & diferença \\
+  \midrule
+  1 & 5 & 13 & 8 \\
+  2 & 7 & 11 & 4 \\
+  3 & 10 & 8 & \textbf{2} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Deixar o laço ir até $i = N$. Essa ``quebra'' deixaria um pedaço
+    vazio, e não existe marca ali.
+  \item Ordenar as partes. A ordem delas na vareta é fixa.
+  \item Esquecer o valor absoluto: quando a esquerda é menor, a diferença
+    fica negativa e ganha o mínimo indevidamente.
+\end{erroscomuns}
+
+A soma máxima é $100 \cdot 10^5 = 10^7$, que cabe em \cpp|int|.
+
+\naapostila{\apostila{sec:fundamentos:prefixos}.}
+\testes{os 3 exemplos oficiais, $20000$ casos aleatórios contra a conta
+refeita em cada marca, e um caso com $N = 99$ e todas as partes iguais a
+$10^5$. Sem envio ao juiz.}

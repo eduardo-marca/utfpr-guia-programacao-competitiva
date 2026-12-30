@@ -1,0 +1,41 @@
+\dadosproblema{
+  titulo   = {Same GCDs},
+  fonte    = {Codeforces 1295D},
+  url      = {https://codeforces.com/problemset/problem/1295/D},
+  nivel    = 3,
+  tecnicas = {reescrever o MDC; phi de Euler},
+  teoria   = {sec:tn:phi},
+}
+\begin{enunciado}
+Para cada caso, dados $a$ e $m$, conte os inteiros $x$ com $0 \le x <
+m$ e $\mdc(a + x, m) = \mdc(a, m)$.
+Limites: até $50$ casos; $1 \le a < m \le 10^{10}$.
+\end{enunciado}
+\begin{dicas}
+\item Seja $g = \mdc(a, m)$. Quais valores $y = a + x$ podem ter
+  $\mdc(y, m) = g$?
+\item Os $m$ valores $a, a + 1, \ldots, a + m - 1$ cobrem cada resto
+  módulo $m$ exatamente uma vez, e $\mdc(y, m)$ só depende de $y \bmod
+  m$.
+\item $\mdc(gz, m) = g$ equivale a $\mdc(z, m/g) = 1$.
+\end{dicas}
+\begin{solucao}
+Como $\mdc(y, m) = \mdc(y \bmod m, m)$ e os valores $y = a + x$
+percorrem todos os restos módulo $m$, a resposta é quantos $r$ em
+$\{0, \ldots, m - 1\}$ têm $\mdc(r, m) = g$. Esses $r$ são múltiplos
+de $g$, $r = gz$, com $0 \le z < m/g$ e $\mdc(z, m/g) = 1$: a resposta
+é $\varphi(m/g)$ (\apostila{cod:phi}), calculada pela fatoração em
+$\bigO{\sqrt{m}} = 10^5$ passos.
+
+Por exemplo, $a = 6$ e $m = 10$: $g = 2$, e a resposta é $\varphi(5) =
+4$ (os $y$ são $12, 14, 16, 18$). Com $a = 4$ e $m = 9$, $g = 1$ e a
+resposta é $\varphi(9) = 6$.
+
+A ideia de ``contar os $r$ com $\mdc(r, m) = g$'' como
+$\varphi(m/g)$ é a mesma da contagem por MDC da apostila
+(\apostila{sec:tn:phi}).
+
+\complexidade{\bigO{\sqrt{m}} \text{ por caso}}{\bigO{1}}
+
+\codigo{cf-1295d.cpp}{Same GCDs}
+\end{solucao}

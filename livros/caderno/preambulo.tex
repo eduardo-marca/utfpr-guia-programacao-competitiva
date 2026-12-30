@@ -1,0 +1,149 @@
+% =====================================================================
+%  preambulo.tex — layout do caderno de consulta
+%  Reaproveita cores, estilo de código e macros da apostila.
+% =====================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{libertinus}
+\usepackage[scaled=0.92,varqu,var0]{inconsolata}
+\usepackage{microtype}
+\usepackage[a4paper,landscape,margin=1cm,top=1.4cm,headsep=0.3cm,
+            headheight=12pt,footskip=0.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{fontawesome5}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage[brazilian]{cleveref}
+
+\input{config/cores}
+% config/codigo.tex numera códigos por capítulo; article não tem capítulos
+\newcounter{chapter}
+\input{config/codigo}     % estilos "cpp" e "shell" do listings
+\input{config/comandos}   % \bigO, \floor, \complexidade...
+
+% --- Espaçamento compacto ------------------------------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.2em}
+\setlength{\columnsep}{0.6cm}
+\setlength{\columnseprule}{0.3pt}
+\setlist{nosep, leftmargin=1.2em}
+\raggedcolumns
+
+% --- Títulos ---------------------------------------------------------------
+% \section    = tema (Grafos, Strings...)  ->  faixa escura
+% \subsection = uma implementação ou resumo
+\newcommand{\faixa}[1]{\colorbox{corprincipal}{\parbox{\dimexpr\columnwidth-2\fboxsep}%
+  {\strut #1}}}
+\newcommand{\faixasecao}[1]{\faixa{\thesection\quad\MakeUppercase{#1}}}
+\newcommand{\faixasemnumero}[1]{\faixa{\MakeUppercase{#1}}}
+\titleformat{\section}{\normalfont\normalsize\bfseries\color{white}}
+  {}{0pt}{\faixasecao}
+\titleformat{name=\section,numberless}{\normalfont\normalsize\bfseries\color{white}}
+  {}{0pt}{\faixasemnumero}
+\titleformat{\subsection}{\normalfont\small\bfseries\color{corprincipal}}
+  {}{0pt}{}[\vspace{-0.4ex}{\color{bordacodigo}\titlerule}]
+\titlespacing*{\section}{0pt}{0.8em}{0.3em}
+\titlespacing*{\subsection}{0pt}{0.6em}{0.2em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\renewcommand{\thesection}{\arabic{section}}
+
+% --- Cabeçalho -------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\bfseries\equipecaderno\ \textmd{--- \instituicaocaderno}}
+\fancyhead[C]{\small\color{cornota}\nomecaderno}
+\fancyhead[R]{\small\thepage/\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Código ----------------------------------------------------------------
+\lstdefinestyle{caderno}{
+  style=cpp,
+  basicstyle=\ttfamily\scriptsize,
+  numbers=none,
+  xleftmargin=0pt,
+  breaklines=true,
+  aboveskip=0.2em,
+  belowskip=0.4em,
+}
+\lstdefinestyle{cadernotexto}{
+  style=texto,
+  basicstyle=\ttfamily\scriptsize,
+  numbers=none,
+  xleftmargin=0pt,
+  breaklines=true,
+  aboveskip=0.2em,
+  belowskip=0.4em,
+}
+\lstdefinestyle{cadernomake}{
+  style=makefile,
+  basicstyle=\ttfamily\scriptsize,
+  numbers=none,
+  xleftmargin=0pt,
+  breaklines=true,
+  aboveskip=0.2em,
+  belowskip=0.4em,
+}
+\lstdefinestyle{cadernoshell}{
+  style=shell,
+  basicstyle=\ttfamily\scriptsize,
+  numbers=none,
+  xleftmargin=0pt,
+  breaklines=true,
+  aboveskip=0.2em,
+  belowskip=0.4em,
+}
+
+% \codigocaderno[estilo]{caminho/desde/a/raiz.cpp}{Título}
+%   Insere a implementação completa, com o título no sumário do caderno.
+%   Estilo opcional: caderno (C++, padrão), cadernoshell (scripts),
+%   cadernomake (Makefile) ou cadernotexto (vimrc e outros arquivos).
+%   O título e as 3 primeiras linhas ficam numa minipage (que não quebra),
+%   para o título nunca ficar sozinho no fim de uma coluna; o resto do
+%   arquivo vem logo em seguida, como continuação da mesma listagem.
+\newcommand{\codigocaderno}[3][caderno]{%
+  \par\noindent\begin{minipage}{\linewidth}%
+  \subsection{#3}%
+  \lstinputlisting[style=#1,lastline=3,belowskip=0pt,showlines]{#2}%
+  \end{minipage}\par
+  \lstinputlisting[style=#1,firstline=4,aboveskip=0pt]{#2}}
+
+% \resumocaderno{arquivo}{Título}
+%   Insere caderno/resumos/<arquivo>.tex (fórmulas, tabelas, lembretes).
+%   O resumo fica numa minipage junto com o título, para não ser separado
+%   dele por uma quebra de coluna: por isso deve caber em uma coluna.
+\newcommand{\resumocaderno}[2]{%
+  \par\noindent\begin{minipage}{\linewidth}%
+  \subsection{#2}%
+  {\small\input{caderno/resumos/#1}}%
+  \end{minipage}\par\smallskip}
+
+% --- Versões: compacta (caderno.pdf) e completa (caderno-completo.pdf) ---
+% O Makefile define \versaocadernocompleto para gerar a versão completa.
+\newif\ifcadernocompleto
+\ifdefined\versaocadernocompleto \cadernocompletotrue \fi
+\newcommand{\nomecaderno}{Caderno de consulta\ifcadernocompleto\ completo\fi}
+
+% \secaocaderno{Tema}  — início de um tema (com espaço para o 1º código)
+\RequirePackage{needspace}
+\newcommand{\secaocaderno}[1]{\needspace{0.08\textheight}\section{#1}}
+
+% Caixas \pendente não existem no caderno
+\providecommand{\pendente}[1]{}
+
+% \codigocompleto, \resumocompleto e \secaocompleto: mesmos argumentos de
+% \codigocaderno, \resumocaderno e \secaocaderno, mas só aparecem no
+% caderno completo (o compacto tem limite de 25 páginas).
+\newcommand{\codigocompleto}[3][caderno]{%
+  \ifcadernocompleto\codigocaderno[#1]{#2}{#3}\fi}
+\newcommand{\resumocompleto}[2]{\ifcadernocompleto\resumocaderno{#1}{#2}\fi}
+\newcommand{\secaocompleto}[1]{\ifcadernocompleto\secaocaderno{#1}\fi}

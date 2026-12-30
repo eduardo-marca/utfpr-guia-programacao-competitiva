@@ -1,0 +1,1329 @@
+% =====================================================================
+%  Capítulo: Programação Dinâmica
+%  Códigos:  capitulos/06-programacao-dinamica/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Programação Dinâmica}
+\label{cap:dp}
+\diretoriocapitulo{06-programacao-dinamica}
+
+A \termoindice[programacao dinamica]{programação dinâmica} (DP) resolve um problema combinando as
+respostas de subproblemas menores, calculando cada subproblema uma única
+vez. É, provavelmente, a técnica mais cobrada em maratonas: aparece em
+problemas de contagem, de otimização e em combinação com quase todos os
+outros assuntos. A dificuldade quase nunca está no código, que costuma ter
+poucas linhas, e sim em encontrar o \emph{estado} certo.
+
+Este capítulo começa pelos fundamentos (estado, transição, memorização e
+tabulação), passa pelos problemas clássicos que servem de modelo para
+muitos outros (troco, maior subsequência crescente, maior subsequência
+comum, distância de edição e dois caminhos simultâneos) e pelos problemas da mochila. Em seguida
+vêm as DPs em intervalos, sobre máscaras de bits, em dígitos, em árvores
+e com probabilidades, a soma sobre subconjuntos (SOS) e, por fim, as
+otimizações que reduzem a complexidade de DPs já corretas (Convex Hull
+Trick, Li Chao, divisão e conquista, Knuth, o truque de Aliens e o slope
+trick).
+
+\textbf{Pré-requisitos:} \cref{cap:fundamentos,cap:paradigmas}, em especial
+recursão, busca completa e o algoritmo de Kadane
+(\cref{sec:fundamentos:complexidade}), que já é uma DP.
+
+% ---------------------------------------------------------------------
+\section{Fundamentos}
+\label{sec:dp:fundamentos}
+
+\paragraph{Problema.} (CSES \emph{Dice Combinations}) De quantas formas é
+possível obter a soma $n$ lançando um dado várias vezes, se a ordem dos
+lançamentos importa? Para $n = 3$ há 4 formas: $1{+}1{+}1$, $1{+}2$,
+$2{+}1$ e $3$.
+
+Uma busca completa gera todas as sequências, mas o número delas cresce
+exponencialmente com $n$. Observe porém que, depois do primeiro lançamento
+$d$, o que resta é exatamente o \emph{mesmo problema} para a soma $n - d$.
+Seja $f(s)$ o número de formas de obter a soma $s$. Então
+\[
+  f(0) = 1, \qquad f(s) = \sum_{d=1}^{\min(6, s)} f(s - d).
+\]
+A recursão direta recalcula os mesmos valores um número exponencial de
+vezes: $f(n-2)$ é chamado a partir de $f(n-1)$ e de $f(n)$, e assim por
+diante. Guardar cada $f(s)$ na primeira vez em que é calculado torna o
+custo linear.
+
+\begin{ideia}
+  Uma DP é uma recursão em que os mesmos subproblemas se repetem. Defina
+  o \textbf{estado} (que informação descreve um subproblema), a
+  \textbf{transição} (como a resposta de um estado depende de estados
+  menores) e os \textbf{casos base}; depois, calcule cada estado uma única
+  vez.
+\end{ideia}
+
+\begin{definicao}[Estado, transição e complexidade]
+  \indexardef{estado (DP)}\indexardef{transicao (DP)@transição (DP)}
+  O \termo{estado} é o conjunto de parâmetros de um subproblema; a
+  \termo{transição} é a fórmula que relaciona estados. O custo de uma DP é
+  (número de estados) $\times$ (custo de cada transição): em
+  \emph{Dice Combinations}, $n + 1$ estados com 6 termos cada,
+  $\bigO{6n}$.
+\end{definicao}
+
+Uma DP só funciona se os subproblemas formam uma ordem sem ciclos (cada
+estado depende apenas de estados ``menores'') e se a resposta de um
+subproblema não depende de \emph{como} chegamos a ele. Em problemas de
+otimização, essa segunda condição é chamada de \termo{subestrutura ótima}:
+a solução ótima é formada por soluções ótimas de subproblemas.
+
+\subsection{Memorização e tabulação}
+\indexardef{memorizacao@memorização}\indexardef{top-down}\indexardef{bottom-up}
+
+Há duas formas de implementar:
+
+\begin{itemize}
+  \item \textbf{De cima para baixo} \ingles{top-down}, ou
+    \termo{memorização}: escreva a recursão normalmente e guarde cada
+    resposta num vetor (\cpp|memo|), consultado antes de calcular. Só os
+    estados realmente necessários são visitados, e a ordem de cálculo
+    sai de graça.
+  \item \textbf{De baixo para cima} \ingles{bottom-up}, ou
+    \termo{tabulação}: preencha a tabela num laço, em uma ordem em que as
+    dependências de cada estado já estejam prontas. Não há recursão (sem
+    risco de estourar a pilha) e a constante é menor.
+\end{itemize}
+
+\codigo[label=cod:dados]{dados.cpp}{Dice Combinations: memorização e tabulação}
+
+\complexidade{\bigO{6n}}{\bigO{n}}
+
+\begin{dica}
+  Para inventar a DP, comece pela recursão de busca completa
+  (\cref{sec:paradigmas:busca-completa}) e pergunte: quais parâmetros a
+  chamada recursiva realmente precisa? Esses parâmetros são o estado. Se o
+  número de estados possíveis é pequeno, memorize.
+\end{dica}
+
+\subsection{Reconstrução da solução}
+\indexardef{reconstrucao da solucao@reconstrução da solução}
+
+Muitas vezes queremos não só o valor ótimo, mas também \emph{qual}
+solução o atinge. Basta guardar, para cada estado, qual transição deu o
+melhor valor (ou recalculá-la ao final) e percorrer essas escolhas a
+partir do estado final, como em \cref{cod:troco,cod:lis,cod:lcs}.
+
+\subsection{Economia de memória}
+\indexar{programacao dinamica@programação dinâmica!economia de memória}
+
+Se cada linha da tabela depende só da anterior, basta guardar duas linhas
+(ou até uma só, percorrida na ordem certa, como na mochila do
+\cref{cod:mochila}). Isso reduz a memória de $\bigO{n \cdot W}$ para
+$\bigO{W}$, o que pode ser a diferença entre \veredito{AC} e
+\veredito{MLE}. A reconstrução, porém, precisa da tabela inteira (ou de
+técnicas mais elaboradas).
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Inicialize a memorização com um valor \emph{impossível}
+      (\cpp|-1| para contagens), não com $0$, que pode ser uma resposta
+      válida.
+    \item Em contagens, aplique o módulo a cada soma, não só no fim.
+    \item Recursões com profundidade da ordem de $10^6$ podem estourar a
+      pilha (\cref{sec:cpp:recursos}): prefira a tabulação.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas clássicos}
+\label{sec:dp:classicos}
+
+\subsection{Troco}
+\indexardef{troco!programação dinâmica}
+
+Na \cref{sec:paradigmas:gulosos} vimos que o algoritmo guloso nem sempre
+dá o menor número de moedas. Com moedas $c_1, \ldots, c_n$ ilimitadas, seja
+$\mathit{dp}[v]$ o menor número de moedas que somam $v$. A última moeda
+usada é alguma $c_i \le v$, e o restante é um troco ótimo para $v - c_i$:
+\[
+  \mathit{dp}[0] = 0, \qquad
+  \mathit{dp}[v] = 1 + \min_{c_i \le v} \mathit{dp}[v - c_i].
+\]
+Com moedas $\{1, 3, 4\}$ e $v = 6$, obtemos $\mathit{dp}[6] = 2$ ($3+3$).
+
+A mesma estrutura conta soluções, trocando $\min$ por soma, mas é preciso
+cuidado com o que se conta:
+
+\begin{itemize}
+  \item \textbf{Sequências} (a ordem importa, $2+3$ e $3+2$ são
+    diferentes): para cada valor $v$, some as formas para todas as
+    últimas moedas possíveis. O laço externo é sobre $v$.
+  \item \textbf{Multiconjuntos} (a ordem não importa): processe as moedas
+    uma de cada vez, no laço \emph{externo}. Assim cada combinação é
+    construída em uma ordem fixa (primeiro as moedas do tipo 1, depois as
+    do tipo 2\ldots) e contada uma única vez.
+\end{itemize}
+
+\codigo[label=cod:troco]{troco.cpp}{Troco: menor número de moedas, sequências e combinações}
+
+\complexidade{\bigO{n \cdot x}}{\bigO{x}}
+
+\begin{exemplo}[Moedas $\{2, 3, 5\}$ e valor 9]
+  O menor troco usa 3 moedas ($2+2+5$ ou $3+3+3$). Há 8 sequências
+  ($2{+}2{+}5$ em 3 ordens, $2{+}2{+}2{+}3$ em 4 ordens, e $3{+}3{+}3$) e
+  3 combinações.
+\end{exemplo}
+
+\subsection{Maior subsequência crescente (LIS)}
+\indexardef{LIS}\indexardef{maior subsequencia crescente@maior subsequência crescente|see{LIS}}
+
+Uma \termo{subsequência} é obtida apagando elementos, sem mudar a ordem
+dos restantes. A \termo{LIS} \ingles{Longest Increasing Subsequence} é a
+maior subsequência estritamente crescente: em $[3, 1, 4, 1, 5, 9, 2, 6]$,
+uma LIS é $[1, 4, 5, 9]$, de tamanho 4.
+
+\paragraph{Solução $\bigO{n^2}$.} Seja $\mathit{dp}[i]$ o tamanho da
+maior subsequência crescente que \emph{termina} em $i$. Ela é $a[i]$
+sozinho ou estende a melhor que termina em algum $j < i$ com
+$a[j] < a[i]$: $\mathit{dp}[i] = 1 + \max\{\mathit{dp}[j] : j < i,\
+a[j] < a[i]\}$.
+
+\paragraph{Solução $\bigO{n \log n}$.} Mantenha $\mathit{fim}[k]$: o
+\emph{menor} valor com que pode terminar uma subsequência crescente de
+tamanho $k + 1$ entre os elementos já vistos. Terminar com um valor menor
+é sempre melhor (deixa mais espaço para crescer), e o vetor
+$\mathit{fim}$ é estritamente crescente. Ao processar $a[i]$, encontre
+com busca binária a primeira posição $k$ com $\mathit{fim}[k] \ge a[i]$:
+$a[i]$ estende uma subsequência de tamanho $k$, e então
+$\mathit{fim}[k] \gets a[i]$ (ou, se $k$ é o fim do vetor, a LIS cresce).
+O tamanho final de $\mathit{fim}$ é o tamanho da LIS.
+
+\begin{exemplo}[{$a = [3, 1, 4, 1, 5, 9, 2, 6]$}]
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    elemento & $\mathit{fim}$ depois \\
+    \midrule
+    3 & $[3]$ \\
+    1 & $[1]$ \\
+    4 & $[1, 4]$ \\
+    1 & $[1, 4]$ \\
+    5 & $[1, 4, 5]$ \\
+    9 & $[1, 4, 5, 9]$ \\
+    2 & $[1, 2, 5, 9]$ \\
+    6 & $[1, 2, 5, 6]$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  A LIS tem tamanho 4. Atenção: $\mathit{fim}$ nem sempre é uma
+  subsequência do vetor. Para $a = [3, 4, 1]$, termina como $[1, 4]$, mas
+  o 1 vem depois do 4. Para reconstruir uma LIS, guarde para cada
+  elemento o índice do anterior, como no \cref{cod:lis}.
+\end{exemplo}
+
+\codigo[label=cod:lis]{lis.cpp}{LIS em $\mathcal{O}(n^2)$ e em $\mathcal{O}(n \log n)$ com reconstrução}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\begin{dica}
+  Para a maior subsequência \emph{não decrescente}, troque
+  \cpp|lower_bound| por \cpp|upper_bound|. Para decrescente, inverta o
+  sinal dos valores. Problemas com pares (``caixas que cabem umas dentro
+  das outras'') costumam virar LIS depois de ordenar por uma coordenada.
+\end{dica}
+
+\subsection{Maior subsequência comum (LCS)}
+\indexardef{LCS}\indexardef{maior subsequencia comum@maior subsequência comum|see{LCS}}
+
+Dadas duas strings $s$ e $t$, a \termo{LCS} \ingles{Longest Common
+Subsequence} é a maior string que é subsequência de ambas. Seja
+$\mathit{dp}[i][j]$ a LCS dos prefixos $s[0..i)$ e $t[0..j)$. Olhando os
+últimos caracteres:
+\[
+  \mathit{dp}[i][j] =
+  \begin{cases}
+    \mathit{dp}[i-1][j-1] + 1 & \text{se } s[i-1] = t[j-1], \\
+    \max(\mathit{dp}[i-1][j],\ \mathit{dp}[i][j-1]) & \text{caso contrário.}
+  \end{cases}
+\]
+Se os últimos caracteres são iguais, vale a pena casá-los; senão, um dos
+dois não faz parte da LCS e pode ser descartado. A reconstrução refaz as
+escolhas a partir de $(n, m)$.
+
+\codigo[label=cod:lcs]{lcs.cpp}{Maior subsequência comum com reconstrução}
+
+\complexidade{\bigO{n m}}{\bigO{n m}}
+
+\subsection{Distância de edição}
+\indexardef{distancia de edicao@distância de edição}\indexardef{Levenshtein|see{distância de edição}}
+
+A \termo{distância de edição} (ou de Levenshtein) entre $s$ e $t$ é o
+menor número de operações (inserir, remover ou substituir um caractere)
+que transformam $s$ em $t$. Com $\mathit{dp}[i][j]$ para os prefixos, a
+última operação sobre $s[0..i)$ e $t[0..j)$ é uma das três:
+\[
+  \mathit{dp}[i][j] = \min
+  \begin{cases}
+    \mathit{dp}[i-1][j] + 1 & \text{(remove } s[i-1]\text{)}, \\
+    \mathit{dp}[i][j-1] + 1 & \text{(insere } t[j-1]\text{)}, \\
+    \mathit{dp}[i-1][j-1] + [s[i-1] \ne t[j-1]] & \text{(substitui ou mantém)},
+  \end{cases}
+\]
+com $\mathit{dp}[i][0] = i$ e $\mathit{dp}[0][j] = j$. Por exemplo, a
+distância entre \texttt{love} e \texttt{movie} é 2 (troca \texttt{l} por
+\texttt{m} e insere \texttt{i}).
+
+\codigo[label=cod:edicao]{edicao.cpp}{Distância de edição}
+
+\complexidade{\bigO{n m}}{\bigO{n m}, \text{ ou } \bigO{m} \text{ guardando duas linhas}}
+
+\subsection{Dois caminhos ao mesmo tempo}
+\label{sec:dp:dois-caminhos}
+\indexardef{programacao dinamica@programação dinâmica!dois caminhos}
+
+\paragraph{Problema.} Numa grade $n \times n$ com valores, vá do canto
+superior esquerdo ao inferior direito (só para baixo ou para a direita) e
+volte (só para cima ou para a esquerda). Some os valores das células
+visitadas, contando uma única vez as repetidas. Qual é a maior soma?
+
+A volta, lida ao contrário, é outra ida: queremos \emph{dois} caminhos de
+ida que, juntos, cubram a maior soma. Escolher o melhor caminho e depois o
+melhor segundo, dado o primeiro, não funciona. Na grade
+\[
+  \begin{pmatrix} 0 & 0 & 1 \\ 1 & 1 & 2 \\ 0 & 1 & 0 \end{pmatrix}
+\]
+o melhor caminho sozinho soma $1 + 1 + 2 = 4$ (a linha do meio). Restam
+dois valores $1$, em cantos opostos, e o segundo caminho só pega um deles:
+total $5$. Mas dois caminhos de soma $3$ cobrem tudo, com total $6$: um
+passa pelo $1$ de cima e pelo $2$; o outro, pelos outros três valores $1$.
+
+\begin{ideia}
+  Ande com os dois caminhos \emph{juntos}, um passo de cada por vez. Eles
+  estão sempre na mesma diagonal, então só podem se encontrar numa célula
+  \emph{no mesmo passo}: basta comparar as posições atuais para não contar
+  a célula duas vezes.
+\end{ideia}
+
+Depois de $d$ passos, um caminho na linha $i$ está na coluna $d - i$. O
+estado é $(d, i, j)$, com as linhas $i$ e $j$ dos dois. Cada um desceu ou
+foi para a direita no último passo, o que dá quatro transições:
+\[
+  \mathit{dp}_d[i][j] = \mathit{ganho} + \max
+  \begin{cases}
+    \mathit{dp}_{d-1}[i][j] & \text{(os dois para a direita)}, \\
+    \mathit{dp}_{d-1}[i-1][j] & \text{(só o primeiro desceu)}, \\
+    \mathit{dp}_{d-1}[i][j-1] & \text{(só o segundo desceu)}, \\
+    \mathit{dp}_{d-1}[i-1][j-1] & \text{(os dois desceram)},
+  \end{cases}
+\]
+em que $\mathit{ganho}$ é a soma das duas células, ou de uma só se
+$i = j$. Guardar as duas posições completas daria $n^4$ estados; a
+diagonal em comum elimina uma dimensão, e guardar só a diagonal anterior
+elimina outra da memória.
+
+\codigo[label=cod:dois-caminhos]{dois-caminhos.cpp}{Dois caminhos simultâneos numa grade}
+
+\complexidade{\bigO{n^3}}{\bigO{n^2}}
+
+\begin{dica}
+  A ideia vale sempre que dois percursos interagem: escolha uma ordem de
+  avanço em que a interação apareça no estado atual. Num DAG em ordem
+  topológica, avance sempre o caminho que está \emph{mais atrás}: o outro
+  já está adiante, então o vértice novo só pode repetir o do outro caminho
+  se for exatamente a posição atual dele. Com muitos caminhos em vez de
+  dois, o modelo passa a ser fluxo de custo mínimo
+  (\cref{sec:fluxo:custo-minimo}).
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Problemas da mochila}
+\label{sec:dp:mochila}
+
+\indexardef{mochila}\indexardef{knapsack|see{mochila}}
+
+\paragraph{Problema.} Há $n$ itens; o item $i$ pesa $w_i$ e vale $v_i$.
+Qual o maior valor total que cabe numa mochila de capacidade $W$, se cada
+item pode ser levado no máximo uma vez? É o \termo{problema da mochila 0/1}.
+
+Seja $\mathit{dp}[i][c]$ o maior valor usando apenas os $i$ primeiros
+itens com capacidade $c$. O item $i$ fica de fora ou entra:
+\[
+  \mathit{dp}[i][c] = \max\big(\mathit{dp}[i-1][c],\
+  \mathit{dp}[i-1][c - w_i] + v_i\big) \quad (\text{o segundo termo só se } w_i \le c).
+\]
+São $n \cdot W$ estados com transição $\bigO{1}$.
+
+\paragraph{Uma linha só.} Cada linha depende apenas da anterior, então um
+único vetor $\mathit{dp}[c]$ basta, desde que $c$ seja percorrido de
+\textbf{cima para baixo}: assim, quando calculamos $\mathit{dp}[c]$,
+$\mathit{dp}[c - w_i]$ ainda tem o valor da linha anterior (sem o item
+$i$). Percorrendo de baixo para cima, $\mathit{dp}[c - w_i]$ já poderia
+conter o item $i$, e ele seria usado várias vezes; isso é exatamente a
+\termo{mochila ilimitada}\indexar{mochila!ilimitada}, em que cada item pode
+ser repetido.
+
+\paragraph{Mochila limitada.}
+\indexar{mochila!limitada}
+Se o item $i$ pode ser usado até $q_i$ vezes, tratar cada cópia como um
+item custa $\bigO{W \sum q_i}$. Melhor: agrupe as cópias em pacotes de
+$1, 2, 4, \ldots, 2^{k-1}$ e um resto. Qualquer quantidade entre $0$ e
+$q_i$ é soma de um subconjunto desses pacotes, então basta resolver uma
+mochila 0/1 com $\bigO{\log q_i}$ pacotes por item.
+
+\paragraph{Soma de subconjuntos.}
+\indexardef{soma de subconjuntos}
+Para saber quais somas são possíveis com um subconjunto dos valores
+$a_1, \ldots, a_n$, use um vetor booleano $\mathit{pode}[s]$ e a mesma
+transição da mochila 0/1. Com um \cpp|bitset| (\cref{sec:cpp:bits}), a
+transição para todos os $s$ de uma vez é
+\cpp|pode |= pode << a[i]|, o que divide o custo por 64.
+
+\codigo[label=cod:mochila]{mochila.cpp}{Mochila 0/1, ilimitada, limitada e soma de subconjuntos}
+
+\complexidade{\bigO{n W}}{\bigO{W}}
+
+\begin{exemplo}[Pesos $\{3, 4, 5\}$, valores $\{30, 50, 60\}$, $W = 8$]
+  Com o vetor único, após o item 1 temos $\mathit{dp}[3..8] = 30$; após o
+  item 2, $\mathit{dp}[4..6] = 50$ e $\mathit{dp}[7..8] = 80$; após o
+  item 3, $\mathit{dp}[8] = \max(80, \mathit{dp}[3] + 60) = 90$. A
+  resposta é 90 (itens 1 e 3).
+\end{exemplo}
+
+\begin{cuidado}
+  A complexidade $\bigO{nW}$ depende do \emph{valor} de $W$, não do seu
+  número de dígitos (é \emph{pseudopolinomial}). Com $W$ até $10^9$ e
+  valores pequenos, inverta os papéis: $\mathit{dp}[v]$ = menor peso para
+  obter valor exatamente $v$ (AtCoder \emph{Knapsack 2}). Com $n \le 40$
+  e tudo grande, use \emph{meet in the middle}
+  (\cref{sec:paradigmas:meet-in-the-middle}).
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{DP em intervalos}
+\label{sec:dp:intervalos}
+
+\indexardef{DP em intervalos}
+
+Em muitos problemas, o subproblema natural é um \emph{trecho contíguo}
+$a[i..j]$ da entrada: o estado é o par $(i, j)$ e a resposta de um
+intervalo depende de intervalos menores contidos nele. Calculamos os
+estados em ordem crescente de tamanho $j - i + 1$, o que garante que
+todo subintervalo já foi resolvido.
+
+\subsection{Multiplicação de cadeias de matrizes}
+\indexardef{multiplicacao de cadeias de matrizes@multiplicação de cadeias de matrizes}
+
+\paragraph{Problema.} Queremos o produto $M_0 M_1 \cdots M_{n-1}$, em
+que $M_i$ tem dimensões $d_i \times d_{i+1}$. Multiplicar uma matriz
+$p \times q$ por uma $q \times r$ custa $pqr$ multiplicações escalares, e
+o produto é associativo, mas o custo depende da parentização: com
+dimensões $10 \times 30$, $30 \times 5$ e $5 \times 60$, fazer
+$(M_0 M_1) M_2$ custa $1500 + 3000 = 4500$, enquanto $M_0 (M_1 M_2)$
+custa $9000 + 18000 = 27000$.
+
+\begin{ideia}
+  Olhe para a \emph{última} multiplicação feita no intervalo $[i, j]$:
+  ela junta o produto de $M_i..M_k$ com o de $M_{k+1}..M_j$, para algum
+  $k$. As duas metades são subproblemas independentes, e basta testar
+  todos os $k$.
+\end{ideia}
+
+\[
+  dp[i][j] = \min_{i \le k < j} \Big( dp[i][k] + dp[k+1][j] +
+  d_i\, d_{k+1}\, d_{j+1} \Big), \qquad dp[i][i] = 0.
+\]
+
+O produto de $M_i..M_k$ é uma matriz $d_i \times d_{k+1}$ e o de
+$M_{k+1}..M_j$ é $d_{k+1} \times d_{j+1}$, o que explica o último termo.
+Guardando o $k$ ótimo de cada intervalo, reconstruímos a parentização
+recursivamente.
+
+\codigo[label=cod:cadeia-matrizes]{cadeia-matrizes.cpp}{Multiplicação de cadeias de matrizes}
+
+\complexidade{\bigO{n^3}}{\bigO{n^2}}
+
+O mesmo molde (``escolha o ponto de corte $k$'') resolve a
+triangulação de polígono de peso mínimo, a árvore binária de busca
+ótima e problemas de juntar pilhas vizinhas com custo igual à soma
+(\emph{Slimes}, AtCoder DP). Quando o custo satisfaz certas
+desigualdades, a otimização de Knuth reduz o tempo para $\bigO{n^2}$
+(\cref{sec:dp:otimizacoes}).
+
+\subsection{Jogos nas pontas}
+\indexar{DP em intervalos!jogo nas pontas}
+
+Outro padrão comum: em cada passo retira-se um elemento de uma das
+\emph{pontas} da sequência, então o que resta é sempre um intervalo.
+
+\begin{exemplo}[Removal Game, CSES]
+  Dois jogadores retiram, alternadamente, o primeiro ou o último número
+  da lista, somando o que retiram; ambos jogam de forma ótima. Quantos
+  pontos o primeiro jogador faz?
+
+  Em vez de guardar os pontos de cada jogador, guardamos
+  $dif[i][j]$ = (pontos de quem joga) $-$ (pontos do outro) em
+  $a[i..j]$. Ao tirar $a[i]$, o adversário passa a ser ``quem joga'' em
+  $a[i+1..j]$, então a diferença vira $a[i] - dif[i+1][j]$:
+  \[
+    dif[i][j] = \max\big(a[i] - dif[i+1][j],\ a[j] - dif[i][j-1]\big).
+  \]
+  Se $T$ é a soma total, o primeiro jogador faz $(T + dif[0][n-1]) / 2$
+  pontos. Para $[4, 5, 1, 3]$, a resposta é 8.
+\end{exemplo}
+
+\codigo[label=cod:jogo-pontas]{jogo-pontas.cpp}{Jogo nas pontas (DP em intervalos)}
+
+\complexidade{\bigO{n^2}}{\bigO{n^2}}
+
+\begin{cuidado}
+  A ordem de cálculo é a armadilha mais comum: percorrer $i$ de $0$ a
+  $n-1$ e $j$ de $i$ a $n-1$ usa $dp[i+1][j]$ antes de calculá-lo. Use
+  laço por tamanho, ou $i$ \emph{decrescente} e $j$ crescente.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{DP com máscaras de bits}
+\label{sec:dp:bitmask}
+
+\indexardef{DP com mascaras de bits@DP com máscaras de bits}\indexardef{bitmask DP|see{DP com máscaras de bits}}
+
+Quando o estado precisa lembrar \emph{quais} elementos de um conjunto
+pequeno (até uns 20) já foram usados, codificamos esse subconjunto como
+um inteiro de $n$ bits (\cref{sec:fundamentos:bits}). São $2^n$ estados
+para o conjunto, multiplicados pelo que mais o estado precisar guardar.
+
+\subsection{Caixeiro-viajante}
+\indexardef{caixeiro-viajante}\indexardef{TSP|see{caixeiro-viajante}}
+
+\paragraph{Problema.} Dadas as distâncias $w[i][j]$ entre $n$ cidades,
+encontrar o ciclo de menor custo que visita cada cidade exatamente uma
+vez (\emph{Travelling Salesman Problem}). Testar as $(n-1)!$ ordens é
+inviável já para $n = 13$.
+
+\begin{ideia}
+  Para continuar um caminho, não importa a ordem em que as cidades já
+  visitadas foram percorridas: só importa \emph{quais} foram visitadas e
+  \emph{onde} estamos agora.
+\end{ideia}
+
+Seja $dp[S][v]$ o menor custo de um caminho que começa em 0, visita
+exatamente as cidades de $S$ e termina em $v \in S$. Então
+$dp[\{0\}][0] = 0$ e, para cada cidade $u \notin S$,
+\[
+  dp[S \cup \{u\}][u] \gets \min\big(dp[S \cup \{u\}][u],\ dp[S][v] + w[v][u]\big).
+\]
+A resposta é $\min_v dp[\text{todas}][v] + w[v][0]$. Como
+$S \cup \{u\} > S$ numericamente, percorrer as máscaras em ordem
+crescente processa cada estado depois de todos os seus antecessores.
+
+\codigo[label=cod:tsp]{tsp.cpp}{Caixeiro-viajante e designação com máscaras de bits}
+
+\complexidade{\bigO{2^n n^2}}{\bigO{2^n n}}
+
+\begin{cuidado}
+  Para $n = 20$, a tabela tem $2^{20} \cdot 20 \approx 2 \cdot 10^7$
+  posições: com \cpp|long long| e o vetor de reconstrução, passa de
+  250\,MB. Se os custos cabem em \cpp|int|, use \cpp|int|; se não
+  precisa do ciclo, descarte \cpp|ant|. Ao \emph{contar} caminhos
+  hamiltonianos (CSES \emph{Hamiltonian Flights}), a mesma tabela guarda
+  contagens módulo $10^9+7$.
+\end{cuidado}
+
+\subsection{Designação}
+\indexardef{problema da designacao@problema da designação}
+
+\paragraph{Problema.} $n$ pessoas e $n$ tarefas; a pessoa $i$ faz a
+tarefa $j$ com custo $c[i][j]$. Qual a atribuição (uma tarefa por pessoa)
+de menor custo total?
+
+Aqui basta a máscara $S$ das tarefas já atribuídas: se as pessoas são
+atendidas em ordem, a próxima pessoa é a de índice $|S|$ (o número de
+bits de $S$). Assim, $dp[S \cup \{j\}] \gets \min(\ldots,\ dp[S] +
+c[|S|][j])$ e são só $2^n$ estados, em $\bigO{2^n n}$ (função
+\cpp|designacao| do \cref{cod:tsp}). Para $n$ grande, o algoritmo
+húngaro resolve o mesmo problema em $\bigO{n^3}$ (\cref{cap:fluxo}).
+
+\subsection{DP sobre perfis (broken profile)}
+\indexardef{broken profile}\indexardef{DP sobre perfis|see{broken profile}}
+
+\paragraph{Problema.} De quantas formas uma grade $n \times m$ pode ser
+coberta por dominós $1 \times 2$ (CSES \emph{Counting Tilings}, com
+$n \le 10$ e $m \le 1000$)?
+
+\begin{ideia}
+  Preencha as células uma a uma, coluna por coluna. O que separa o que
+  já foi decidido do que falta é uma ``fronteira'' de $n$ células (o
+  \emph{perfil}), e só precisamos saber quais delas já estão ocupadas
+  por dominós colocados antes.
+\end{ideia}
+
+Antes de decidir a célula $(i, j)$, o bit $r$ da máscara indica se a
+célula da fronteira na linha $r$ está ocupada; para $r < i$ ela é
+$(r, j+1)$ e para $r \ge i$ é $(r, j)$. Para a célula $(i, j)$:
+
+\begin{itemize}
+  \item se já está ocupada (bit $i$ ligado), nada a colocar: o bit $i$
+    passa a representar $(i, j+1)$, que está livre;
+  \item senão, colocamos um dominó horizontal (ocupa $(i, j+1)$: liga o
+    bit $i$) ou, se $(i+1, j)$ estiver livre, um vertical (liga o bit
+    $i+1$).
+\end{itemize}
+
+Começamos com a máscara 0 e a resposta é o número de formas de terminar
+com a máscara 0 (nenhum dominó saindo da grade).
+
+\codigo[label=cod:perfil]{perfil.cpp}{DP sobre perfis: contagem de coberturas por dominós}
+
+\complexidade{\bigO{n m 2^n}}{\bigO{2^n}}
+
+\begin{dica}
+  Deixe na máscara a dimensão \emph{menor} da grade (troque $n$ e $m$
+  se preciso). Grades com células bloqueadas se resolvem do mesmo modo:
+  uma célula bloqueada é tratada como já ocupada.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{DP em dígitos}
+\label{sec:dp:digitos}
+
+\indexardef{DP em digitos@DP em dígitos}\indexardef{digit DP|see{DP em dígitos}}
+
+\paragraph{Problema.} Quantos inteiros em $[a, b]$ não têm dois dígitos
+vizinhos iguais (CSES \emph{Counting Numbers}, com $b \le 10^{18}$)?
+Percorrer o intervalo é impossível, mas a propriedade depende só dos
+dígitos, escritos da esquerda para a direita.
+
+\begin{ideia}
+  Conte $f(x)$ = quantos números em $[0, x]$ têm a propriedade e responda
+  $f(b) - f(a - 1)$. Para $f(x)$, construa o número dígito a dígito,
+  lembrando apenas o necessário sobre o prefixo já escrito.
+\end{ideia}
+
+O estado típico tem:
+\begin{itemize}
+  \item a \textbf{posição} atual no número (com o mesmo número de
+    dígitos que $x$);
+  \item a informação que a propriedade exige (aqui, o último dígito);
+  \item \cpp|justo|: o prefixo escrito é \emph{igual} ao prefixo de $x$.
+    Nesse caso o próximo dígito vai só até o dígito de $x$ naquela
+    posição; senão, vai até 9;
+  \item \cpp|zeros|: até agora só escrevemos zeros à esquerda (o número
+    ainda não ``começou''). Isso importa sempre que zeros à esquerda não
+    devem contar para a propriedade: aqui, o número 7 é escrito
+    $007$, e os zeros iguais não podem ser considerados vizinhos.
+\end{itemize}
+
+Os estados com \cpp|justo| ou \cpp|zeros| verdadeiros formam um único
+caminho de cada um, então só vale a pena memorizar os ``livres''.
+
+\codigo[label=cod:digitos]{digitos.cpp}{DP em dígitos}
+
+\complexidade{\bigO{L \cdot 10 \cdot 10}, \text{ com } L \text{ dígitos}}{\bigO{L \cdot 10}}
+
+\begin{exemplo}[Outras propriedades]
+  \begin{itemize}
+    \item Soma dos dígitos múltipla de $D$ (\emph{Digit Sum}, AtCoder
+      DP): o estado guarda a soma módulo $D$ no lugar do último dígito
+      (\cref{cod:digitos-mod}).
+    \item No máximo três dígitos não nulos (\emph{Classy Numbers},
+      Codeforces): o estado guarda quantos já foram usados.
+    \item Números divisíveis por $k$: o estado guarda o resto do prefixo
+      ($r \to (10r + d) \bmod k$).
+    \item Números divisíveis por cada um dos seus dígitos não nulos
+      (\emph{Beautiful Numbers}, Codeforces): basta saber o resto módulo
+      $\operatorname{mmc}(1, \ldots, 9) = 2520$ e o mmc dos dígitos usados
+      (um dos 48 divisores de 2520).
+  \end{itemize}
+\end{exemplo}
+
+\begin{cuidado}
+  Lembre de tratar $a = 0$ ($f(-1) = 0$) e de verificar se o próprio 0
+  satisfaz a propriedade. Se a memória é reaproveitada entre chamadas
+  de $f$, ela só é válida para estados livres, que não dependem de $x$
+  além do número de dígitos restantes.
+\end{cuidado}
+
+\subsection{Somando em vez de contar}
+\indexar{DP em digitos@DP em dígitos!soma}
+
+Às vezes a pergunta não é ``quantos números'', mas uma soma sobre eles:
+por exemplo, a soma dos dígitos de todos os inteiros de $a$ até $b$. A
+DP passa a devolver um par $(q, s)$: o número $q$ de completamentos
+possíveis a partir do estado e a soma $s$ da grandeza sobre eles. Ao
+escolher o dígito $d$ numa posição, cada um dos $q'$ completamentos
+seguintes ganha $d$, então a transição soma $s' + d \cdot q'$.
+
+\codigo[label=cod:digitos-soma]{digitos-soma.cpp}{DP em dígitos que soma: soma dos dígitos de $[0, x]$}
+
+\complexidade{\bigO{L \cdot 10}}{\bigO{L}}
+
+Aqui os zeros à esquerda não atrapalham (somam zero), e o estado livre
+depende só da posição. Para somar outra grandeza que se acumula dígito
+a dígito (o próprio valor dos números, por exemplo), a transição muda
+para $s' + d \cdot 10^{\text{resto}} \cdot q'$.
+
+\subsection{Números enormes: a versão iterativa}
+\indexar{DP em digitos@DP em dígitos!iterativa}
+
+Quando $x$ chega a $10^{10\,000}$ (dado como \emph{string}, como no
+\emph{Digit Sum} do AtCoder), a recursão fica profunda demais e a
+resposta é pedida módulo um primo. A DP fica mais simples na forma
+iterativa, percorrendo os dígitos de $x$ da esquerda para a direita e
+mantendo:
+\begin{itemize}
+  \item \cpp|livre[r]|: quantos prefixos já ficaram \emph{menores} que o
+    prefixo de $x$ e têm o estado $r$ (aqui, a soma dos dígitos módulo
+    $D$). Eles aceitam qualquer dígito daqui em diante;
+  \item o estado do único prefixo \emph{igual} ao de $x$. Ao escrever um
+    dígito $d$ menor que o dígito $c$ de $x$, ele vira livre; ao escrever
+    $c$, continua justo.
+\end{itemize}
+
+\codigo[label=cod:digitos-mod]{digitos-mod.cpp}{DP em dígitos iterativa (número dado como string)}
+
+\complexidade{\bigO{L \cdot D \cdot 10}}{\bigO{D}}
+
+\subsection{O \texorpdfstring{$k$}{k}-ésimo número}
+\indexar{DP em digitos@DP em dígitos!k-esimo@$k$-ésimo número}
+
+``Qual é o $k$-ésimo número sem dois dígitos vizinhos iguais?'' Como
+$f(x)$ é não decrescente, a resposta é o menor $x$ com $f(x) \ge k$, que
+uma busca binária na resposta (\cref{sec:fundamentos:busca-binaria})
+encontra com $\bigO{\log x}$ chamadas de $f$.
+
+\codigo[label=cod:digitos-kesimo]{digitos-kesimo.cpp}{$k$-ésimo número com a propriedade (busca binária sobre a DP)}
+
+Uma alternativa mais rápida, mas mais trabalhosa, é construir a resposta
+dígito a dígito: tente $d = 0, 1, \ldots$ na posição atual e desconte de
+$k$ quantos números começam com cada escolha, até achar a faixa que
+contém o $k$-ésimo. Na prova, a busca binária quase sempre basta.
+
+\subsection{A decomposição em blocos}
+\label{sec:dp:digitos-blocos}
+
+Por trás do \cpp|justo| há uma observação que, às vezes, dispensa a DP:
+$y < x$ (com o mesmo número de dígitos, completando com zeros à
+esquerda) se e somente se existe uma posição $i$ em que $y$ tem um
+dígito \emph{menor} que o de $x$ e, antes dela, os dois são iguais.
+Depois de $i$, os dígitos de $y$ são livres. Assim, $[0, x)$ se divide em
+no máximo $9L$ \termo{blocos}, um para cada posição $i$ e cada dígito
+menor que $x_i$: ``prefixo de $x$ até $i - 1$, dígito $d < x_i$ em $i$,
+qualquer coisa depois''. Se a propriedade pode ser contada em fórmula
+fechada sobre um sufixo livre, basta somar os blocos.
+
+\subsection{DP em dígitos binários}
+\label{sec:dp:digitos-binarios}
+\indexardef{DP em digitos@DP em dígitos!binários}
+
+Em base 2 os blocos são especialmente simples: para cada bit $i$ em que
+$x$ tem 1, o bloco ``bits de $x$ acima de $i$, 0 no bit $i$, $i$ bits
+livres'' tem $2^i$ números (\cref{fig:dp:blocos-binarios}). Isso resolve
+de imediato duas perguntas comuns:
+\begin{itemize}
+  \item \textbf{Total de bits 1 em $[0, n]$} (CSES \emph{Counting Bits}):
+    num bloco com $j$ bits 1 fixos acima de $i$, os fixos contribuem
+    $j \cdot 2^i$ e os livres, metade 1 e metade 0, contribuem
+    $i \cdot 2^{i-1}$.
+  \item \textbf{Quantos $y \le n$ têm exatamente $k$ bits 1}: no mesmo
+    bloco, faltam $k - j$ uns entre os $i$ bits livres, que podem ser
+    escolhidos de $\binom{i}{k - j}$ formas.
+\end{itemize}
+Em ambos, some ainda a contribuição do próprio $n$.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \def\livre{*}
+    \foreach \linha/\bits/\texto [count=\l from 0] in {
+        {n}/{1,0,1,1,0}/{$n = 22$},
+        {b4}/{0,*,*,*,*}/{$2^4 = 16$ números},
+        {b2}/{1,0,0,*,*}/{$2^2 = 4$ números},
+        {b1}/{1,0,1,0,*}/{$2^1 = 2$ números}} {
+      \foreach \bit [count=\i from 0] in \bits {
+        \ifx\bit\livre
+          \node[celula, fill=black!8] at (\i*0.6, -\l*0.75) {$\ast$};
+        \else
+          \node[celula] at (\i*0.6, -\l*0.75) {\bit};
+        \fi
+      }
+      \node[rotulo, anchor=west] at (3.1, -\l*0.75) {\texto};
+    }
+    \foreach \i/\e in {0/4, 1/3, 2/2, 3/1, 4/0}
+      \node[indice] at (\i*0.6, 0.55) {$2^{\e}$};
+    \draw[auxiliar] (-0.4, -0.38) -- (5.2, -0.38);
+  \end{tikzpicture}
+  \caption{Os números em $[0, 22)$, com $22 = 10110_2$, divididos em
+    blocos: em cada bit 1 de $n$, fixamos os bits acima, colocamos 0 e
+    deixamos livres ($\ast$) os bits abaixo. São $16 + 4 + 2 = 22$
+    números.}
+  \label{fig:dp:blocos-binarios}
+\end{figure}
+
+\codigo[label=cod:bits-contagem]{bits-contagem.cpp}{Bits 1 em $[0, n]$ e números com $k$ bits 1}
+
+\complexidade{\bigO{\log n}}{\bigO{1}}
+
+\subsection{Dois números ao mesmo tempo}
+\indexar{DP em digitos@DP em dígitos!dois números}
+
+Muitos problemas de bits envolvem pares: ``quantos pares $(a, b)$ com
+$0 \le a \le A$ e $0 \le b \le B$ satisfazem $a \mathbin{\&} b = 0$?''.
+A DP percorre os bits do mais alto ao mais baixo, escolhendo os dois
+bits $(x, y)$ de uma vez, e guarda um \cpp|justo| para \emph{cada}
+número: o bit de $a$ vai até o de $A$ só enquanto o prefixo de $a$ é
+igual ao de $A$, e o mesmo para $b$. A condição $a \mathbin{\&} b = 0$
+proíbe só a escolha $(1, 1)$.
+
+\codigo[label=cod:bits-pares]{bits-pares.cpp}{DP em bits com dois números: pares com $a \mathbin{\&} b = 0$}
+
+\complexidade{\bigO{L \cdot 4 \cdot 4}, \text{ com } L \text{ bits}}{\bigO{L}}
+
+\begin{exemplo}[Daniel and Spring Cleaning, Codeforces]
+  Conte os pares $(a, b)$ com $l \le a, b \le r$ e $a + b = a \oplus b$.
+  A soma não ter ``vai um'' é o mesmo que $a \mathbin{\&} b = 0$. Com
+  $g(A, B)$ = \cpp|pares(A, B)|, pela inclusão-exclusão nos dois
+  intervalos, a resposta é
+  $g(r, r) - 2\,g(l - 1, r) + g(l - 1, l - 1)$ (o fator 2 vem da
+  simetria entre $a$ e $b$).
+\end{exemplo}
+
+\begin{dica}
+  Outras condições entram como novos estados ou novas flags:
+  \begin{itemize}
+    \item $a \oplus b \le C$: um terceiro \cpp|justo|, para o prefixo de
+      $a \oplus b$ em relação ao de $C$;
+    \item $a + b = S$: percorra os bits do mais baixo ao mais alto,
+      guardando o ``vai um'' ($0$ ou $1$) como estado;
+    \item $l \le a$: além do \cpp|justo| de cima, um \cpp|justo| de
+      baixo (o prefixo de $a$ igual ao de $l$), que impede dígitos
+      menores que os de $l$. Isso evita a subtração $f(r) - f(l - 1)$
+      quando ela não funciona (por exemplo, com várias variáveis).
+  \end{itemize}
+  O mesmo vale em qualquer base $b$: escreva $x$ em base $b$ e use
+  dígitos de $0$ a $b - 1$.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{DP em árvores}
+\label{sec:dp:arvores}
+
+\indexardef{DP em arvores@DP em árvores}
+
+Numa árvore enraizada, a subárvore de cada vértice é um subproblema
+natural: a resposta de $v$ se calcula a partir das respostas dos
+filhos, e as subárvores dos filhos são disjuntas. Em geral o estado é
+$(v, \text{algo sobre } v)$, como ``$v$ está ou não na solução''.
+
+\subsection{Conjunto independente máximo}
+\indexar{conjunto independente!em árvores}
+
+\paragraph{Problema.} Escolher vértices de peso total máximo sem
+escolher dois vizinhos. Em grafos gerais o problema é NP-difícil; em
+árvores, é uma DP simples. Sejam $dp_0[v]$ e $dp_1[v]$ o melhor valor na
+subárvore de $v$ com $v$ fora e dentro da escolha:
+\[
+  dp_1[v] = w_v + \sum_{u \text{ filho}} dp_0[u], \qquad
+  dp_0[v] = \sum_{u \text{ filho}} \max(dp_0[u], dp_1[u]).
+\]
+
+\subsection{Emparelhamento máximo}
+\indexar{emparelhamento!em árvores}
+
+\paragraph{Problema.} O maior número de arestas sem vértice em comum
+(CSES \emph{Tree Matching}). Sejam $livre[v]$ o melhor na subárvore com
+$v$ não emparelhado e $usado[v]$ com $v$ emparelhado a um filho. Para
+$livre[v]$, cada filho contribui $\max(livre[u], usado[u])$; para
+$usado[v]$, escolhemos \emph{um} filho $u$ para emparelhar com $v$, que
+contribui $livre[u] + 1$ no lugar de $\max(livre[u], usado[u])$. O
+código mantém as duas quantidades enquanto percorre os filhos.
+
+\codigo[label=cod:dp-arvore]{dp-arvore.cpp}{DP em árvores: conjunto independente e emparelhamento}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\begin{dica}
+  Uma árvore com $2 \cdot 10^5$ vértices pode ser um caminho, e uma DFS
+  recursiva com essa profundidade pode estourar a pilha. O código evita
+  a recursão: uma BFS a partir da raiz dá uma ordem em que todo pai vem
+  antes dos filhos; percorrê-la \emph{de trás para frente} processa os
+  filhos antes do pai.
+\end{dica}
+
+Quando a resposta é pedida para \emph{todas} as raízes possíveis (por
+exemplo, a soma das distâncias de cada vértice a todos os outros), a
+técnica de \emph{rerooting} reaproveita a DP de uma raiz para as demais
+em $\bigO{n}$ (\cref{sec:arvores:rerooting}).
+
+% ---------------------------------------------------------------------
+\section{DP com probabilidade e valor esperado}
+\label{sec:dp:probabilidade}
+
+\indexardef{DP com probabilidade@DP com probabilidade}\indexardef{valor esperado!por DP}
+
+Dois tipos de DP aparecem com frequência em problemas de probabilidade:
+
+\begin{itemize}
+  \item \textbf{Para frente (distribuições):} $p[\text{estado}]$ é a
+    probabilidade de chegar a um estado; cada transição distribui essa
+    probabilidade entre os sucessores, multiplicada pela probabilidade
+    da transição.
+  \item \textbf{Para trás (esperanças):} $E[\text{estado}]$ é o valor
+    esperado de algo (passos, custo) \emph{daqui até o fim}; ele é a
+    média ponderada das esperanças dos sucessores, mais o custo do passo.
+\end{itemize}
+
+\begin{exemplo}[Soma de dados]
+  Seja $p_k[s]$ a probabilidade de $k$ dados somarem $s$. Então
+  $p_0[0] = 1$ e $p_k[s] = \frac16 \sum_{f=1}^{6} p_{k-1}[s - f]$. Com
+  dois dados, $p_2[7] = 6/36$. Isso resolve CSES \emph{Dice
+  Probability} somando $p_n[s]$ para $s \in [a, b]$.
+\end{exemplo}
+
+\paragraph{Esperança com laços.}
+Às vezes um estado pode levar a ele mesmo. No problema do colecionador
+de figurinhas, cada sorteio dá um dos $n$ tipos, uniformemente; com $i$
+tipos já vistos,
+\[
+  E[i] = 1 + \tfrac{i}{n} E[i] + \tfrac{n-i}{n} E[i+1]
+  \quad\Longrightarrow\quad
+  E[i] = \tfrac{n}{n-i} + E[i+1],
+\]
+isolando $E[i]$. Logo $E[0] = n\left(\frac11 + \frac12 + \cdots +
+\frac1n\right) \approx n \ln n$; para um dado ($n = 6$), $14{,}7$
+lançamentos.
+
+\paragraph{Respostas módulo primo.}
+Quando o enunciado pede a esperança como $p/q$ módulo um primo $P$,
+fazemos as mesmas contas trocando cada divisão por multiplicação pelo
+inverso modular (\cref{cod:inverso}) ou usando a \cpp|struct Mint|
+(\cref{cod:mint}).
+
+\codigo[label=cod:probabilidade]{probabilidade.cpp}{DP com probabilidade e esperança}
+
+\complexidade{\bigO{n^2} \text{ (soma de dados)},\ \bigO{n} \text{ (colecionador)}}{\bigO{n}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Com \cpp|double|, probabilidades muito pequenas podem virar 0;
+      se o enunciado pedir o logaritmo ou uma razão, trabalhe com
+      logaritmos.
+    \item A esperança de uma soma é a soma das esperanças, \emph{mesmo
+      sem independência} (linearidade, \cref{sec:combinatoria:probabilidade}).
+      Muitas vezes isso dispensa a DP: some a contribuição esperada de
+      cada elemento.
+    \item Ao imprimir, use \cpp|fixed << setprecision(6)| (ou o que o
+      enunciado pedir).
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Soma sobre subconjuntos (SOS DP)}
+\label{sec:dp:sos}
+
+\indexardef{SOS DP}\indexardef{soma sobre subconjuntos|see{SOS DP}}\indexardef{transformada zeta}\indexardef{transformada de Mobius@transformada de Möbius!em subconjuntos}
+
+\paragraph{Problema.} Dado $f$ definido nas máscaras de $n$ bits,
+calcular, para \emph{toda} máscara $m$,
+\[
+  F[m] = \sum_{s \subseteq m} f[s].
+\]
+Percorrer as submáscaras de cada máscara (\cref{cod:bits}) custa
+$\bigO{3^n}$ no total; para $n = 20$ são $3{,}5 \cdot 10^9$ passos.
+
+\begin{ideia}
+  Some uma dimensão (um bit) de cada vez, como nas somas de prefixo 2D
+  (\cref{sec:fundamentos:prefixos}): uma máscara é um ponto num cubo
+  $\{0,1\}^n$, e $F$ é a ``soma de prefixo'' em todas as $n$
+  dimensões. Fazer o prefixo numa dimensão é somar, a cada máscara com
+  o bit $b$ ligado, o valor da máscara com o bit $b$ desligado.
+\end{ideia}
+
+Mais formalmente, depois de processar os bits $0, \ldots, b$, o valor
+em $m$ é a soma de $f[s]$ para as submáscaras $s$ de $m$ que diferem de
+$m$ \emph{apenas} nos bits $0..b$. Processar o bit $b+1$ junta as
+submáscaras com esse bit igual ao de $m$ e, se ele estiver ligado em
+$m$, as com esse bit desligado. Ao fim dos $n$ bits, todas as
+submáscaras foram somadas, cada uma exatamente uma vez. Trocando a
+condição do bit, obtemos a soma sobre as \emph{supermáscaras}; trocando
+$+$ por $-$, a inversa (a \termo{transformada de Möbius} em
+subconjuntos, que recupera $f$ a partir de $F$, como as diferenças
+recuperam um vetor das suas somas de prefixo).
+
+\codigo[label=cod:sos]{sos.cpp}{SOS DP: somas sobre submáscaras e supermáscaras}
+
+\complexidade{\bigO{n 2^n}}{\bigO{2^n}}
+
+\begin{exemplo}[SOS Bit Problem, CSES]
+  Para cada $x_i$, conte os $x_j$ com $x_j \mid x_i = x_i$ ($x_j$
+  submáscara de $x_i$), os com $x_j \,\&\, x_i = x_i$ (supermáscara) e
+  os com $x_j \,\&\, x_i \neq 0$. Com $f[v]$ = número de ocorrências de
+  $v$, as duas primeiras respostas são \cpp|sos_sub| e \cpp|sos_sup| em
+  $x_i$. A terceira é $n$ menos os $x_j$ disjuntos de $x_i$, isto é, as
+  submáscaras do complemento: \cpp|sub[~x & (2^n - 1)]|.
+\end{exemplo}
+
+\begin{dica}
+  \begin{itemize}
+    \item A mesma varredura funciona para qualquer operação associativa
+      e comutativa (mínimo, máximo, OR); sem inversa, só a ida.
+    \item Se $f$ e $g$ são transformadas, multiplicadas ponto a ponto e
+      trazidas de volta, o resultado é uma convolução: some
+      $f[i] \cdot g[j]$ sobre os pares com $i \mid j = m$
+      (\cref{sec:algebra:convolucao-bits}).
+    \item Para contar subconjuntos com $\&$ igual a zero (Jzzhu and
+      Numbers, Codeforces 449D), calcule com \cpp|sos_sup| quantos
+      números são supermáscaras de cada $m$ e combine com
+      inclusão-exclusão (\cref{sec:combinatoria:inclusao-exclusao}),
+      que nada mais é que a transformada de Möbius.
+  \end{itemize}
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Otimizações de DP}
+\label{sec:dp:otimizacoes}
+
+\indexardef{programacao dinamica@programação dinâmica!otimizações}
+
+Muitas DPs têm o formato
+\[
+  \mathit{dp}[i] = \min_{j < i}\ \bigl(\mathit{dp}[j] + \mathrm{custo}(j, i)\bigr),
+\]
+com $\bigO{n}$ estados e $\bigO{n}$ transições cada: $\bigO{n^2}$ no
+total. Esta seção mostra como explorar a estrutura do custo para fazer
+melhor. A primeira pergunta é sempre: ``que propriedade o custo tem?''.
+
+\subsection{Estruturas de dados nas transições}
+\indexar{programacao dinamica@programação dinâmica!com estruturas de dados}
+
+O caso mais simples é quando o mínimo das transições é uma consulta a
+uma estrutura de dados:
+\begin{itemize}
+  \item se $j$ varia numa \emph{janela} $[i - k, i - 1]$ e o custo não
+    depende de $i$, o mínimo é o de uma fila monotônica
+    (\cref{cod:monotonica}): $\bigO{n}$ no total;
+  \item se a transição vem de todos os $j$ com $a[j] < a[i]$, como na
+    LIS, guarde $\mathit{dp}[j]$ numa Fenwick ou segment tree indexada
+    pelo valor $a[j]$ comprimido e consulte o prefixo
+    (\cref{sec:ed:fenwick,sec:ed:segtree}): $\bigO{n \log n}$;
+  \item se o custo é $\mathit{dp}[j] + c \cdot (i - j)$, ele se separa em
+    $(\mathit{dp}[j] - c j) + c i$, e basta guardar o mínimo de
+    $\mathit{dp}[j] - c j$.
+\end{itemize}
+Quando o custo mistura $i$ e $j$ num produto, a ideia do último item
+leva ao \emph{Convex Hull Trick}.
+
+\subsection{Convex Hull Trick}
+\indexardef{Convex Hull Trick}\indexardef{CHT|see{Convex Hull Trick}}
+
+\paragraph{Problema.} $\mathit{dp}[i] = \min_{j < i}\ \bigl(\mathit{dp}[j]
++ b_j \cdot a_i\bigr)$ (Monster Game I, CSES: $b_j$ é o fator do monstro
+$j$, $a_i$ o fator da arma). Fixado $j$, a expressão é uma
+\emph{reta} em $x = a_i$: $y = m_j x + c_j$ com $m_j = b_j$ e
+$c_j = \mathit{dp}[j]$. Cada estado pergunta o mínimo de um conjunto
+de retas num ponto e depois acrescenta uma reta nova.
+
+\begin{ideia}
+  O mínimo de um conjunto de retas é uma função côncava formada por
+  pedaços de algumas delas (o ``envelope inferior'', parte de um fecho
+  convexo). Da esquerda para a direita, as retas do envelope aparecem
+  em ordem \emph{decrescente} de inclinação. Uma reta que não aparece
+  no envelope nunca será a resposta e pode ser descartada.
+\end{ideia}
+
+Se as retas chegam em ordem decrescente de inclinação, cada nova reta
+entra no fim do envelope. Antes de inserir, removemos do fim as retas
+que ficaram inúteis: a última reta $\ell_2$ é inútil se a nova reta
+$\ell_3$ cruza a penúltima $\ell_1$ num ponto à esquerda (ou igual) do
+cruzamento de $\ell_1$ com $\ell_2$. A comparação dos dois pontos de
+cruzamento é feita com produtos cruzados, em inteiros
+(\cpp|__int128| contra estouro). Uma consulta é uma busca binária pelo
+trecho que contém $x$; se os $x$ também forem monotônicos, um ponteiro
+que só avança basta.
+
+\codigo[label=cod:cht]{cht.cpp}{Convex Hull Trick com inclinações monotônicas}
+
+\complexidade{\bigO{1} \text{ amortizado por reta},\ \bigO{\log n} \text{ por consulta}}{\bigO{n}}
+
+\subsection{Li Chao tree}
+\indexardef{Li Chao tree}
+
+Se as inclinações chegam em ordem qualquer, o envelope precisa de
+inserções no meio. A \termo{Li Chao tree} é uma alternativa mais
+simples: uma segment tree sobre os valores possíveis de $x$ (inteiros
+em $[\mathit{lo}, \mathit{hi}]$) em que cada nó guarda \emph{uma} reta.
+
+\begin{ideia}
+  Ao inserir uma reta num nó com intervalo $[l, r]$ e ponto médio $x_m$,
+  comparamos a nova reta com a do nó: a que for menor em $x_m$ fica no
+  nó. Duas retas se cruzam no máximo uma vez, então a perdedora só pode
+  vencer em uma das metades (a que contém o cruzamento): ela desce
+  apenas por essa metade. A consulta em $x$ desce da raiz até a folha
+  de $x$ e devolve o mínimo das retas encontradas.
+\end{ideia}
+
+Toda reta que ganha em $x$ está em algum nó do caminho até $x$: ao ser
+descartada de um nó, uma reta só perde para a outra na metade em que
+ela não desceu. Inserção e consulta custam a altura da árvore,
+$\bigO{\log C}$ com $C = \mathit{hi} - \mathit{lo} + 1$. O código cria
+os nós sob demanda, como a segment tree dinâmica
+(\cref{cod:segtree-dinamica}), e por isso aceita $x$ até $10^9$.
+
+\codigo[label=cod:li-chao]{li-chao.cpp}{Li Chao tree}
+
+\complexidade{\bigO{\log C} \text{ por operação}}{\bigO{n \log C} \text{ no pior caso}}
+
+\begin{dica}
+  A Li Chao tree também aceita \emph{segmentos} (retas válidas só num
+  intervalo de $x$): insira a reta apenas nos $\bigO{\log C}$ nós que
+  cobrem o intervalo, como numa atualização de segment tree, ao custo
+  de $\bigO{\log^2 C}$. E funciona para quaisquer funções que se cruzem
+  no máximo uma vez, não só retas.
+\end{dica}
+
+\begin{cuidado}
+  Os valores $m x + b$ podem estourar \cpp|long long| antes de serem
+  comparados: com $|m|, |x| \le 10^9$ e $|b| \le 10^{18}$, use
+  \cpp|__int128| ou limite os valores. Na Li Chao, a reta ``vazia''
+  tem $b = $ \cpp|LLONG_MAX| e $m = 0$, que nunca estoura.
+\end{cuidado}
+
+\subsection{Otimização por divisão e conquista}
+\indexardef{divisao e conquista@divisão e conquista!otimização de DP}
+
+\paragraph{Problema.} Dividir $a[0..n-1]$ em $k$ blocos contíguos
+minimizando a soma de $\mathrm{custo}(\text{bloco})$ (Subarray Squares,
+CSES: o custo é o quadrado da soma do bloco). A DP natural é
+\[
+  \mathit{dp}[c][i] = \min_{j < i}\ \bigl(\mathit{dp}[c-1][j] + C(j, i)\bigr),
+\]
+em que $\mathit{dp}[c][i]$ é o melhor custo do prefixo $a[0..i-1]$ com
+$c$ blocos e $C(j, i)$ é o custo do bloco $a[j..i-1]$: $\bigO{k n^2}$.
+
+\begin{ideia}
+  Seja $\mathit{opt}(i)$ o menor $j$ ótimo para $i$. Se
+  $\mathit{opt}(i) \le \mathit{opt}(i+1)$ (o ponto de corte ótimo
+  nunca anda para trás), calcule a camada pelo ponto do meio
+  $m$, percorrendo todos os candidatos, e resolva recursivamente as
+  metades esquerda e direita sabendo que os seus ótimos estão em
+  $[\mathit{opt}_l, \mathit{opt}(m)]$ e $[\mathit{opt}(m),
+  \mathit{opt}_r]$.
+\end{ideia}
+
+Em cada nível da recursão, os intervalos de candidatos se sobrepõem só
+nas pontas, então cada nível percorre $\bigO{n}$ candidatos; com
+$\bigO{\log n}$ níveis, uma camada custa $\bigO{n \log n}$ e as $k$
+camadas, $\bigO{k n \log n}$.
+
+\begin{teorema}[Desigualdade do quadrângulo]
+  \indexar{desigualdade do quadrangulo@desigualdade do quadrângulo}
+  Se para todos $a \le b \le c \le d$ vale
+  $C(a, c) + C(b, d) \le C(a, d) + C(b, c)$, então existe um ótimo de
+  $i + 1$ que é $\ge \mathit{opt}(i)$.
+\end{teorema}
+\begin{proof}
+  Seja $j = \mathit{opt}(i)$ e $j' < j$. Como $j$ é ótimo para $i$,
+  $\mathit{dp}[j] + C(j, i) \le \mathit{dp}[j'] + C(j', i)$. A
+  desigualdade com $(j', j, i, i+1)$ dá
+  $C(j', i) + C(j, i+1) \le C(j', i+1) + C(j, i)$. Somando as duas e
+  cancelando, $\mathit{dp}[j] + C(j, i+1) \le \mathit{dp}[j'] + C(j',
+  i+1)$: nenhum $j' < j$ é melhor que $j$ para $i + 1$.
+\end{proof}
+
+Na prática, custos como ``quadrado da soma do bloco'' ou ``número de
+pares iguais no bloco'' satisfazem a desigualdade. Na dúvida, compare
+com a DP quadrática em entradas aleatórias pequenas
+(\cref{sec:apendice:stress}).
+
+\codigo[label=cod:dc-opt]{dc-opt.cpp}{Otimização por divisão e conquista}
+
+\complexidade{\bigO{k n \log n}}{\bigO{n}}
+
+\begin{nota}
+  O custo $C(j, i)$ deve ser $\bigO{1}$ (com somas de prefixo, por
+  exemplo). Se ele só puder ser calculado incrementalmente (como o
+  número de pares iguais), mantenha uma janela $[j, i)$ com dois
+  ponteiros, como no algoritmo de Mo (\cref{cod:mo}): o movimento total
+  dos ponteiros continua $\bigO{n \log n}$ por camada.
+\end{nota}
+
+\subsection{Otimização de Knuth}
+\indexardef{Knuth (otimização)}
+
+Para DPs em intervalos (\cref{sec:dp:intervalos}) da forma
+\[
+  \mathit{dp}[i][j] = \min_{i \le k < j}\ \bigl(\mathit{dp}[i][k]
+  + \mathit{dp}[k+1][j]\bigr) + C(i, j),
+\]
+o total é $\bigO{n^3}$. Se $C$ satisfaz a desigualdade do quadrângulo
+e é \emph{monótona} ($C(b, c) \le C(a, d)$ para $[b, c] \subseteq [a,
+d]$), então o ponto de divisão ótimo satisfaz
+\[
+  \mathit{opt}[i][j-1] \le \mathit{opt}[i][j] \le \mathit{opt}[i+1][j],
+\]
+e basta testar $k$ nesse intervalo. Somando sobre todos os intervalos
+de um mesmo tamanho, os intervalos de busca se encaixam como uma soma
+telescópica e totalizam $\bigO{n}$; com $n$ tamanhos, o total é
+$\bigO{n^2}$.
+
+\begin{exemplo}[Knuth Division, CSES]
+  Dividir um vetor em partes de tamanho 1, em que cada corte custa a soma
+  do trecho cortado, é o mesmo que juntar pilhas vizinhas pagando o
+  tamanho da pilha resultante, ao contrário. Com $C(i, j) = a[i] +
+  \cdots + a[j]$, que é monótona e satisfaz o quadrângulo (com
+  igualdade), a otimização de Knuth resolve $n = 5000$ em $\bigO{n^2}$.
+\end{exemplo}
+
+\codigo[label=cod:knuth]{knuth.cpp}{Otimização de Knuth (juntar pilhas vizinhas)}
+
+\complexidade{\bigO{n^2}}{\bigO{n^2}}
+
+\subsection{Truque de Aliens}
+\indexardef{Aliens (truque)}\indexardef{relaxacao lagrangiana@relaxação lagrangiana|see{Aliens (truque)}}
+
+\paragraph{Problema.} Escolher \emph{exatamente} $k$ itens (blocos,
+elementos, intervalos) otimizando um valor. A DP natural carrega $k$
+no estado e custa $k$ vezes mais. O nome vem do problema \emph{Aliens}
+da IOI 2016, que popularizou a técnica.
+
+\begin{ideia}
+  Tire o limite de $k$ e cobre uma \emph{multa} $\lambda$ por item
+  usado. Sem limite, a DP fica mais barata (sem $k$ no estado). Multa
+  maior, menos itens. Ajuste $\lambda$ por busca binária até que a
+  solução ótima use exatamente $k$ itens; a resposta é o valor
+  encontrado mais $\lambda k$.
+\end{ideia}
+
+Isso só funciona se $g(k)$, o melhor valor com exatamente $k$ itens, for
+\emph{côncava} (numa maximização): $g(k) - g(k-1)$ não aumenta com $k$.
+Nesse caso, maximizar $g(k) - \lambda k$ é procurar o ponto em que a
+reta de inclinação $\lambda$ toca o gráfico de $g$, e todo $k$ é ótimo
+para algum $\lambda$ (a inclinação $g(k+1) - g(k)$, por exemplo). Se
+$g$ tiver valores inteiros, basta $\lambda$ inteiro. Como vários $k$
+podem empatar para o mesmo $\lambda$ (num trecho reto de $g$), a DP
+deve desempatar sempre pelo \emph{menor} número de itens; o código
+procura o menor $\lambda$ com até $k$ itens e soma $\lambda k$, o que
+dá a resposta certa mesmo nos empates.
+
+\codigo[label=cod:aliens]{aliens.cpp}{Truque de Aliens}
+
+\complexidade{\bigO{T \log C}}{\text{o de uma chamada}}
+em que $T$ é o custo de uma DP sem limite e $C$ cerca as inclinações.
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Provar a concavidade costuma ser difícil. Na prova, confira
+      com uma DP $\bigO{nk}$ em entradas pequenas aleatórias: se $g$
+      não for côncava, a resposta sai errada para alguns $k$.
+    \item O desempate por menos itens é essencial; sem ele, a busca
+      binária pode não encontrar nenhum $\lambda$ que use $k$ itens.
+    \item Os valores crescem com $\lambda \cdot k$: confira se cabem em
+      \cpp|long long|.
+  \end{itemize}
+\end{cuidado}
+
+\subsection{Slope trick}
+\label{sec:dp:slope-trick}
+\indexardef{slope trick}\indexardef{funcao convexa@função convexa!como estado de DP}
+
+\paragraph{Problema.} Dado um vetor $a$, mude os valores para que ele fique
+não decrescente. Aumentar ou diminuir um valor em $1$ custa $1$. Qual o menor
+custo? A DP natural é $f_i(x)$, o menor custo para os $i$ primeiros com
+$b_i = x$:
+\[ f_i(x) = \abs{a_i - x} + \min_{y \le x} f_{i-1}(y). \]
+O valor $x$ pode ir até $10^9$, e guardar $f_i$ ponto a ponto é inviável.
+
+\begin{ideia}
+  Se $f$ é \emph{convexa} e linear por partes, com inclinações inteiras,
+  guarde só os pontos em que a inclinação muda. As operações da DP viram
+  inserções e remoções nesses pontos, sem nunca calcular $f$ ponto a ponto.
+\end{ideia}
+
+\paragraph{Representação.} O mínimo de $f$ é atingido num intervalo. Os
+pontos de quebra à esquerda dele ficam em $L$, e os da direita, em $R$. Em
+cada ponto a inclinação aumenta $1$, e um ponto aparece repetido quando ela
+aumenta mais que isso. Junto com o valor mínimo $m$, eles determinam $f$:
+\[ f(x) = m + \sum_{l \in L} \max(0, l - x) + \sum_{r \in R} \max(0, x - r). \]
+Só mexemos perto do mínimo: $L$ é um heap de máximo, e $R$, de mínimo.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.55]
+    \eixos{-0.5}{8}{-0.5}{7.5}
+    \draw[caminho] (0,7) -- (2,3) -- (5,3) -- (7,7);
+    \draw[auxiliar] (2,0) -- (2,3);
+    \draw[auxiliar] (5,0) -- (5,3);
+    \node[ponto] at (2,3) {};
+    \node[ponto] at (5,3) {};
+    \node[rotulo, below] at (2,0) {$2$};
+    \node[rotulo, below] at (5,0) {$5$};
+    \node[rotulo, right] at (1.1,5.2) {$-2$};
+    \node[rotulo, above] at (3.5,3) {$0$};
+    \node[rotulo, right] at (6.1,5) {$+2$};
+  \end{tikzpicture}
+  \caption{$f(x) = \abs{x - 2} + \abs{x - 5}$: mínimo $m = 3$ em $[2, 5]$,
+  com $L = \{2, 2\}$ e $R = \{5, 5\}$. Os números sobre os trechos são as
+  inclinações.}
+  \label{fig:dp:slope-trick}
+\end{figure}
+
+\paragraph{Somar $\max(0, x - a)$.} A inclinação aumenta $1$ à direita de
+$a$, e surge o ponto $a$. Se $a$ está à direita de todo $L$, ele entra em $R$
+e o mínimo não muda. Se $l = \max L > a$, o mínimo sobe para o valor em $l$,
+isto é, $m$ aumenta $l - a$, e $l$ passa para o lado direito. Os dois casos
+são o mesmo código: insira $a$ em $L$, retire o maior e coloque-o em $R$.
+Somar $\max(0, a - x)$ é simétrico, e $\abs{x - a}$ é a soma dos dois.
+
+\paragraph{Outras operações.}
+\begin{itemize}
+  \item $f(x) \leftarrow \min_{y \le x} f(y)$: depois do mínimo, a função fica
+    constante. Basta esvaziar $R$. Com $y \ge x$, esvazie $L$.
+  \item $f(x) \leftarrow \min_{a \le d \le b} f(x - d)$ (andar entre $a$ e $b$
+    para a direita): a parte esquerda desliza $a$, e a direita, $b$. Um
+    deslocamento somado a cada heap faz isso em $\bigO{1}$.
+\end{itemize}
+
+\codigo[label=cod:slope-trick]{slope-trick.cpp}{Slope trick e vetor não decrescente mais próximo}
+
+\complexidade{\bigO{\log n} \text{ por operação}}{\bigO{n}}
+
+\begin{exemplo}[$a = (3, 1, 4, 2)$]
+  Depois de cada passo (soma do módulo e mínimo de prefixo), $R$ está vazio.
+  Com $3$: $L = \{3\}$, $m = 0$. Com $1$: $L = \{1, 1\}$, $m = 2$. Com $4$:
+  $L = \{1, 1, 4\}$, $m = 2$. Com $2$: $L = \{1, 1, 2, 2\}$, $m = 4$. O custo
+  é $4$. Os máximos de $L$ foram $3, 1, 4, 2$; tomando o mínimo de trás para a
+  frente, $b = (1, 1, 2, 2)$, que custa $2 + 0 + 2 + 0$.
+\end{exemplo}
+
+\begin{dica}
+  \begin{itemize}
+    \item Para deixar o vetor \emph{estritamente} crescente (Codeforces 713C),
+      use $a_i - i$: $b_i < b_{i+1}$ equivale a
+      $b_i - i \le b_{i+1} - (i + 1)$.
+    \item Valor inicial obrigatório ($f(0) = 0$ e infinito fora): some
+      $\abs{x}$ muitas vezes, para que sair de $0$ nunca compense.
+    \item Sinal da técnica: uma DP com um valor enorme no estado, custos em
+      módulo ou $\max(0, \cdot)$, e transições que são mínimos sobre
+      intervalos de tamanho fixo ou prefixos.
+  \end{itemize}
+\end{dica}
+
+\begin{cuidado}
+  A soma de funções convexas é convexa, e o mínimo sobre uma janela
+  deslizante também preserva a convexidade. Já o $\min(f, g)$ de duas funções
+  convexas em geral \emph{não} é convexo: se a transição escolhe entre dois
+  casos assim, a técnica não vale.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:dp:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook}, \cite{halim-cp4-1} e o capítulo de programação dinâmica de \cite{kleinberg-tardos}. A seção de DP do CSES~\cite{cses} é uma boa sequência de treino.
+
+\begin{problemas}
+  \problema{Dice Combinations}{https://cses.fi/problemset/task/1633}{CSES}
+  \problema{Minimizing Coins}{https://cses.fi/problemset/task/1634}{CSES}
+  \problema{Book Shop}{https://cses.fi/problemset/task/1158}{CSES}
+  \problema{Edit Distance}{https://cses.fi/problemset/task/1639}{CSES}
+  \problema{Increasing Subsequence}{https://cses.fi/problemset/task/1145}{CSES}
+  \problema{Removal Game}{https://cses.fi/problemset/task/1097}{CSES}
+  \problema{Elevator Rides}{https://cses.fi/problemset/task/1653}{CSES}
+  \problema{Counting Numbers}{https://cses.fi/problemset/task/2220}{CSES}
+  \problema{Bolsa de Valores}{https://judge.beecrowd.com/pt/problems/view/1932}{beecrowd 1932 (SBC 2015)}
+  \problema{Monster Game I}{https://cses.fi/problemset/task/2084}{CSES}
+\end{problemas}

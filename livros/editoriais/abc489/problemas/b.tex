@@ -1,0 +1,69 @@
+\dadoseditorial{
+  titulo   = {Matchups},
+  url      = {https://atcoder.jp/contests/abc489/tasks/abc489_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {conjuntos, normalização de pares},
+}
+
+\begin{enunciado}
+Um torneio com $N$ jogadores teve $M$ partidas. A partida $i$ foi entre
+$A_i$ e $B_i$. Conte quantas duplas diferentes de jogadores se
+enfrentaram. A ordem dentro da dupla não importa, e uma dupla que jogou
+várias vezes conta uma vez só.
+
+\textbf{Limites:} $2 \le N \le 100$; $1 \le M \le 100$; $A_i \ne B_i$.
+\end{enunciado}
+
+\begin{dicas}
+\item Se nenhuma dupla se repetisse, a resposta seria $M$. Que estrutura
+  da STL descarta elementos repetidos?
+\item Para o computador, $(2, 3)$ e $(3, 2)$ são pares diferentes. Como
+  escrever os dois da mesma forma?
+\end{dicas}
+
+\bloco{Solução}
+Guardamos as duplas num \cpp|set| e respondemos o tamanho dele. O cuidado
+é dar a cada dupla \textbf{uma única representação}: antes de inserir,
+colocamos o menor número na frente. Assim, duas partidas geram o mesmo par
+exatamente quando envolvem os mesmos dois jogadores.
+
+Essa ideia se chama \emph{normalizar}. Ela volta sempre que objetos iguais
+podem ser escritos de mais de uma forma.
+
+Como $N$ é pequeno, também serve uma matriz $N \times N$ de booleanos:
+marcamos \cpp|jogou[a][b]| e \cpp|jogou[b][a]| e contamos as posições
+marcadas com $a < b$.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+\begin{center}\small
+\begin{tabular}{ccl}
+  \toprule
+  Partida & Par normalizado & Conjunto depois da inserção \\
+  \midrule
+  $1\;3$ & $(1, 3)$ & $(1,3)$ \\
+  $2\;3$ & $(2, 3)$ & $(1,3), (2,3)$ \\
+  $3\;2$ & $(2, 3)$ & $(1,3), (2,3)$ \\
+  $1\;4$ & $(1, 4)$ & $(1,3), (1,4), (2,3)$ \\
+  $1\;3$ & $(1, 3)$ & $(1,3), (1,4), (2,3)$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+A resposta é $3$. Sem normalizar, o conjunto teria também $(3, 2)$, e a
+resposta seria $4$.
+\end{exemplo}
+
+\complexidade{\bigO{M \log M}}{\bigO{M}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Esquecer que a ordem não importa e tratar $(2, 3)$ e $(3, 2)$ como
+    duplas diferentes.
+  \item Contar quantos jogadores participaram, em vez de quantas duplas.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:associativos} (\cpp|set| e
+\cpp|map|).}
+\testes{os 3 exemplos oficiais e 3000 casos aleatórios, contra a solução
+com matriz. Sem envio ao juiz.}

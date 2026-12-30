@@ -24,3 +24,23 @@ tmp/pdfs/
 test.cpp
 test
 .cph/
+
+# Gerado a partir de livros/ por scripts/importar.py: não vai para o Git
+gerado/
+codigos/*
+!codigos/editoriais/
+codigos/editoriais/*
+!codigos/editoriais/problemas/
+docs/assets/figuras/*
+!docs/assets/figuras/editoriais/
+docs/assets/figuras/editoriais/*
+!docs/assets/figuras/editoriais/problemas/
+docs/editoriais/*
+!docs/editoriais/index.md
+!docs/editoriais/problemas/
+docs/data/problemas.yml
+docs/data/simulados.yml
+docs/data/maratona.yml
+docs/data/editoriais-comentados.yml
+docs/data/provas-comentadas.yml
+docs/referencia/bibliografia.md

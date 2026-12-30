@@ -1,0 +1,100 @@
+\dadoseditorial{
+  titulo   = {Meeting Room Reservation},
+  url      = {https://atcoder.jp/contests/abc489/tasks/abc489_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {ordenação, busca binária, contagem},
+}
+
+\begin{enunciado}
+Há $N$ salas de reunião, cada uma com uma única reserva, do instante $L_i$
+ao instante $R_i$. Responda a $Q$ perguntas: quantas salas ficam livres
+durante todo o período de $S_j$ a $E_j$? Os períodos incluem o início e não
+incluem o fim. As perguntas não criam reservas.
+
+\textbf{Limites:} $1 \le N, Q \le 2 \cdot 10^5$;
+$0 \le L_i < R_i \le 10^9$; $0 \le S_j < E_j \le 10^9$.
+\end{enunciado}
+
+\begin{dicas}
+\item Olhe para uma sala livre durante o pedido. Onde a reserva dela pode
+  estar em relação ao pedido?
+\item São só dois casos. Uma mesma sala pode estar nos dois?
+\item Para contar quantos valores são menores ou iguais a $S$, é preciso
+  saber de qual sala veio cada um?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Dois casos.} Uma reserva não atrapalha o pedido $[S, E)$ quando
+está toda antes ou toda depois dele:
+\[ R_i \le S \quad\text{ou}\quad L_i \ge E. \]
+As igualdades valem porque o fim não faz parte do período: uma reserva que
+termina em $3$ e um pedido que começa em $3$ não se cruzam.
+
+\textbf{Os casos não se sobrepõem.} Se os dois valessem para a mesma sala,
+teríamos $R_i \le S < E \le L_i$, o que contradiz $L_i < R_i$. Então basta
+somar as duas contagens, sem descontar nada:
+\[ \text{livres} = \#\{i : R_i \le S\} + \#\{i : L_i \ge E\}. \]
+
+\textbf{Contar rápido.} Cada parcela olha para um só dos vetores. Por isso
+podemos ordenar $L$ e $R$ \emph{separadamente}, mesmo perdendo a ligação
+entre eles, e fazer uma busca binária em cada um.
+
+\textbf{Por que a ideia ingênua falha.} Testar todas as salas em cada
+pergunta custa $N \cdot Q = 4 \cdot 10^{10}$ comparações. Contar direto as
+salas \emph{ocupadas} também leva a um beco: a condição $L_i < E$
+\textbf{e} $R_i > S$ usa os dois vetores ao mesmo tempo. O complemento
+transforma o ``e'' em ``ou'', e o ``ou'' de casos disjuntos é uma soma.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+As reservas são $[1, 3)$, $[2, 6)$ e $[5, 8)$. Depois de ordenar,
+$L = (1, 2, 5)$ e $R = (3, 6, 8)$.
+
+\begin{center}
+\begin{tikzpicture}[xscale=0.95]
+  \fill[black!10] (3, -0.1) rectangle (5, 1.9);
+  \foreach \x in {3, 5} \draw[auxiliar] (\x, -0.1) -- (\x, 1.9);
+  \draw[->, black!60] (0, -0.1) -- (9.5, -0.1);
+  \foreach \x in {0,...,9} \node[rotulo, below] at (\x, -0.15) {$\x$};
+  \foreach \a/\b/\y/\s in {1/3/1.5/1, 2/6/0.9/2, 5/8/0.3/3} {
+    \draw[line width=1.6pt] (\a, \y) -- (\b, \y);
+    \node[ponto] at (\a, \y) {};
+    \node[circle, draw, fill=white, inner sep=1.3pt] at (\b, \y) {};
+    \node[rotulo, left] at (-0.2, \y) {sala \s};
+  }
+  \node[rotulo] at (4, 2.1) {pedido $[3, 5)$};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{cccc}
+  \toprule
+  Pedido & $R_i \le S$ & $L_i \ge E$ & Livres \\
+  \midrule
+  $[3, 5)$ & 1 & 1 & 2 \\
+  $[2, 4)$ & 0 & 1 & 1 \\
+  $[1, 8)$ & 0 & 0 & 0 \\
+  $[8, 9)$ & 3 & 0 & 3 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{exemplo}
+
+\complexidade{\bigO{(N + Q) \log N}}{\bigO{N}}
+
+\enlargethispage{2\baselineskip} % evita uma linha solta na outra página
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Trocar \cpp|upper_bound| por \cpp|lower_bound|. Para contar
+    $R_i \le S$, queremos a primeira posição com valor \emph{maior} que
+    $S$. Para contar $L_i \ge E$, a primeira com valor \emph{maior ou
+    igual} a $E$.
+  \item Testar só se o início e o fim do pedido caem dentro da reserva. No
+    pedido $[1, 8)$, a reserva $[2, 6)$ fica inteira lá dentro.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:ordenacao,sec:fundamentos:busca-binaria}.}
+\testes{os 2 exemplos oficiais, 3000 casos aleatórios com $N \le 8$ contra
+a verificação instante por instante e um caso com $N = Q = 2 \cdot 10^5$.
+Sem envio ao juiz.}

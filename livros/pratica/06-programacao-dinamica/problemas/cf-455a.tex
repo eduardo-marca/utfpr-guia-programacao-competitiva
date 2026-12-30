@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {Boredom},
+  fonte    = {Codeforces 455A},
+  url      = {https://codeforces.com/problemset/problem/455/A},
+  nivel    = 2,
+  tecnicas = {agrupar por valor; DP de não escolher vizinhos},
+  teoria   = {sec:dp:fundamentos},
+}
+\begin{enunciado}
+Temos uma sequência de $n$ inteiros. Em cada jogada, escolhemos um
+elemento $a_k$, ganhamos $a_k$ pontos e apagamos esse elemento e
+\emph{todos} os elementos iguais a $a_k - 1$ ou a $a_k + 1$. Qual é a
+maior pontuação possível?
+Limites: $n \le 10^5$, $1 \le a_i \le 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Se você escolhe um elemento de valor $v$, vale a pena escolher
+  também as outras cópias de $v$? O que acontece com elas?
+\item Pense em cada \emph{valor} como um item que vale $v$ vezes o
+  número de cópias. Que restrição liga esses itens?
+\item Não dá para pegar dois valores vizinhos ($v$ e $v + 1$). Percorra
+  os valores em ordem: $dp[v] = \max(dp[v-1],\ dp[v-2] + v \cdot
+  c_v)$.
+\end{dicas}
+\begin{solucao}
+\paragraph{Observação.} Escolher um $v$ apaga todos os $v - 1$ e
+$v + 1$, mas as outras cópias de $v$ continuam lá, e nada mais pode
+apagá-las (só a escolha de um $v - 1$ ou de um $v + 1$, que já sumiram).
+Então, se uma cópia de $v$ é escolhida, vale a pena escolher todas: o
+valor $v$ rende $s_v = v \cdot c_v$, em que $c_v$ é o número de cópias.
+Com isso, o problema fica: escolher um conjunto de \emph{valores} sem
+dois consecutivos, maximizando a soma dos $s_v$.
+
+\paragraph{DP.} Percorrendo os valores em ordem, seja $dp[v]$ o melhor
+total usando só os valores de $1$ a $v$. O valor $v$ fica de fora
+($dp[v-1]$) ou entra, e então $v - 1$ não pode entrar:
+\[
+  dp[v] = \max\bigl(dp[v-1],\; dp[v-2] + s_v\bigr),
+  \qquad dp[0] = 0,\ dp[1] = s_1.
+\]
+
+\paragraph{Por que um guloso falha.} Pegar sempre o valor de maior
+$s_v$ não funciona: com $s_1 = 3$, $s_2 = 4$ e $s_3 = 3$, o guloso pega
+o $2$ e fica com $4$, mas $1$ e $3$ juntos dão $6$.
+
+\paragraph{Detalhes.} O total chega a $10^5 \cdot 10^5 = 10^{10}$: use
+\cpp|long long|. A DP é sobre os valores (até $V = \max a_i$), não
+sobre as posições.
+
+\complexidade{\bigO{n + V}}{\bigO{V}}
+
+\codigo{cf-455a.cpp}{Boredom}
+\end{solucao}

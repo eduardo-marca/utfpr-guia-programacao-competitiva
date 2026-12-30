@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {Troco com moedas estranhas},
+  nivel    = 1,
+  tecnicas = {troco (menor número de moedas); contraexemplo de guloso},
+  teoria   = {sec:dp:classicos},
+}
+\begin{enunciado}
+Há moedas de valores $1$, $5$, $6$ e $9$, em quantidade ilimitada.
+\begin{enumerate}[label=(\alph*)]
+  \item O guloso usa sempre a maior moeda que ainda cabe. Quantas moedas
+    ele usa para pagar $11$?
+  \item Preencha a tabela $dp[x]$ = menor número de moedas que somam
+    $x$, para $x = 0, 1, \ldots, 11$.
+  \item Qual é o ótimo para $11$, e com quais moedas?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Para (b), pense na \emph{última} moeda usada para pagar $x$.
+\item $dp[x] = 1 + \min dp[x - c]$, com $c$ entre as moedas que não
+  passam de $x$, e $dp[0] = 0$.
+\end{dicas}
+\begin{solucao}
+(a) O guloso paga $9$ e depois $1 + 1$: são $3$ moedas.
+
+(b) Com $dp[x] = 1 + \min dp[x - c]$ e $dp[0] = 0$:
+\begin{center}
+\begin{tabular}{@{}l*{12}{c}@{}}
+  \toprule
+  $x$     & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 \\
+  \midrule
+  $dp[x]$ & 0 & 1 & 2 & 3 & 4 & 1 & 1 & 2 & 3 & 1 & 2  & 2  \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Por exemplo, $dp[11] = 1 + \min(dp[10], dp[6], dp[5], dp[2]) = 1 + 1 =
+2$.
+
+(c) O ótimo é $2$ moedas: $5 + 6$. Para achar as moedas, refaça o
+caminho: $11$ veio de $dp[6]$ (ou de $dp[5]$), que veio de $0$.
+O guloso só é ótimo para alguns conjuntos de moedas (como os do real);
+na dúvida, use a DP (\apostila{cod:troco}).
+\end{solucao}

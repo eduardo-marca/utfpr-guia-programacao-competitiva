@@ -1,0 +1,85 @@
+\dadoseditorial{
+  titulo   = {Alphametic Prime},
+  url      = {https://atcoder.jp/contests/abc475/tasks/abc475_d},
+  pontos   = 400,
+  nivel    = 2,
+  tecnicas = {crivo de Eratóstenes, busca completa},
+}
+
+\begin{enunciado}
+É dada uma string $S$ de letras minúsculas. Ache um número primo $P$ que,
+escrito em decimal sem zeros à esquerda, tenha $|S|$ algarismos e o mesmo
+padrão de $S$: para todo par de posições $i < j$, os algarismos $i$ e $j$ de
+$P$ são iguais \textbf{se e somente se} $S_i = S_j$. Imprima $-1$ se não
+houver nenhum. Qualquer primo válido é aceito.
+
+\textbf{Limites:} $1 \le |S| \le 7$.
+\end{enunciado}
+
+\begin{dicas}
+\item Qual é o maior número que pode ser resposta? Quantos primos existem
+  até ele?
+\item Dado um primo, como verificar a condição comparando pares de
+  posições?
+\item Como achar todos os primos até $10^7$ de uma vez, sem testar cada
+  número por divisões?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: há poucos candidatos.} Com até $7$ algarismos, $P$ é
+menor que $10^7$, e só existem $664579$ primos abaixo disso. Dá para testar
+todos.
+
+\textbf{Observação 2: testar é barato.} Seja $T$ o número $P$ escrito como
+string. São no máximo $21$ pares de posições, e para cada um conferimos se
+$S_i = S_j$ e $T_i = T_j$ têm a mesma resposta. Isso cobre os dois lados do
+``se e somente se'': letras iguais pedem algarismos iguais, e letras
+diferentes pedem algarismos diferentes.
+
+\textbf{Algoritmo.} O crivo de Eratóstenes marca os compostos menores que
+$10^{|S|}$. Depois percorremos os números de $|S|$ algarismos, de
+$10^{|S| - 1}$ em diante, e paramos no primeiro primo com o padrão certo.
+Como começamos em uma potência de $10$, nenhum candidato tem zero à
+esquerda. Se o laço termina sem achar nada, testamos todos os primos
+possíveis, e a resposta é mesmo $-1$.
+
+\textbf{E o caminho contrário?} Também dá para escolher um algarismo para
+cada letra e testar se o número é primo. Com $7$ letras diferentes, são até
+$9 \cdot 9 \cdot 8 \cdot 7 \cdot 6 \cdot 5 \cdot 4 = 544320$ números, o que
+também cabe no tempo. Percorrer os primos dispensa a recursão e o cuidado
+com o zero à esquerda.
+
+\begin{exemplo}[os dois primeiros exemplos do enunciado]
+Em \texttt{motor}, só a segunda e a quarta letra são iguais.
+\begin{itemize}
+  \item $81817$ não serve: o primeiro e o terceiro algarismo são iguais, mas
+    \texttt{m} e \texttt{t} são letras diferentes.
+  \item $10607$ serve: o $0$ se repete na segunda e na quarta posição, e os
+    outros algarismos são todos diferentes. É o primeiro primo que o código
+    encontra.
+\end{itemize}
+Em \texttt{byebye}, o número tem a forma $\overline{xyzxyz}$, que é
+$1001 \cdot \overline{xyz}$. Como $1001 = 7 \cdot 11 \cdot 13$, ele nunca é
+primo, e a resposta é $-1$.
+\end{exemplo}
+
+\complexidade{\bigO{V \log \log V + V + \pi(V) \cdot |S|^2}}{\bigO{V}}
+Aqui $V = 10^{|S|}$, e $\pi(V)$ é a quantidade de primos até $V$.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Conferir só um lado da condição. Letras diferentes também precisam
+    de algarismos diferentes, e $81817$ não serve para \texttt{motor}.
+  \item Aceitar um número com menos algarismos, completado com zeros. O
+    tamanho de $P$ tem de ser exatamente $|S|$.
+  \item Esquecer que $1$ não é primo. Com $|S| = 1$, o laço começa em $2$.
+  \item Supor que sempre há resposta. Entre todos os padrões de até $7$
+    letras, $33$ não têm nenhum primo, como \texttt{aaa} e \texttt{abba}.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:tn:crivo} e
+\apostila{sec:paradigmas:busca-completa}.}
+\testes{os 3 exemplos oficiais, todos os padrões de até $6$ letras e uma
+amostra dos de $7$, com a existência de resposta conferida por divisões. Sem
+envio ao juiz.}

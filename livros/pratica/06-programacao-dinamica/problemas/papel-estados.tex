@@ -1,0 +1,58 @@
+\dadosproblema{
+  titulo   = {Qual é o estado?},
+  nivel    = 2,
+  tecnicas = {escolha do estado},
+  teoria   = {sec:dp:fundamentos},
+}
+\begin{enunciado}
+Para cada problema, descreva em uma frase o estado da DP, escreva a
+transição e diga quantos estados existem. Não precisa programar.
+\begin{enumerate}[label=(\alph*)]
+  \item Uma escada tem $n$ degraus. Cada passo sobe $1$ ou $2$ degraus,
+    mas nunca há dois passos de $2$ seguidos. De quantas formas dá para
+    chegar ao topo?
+  \item Durante $n$ dias, você faz uma de três atividades por dia, e a
+    atividade $j$ no dia $i$ rende $p_{i,j}$ pontos. A mesma atividade
+    não pode ser feita em dois dias seguidos. Qual é a maior pontuação?
+  \item Quantas palavras de tamanho $n$ com as letras \texttt{a} e
+    \texttt{b} não têm três \texttt{a} seguidos?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Em cada item, pergunte: o que do passado restringe a próxima
+  escolha?
+\item (a) o tamanho do último passo; (b) a atividade do dia anterior;
+  (c) quantos \texttt{a} seguidos há no fim da palavra.
+\end{dicas}
+\begin{solucao}
+(a) $dp[i][u]$ = formas de chegar ao degrau $i$ com o último passo de
+tamanho $u \in \{1, 2\}$. Um passo de $1$ pode vir depois de qualquer
+passo; um de $2$, só depois de um de $1$ (ou no começo):
+\[
+  dp[i][1] = dp[i-1][1] + dp[i-1][2], \qquad dp[i][2] = dp[i-2][1],
+\]
+com o começo valendo como ``último passo de $1$'' ($dp[0][1] = 1$,
+$dp[0][2] = 0$). A resposta é $dp[n][1] + dp[n][2]$. São $2(n + 1)$
+estados.
+
+(b) $dp[i][j]$ = maior pontuação nos dias $1, \ldots, i$ fazendo a
+atividade $j$ no dia $i$:
+\[
+  dp[i][j] = p_{i,j} + \max_{k \ne j} dp[i-1][k], \qquad dp[0][j] = 0.
+\]
+A resposta é $\max_j dp[n][j]$. São $3n$ estados.
+
+(c) $dp[i][r]$ = palavras de tamanho $i$ sem \texttt{aaa} que terminam
+com exatamente $r \in \{0, 1, 2\}$ letras \texttt{a} seguidas. Um
+\texttt{b} zera a sequência e um \texttt{a} a aumenta:
+\[
+  dp[i][0] = \textstyle\sum_r dp[i-1][r], \qquad
+  dp[i][r] = dp[i-1][r-1] \ (r = 1, 2),
+\]
+com $dp[0][0] = 1$. A resposta é $\sum_r dp[n][r]$. São $3(n + 1)$
+estados.
+
+Nos três casos, o estado guarda só o que a regra do problema olha: o
+último passo, a última atividade, o tamanho da sequência final de
+\texttt{a}.
+\end{solucao}

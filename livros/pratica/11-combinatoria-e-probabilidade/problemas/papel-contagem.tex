@@ -1,0 +1,39 @@
+\dadosproblema{
+  titulo   = {Contagens rápidas},
+  nivel    = 1,
+  tecnicas = {princípios de contagem; complemento},
+  teoria   = {sec:combinatoria:principios},
+}
+\begin{enunciado}
+\begin{enumerate}[label=(\alph*)]
+  \item Quantas senhas de $4$ dígitos têm pelo menos um $7$?
+  \item Quantos anagramas tem a palavra \texttt{BANANA}?
+  \item Quantas soluções inteiras tem $x_1 + x_2 + x_3 = 10$ com todo
+    $x_i \ge 1$?
+  \item Quantos caminhos vão de $(0, 0)$ a $(4, 3)$ dando passos para a
+    direita ou para cima?
+  \item Num grupo de $5$ homens e $4$ mulheres, quantos comitês de $3$
+    pessoas têm pelo menos uma mulher? Alguém calculou ``escolho uma
+    mulher ($4$ maneiras) e depois duas pessoas quaisquer dentre as $8$
+    restantes'': $4 \binom{8}{2} = 112$. Onde está o erro?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item ``Pelo menos um'': conte o complemento.
+\item Em (e), conte quantas vezes o comitê com duas mulheres aparece na
+  conta errada.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item Todas menos as sem $7$: $10^4 - 9^4 = 3439$.
+  \item $6!/(3!\,2!\,1!) = 60$ (três \texttt{A}, dois \texttt{N}).
+  \item Dando $1$ a cada variável, sobram $7$ para distribuir entre $3$:
+    $\binom{9}{2} = 36$.
+  \item São $7$ passos, $4$ deles para a direita: $\binom{7}{3} = 35$.
+  \item Pelo complemento, $\binom{9}{3} - \binom{5}{3} = 84 - 10 = 74$.
+    A conta errada conta cada comitê com duas mulheres duas vezes (uma
+    para cada mulher ``escolhida primeiro'') e o de três mulheres três
+    vezes. Contar ``escolhendo um representante primeiro'' só funciona
+    quando o representante é único.
+\end{enumerate}
+\end{solucao}

@@ -1,0 +1,54 @@
+\dadosproblema{
+  titulo   = {L. Latam++},
+  fonte    = {Final Brasileira 2023, problema L},
+  url      = {https://codeforces.com/gym/104736/problem/L},
+  nivel    = 4,
+  tecnicas = {DP em cadeia; pilha de parênteses},
+  teoria   = {sec:dp:fundamentos},
+}
+\begin{enunciado}
+Uma expressão é um nome (letras minúsculas), uma expressão entre parênteses, ou
+duas expressões ligadas por \texttt{+}, \texttt{-}, \texttt{*} ou \texttt{/}.
+Conte os trechos de $S$ que são expressões válidas. Limite:
+$\abs{S} \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item A gramática é ambígua. Encontre um jeito único de escrever cada
+    expressão, como uma sequência de termos e operadores.
+  \item Seja $f_i$ o número de expressões que começam em $i$. Se depois do
+    primeiro termo há um operador, como $f_i$ depende de um $f$ mais à
+    direita?
+  \item Para saber se o trecho entre dois parênteses é válido, basta olhar
+    pares de caracteres vizinhos. Quais são proibidos?
+\end{dicas}
+\begin{solucao}
+\paragraph{Forma única.} A gramática é ambígua, mas toda expressão se escreve
+de um só jeito como termos ligados por operadores, em que um termo é um nome ou
+um par de parênteses com uma expressão dentro.
+
+\paragraph{DP.} Seja $f_i$ o número de expressões que começam em $i$. Vá da
+direita para a esquerda:
+\begin{itemize}
+  \item se $S_i$ é letra, o nome pode parar em qualquer ponto da sequência de
+    letras que começa em $i$: são tantas expressões quantas letras;
+  \item se $S_i$ é \texttt{(} e o trecho até o par dele é válido, há uma
+    expressão, o termo inteiro;
+  \item nos dois casos, se depois do termo \emph{inteiro} vem um operador, na
+    posição $j$, some $f_{j+1}$.
+\end{itemize}
+A resposta é a soma dos $f_i$.
+
+\paragraph{O trecho entre parênteses é válido?} Como os parênteses casam,
+basta que cada par de vizinhos seja permitido: por exemplo, não pode haver
+\texttt{()}, nem \texttt{)(}, nem operador logo depois de \texttt{(}. Conte os
+vizinhos proibidos com somas de prefixos e a pergunta sai em $\bigO{1}$.
+
+\begin{cuidado}
+  Um nome cortado antes do fim não pode ser seguido de operador: a próxima
+  posição é uma letra. Por isso o termo $f_{j+1}$ entra uma vez só.
+\end{cuidado}
+
+\complexidade{\bigO{|S|}}{\bigO{|S|}}
+
+\codigo{final2023-l.cpp}{L. Latam++ (Final 2023)}
+\end{solucao}

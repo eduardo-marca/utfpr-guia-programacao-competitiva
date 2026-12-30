@@ -1,0 +1,67 @@
+% =====================================================================
+%  pacotes.tex — pacotes utilizados pela apostila
+%  Compilado com pdfLaTeX (via latexmk). Evite pacotes que exijam
+%  -shell-escape (ex.: minted) para manter a compilação direta.
+% =====================================================================
+
+% --- Codificação, idioma e fontes ------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{libertinus}              % texto e matemática (Libertinus)
+\usepackage[scaled=0.92,varqu,var0]{inconsolata} % monoespaçada p/ código
+\usepackage{microtype}
+
+% --- Página -----------------------------------------------------------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,inner=2.5cm,outer=2.2cm,
+            headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{emptypage}
+\usepackage{setspace}
+
+% --- Matemática -------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{amssymb}                % \mathbb (\N, \Z, \R)
+\usepackage{amsthm}
+\usepackage{mathtools}
+
+% --- Cores, figuras e diagramas --------------------------------------
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{placeins}    % \FloatBarrier: floats não passam deste ponto
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes,calc,graphs,fit,
+                backgrounds,decorations.pathreplacing,matrix}
+
+% --- Tabelas e listas --------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}   % tabelas que atravessam páginas (Apêndice B)
+\usepackage{multirow}
+\usepackage{enumitem}
+
+% --- Código e pseudocódigo ---------------------------------------------
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+
+% --- Caixas e ícones ---------------------------------------------------
+\usepackage[most]{tcolorbox}
+\usepackage{fontawesome5}
+
+% --- Índice remissivo (makeindex, executado pelo latexmk) ----------------
+\usepackage[noautomatic]{imakeidx}
+
+% --- Referências -------------------------------------------------------
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=99]{biblatex}
+
+% --- Hiperlinks (carregar por último) ----------------------------------
+\usepackage[hidelinks,bookmarksnumbered,pdfusetitle]{hyperref}
+\usepackage{bookmark}
+\usepackage[brazilian,capitalise,nameinlink]{cleveref}

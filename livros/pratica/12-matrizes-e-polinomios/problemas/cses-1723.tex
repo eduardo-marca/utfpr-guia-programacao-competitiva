@@ -1,0 +1,36 @@
+\dadosproblema{
+  titulo   = {Graph Paths I},
+  fonte    = {CSES 1723},
+  url      = {https://cses.fi/problemset/task/1723},
+  nivel    = 2,
+  tecnicas = {potência da matriz de adjacência},
+  teoria   = {sec:algebra:matrizes},
+}
+\begin{enunciado}
+Num grafo dirigido com $n$ vértices e $m$ arestas, conte os passeios de $1$ a $n$ com exatamente $k$ arestas,
+módulo $10^9 + 7$. Um passeio pode repetir vértices e arestas.
+Limites: $n \le 100$; $m \le n(n-1)$; $k \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{A DP.} Seja $d_s[v]$ o número de passeios de $1$ a $v$ com
+$s$ arestas. Então $d_{s+1}[v] = \sum_u d_s[u] \cdot A[u][v]$, em que
+$A[u][v]$ é o número de arestas de $u$ para $v$. São $k$ passos de
+$\bigO{n^2}$: com $k = 10^9$, lento demais.
+
+\paragraph{A matriz.} O passo da DP é multiplicar pelo vetor por $A$, e
+$k$ passos são multiplicar por $A^k$. A entrada $(u, v)$ de $A^k$ é o
+número de passeios de $u$ a $v$ com $k$ arestas: por indução, $(A^{s}
+A)[u][v] = \sum_w A^s[u][w] A[w][v]$ é exatamente a DP. A resposta é
+$A^k[1][n]$, calculada com exponenciação rápida
+(\apostila{cod:matriz}): $\log_2 10^9 \approx 30$ níveis, cada um com
+dois produtos de $100^3 = 10^6$ operações.
+
+\paragraph{Exemplo.} Com as arestas $1 \to 2$, $2 \to 3$, $3 \to 1$ e
+$3 \to 2$ e $k = 8$, há $2$ passeios de $1$ a $3$. Se houvesse arestas
+repetidas, elas somariam na mesma entrada da matriz (\cpp|A[a][b]++|), e cada uma contaria
+como um passeio diferente.
+
+\complexidade{\bigO{n^3 \log k}}{\bigO{n^2}}
+
+\codigo{cses-1723.cpp}{Graph Paths I}
+\end{solucao}

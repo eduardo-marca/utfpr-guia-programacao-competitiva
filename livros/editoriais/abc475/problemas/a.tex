@@ -1,0 +1,50 @@
+\dadoseditorial{
+  titulo   = {mnclr},
+  url      = {https://atcoder.jp/contests/abc475/tasks/abc475_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {strings},
+}
+
+\begin{enunciado}
+É dada uma string $S$ de letras minúsculas. Imprima a string obtida
+colocando uma letra \texttt{o} entre cada par de letras vizinhas de $S$.
+
+\textbf{Limites:} $2 \le |S| \le 10$.
+\end{enunciado}
+
+\begin{dicas}
+\item Quantas letras \texttt{o} entram em uma string de tamanho $|S|$?
+\item Se você imprimir um \texttt{o} \emph{antes} de cada letra, qual deles
+  está sobrando?
+\end{dicas}
+
+\bloco{Solução}
+Entre $|S|$ letras há $|S| - 1$ espaços, um a menos que o número de letras.
+Se imprimirmos \texttt{o} depois de todas as letras, sobra um no fim.
+
+A solução é tratar o \texttt{o} como um separador: antes de cada letra,
+menos a primeira, imprimimos \texttt{o}; depois, a própria letra. É o mesmo
+cuidado de imprimir números separados por vírgula.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $S = {}$\texttt{mtr}: a letra \texttt{m} sai sozinha, \texttt{t} sai
+como \texttt{ot} e \texttt{r} sai como \texttt{or}. O resultado é
+\texttt{motor}.
+\end{exemplo}
+
+\complexidade{\bigO{|S|}}{\bigO{|S|}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Deixar um \texttt{o} sobrando no começo ou no fim.
+  \item Pular o separador quando a letra vizinha já é \texttt{o}. A entrada
+    \texttt{oo} vira \texttt{ooo}: a regra vale para qualquer letra.
+  \item Inserir na própria string enquanto a percorre, sem ajustar o
+    índice. O laço passa a visitar também as letras inseridas.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:strings:fundamentos}.}
+\testes{os 3 exemplos oficiais e 5000 strings aleatórias, conferindo a saída
+posição por posição. Sem envio ao juiz.}

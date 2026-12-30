@@ -1,0 +1,105 @@
+\dadoseditorial{
+  titulo   = {Odd Cycle},
+  url      = {https://atcoder.jp/contests/abc472/tasks/abc472_e},
+  pontos   = 450,
+  nivel    = 2,
+  tecnicas = {BFS, grafo bipartido, reconstrução de ciclo},
+}
+
+\begin{enunciado}
+É dado um grafo simples, conexo e não dirigido, com $N$ vértices e $M$
+arestas. Encontre um ciclo com quantidade ímpar de vértices, todos
+distintos, e imprima o tamanho $K$ e os vértices na ordem do ciclo. Se não
+existe, imprima $-1$. Qualquer ciclo ímpar é aceito. São $T$ casos de teste.
+
+\textbf{Limites:} $1 \le T \le 2 \cdot 10^5$;
+$1 \le N, M \le 2 \cdot 10^5$; a soma dos $N$ e a soma dos $M$ são no máximo
+$2 \cdot 10^5$ cada.
+\end{enunciado}
+
+\begin{dicas}
+\item Que grafos não têm nenhum ciclo ímpar? Como se testa isso?
+\item Faça uma BFS e olhe o nível de cada vértice. Entre quais níveis pode
+  haver uma aresta?
+\item Achou uma aresta entre dois vértices do mesmo nível? Suba pelos pais
+  dos dois ao mesmo tempo.
+\end{dicas}
+
+\bloco{Solução}
+Um grafo tem ciclo ímpar exatamente quando não é bipartido. O teste usual
+de bipartição responde se existe, mas aqui precisamos do ciclo. A BFS dá as
+duas coisas.
+
+\textbf{Passo 1: onde as arestas podem estar.} Seja $\mathit{nivel}[v]$ a
+distância do vértice $1$ até $v$. Os níveis das duas pontas de uma aresta
+diferem em no máximo $1$, porque quem está ligado a $v$ está no máximo um
+passo mais longe que ele. Então toda aresta liga níveis vizinhos ou fica
+dentro de um mesmo nível.
+
+\textbf{Passo 2: quando a resposta é $-1$.} Se nenhuma aresta fica dentro de
+um nível, toda aresta liga um nível par a um ímpar. Ao andar por um ciclo, a
+paridade troca a cada passo, e só volta ao valor inicial depois de um número
+par de passos. Logo, não há ciclo ímpar.
+
+\textbf{Passo 3: quando existe.} Suponha que há uma aresta entre $x$ e $y$,
+os dois no mesmo nível. Subimos de $x$ e de $y$ pelos pais da BFS, um passo
+de cada lado, até os dois caminhos se encontrarem em um vértice $p$. Como os
+níveis são iguais, os dois chegam a $p$ depois do mesmo número $d$ de
+passos. O ciclo
+\[ x \to \cdots \to p \to \cdots \to y \to x \]
+tem $d$ vértices do lado de $x$, $d$ do lado de $y$ e mais o $p$: são
+$2d + 1$, um número ímpar. Como $x \ne y$, temos $d \ge 1$ e o ciclo tem ao
+menos três vértices. Eles são distintos porque $p$ é o \emph{primeiro}
+encontro: antes dele, os dois caminhos não têm vértice em comum.
+
+\textbf{Por que a ideia ingênua falha.} Uma tentação é parar ao ver a aresta
+$x$--$y$ e imprimir os caminhos inteiros de $x$ e de $y$ até a raiz. Isso é
+um passeio fechado de tamanho ímpar, mas os vértices acima de $p$ aparecem
+duas vezes, e a saída exige vértices distintos.
+
+\begin{exemplo}[terceiro caso do enunciado]
+O grafo é o ciclo $1, 2, 3, 4, 5$. A BFS a partir de $1$ dá os níveis da
+figura, com as arestas para os pais em traço grosso.
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \node[vertice] (1) at (0, 0) {1};
+  \node[vertice] (2) at (-1.4, -1.2) {2};
+  \node[vertice] (5) at (1.4, -1.2) {5};
+  \node[vertice] (3) at (-1.4, -2.4) {3};
+  \node[vertice] (4) at (1.4, -2.4) {4};
+  \draw[caminho] (1) -- (2) -- (3);
+  \draw[caminho] (1) -- (5) -- (4);
+  \draw[aresta] (3) -- (4);
+  \node[rotulo] at (3.2, 0) {nível 0};
+  \node[rotulo] at (3.2, -1.2) {nível 1};
+  \node[rotulo] at (3.2, -2.4) {nível 2};
+\end{tikzpicture}
+\end{center}
+A aresta $3$--$4$ fica dentro do nível $2$. No código, a última vez que ela
+é vista é a partir do $4$, então $x = 4$ e $y = 3$. Subindo, os pares são
+$(4, 3)$, $(5, 2)$ e $(1, 1)$. O lado de $x$ é $4, 5$, o encontro é $1$, e o
+lado de $y$, de cima para baixo, é $2, 3$. A saída é \texttt{4 5 1 2 3}. O
+enunciado mostra outra ordem, e as duas são válidas.
+\end{exemplo}
+
+\complexidade{\bigO{N + M}}{\bigO{N + M}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Imprimir os dois lados na mesma direção. O segundo precisa ser
+    invertido, senão há vizinhos na saída sem aresta entre eles.
+  \item Incluir o encontro $p$ duas vezes, o que deixa o ciclo com tamanho
+    par.
+  \item Usar vetores globais do tamanho máximo e limpá-los inteiros em cada
+    caso. Com $T = 2 \cdot 10^5$, isso custa $4 \cdot 10^{10}$ operações.
+  \item Interromper a leitura das arestas de um caso ao descobrir a
+    resposta. O resto da entrada fica desalinhado.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:grafos:bfs} e \apostila{sec:grafos:dfs}, que
+trata de grafos bipartidos.}
+\testes{o exemplo oficial, todos os grafos conexos com $2 \le N \le 6$ e 4
+casos grandes, com $N$ ou $M$ perto de $2 \cdot 10^5$. O teste confere o
+ciclo impresso (tamanho, vértices distintos e arestas) e compara a
+existência com todas as pinturas em duas cores. Sem envio ao juiz.}

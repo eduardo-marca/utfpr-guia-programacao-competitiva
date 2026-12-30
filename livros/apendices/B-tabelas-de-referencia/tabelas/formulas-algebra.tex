@@ -1,0 +1,23 @@
+% Tabela compartilhada: Apêndice B e caderno de consulta.
+% Álgebra, arredondamento, logaritmos e distâncias.
+{\renewcommand{\arraystretch}{1.45}%
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Fórmula} & \textbf{Observação} \\
+  \midrule
+  $ax^2 + bx + c = 0$: $x = \frac{-b \pm \sqrt{\Delta}}{2a}$, $\Delta = b^2 - 4ac$ & $x_1 + x_2 = -\frac{b}{a}$, \ $x_1 x_2 = \frac{c}{a}$ \\
+  sem cancelamento: $q = -\frac{b + \operatorname{sgn}(b)\sqrt{\Delta}}{2}$ & $x_1 = q/a$, \ $x_2 = c/q$ \ (ponto flutuante) \\
+  $(a + b)^n = \sum_{k} \binom{n}{k} a^k b^{n-k}$ & $a^2 - b^2 = (a - b)(a + b)$ \\
+  $\log_b x = \ln x / \ln b$ & dígitos de $n \ge 1$ na base $b$: $\lfloor \log_b n \rfloor + 1$ \\
+  $\lceil a/b \rceil = \lfloor (a + b - 1)/b \rfloor$ & para $a \ge 0$, $b > 0$ \\
+  $\lfloor \lfloor n/a \rfloor / b \rfloor = \lfloor n/(ab) \rfloor$ & vale também para $\lceil\cdot\rceil$ \\
+  $a \bmod m \in [0, m)$: \cpp|(a % m + m) % m| & em C++, \cpp|/| e \cpp|%| truncam em direção ao zero \\
+  $\operatorname{mmc}(a, b) = a / \mdc(a, b) \cdot b$ & divida antes de multiplicar (\emph{overflow}) \\
+  $a^{-1} \equiv a^{p-2} \Mod{p}$ & $p$ primo, $p \nmid a$ (Fermat) \\
+  PG módulo $p$ & se $q \equiv 1 \Mod{p}$, a soma é $n a_1$ (não divida por $0$) \\
+  \midrule
+  Manhattan: $|x_1 - x_2| + |y_1 - y_2|$ & com $u = x + y$, $v = x - y$, vira $\max(|\Delta u|, |\Delta v|)$ \\
+  Chebyshev: $\max(|\Delta x|, |\Delta y|)$ & com $u = \frac{x + y}{2}$, $v = \frac{x - y}{2}$, vira Manhattan \\
+  grafo planar conexo: $V - E + F = 2$ & com $C$ componentes: $V - E + F = 1 + C$ \\
+  \bottomrule
+\end{tabular}}

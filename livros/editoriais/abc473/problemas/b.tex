@@ -1,0 +1,70 @@
+\dadoseditorial{
+  titulo   = {Old Maid},
+  url      = {https://atcoder.jp/contests/abc473/tasks/abc473_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {contagem, paridade},
+}
+
+\begin{enunciado}
+Takahashi tem $N$ cartas, e a carta $i$ traz o número $A_i$. Enquanto for
+possível, ele escolhe duas cartas com o mesmo número e as come. Calcule a
+soma dos números das cartas que sobram no fim.
+
+\textbf{Limites:} $1 \le N \le 100$; $1 \le A_i \le 100$; valores
+inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item As cartas com o número $5$ influenciam as cartas com o número $8$?
+\item Se há $7$ cartas com o mesmo número, quantas sobram? E se há $6$?
+\end{dicas}
+
+\bloco{Solução}
+Uma operação só mexe em cartas de um mesmo número, então cada número pode
+ser tratado sozinho.
+
+Suponha que haja $q$ cartas com o número $v$. Cada operação tira duas, e
+elas continuam enquanto houver pelo menos duas. No fim:
+\begin{itemize}
+  \item se $q$ é par, não sobra nenhuma;
+  \item se $q$ é ímpar, sobra exatamente uma, que soma $v$.
+\end{itemize}
+As escolhas de Takahashi não mudam o resultado, e por isso o enunciado pode
+pedir ``a'' soma. A resposta é a soma dos números que aparecem uma
+quantidade ímpar de vezes.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $A = (2, 7, 1, 8, 2, 8, 1, 8)$:
+\begin{center}\small
+\begin{tabular}{cccc}
+  \toprule
+  número & quantidade & sobram & soma \\
+  \midrule
+  1 & 2 & 0 & 0 \\
+  2 & 2 & 0 & 0 \\
+  7 & 1 & 1 & 7 \\
+  8 & 3 & 1 & 8 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+A resposta é $7 + 8 = 15$.
+\end{exemplo}
+
+\complexidade{\bigO{N + V}}{\bigO{V}}
+Aqui, $V = 100$ é o maior número possível numa carta.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Somar só os números que aparecem uma única vez. Com três cartas
+    iguais, uma também sobra.
+  \item Somar $v$ vezes a quantidade original. Sobra no máximo uma carta de
+    cada número.
+  \item Criar o vetor de contagem com $100$ posições e acessar a posição
+    $100$. São necessárias $101$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:sequenciais}.}
+\testes{os 3 exemplos oficiais e $5000$ casos aleatórios contra uma
+simulação que escolhe os pares ao acaso. Sem envio ao juiz.}

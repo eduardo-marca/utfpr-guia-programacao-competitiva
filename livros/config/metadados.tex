@@ -1,0 +1,44 @@
+% =====================================================================
+%  metadados.tex — informações gerais da apostila e chaves de configuração
+%  Edite aqui título, autores, versão e opções de compilação.
+% =====================================================================
+
+\newcommand{\tituloapostila}{Apostila de Programação Competitiva}
+\newcommand{\subtituloapostila}{Teoria, algoritmos e implementações para Maratonas de Programação}
+\newcommand{\autoresapostila}{Eduardo Vinicius Marca}
+\newcommand{\versaoapostila}{2.3}
+
+% Livro de exercícios (pratica.tex): mesma capa, com estes textos
+\newcommand{\titulopratica}{Prática Comentada de Programação Competitiva}
+\newcommand{\subtitulopratica}{Problemas resolvidos, dicas e listas de treino para Maratonas de Programação}
+
+% Editoriais Comentados (editoriais.tex): mesma capa, com estes textos
+\newcommand{\tituloeditoriais}{Editoriais Comentados}
+\newcommand{\subtituloeditoriais}{Contests de programação competitiva resolvidos passo a passo}
+\newcommand{\versaoeditoriais}{0.1}
+
+% Caderno de consulta (caderno.tex): identificação da equipe no cabeçalho
+\newcommand{\equipecaderno}{Equipe PPCI}
+\newcommand{\instituicaocaderno}{UTFPR-TD}
+
+% ---------------------------------------------------------------------
+%  Chaves de configuração
+% ---------------------------------------------------------------------
+
+% Mostrar caixas de conteúdo pendente (\pendente{...}) no PDF?
+%   \mostrarpendentestrue  -> aparecem como caixas tracejadas (rascunho)
+%   \mostrarpendentesfalse -> somem do PDF (versão "limpa")
+\newif\ifmostrarpendentes
+\mostrarpendentestrue
+
+% Variações de compilação (definidas pelo Makefile, não edite aqui):
+%   \def\versaolimpa{}      -> sem caixas \pendente   (make limpo)
+%   \def\versaoimpressao{}  -> frente e verso, sem pendentes, links sem
+%                              cor (make impressao)
+\newif\ifversaoimpressao
+\ifdefined\versaoimpressao \versaoimpressaotrue \def\versaolimpa{}\fi
+\ifdefined\versaolimpa     \mostrarpendentesfalse \fi
+
+% Mostrar a lista de códigos (índice de implementações) após o sumário?
+\newif\ifmostrarlistacodigos
+\mostrarlistacodigostrue

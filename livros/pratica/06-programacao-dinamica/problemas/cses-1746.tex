@@ -1,0 +1,61 @@
+\dadosproblema{
+  titulo   = {Array Description},
+  fonte    = {CSES 1746},
+  url      = {https://cses.fi/problemset/task/1746},
+  nivel    = 2,
+  tecnicas = {DP de contagem; estado com o último valor},
+  teoria   = {sec:dp:fundamentos},
+}
+\begin{enunciado}
+Um vetor de $n$ inteiros, todos entre $1$ e $m$, teve algumas posições
+apagadas (aparecem como $0$). Sabe-se que valores vizinhos diferem de no
+máximo $1$. De quantas formas dá para preencher as posições apagadas?
+Imprima a resposta módulo $10^9 + 7$.
+Limites: $n \le 10^5$, $m \le 100$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Uma ideia que não funciona.} Contar quantos valores cada
+posição apagada pode ter e multiplicar. Em $[2, 0, 0, 2]$ com $m = 3$,
+cada posição apagada aceita os três valores, e a conta daria $3 \cdot 3
+= 9$. Mas as escolhas não são independentes: depois de pôr $1$ na
+segunda posição, a terceira só pode ser $1$ ou $2$. Listando os pares
+possíveis, são só $7$. Quando uma escolha restringe a próxima, contar
+posição por posição não funciona.
+
+\paragraph{O que o passado precisa contar ao futuro?} Ao preencher a
+posição $i$, a única coisa que importa das posições anteriores é o
+\emph{valor da posição $i - 1$}: a regra só compara vizinhos. Então o
+estado é a posição e o último valor:
+\[
+  dp[i][v] = \text{formas de preencher as posições } 0, \ldots, i
+  \text{ com a posição } i \text{ valendo } v.
+\]
+
+\paragraph{Transição.} Se a posição $i$ é conhecida e diferente de $v$,
+então $dp[i][v] = 0$. Caso contrário, a posição $i - 1$ valia $v - 1$,
+$v$ ou $v + 1$:
+\[
+  dp[i][v] = dp[i-1][v-1] + dp[i-1][v] + dp[i-1][v+1].
+\]
+A base é a posição $0$: $dp[0][v] = 1$ para cada $v$ permitido ali. A
+resposta é a soma de $dp[n-1][v]$ para $v = 1, \ldots, m$. No exemplo
+$[2, 0, 0, 2]$, a linha da posição $2$ fica $(2, 3, 2)$ para
+$v = 1, 2, 3$ e a última posição só aceita $v = 2$: $2 + 3 + 2 = 7$.
+
+\paragraph{Detalhes.} São $n \cdot m \le 10^7$ estados com transição
+constante. Como cada linha só usa a anterior, basta guardar duas linhas
+de tamanho $m + 2$. As colunas $0$ e $m + 1$ ficam sempre zeradas e
+evitam testar as bordas $v = 1$ e $v = m$. O módulo é aplicado a cada
+soma, já que a soma de três valores menores que $10^9 + 7$ cabe em
+\cpp|long long|.
+
+\complexidade{\bigO{n m}}{\bigO{m}}
+
+\codigo{cses-1746.cpp}{Array Description}
+
+\begin{nota}
+  O mesmo raciocínio vale sempre que uma regra liga só elementos
+  vizinhos (diferença limitada, cores diferentes, nada de três iguais
+  seguidos): o último elemento, ou os últimos poucos, entra no estado.
+\end{nota}
+\end{solucao}

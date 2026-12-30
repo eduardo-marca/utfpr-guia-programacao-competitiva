@@ -1,0 +1,105 @@
+% =====================================================================
+%  Prática — Capítulo: A Linguagem C++ e a STL
+%  Problemas: pratica/02-cpp-e-stl/problemas/<id>.tex
+%  Soluções:  pratica/02-cpp-e-stl/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:cpp}{A Linguagem C++ e a STL}
+\diretoriopratica{02-cpp-e-stl}
+
+Este capítulo pratica o \apostila{cap:cpp}. Em muitos problemas, a
+ideia é simples e a dificuldade é fazer cada operação rápido: achar o
+menor valor disponível, remover um elemento do meio, saber o maior de
+um conjunto que muda. Escolher o contêiner certo resolve. O capítulo
+começa com uma tabela de ``preciso de\ldots{} uso\ldots''; depois vêm
+três problemas resolvidos, quatro exercícios com dicas, dois exercícios
+de papel e a lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Qual contêiner usar}
+\label{sec:pratica:cpp:conteiner}
+
+Antes de escolher, liste as operações que o problema faz e quantas
+vezes cada uma é feita. Depois procure a estrutura que faz todas em
+$\bigO{\log n}$ ou menos:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Preciso de\ldots} & \textbf{Uso} & \textbf{Apostila} \\
+  \midrule
+  acesso por índice, inserir e remover só no fim
+    & \cpp|vector|
+    & \apostila*{sec:cpp:sequenciais} \\
+  inserir e remover nas duas pontas
+    & \cpp|deque|
+    & \apostila*{sec:cpp:sequenciais} \\
+  desfazer a última operação; processar na ordem de chegada
+    & \cpp|stack|; \cpp|queue|
+    & \apostila*{sec:cpp:adaptadores} \\
+  o maior (ou o menor) de um conjunto que só recebe e perde o topo
+    & \cpp|priority_queue|
+    & \apostila*{sec:cpp:adaptadores} \\
+  saber se um valor já apareceu; contar ocorrências
+    & \cpp|set|; \cpp|map| (ou um vetor, se os valores são pequenos)
+    & \apostila*{sec:cpp:associativos} \\
+  o menor valor $\ge x$ ou o maior $\le x$, com remoções
+    & \cpp|set| ou \cpp|multiset| com \cpp|lower_bound|
+    & \apostila*{sec:cpp:associativos} \\
+  o maior (ou o menor) de um conjunto em que qualquer elemento pode
+  sair
+    & \cpp|multiset|
+    & \apostila*{sec:cpp:associativos} \\
+  o $k$-ésimo menor; quantos são menores que $x$
+    & \cpp|ordered_set| (PBDS)
+    & \apostila*{sec:cpp:pbds} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{As armadilhas mais comuns.} Num \cpp|multiset|,
+\cpp|erase(x)| apaga todas as cópias; \cpp|map[k]| cria a chave; o
+\cpp|lower_bound| genérico é linear em \cpp|set|; \cpp|top| ou
+\cpp|begin| em estrutura vazia é \veredito{RE}. Os exercícios de papel
+deste capítulo passam por todas elas.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:cpp:resolvidos}
+
+\resolvido{cses-1091}
+\resolvido{cses-1163}
+\resolvido{cses-2163}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:cpp:exercicios}
+
+\exercicio{cf-1520d}
+\exercicio{cf-4c}
+\exercicio{cses-1141}
+\exercicio{cses-1073}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:cpp:papel}
+
+Sem computador: responda olhando só o código.
+
+\exercicio{papel-o-que-imprime}
+\exercicio{papel-custos}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:cpp:lista}
+
+Os problemas do \apostila{cap:cpp} que não foram usados acima e mais
+alguns do CSES, por nível. Para os juízes sem \emph{rating} (CSES,
+AtCoder, beecrowd), o nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

@@ -1,0 +1,118 @@
+\dadoseditorial{
+  titulo   = {Black, Gray and White},
+  url      = {https://codeforces.com/contest/2283/problem/D},
+  rating   = 1500,
+  nivel    = 2,
+  tecnicas = {árvores, DFS, paridade, redução de candidatos},
+}
+
+\begin{enunciado}
+É dada uma árvore com $n$ vértices, todos brancos. Escolhemos um inteiro $k$
+de $1$ a $2n$. Depois, para cada $i$ de $1$ a $n$, em ordem, se existe o
+vértice $k - i$ e ele é diferente de $i$:
+\begin{itemize}
+  \item os vértices $i$ e $k - i$ ficam pretos, qualquer que seja a cor
+    deles;
+  \item os vértices ainda \emph{brancos} do caminho entre os dois ficam
+    cinza.
+\end{itemize}
+Queremos o maior número possível de vértices pretos e, entre as escolhas que
+empatam, o maior número de cinzas. Imprima qualquer $k$ ótimo.
+
+\textbf{Limites:} até $10^4$ casos de teste; $3 \le n \le 3 \cdot 10^5$, e a
+soma dos $n$ também; tempo limite de 2 segundos.
+\end{enunciado}
+
+\begin{dicas}
+\item Esqueça a árvore por um momento. Para um $k$ fixo, quais vértices
+  ficam pretos?
+\item Quantos vértices sobram sem par quando $n$ é par? E quando é ímpar?
+  Quais valores de $k$ conseguem isso?
+\item Restam poucos candidatos, cada um com um único vértice $v$ que não
+  fica preto. Quando $v$ está no caminho entre dois outros vértices?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Os pretos não dependem da árvore.} O vértice $i$ fica preto quando
+$1 \le k - i \le n$ e $k - i \ne i$. Preto nunca volta a ser cinza, então a
+ordem das operações não importa. Contando os vértices que têm par:
+\begin{itemize}
+  \item com $k \le n$, só os de $1$ a $k - 1$ podem ter par;
+  \item com $k = n + 1$, todos têm, exceto o do meio, $\frac{n+1}{2}$, que
+    existe quando $n$ é ímpar;
+  \item com $k \ge n + 2$, só os de $k - n$ a $n$ podem ter par.
+\end{itemize}
+
+\textbf{$n$ par.} Com $k = n + 1$, todos ficam pretos. Não há o que
+melhorar.
+
+\textbf{$n$ ímpar.} Os vértices pretos vêm em pares, então são no máximo
+$n - 1$. Há exatamente três valores de $k$ que deixam um só vértice de fora:
+\begin{center}
+\begin{tabular}{cc}
+  \toprule
+  $k$ & vértice $v$ sem par \\
+  \midrule
+  $n$ & $n$ \\
+  $n + 1$ & $(n+1)/2$ \\
+  $n + 2$ & $1$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Os outros valores deixam pelo menos dois de fora. Falta o desempate: há no
+máximo um cinza, que é o próprio $v$. Basta achar um candidato em que $v$
+esteja no caminho de algum par.
+
+\textbf{Quando $v$ está no caminho.} Remova $v$: a árvore se divide em
+componentes, uma por vizinho de $v$. O caminho entre $x$ e $y$ passa por $v$
+exatamente quando $x$ e $y$ estão em componentes diferentes. Uma DFS a partir
+de cada vizinho rotula as componentes, e depois comparamos os rótulos de
+cada par $(i, k - i)$.
+
+Testamos $k = n$ e $k = n + 2$. Se nenhum dá um cinza, $n + 1$ é ótimo: ou
+ele dá um cinza, ou nenhum dos três dá.
+
+\textbf{Por que as ideias ingênuas falham.} Simular todos os $2n$ valores de
+$k$, andando pelos caminhos, custa até $\bigO{n^3}$. E responder sempre
+$n + 1$ acerta os pretos, mas pode perder o cinza, como no exemplo.
+
+\begin{exemplo}[terceiro caso do enunciado]
+A árvore é um caminho:
+\begin{center}
+\begin{tikzpicture}[grafo, x=15mm]
+  \foreach \v/\p in {5/0, 1/1, 3/2, 2/3, 4/4}
+    \node[vertice] (\v) at (\p, 0) {\v};
+  \draw[aresta] (5) -- (1) -- (3) -- (2) -- (4);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item $k = 5$: os pares são $(1, 4)$ e $(2, 3)$. O vértice $5$ é uma ponta
+    e não está em caminho nenhum: $4$ pretos e $1$ branco.
+  \item $k = 6$: os pares são $(1, 5)$ e $(2, 4)$. O vértice $3$ separa os
+    dois pares, mas não está dentro de nenhum caminho: também fica branco.
+  \item $k = 7$: os pares são $(2, 5)$ e $(3, 4)$. O caminho de $2$ a $5$
+    passa pelo vértice $1$, que fica cinza.
+\end{itemize}
+A resposta é $7$.
+\end{exemplo}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Testar só $k = n + 1$.
+  \item Usar DFS recursiva. Em um caminho com $3 \cdot 10^5$ vértices, a
+    recursão pode estourar a pilha; o código usa uma pilha explícita.
+  \item Esquecer que $k$ pode passar de $n$: o par de $i$ só existe se
+    $k - i \le n$, e por isso o laço começa em $\max(1, k - n)$.
+  \item Comparar a saída com a do enunciado. No primeiro caso, este código
+    imprime $7$ e o enunciado, $6$. Os dois dão $4$ pretos e $1$ cinza.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:grafos:dfs} e
+\apostila{sec:arvores:propriedades}.}
+\testes{um verificador que simula as operações para todo $k$, em todas as
+$1440$ árvores rotuladas com $3 \le n \le 6$, que incluem as do exemplo
+oficial, e em $2000$ árvores aleatórias com $n \le 15$; e um caminho com $299999$
+vértices. Sem envio ao juiz.}

@@ -1,0 +1,17 @@
+% Tabela compartilhada: apostila (Cap. 1, Cap. 3, Apêndice B) e caderno.
+% Estimativa: ~10^8 operações simples por segundo.
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Tamanho de $n$} & \textbf{Complexidade} & \textbf{Técnicas típicas} \\
+  \midrule
+  $n \le 10$--$11$          & $\bigO{n!}$, $\bigO{n! \cdot n}$       & permutações, busca completa \\
+  $n \le 20$--$25$          & $\bigO{2^n}$, $\bigO{2^n \cdot n}$     & subconjuntos, DP com máscara \\
+  $n \le 40$                & $\bigO{2^{n/2} \cdot n}$               & meet in the middle \\
+  $n \le 100$--$500$        & $\bigO{n^3}$                           & Floyd-Warshall, DP em intervalos \\
+  $n \le 2000$--$5000$      & $\bigO{n^2}$                           & DP quadrática, todos os pares \\
+  $n \le 10^5$              & $\bigO{n \sqrt n}$                     & decomposição em raiz, Mo \\
+  $n \le 10^5$--$10^6$      & $\bigO{n \log n}$, $\bigO{n \log^2 n}$ & ordenação, busca binária, árvores \\
+  $n \le 10^7$--$10^8$      & $\bigO{n}$                             & varredura, dois ponteiros, crivo \\
+  $n$ até $10^{18}$         & $\bigO{\log n}$, $\bigO{\sqrt n}$, $\bigO{1}$ & fórmula, busca binária, exponenciação \\
+  \bottomrule
+\end{tabular}

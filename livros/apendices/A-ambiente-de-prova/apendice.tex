@@ -1,0 +1,292 @@
+% =====================================================================
+%  Apêndice A — Ambiente de prova: template, scripts e testes
+%  Códigos: apendices/A-ambiente-de-prova/codigos/
+% =====================================================================
+\chapter{Ambiente de Prova}
+\label{cap:apendice-ambiente}
+\diretorioapendice{A-ambiente-de-prova}
+
+Nos primeiros minutos de uma maratona, enquanto os colegas leem os
+problemas, um integrante costuma preparar o computador: digita o
+\emph{template}, configura o editor e cria os scripts de compilação e de
+teste. Este apêndice reúne tudo o que vale a pena preparar (template,
+opções de compilação, \texttt{make} e \emph{Makefile}, scripts de teste e
+configuração do editor), de forma que
+possa ser digitado rapidamente a partir do material impresso. Todos os
+arquivos aqui estão testados (\texttt{make codigos}) e também aparecem no
+caderno de consulta.
+
+% ---------------------------------------------------------------------
+\section{Template}
+\label{sec:apendice:template}
+
+Todas as implementações desta apostila assumem o \emph{template} abaixo.%
+\indexardef{template}
+Os arquivos de código de cada capítulo \textbf{não} repetem essas linhas:
+para usar um código da apostila, copie-o para dentro de um arquivo que já
+comece com o template.
+
+\codigo[label=cod:template]{template.cpp}{Template base para competições}
+
+Linha a linha:
+
+\begin{itemize}
+  \item \cpp|#include <bits/stdc++.h>| inclui de uma vez toda a biblioteca
+    padrão. É um cabeçalho específico do GCC (o compilador usado na
+    Maratona); não é C++ padrão, mas economiza tempo e evita erros de
+    \veredito{CE} por esquecer um \cpp|#include|.\indexar{bits/stdc++.h@\texttt{bits/stdc++.h}}
+  \item \cpp|using namespace std;| permite escrever \cpp|vector| em vez de
+    \cpp|std::vector|. Em código de competição isso é aceitável; evite
+    apenas dar a variáveis nomes que coincidam com funções da biblioteca
+    (como \cpp|count|, \cpp|max| ou \cpp|y1|).
+  \item As linhas \cpp|using| criam apelidos curtos para tipos usados o tempo
+    todo: \cpp|ll| (inteiro de 64 bits), \cpp|ld| (\cpp|long double|),
+    \cpp|pii| (par de inteiros), \cpp|vi| (vetor de inteiros) etc.
+  \item \cpp|all(x)| expande para \cpp|x.begin(), x.end()|, o par de
+    iteradores que quase todo algoritmo da STL recebe:
+    \cpp|sort(all(v))|. \cpp|sz(x)| devolve o tamanho como \cpp|int|, o que
+    evita avisos e erros com o tipo sem sinal de \cpp|size()| (por exemplo,
+    \cpp|v.size() - 1| é um número enorme quando \cpp|v| está vazio).
+  \item As duas primeiras linhas do \cpp|main| deixam \cpp|cin| e \cpp|cout|
+    tão rápidos quanto \cpp|scanf| e \cpp|printf|. A explicação está na
+    \cref{sec:introducao:io-rapido}.
+\end{itemize}
+
+\begin{dica}[problemas com vários casos de teste]
+  Muitos problemas começam com o número $t$ de casos de teste. Escreva a
+  solução de um caso numa função \cpp|solve()| e chame-a $t$ vezes:
+  \cpp|int t; cin >> t; while (t--) solve();|. Isso evita esquecer de
+  reinicializar variáveis, pois tudo o que pertence a um caso fica local à
+  função.
+\end{dica}
+
+\begin{cuidado}
+  Ao usar o template com entrada e saída rápidas, \textbf{não misture}
+  \cpp|cin|/\cpp|cout| com \cpp|scanf|/\cpp|printf| no mesmo programa: com
+  a sincronização desligada, a ordem da saída pode ficar trocada.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Compilação e execução}
+\label{sec:apendice:compilacao}
+
+O comando básico para compilar uma solução \texttt{A.cpp} e rodá-la com a
+entrada de um arquivo é:
+
+\begin{terminal}
+g++ -std=c++17 -O2 -Wall -Wextra -Wshadow A.cpp -o A
+./A < A1.in
+\end{terminal}
+
+\begin{itemize}
+  \item \texttt{-std=c++17} fixa o padrão da linguagem usado na apostila;
+  \item \texttt{-O2} liga as otimizações, como nos juízes: sem ela o programa
+    pode ficar várias vezes mais lento;
+  \item \texttt{-Wall -Wextra -Wshadow} ligam avisos que apontam erros
+    comuns: variável não inicializada, comparação entre inteiros com e sem
+    sinal, variável local que esconde outra de mesmo nome\ldots{} Leia os
+    avisos: muitos \veredito{WA} são avisos ignorados.
+\end{itemize}
+
+Quando o programa trava ou dá resposta errada sem motivo aparente,
+compile em \termoindice[modo de depuracao]{modo de depuração}:
+
+\begin{terminal}
+g++ -std=c++17 -g -Wall -Wextra -Wshadow -fsanitize=address,undefined -D_GLIBCXX_DEBUG A.cpp -o A
+\end{terminal}
+
+\indexar{sanitizers}
+A opção \texttt{-fsanitize=address,\allowbreak undefined} faz o programa parar com uma mensagem
+clara (incluindo a linha do código) em acessos fora do vetor, uso de memória
+já liberada e \emph{overflow} de inteiros com sinal. \texttt{-D\_GLIBCXX\_DEBUG}
+faz a STL verificar índices de \cpp|vector|, iteradores inválidos e
+comparadores mal definidos. O programa fica bem mais lento, então use esse
+modo só para depurar.
+
+Para não digitar tudo isso a cada problema, o script abaixo compila a
+solução e roda todos os exemplos salvos como \texttt{A1.in},
+\texttt{A2.in},~\ldots, comparando a saída com \texttt{A1.out},
+\texttt{A2.out},~\ldots{} (ignorando diferenças de espaços). Ele também
+acusa erro de execução e tempo esgotado (5 segundos).
+
+\codigoshell[label=cod:testar-sh]{testar.sh}{Compila e confere os exemplos de um problema}
+
+\begin{terminal}
+chmod +x testar.sh      # só uma vez
+./testar.sh A           # compila A.cpp e roda A1.in, A2.in, ...
+DEBUG=1 ./testar.sh A   # o mesmo, em modo de depuração
+\end{terminal}
+
+\begin{dica}
+  Copie os exemplos do enunciado para arquivos assim que começar um
+  problema. Rodar todos os exemplos com um comando, antes de cada
+  submissão, evita muitos \veredito{WA} bobos e penalidades.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Compilando com make}
+\label{sec:apendice:make}
+\indexardef{make}\indexardef{Makefile}
+
+O programa \texttt{make}, instalado em praticamente todo Linux (inclusive
+nas máquinas da Maratona), evita digitar a linha de compilação inteira a
+cada vez. Há duas formas de usá-lo: sem configuração nenhuma, ou com um
+pequeno arquivo \texttt{Makefile} que acrescenta atalhos para depurar e
+testar.
+
+\subsection{Sem Makefile}
+
+O \texttt{make} já sabe, por uma \termo{regra implícita}, que um
+executável \texttt{A} pode ser gerado a partir de \texttt{A.cpp}, usando as
+opções guardadas na variável de ambiente \texttt{CXXFLAGS}. Basta definir
+essa variável uma vez por terminal (ou no fim do arquivo
+\texttt{\textasciitilde/.bashrc}, para valer em todos):
+
+\begin{terminal}
+export CXXFLAGS="-std=c++17 -O2 -Wall -Wextra -Wshadow"
+make A                # roda: g++ -std=c++17 -O2 ... A.cpp -o A
+./A < A1.in
+\end{terminal}
+
+O \texttt{make} só recompila se \texttt{A.cpp} foi alterado depois da
+última compilação; caso contrário, responde
+\texttt{make: 'A' is up to date}. Para forçar a recompilação (por exemplo,
+depois de mudar as opções), use \texttt{make -B A}.
+
+\subsection{Com um Makefile}
+
+Um \texttt{Makefile} na pasta das soluções define regras próprias. O do
+\cref{cod:makefile} oferece, para qualquer problema \texttt{X}:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Comando} & \textbf{Efeito} \\
+  \midrule
+  \texttt{make A}      & compila \texttt{A.cpp} com otimização e avisos \\
+  \texttt{make A.dbg}  & compila em modo de depuração: sanitizers, STL verificada e \texttt{-DLOCAL} \\
+  \texttt{make A.run}  & compila (se preciso) e confere os exemplos \texttt{A1.in}, \texttt{A2.in},~\ldots \\
+  \texttt{make A.drun} & o mesmo, com a versão de depuração \\
+  \texttt{make clean}  & apaga os executáveis e as saídas \texttt{.res} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\codigomake[label=cod:makefile]{Makefile}{Makefile para a prova}
+
+Cada regra tem a forma \texttt{alvo: dependências}, seguida das linhas de
+comando que geram o alvo. O símbolo \texttt{\%} é um curinga: a regra
+\texttt{\%.dbg: \%.cpp} diz como gerar \texttt{A.dbg} a partir de
+\texttt{A.cpp}, \texttt{B.dbg} a partir de \texttt{B.cpp}, e assim por
+diante. Nos comandos, \texttt{\$<} é a primeira dependência,
+\texttt{\$@} é o alvo e \texttt{\$*} é o trecho que casou com o curinga
+(\texttt{A}). A regra \texttt{\%.run: \%} depende do executável, então o
+\texttt{make} compila a solução antes de rodar os exemplos, mas só se
+\texttt{A.cpp} mudou.
+
+\begin{terminal}
+make A.run          # compila A.cpp e confere A1.in, A2.in, ...
+make A.drun         # o mesmo em modo de depuração (mostra o dbg)
+make A.dbg && ./A.dbg < A1.in
+make -B A CXXFLAGS="-std=c++17 -O2 -DLOCAL"   # muda as opções uma vez
+\end{terminal}
+
+\begin{cuidado}
+  As linhas de comando de um Makefile \textbf{precisam começar com um
+  TAB}, não com espaços. Ao digitar a partir do papel, use a tecla Tab. Ao
+  copiar do PDF, os TABs viram espaços e o \texttt{make} reclama com
+  \texttt{missing separator}: na versão digital, clique no nome do arquivo
+  no título do \cref{cod:makefile} para abrir o arquivo original.
+\end{cuidado}
+
+\begin{dica}
+  O \texttt{Makefile} e o \texttt{testar.sh} (\cref{cod:testar-sh}) fazem
+  o mesmo trabalho: na prova, prepare só o que a equipe preferir. Outros
+  ajustes úteis: para recursões muito profundas, rode
+  \texttt{ulimit -s unlimited} no terminal antes de executar (aumenta a
+  pilha, como em muitos juízes); para medir o tempo de execução, use
+  \texttt{time ./A < A1.in}.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Stress testing}
+\label{sec:apendice:stress}
+\indexardef{stress testing}
+
+Quando a solução passa nos exemplos mas recebe \veredito{WA}, o
+\termo{stress testing} é a forma mais eficiente de achar o erro. A ideia é
+comparar a solução com uma \emph{força bruta} (lenta, mas obviamente
+correta) em milhares de entradas pequenas e aleatórias, até encontrar uma
+entrada em que as duas respostas diferem. Como a entrada é pequena, fica
+fácil simular a solução à mão e achar o defeito.
+
+São necessários três programas:
+
+\begin{enumerate}
+  \item \textbf{a solução} que está sendo testada;
+  \item \textbf{a força bruta}, a implementação mais simples possível
+    (testar todas as possibilidades), sem se preocupar com eficiência;
+  \item \textbf{o gerador}, que recebe uma semente pela linha de comando e
+    imprime uma entrada aleatória válida.
+\end{enumerate}
+
+\codigo[label=cod:gerador]{gerador.cpp}{Gerador de testes aleatórios}
+
+O gerador usa \cpp|mt19937|, o gerador de números pseudoaleatórios
+recomendado em C++ (\cref{sec:adicionais:aleatorizacao}), inicializado com
+a semente recebida. Assim, cada semente produz sempre o mesmo teste, e um
+caso que falhou pode ser reproduzido. O script a seguir compila os três
+programas e executa os testes até achar uma diferença.
+
+\codigoshell[label=cod:stress-sh]{stress.sh}{Stress testing: solução contra força bruta}
+
+\begin{terminal}
+./stress.sh A.cpp bruta.cpp gerador.cpp        # 1000 testes
+./stress.sh A.cpp bruta.cpp gerador.cpp 50000  # mais testes
+\end{terminal}
+
+\begin{dica}
+  Gere testes \textbf{pequenos} ($n \le 10$, valores pequenos, incluindo
+  negativos e zero quando permitidos). A maioria dos erros aparece em casos
+  pequenos, e um contraexemplo com 5 números é muito mais fácil de analisar
+  que um com mil. Se nada for encontrado, aumente os limites aos poucos.
+\end{dica}
+
+\begin{nota}
+  Na prova, o stress testing compete com o tempo de computador do time.
+  Ele compensa quando já houve um \veredito{WA} e a força bruta é curta de
+  escrever, o que é comum: muitas vezes ela é só um laço triplo ou uma busca
+  completa (\cref{sec:paradigmas:busca-completa}).
+\end{nota}
+
+% ---------------------------------------------------------------------
+\section{Configuração do editor}
+\label{sec:apendice:editor}
+
+Os computadores da Maratona costumam oferecer vários editores (Vim, Emacs,
+VS Code, Code::Blocks, entre outros). Use o que o time já usa nos treinos.
+Para o Vim, a configuração mínima abaixo liga números de linha, indentação
+automática e atalhos para compilar (\texttt{F9}) e testar com os exemplos
+(\texttt{F10}, usando o \texttt{testar.sh}).\indexar{Vim}
+
+\indexardef{vimrc@\texttt{.vimrc}}
+\codigotexto[label=cod:vimrc]{vimrc}{Arquivo \texttt{\textasciitilde/.vimrc} mínimo}
+
+No VS Code, bastam alguns ajustes nas configurações
+(\texttt{Ctrl+,}):\indexar{VS Code}
+
+\begin{itemize}
+  \item \emph{Tab Size} = 4 e \emph{Insert Spaces} ligado, para manter a
+    indentação igual entre os integrantes do time;
+  \item \emph{Auto Save} = \texttt{afterDelay}, para não compilar uma versão
+    antiga do arquivo;
+  \item compile e teste no terminal integrado (\texttt{Ctrl+'}) com o
+    \texttt{testar.sh}, o que funciona igual em qualquer editor.
+\end{itemize}
+
+\begin{dica}
+  Antes da prova, combinem um único editor e um único estilo de
+  indentação. Na maratona, várias pessoas mexem no mesmo código; menos
+  surpresas significam menos tempo perdido.
+\end{dica}

@@ -1,0 +1,43 @@
+\dadosproblema{
+  titulo   = {Deleting Divisors},
+  fonte    = {Codeforces 1537D},
+  url      = {https://codeforces.com/problemset/problem/1537/D},
+  nivel    = 3,
+  tecnicas = {padrão por paridade; potências de $2$},
+  teoria   = {sec:jogos:imparciais},
+}
+\begin{enunciado}
+Começando com um número $n$, cada jogador, na sua vez, subtrai do
+número atual um divisor $d$ dele com $1 < d < n$. Quem não pode jogar
+perde; Alice começa. Diga quem vence. Há até $10^4$ casos.
+Limites: $n \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Quem não pode jogar? (Primos e o $1$.) Calcule as posições até
+  $30$ com uma força bruta.
+\item Mostre que todo ímpar é perdedor e todo par que não é potência de
+  $2$ é vencedor.
+\item E as potências de $2$? Que jogadas elas têm?
+\end{dicas}
+\begin{solucao}
+\paragraph{Ímpares perdem.} De um ímpar $n$, todo divisor $d$ é
+ímpar, e $n - d$ é par e ainda múltiplo de $d$, mas não é potência de
+$2$ (tem o fator ímpar $d > 1$). Se mostrarmos que esses pares vencem,
+os ímpares perdem (os primos ímpares e o $1$ já perdem por não terem
+jogada).
+
+\paragraph{Pares que não são potência de $2$ vencem.} Um $n$ assim tem
+um divisor ímpar $d > 1$, e $n - d$ é ímpar: a jogada deixa o
+adversário num ímpar, que é perdedor. As duas afirmações se apoiam uma
+na outra por indução em $n$.
+
+\paragraph{Potências de $2$.} De $2^k$, subtrair um divisor que não é
+$2^{k-1}$ deixa um par que não é potência de $2$ (vencedor para o
+adversário); a única jogada razoável é ir para $2^{k-1}$. Então as
+potências de $2$ alternam: $2$ perde, $4$ vence, $8$ perde, $16$
+vence\ldots Alice vence com $2^k$ se e só se $k$ é par.
+
+\complexidade{\bigO{1} \text{ por caso}}{\bigO{1}}
+
+\codigo{cf-1537d.cpp}{Deleting Divisors}
+\end{solucao}

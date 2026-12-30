@@ -1,0 +1,58 @@
+\dadosproblema{
+  titulo   = {Investigation},
+  fonte    = {CSES 1202},
+  url      = {https://cses.fi/problemset/task/1202},
+  nivel    = 3,
+  tecnicas = {Dijkstra com informações extras; DP na ordem do Dijkstra},
+  teoria   = {sec:grafos:menor-caminho},
+}
+\begin{enunciado}
+Há $m$ voos de mão única entre $n$ cidades, com preços positivos.
+Considere as rotas de menor preço da cidade $1$ à cidade $n$. Imprima
+o menor preço, quantas rotas têm esse preço (módulo $10^9 + 7$), o
+menor e o maior número de voos entre essas rotas.
+Limites: $n \le 10^5$; $m \le 2 \cdot 10^5$; preços até $10^9$.
+\end{enunciado}
+\begin{dicas}
+\item As arestas que estão em algum caminho mínimo formam um DAG. Por
+  quê?
+\item Numa DP sobre esse DAG, em que ordem os vértices devem ser
+  processados? O Dijkstra já fecha os vértices nessa ordem.
+\item Ao relaxar $u \to v$: se melhora, $v$ herda tudo de $u$; se
+  empata, $v$ combina com $u$.
+\end{dicas}
+\begin{solucao}
+Uma aresta $u \to v$ de peso $w$ está em algum caminho mínimo a partir
+de $1$ quando $d(u) + w = d(v)$. Como $w > 0$, essas arestas sempre
+vão de distância menor para maior: formam um DAG, e ordenar os vértices
+pela distância é uma ordem topológica dele
+(\apostila{sec:grafos:topologica}). As três perguntas são DPs nesse
+DAG: o número de caminhos é a soma dos predecessores; o menor e o maior
+número de voos são o mínimo e o máximo dos predecessores, mais um.
+
+O Dijkstra fecha os vértices exatamente em ordem de distância, então
+dá para fazer a DP dentro dele. Ao relaxar a aresta $u \to v$ com
+$u$ já fechado:
+\begin{itemize}
+  \item se $d(u) + w < d(v)$, todos os caminhos que $v$ tinha deixam de
+    ser mínimos: $v$ herda a contagem e os números de voos de $u$ (mais
+    um voo);
+  \item se $d(u) + w = d(v)$, é mais um caminho mínimo: soma a contagem
+    e atualiza o mínimo e o máximo.
+\end{itemize}
+Quando $v$ for fechado, já recebeu todos os predecessores, porque eles
+têm distância menor e foram fechados antes. No exemplo do enunciado,
+as rotas de preço $5$ são o voo direto e $1 \to 3 \to 4$: duas rotas,
+com $1$ e $2$ voos.
+
+\begin{cuidado}
+  Com pesos zero, a ordem pela distância deixaria de ser topológica (um
+  vértice poderia ser fechado antes de um predecessor de mesma
+  distância), e a contagem sairia errada. Aqui os preços são
+  positivos.
+\end{cuidado}
+
+\complexidade{\bigO{(n + m) \log n}}{\bigO{n + m}}
+
+\codigo{cses-1202.cpp}{Investigation}
+\end{solucao}

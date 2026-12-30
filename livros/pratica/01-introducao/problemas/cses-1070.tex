@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {Permutations},
+  fonte    = {CSES 1070},
+  url      = {https://cses.fi/problemset/task/1070},
+  nivel    = 1,
+  tecnicas = {construção; casos pequenos},
+  teoria   = {sec:introducao:depuracao},
+}
+\begin{enunciado}
+Construa uma permutação de $1, 2, \ldots, n$ em que nenhum par de
+vizinhos difere de exatamente $1$, ou imprima \texttt{NO SOLUTION} se
+não existir. Qualquer permutação válida é aceita.
+Limite: $n \le 10^6$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Comece pelos casos pequenos.} Antes de procurar uma regra
+geral, resolva à mão $n = 1, 2, 3, 4, 5$:
+\begin{itemize}
+  \item $n = 1$: \texttt{1} serve (não há vizinhos).
+  \item $n = 2$: as duas ordens têm $1$ e $2$ lado a lado. Sem solução.
+  \item $n = 3$: o $2$ tem que ficar ao lado de alguém, e todos os
+    outros números ($1$ e $3$) diferem dele de $1$. Sem solução.
+  \item $n = 4$: \texttt{2 4 1 3} funciona.
+  \item $n = 5$: \texttt{2 4 1 3 5} funciona.
+\end{itemize}
+Os casos $2$ e $3$ são as únicas exceções; um teste com força bruta
+para $n \le 8$ confirma.
+
+\paragraph{A construção.} Escreva os pares em ordem crescente e depois
+os ímpares: $2, 4, \ldots, 1, 3, \ldots$. Dentro de cada grupo, vizinhos
+diferem de $2$. Na emenda, o maior par (pelo menos $4$, se $n \ge 4$)
+fica ao lado do $1$: diferença de pelo menos $3$. E para $n = 1$ a
+lista é só \texttt{1}.
+
+\paragraph{Por que pares primeiro.} A ordem contrária, ímpares e depois
+pares, parece igual, mas falha em $n = 4$: \texttt{1 3 2 4} tem o $3$
+ao lado do $2$. Para $n \ge 5$ ela funciona (o maior ímpar é pelo menos
+$5$, longe do $2$), e por isso o erro passaria nos testes ``grandes''.
+Casos pequenos são exatamente onde as construções quebram.
+
+\paragraph{Exemplo.} Para $n = 6$: \texttt{2 4 6 1 3 5}.
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\codigo{cses-1070.cpp}{Permutations}
+
+\begin{dica}
+  Em problemas de construção, resolva à mão os menores valores de $n$
+  antes de procurar o padrão, e teste a construção para todos os $n$
+  pequenos com um verificador. O teste deste problema confere todo $n$
+  até $2000$.
+\end{dica}
+\end{solucao}

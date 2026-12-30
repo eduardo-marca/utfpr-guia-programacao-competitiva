@@ -1,0 +1,51 @@
+\dadoseditorial{
+  titulo   = {Checkout for Merchandise},
+  url      = {https://atcoder.jp/contests/abc490/tasks/abc490_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {aritmética, entrada e saída},
+}
+
+\begin{enunciado}
+Uma camiseta custa $A$ ienes e um broche custa $B$ ienes. Calcule o preço
+total de $X$ camisetas e $Y$ broches.
+
+\textbf{Limites:} $1 \le A, B \le 10000$; $0 \le X, Y \le 100$; todos
+inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Quanto custam só as camisetas? E só os broches?
+\item Confira em que ordem os quatro números aparecem na entrada.
+\end{dicas}
+
+\bloco{Solução}
+As camisetas custam $A \cdot X$ e os broches, $B \cdot Y$. A resposta é
+\[ A \cdot X + B \cdot Y. \]
+Quando $X$ ou $Y$ é zero, a parcela correspondente some sozinha, e nenhum
+caso especial é necessário.
+
+O total máximo é $10000 \cdot 100 + 10000 \cdot 100 = 2 \cdot 10^6$, que
+cabe com folga em um \cpp|int|.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $A = 1500$, $B = 300$, $X = 2$ e $Y = 3$, o total é
+$1500 \cdot 2 + 300 \cdot 3 = 3000 + 900 = 3900$.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Ler os valores na ordem $A, X, B, Y$. A entrada traz primeiro os
+    dois preços e depois as duas quantidades.
+  \item Imprimir texto junto do número, como a palavra \texttt{yen}. O juiz
+    espera só o número.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:introducao:lendo-problema}, sobre a leitura do
+enunciado.}
+\testes{os 3 exemplos oficiais, $7056$ entradas com $X, Y \le 20$ contra a
+soma item por item e o caso com todos os valores máximos. Sem envio ao
+juiz.}

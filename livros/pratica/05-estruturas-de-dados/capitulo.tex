@@ -1,0 +1,110 @@
+% =====================================================================
+%  Prática — Capítulo: Estruturas de Dados
+%  Problemas: pratica/05-estruturas-de-dados/problemas/<id>.tex
+%  Soluções:  pratica/05-estruturas-de-dados/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:ed}{Estruturas de Dados}
+\diretoriopratica{05-estruturas-de-dados}
+
+Este capítulo pratica o \apostila{cap:ed}. As estruturas da apostila
+quase nunca são o problema inteiro: a dificuldade está em perceber
+\emph{o que} indexar (posições, valores, a última ocorrência de cada
+valor) e \emph{em que ordem} processar as consultas. O capítulo começa
+com um roteiro para reconhecer a estrutura; depois vêm quatro problemas
+resolvidos, cinco exercícios com dicas, dois exercícios de papel e a
+lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Qual estrutura usar}
+\label{sec:pratica:ed:roteiro}
+
+Comece pelas operações: o que é atualizado (um ponto, um intervalo,
+nada) e o que é consultado. A tabela vai da opção mais curta para a
+mais geral; use a primeira que resolve.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  ``o primeiro menor (ou maior) antes ou depois de cada posição''
+    & pilha monotônica
+    & \apostila*{sec:ed:monotonica} \\
+  ligar elementos e perguntar se estão juntos; arestas só chegam
+    & DSU
+    & \apostila*{sec:ed:dsu} \\
+  vetor fixo, mínimo ou máximo em intervalo
+    & \emph{sparse table}
+    & \apostila*{sec:ed:sparse-table} \\
+  soma (ou XOR) com atualização pontual; contar ``quantos menores''
+    & Fenwick
+    & \apostila*{sec:ed:fenwick} \\
+  mínimo, máximo ou operação composta com atualização pontual
+    & segment tree
+    & \apostila*{sec:ed:segtree} \\
+  atualização em intervalo e consulta em intervalo
+    & segment tree com \emph{lazy}
+    & \apostila*{sec:ed:segtree-lazy} \\
+  ``o $k$-ésimo presente'', ``a primeira posição com\ldots''
+    & busca na Fenwick ou descida na segment tree
+    & \apostila*{sec:ed:segtree} \\
+  consultas que só podem ser respondidas fora de ordem; operação sem
+  estrutura boa
+    & ordenar as consultas e varrer; algoritmo de Mo
+    & \apostila*{sec:ed:sqrt} \\
+  recalcular tudo é linear, e o efeito de uma mudança é fácil
+    & blocos sobre as operações
+    & \apostila*{sec:ed:sqrt-operacoes} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Dois truques que aparecem o tempo todo.} Valores grandes
+(até $10^9$) com poucos valores diferentes: \emph{compressão de
+coordenadas}, que exige ler a entrada inteira antes. E consultas que
+ficam fáceis se todas tivessem a mesma ponta: ordene por ela e
+responda \emph{offline}. Os dois aparecem nos problemas resolvidos.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:ed:resolvidos}
+
+\resolvido{cses-1142}
+\resolvido{cses-1666}
+\resolvido{cses-1144}
+\resolvido{cses-1734}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:ed:exercicios}
+
+\exercicio{cses-1676}
+\exercicio{cses-1651}
+\exercicio{cf-61e}
+\exercicio{cses-1749}
+\exercicio{cf-339d}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:ed:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-fenwick}
+\exercicio{papel-qual-estrutura}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:ed:lista}
+
+Os problemas do \apostila{cap:ed} que não foram usados acima, por
+nível. Para os juízes sem \emph{rating} (CSES, AtCoder, beecrowd,
+Library Checker), o nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

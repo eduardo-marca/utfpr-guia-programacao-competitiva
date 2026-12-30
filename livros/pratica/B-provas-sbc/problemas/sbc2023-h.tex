@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {H. Honroso Trabalhador},
+  fonte    = {Maratona SBC 2023, primeira fase, problema H},
+  url      = {https://codeforces.com/gym/104555/problem/H},
+  nivel    = 4,
+  tecnicas = {DP em intervalos; dois heaps},
+  teoria   = {sec:cpp:adaptadores,sec:dp:fundamentos},
+}
+\begin{enunciado}
+Há $n$ trabalhos. O trabalho $i$ começa no dia $l_i$, termina no dia $r_i$
+e exige pagar $c_i$ uma vez. Todos pagam $s$ por dia trabalhado. Só dá
+para ter um trabalho por vez, mas é possível se demitir no fim de qualquer
+dia e começar outro no dia seguinte. Qual é o maior lucro? Limites: $n \le
+10^6$; os demais valores até $10^9$.
+\end{enunciado}
+\begin{dicas}
+  \item Escolhido um conjunto de trabalhos, o ganho depende de quantos dias?
+  \item Vale a pena escolher um trabalho contido em outro? Em que ordem ficam
+    os inícios e os fins dos escolhidos?
+  \item Na DP em que $i$ é o último trabalho, o anterior pode ter acabado
+    antes de $l_i$ ou ainda estar em andamento. Escreva as duas fórmulas: o
+    que guardar de cada tipo para não testar todos os anteriores?
+\end{dicas}
+\begin{solucao}
+\paragraph{Troque a pergunta.} Escolhido um conjunto de trabalhos, o lucro
+é $s$ vezes o número de dias \emph{cobertos} menos os custos: quando dois
+se sobrepõem, saímos do primeiro na véspera do início do segundo. Num
+conjunto ótimo nenhum trabalho está contido em outro (o de dentro só
+custa), então, ordenados pelo início, eles também estão ordenados pelo
+fim.
+
+\paragraph{DP.} Seja $dp_i$ o maior lucro em que $i$ é o último trabalho,
+levado até $r_i$. O anterior, $j$, é de um de dois tipos:
+\begin{itemize}
+  \item terminou antes: $r_j < l_i$, e $dp_i = dp_j + s (r_i - l_i + 1) -
+    c_i$;
+  \item ainda não terminou: $l_i \le r_j$, e só os dias depois de $r_j$
+    são novos: $dp_i = (dp_j - s \cdot r_j) + s \cdot r_i - c_i$.
+\end{itemize}
+
+\paragraph{Sem testar todos os $j$.} Processando por início crescente, um
+trabalho passa do segundo tipo para o primeiro e nunca volta. Um heap por
+$r_j$ diz quem terminou, e atualiza o melhor $dp_j$ do primeiro tipo
+(\cpp|livre|). Outro heap guarda o maior $dp_j - s \cdot r_j$ do segundo;
+os que já terminaram são descartados quando chegam ao topo.
+
+\paragraph{E se $r_j > r_i$?} A fórmula do segundo tipo daria dias
+negativos: um valor menor que o verdadeiro, que não atrapalha o máximo.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{sbc2023-h.cpp}{H. Honroso Trabalhador (2023)}
+\end{solucao}

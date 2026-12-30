@@ -1,0 +1,130 @@
+% =====================================================================
+%  Prática — Capítulo: Complexidade e Técnicas Fundamentais
+%  Problemas: pratica/03-tecnicas-fundamentais/problemas/<id>.tex
+%  Soluções:  pratica/03-tecnicas-fundamentais/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:fundamentos}{Complexidade e Técnicas Fundamentais}
+\diretoriopratica{03-tecnicas-fundamentais}
+
+Este capítulo pratica o \apostila{cap:fundamentos}: ordenação, somas de
+prefixo, dois ponteiros, busca binária e busca ternária. São técnicas
+curtas, mas aparecem em quase toda prova, muitas vezes como uma peça de
+uma solução maior. O desafio raramente é o código; é perceber qual
+técnica o problema pede. Por isso o capítulo começa com os sinais que
+costumam denunciar cada uma e com uma receita para a busca binária na
+resposta. Depois vêm três problemas resolvidos, cinco exercícios com
+dicas, dois exercícios de papel e a lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Como reconhecer a técnica}
+\label{sec:pratica:fundamentos:reconhecer}
+
+O primeiro passo é ler os limites: eles dizem qual complexidade o
+problema espera (\apostila{tab:limites-introducao}). O segundo é procurar
+sinais no enunciado:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  muitas consultas ``soma de $l$ a $r$'' num vetor que não muda
+    & somas de prefixo
+    & \apostila*{sec:fundamentos:prefixos} \\
+  muitas operações ``some $v$ de $l$ a $r$'', e só no fim o vetor
+    & vetor de diferenças
+    & \apostila*{sec:fundamentos:prefixos} \\
+  contar subvetores com soma $x$, soma divisível por $m$, valores
+  negativos
+    & prefixos e contagem de prefixos (\cpp|map|)
+    & \apostila*{sec:fundamentos:prefixos} \\
+  subvetor contíguo; aumentar o intervalo só piora (valores positivos)
+    & dois ponteiros ou janela deslizante
+    & \apostila*{sec:fundamentos:dois-ponteiros} \\
+  soma dos $k$ maiores, ou mediana, de cada janela
+    & janela com dois \cpp|multiset|
+    & \apostila*{sec:fundamentos:k-maiores} \\
+  emparelhar dois conjuntos; a ordem dos elementos não importa
+    & ordenar os dois e andar com dois ponteiros
+    & \apostila*{sec:fundamentos:ordenacao} \\
+  ``menor $x$ tal que'', ``minimizar o máximo'', ``maximizar o mínimo''
+    & busca binária na resposta
+    & \apostila*{sec:fundamentos:busca-binaria} \\
+  escolher um número real; a resposta muda ``suavemente''
+    & busca ternária (função convexa ou unimodal)
+    & \apostila*{sec:fundamentos:busca-ternaria} \\
+  $n \le 20$; escolher um subconjunto
+    & percorrer as $2^n$ máscaras
+    & \apostila*{sec:fundamentos:bits} \\
+  $n \le 40$; escolher um subconjunto
+    & \emph{meet in the middle}
+    & \apostila*{sec:paradigmas:meet-in-the-middle} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Receita para a busca binária na resposta.}
+\begin{enumerate}
+  \item \textbf{A pergunta de decisão.} Troque ``qual o menor $M$?'' por
+    ``$M$ basta?''. Se responder essa pergunta for fácil (quase sempre
+    um guloso ou uma simulação), a busca binária resolve o resto.
+  \item \textbf{Monotonia.} Mostre que, se $M$ basta, $M + 1$ também
+    basta (ou o contrário, para ``maior $x$''). Sem isso, a busca
+    binária dá respostas erradas sem avisar.
+  \item \textbf{Limites.} Escolha $\mathit{lo}$ e $\mathit{hi}$ de modo
+    que a resposta esteja garantidamente entre eles; $\mathit{hi}$ deve
+    ser um valor que \emph{sempre} serve.
+  \item \textbf{Overflow.} No teste, os valores podem ser bem maiores
+    que a resposta (o $\mathit{mid}$ do início é enorme). Faça a conta
+    do maior valor intermediário, ou pare de somar ao passar do limite.
+  \item \textbf{Primeiro ou último?} Para o primeiro verdadeiro, arredonde
+    $\mathit{mid}$ para baixo; para o último, para cima
+    (\apostila{sec:fundamentos:busca-binaria}).
+\end{enumerate}
+
+Antes de tudo, faça a conta de complexidade com os limites: é a forma
+mais rápida de descartar a força bruta e de saber que tipo de ideia
+procurar.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:fundamentos:resolvidos}
+
+\resolvido{cses-1084}
+\resolvido{cses-1662}
+\resolvido{cses-1085}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:fundamentos:exercicios}
+
+\exercicio{cf-276c}
+\exercicio{cf-1398c}
+\exercicio{cf-371c}
+\exercicio{cf-578c}
+\exercicio{sbc2022-n}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:fundamentos:papel}
+
+Sem computador: faça as contas à mão.
+
+\exercicio{papel-prefixos}
+\exercicio{papel-limites}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:fundamentos:lista}
+
+Os problemas do \apostila{cap:fundamentos} que não foram usados acima,
+por nível. Para os juízes sem \emph{rating} (CSES, AtCoder, beecrowd), o
+nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

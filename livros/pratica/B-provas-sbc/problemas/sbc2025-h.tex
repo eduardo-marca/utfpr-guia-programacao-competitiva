@@ -1,0 +1,44 @@
+\dadosproblema{
+  titulo   = {H. How many teams?},
+  fonte    = {Maratona SBC 2025, primeira fase, problema H},
+  url      = {https://codeforces.com/gym/106073/problem/H},
+  nivel    = 3,
+  tecnicas = {soma sobre subconjuntos (SOS); inclusão-exclusão},
+  teoria   = {sec:dp:sos},
+}
+\begin{enunciado}
+Cada um de $n$ alunos tem um subconjunto de $k$ habilidades. Para cada uma
+de $m$ consultas, um conjunto $s$ de habilidades, quantos trios de alunos
+têm união exatamente igual a $s$? Limites: $n \le 10^5$; $k \le 20$; $m
+\le 5 \cdot 10^4$.
+\end{enunciado}
+\begin{dicas}
+  \item Contar os trios com união \emph{exatamente} $s$ é difícil. E com união
+    \emph{contida} em $s$?
+  \item Como calcular, para todos os conjuntos $s$ de uma vez, quantos alunos
+    têm habilidades contidas em $s$?
+  \item Você tem a soma sobre os subconjuntos. Como desfazê-la para voltar ao
+    \emph{exatamente}?
+\end{dicas}
+\begin{solucao}
+\paragraph{``Exatamente'' é difícil, ``no máximo'' é fácil.} A união do
+trio está contida em $s$ quando os três alunos têm habilidades contidas em
+$s$. Se $f(s)$ é o número desses alunos, há $\binom{f(s)}{3}$ trios.
+
+\paragraph{Ida.} $f(s)$ é a soma, sobre os subconjuntos de $s$, da
+quantidade de alunos com aquele conjunto. A SOS DP calcula todos em $k \,
+2^k$ passos, cerca de $2 \cdot 10^7$.
+
+\paragraph{Volta.} Os trios com união \emph{exatamente} $s$ são os de união
+contida em $s$ menos os de união contida estritamente. Isso é desfazer a
+soma sobre subconjuntos: o mesmo laço, com subtração.
+
+\paragraph{Cuidado.} $\binom{10^5}{3}$ é cerca de $1{,}7 \cdot 10^{14}$, e
+o produto antes da divisão, $10^{15}$: ambos cabem em \cpp|long long|. A
+ordem dos bits da string não importa, desde que seja a mesma nos alunos e
+nas consultas.
+
+\complexidade{\bigO{k \, 2^k + n + m}}{\bigO{2^k}}
+
+\codigo{sbc2025-h.cpp}{H. How many teams? (2025)}
+\end{solucao}

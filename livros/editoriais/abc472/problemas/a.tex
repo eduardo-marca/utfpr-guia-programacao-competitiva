@@ -1,0 +1,50 @@
+\dadoseditorial{
+  titulo   = {A},
+  url      = {https://atcoder.jp/contests/abc472/tasks/abc472_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {strings, laço simples},
+}
+
+\begin{enunciado}
+É dada uma string $S$ de letras maiúsculas. Imprima $S$ com todo caractere
+diferente de \texttt{A} trocado por um ponto (\texttt{.}).
+
+\textbf{Limites:} $1 \le |S| \le 100$.
+\end{enunciado}
+
+\begin{dicas}
+\item O que acontece com um caractere depende dos outros?
+\item O tamanho da string não muda. Dá para alterar cada posição no lugar.
+\end{dicas}
+
+\bloco{Solução}
+Cada posição é independente. Percorremos a string e, quando o caractere não
+é \texttt{A}, escrevemos um ponto no lugar dele. Os \texttt{A} ficam como
+estão.
+
+\begin{exemplo}[os três exemplos do enunciado]
+Em \texttt{ATCODER}, só o primeiro caractere é \texttt{A}, e a resposta é
+\texttt{A......}
+
+Em \texttt{BANANA}, as posições $2$, $4$ e $6$ ficam: \texttt{.A.A.A}
+
+Em \texttt{CORRECT} não há nenhum \texttt{A}, e saem sete pontos.
+\end{exemplo}
+
+\complexidade{\bigO{|S|}}{\bigO{|S|}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Percorrer com \cpp|for (char c : s)|, sem o \cpp|&|. A variável
+    \cpp|c| é uma cópia, e a string não muda.
+  \item Apagar os outros caracteres em vez de trocá-los. A saída tem sempre
+    o mesmo tamanho da entrada.
+  \item Escrever \cpp|"."| (string) onde se espera \cpp|'.'| (caractere).
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:recursos}.}
+\testes{os 3 exemplos oficiais, todas as strings de tamanho até $6$ com as
+letras \texttt{A}, \texttt{B} e \texttt{Z}, e as $100$ strings de tamanho
+$100$ com um único \texttt{A}. Sem envio ao juiz.}

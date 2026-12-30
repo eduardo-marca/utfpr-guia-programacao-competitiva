@@ -1,0 +1,100 @@
+% =====================================================================
+%  Prática — Capítulo: Combinatória e Probabilidade
+%  Problemas: pratica/11-combinatoria-e-probabilidade/problemas/<id>.tex
+%  Soluções:  pratica/11-combinatoria-e-probabilidade/codigos/<id>.cpp
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:combinatoria}{Combinatória e Probabilidade}
+\diretoriopratica{11-combinatoria-e-probabilidade}
+
+Este capítulo pratica o \apostila{cap:combinatoria}. Problemas de
+contagem são decididos no papel: a solução é uma fórmula ou uma
+recorrência, e o código é curto. O risco é contar errado: contar algo
+duas vezes, esquecer um caso. Por isso, aqui mais do que em qualquer
+outro capítulo, confira a fórmula com uma força bruta para valores
+pequenos. O capítulo começa com um roteiro; depois vêm três problemas
+resolvidos, quatro exercícios com dicas, dois exercícios de papel e a
+lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Como contar}
+\label{sec:pratica:combinatoria:roteiro}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  etapas independentes; escolher e depois arrumar
+    & princípio multiplicativo
+    & \apostila*{sec:combinatoria:principios} \\
+  escolher $k$ de $n$; arrumações com repetição
+    & binomiais; multinomial
+    & \apostila*{sec:combinatoria:binomiais} \\
+  objetos iguais em caixas; somas $x_1 + \cdots + x_k = n$
+    & stars and bars
+    & \apostila*{sec:combinatoria:stars-bars} \\
+  ``pelo menos um''; ``nenhum''; restrições que se sobrepõem
+    & complemento; inclusão-exclusão
+    & \apostila*{sec:combinatoria:inclusao-exclusao} \\
+  parênteses, árvores binárias, caminhos que não cruzam a diagonal
+    & Catalan
+    & \apostila*{sec:combinatoria:sequencias} \\
+  partições em blocos; permutações por ciclos
+    & Stirling; Bell
+    & \apostila*{sec:combinatoria:sequencias} \\
+  ``iguais a menos de rotação''
+    & Burnside
+    & \apostila*{sec:combinatoria:burnside} \\
+  valor esperado de uma contagem
+    & linearidade e indicadoras
+    & \apostila*{sec:combinatoria:probabilidade} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Confira com força bruta.} Antes de enviar uma fórmula,
+enumere todos os casos para $n$ pequeno (as permutações, as
+sequências, os vetores) e compare. É o que os testes deste capítulo
+fazem, e costuma achar o erro em segundos.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:combinatoria:resolvidos}
+
+\resolvido{cses-1716}
+\resolvido{cses-1717}
+\resolvido{cses-2064}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:combinatoria:exercicios}
+
+\exercicio{cses-1079}
+\exercicio{cses-1715}
+\exercicio{cses-2185}
+\exercicio{cf-1312d}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:combinatoria:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-contagem}
+\exercicio{papel-esperanca}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:combinatoria:lista}
+
+Os problemas do \apostila{cap:combinatoria} que não foram usados acima,
+por nível. Para os juízes sem \emph{rating} (CSES, beecrowd), o nível é
+uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

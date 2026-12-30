@@ -1,0 +1,32 @@
+\dadosproblema{
+  titulo   = {I. Investigando Zeros e Uns},
+  fonte    = {Maratona SBC 2023, primeira fase, problema I},
+  url      = {https://codeforces.com/gym/104555/problem/I},
+  nivel    = 1,
+  tecnicas = {paridade de prefixos; contagem},
+  teoria   = {sec:fundamentos:prefixos},
+}
+\begin{enunciado}
+Dada uma sequência de $n$ bits, quantos subvetores contíguos têm uma
+quantidade ímpar de uns? Limite: $n \le 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Seja $p_i$ a paridade dos uns no prefixo de tamanho $i$. Quando um
+    subvetor tem uma quantidade ímpar?
+  \item Para cada fim, quantos começos servem? Não esqueça o prefixo vazio.
+\end{dicas}
+\begin{solucao}
+Seja $p_i$ a paridade da quantidade de uns nos $i$ primeiros bits. O
+subvetor de $i + 1$ a $j$ tem quantidade ímpar quando $p_i \ne p_j$.
+Percorra a sequência contando quantos prefixos de cada paridade já
+apareceram; para cada fim $j$, some os que têm a outra paridade.
+
+\paragraph{Cuidado.} O prefixo vazio conta como par, então o contador
+começa em $1$. A resposta chega a cerca de $2{,}5 \cdot 10^9$, que não
+cabe em \cpp|int|. É a mesma ideia de \emph{Subarray Divisibility}, do
+\cref{cap:fundamentos}, com módulo $2$.
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\codigo{sbc2023-i.cpp}{I. Investigando Zeros e Uns (2023)}
+\end{solucao}

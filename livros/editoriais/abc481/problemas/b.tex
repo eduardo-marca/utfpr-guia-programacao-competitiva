@@ -1,0 +1,79 @@
+\dadoseditorial{
+  titulo   = {Polyline},
+  url      = {https://atcoder.jp/contests/abc481/tasks/abc481_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {contagem, casos de borda},
+}
+
+\begin{enunciado}
+No plano, o ponto $i$ tem coordenadas $(i, A_i)$, para $i$ de $1$ a $N$.
+Ligamos cada ponto ao seguinte por um segmento, formando uma poligonal.
+Conte quantos pontos dela, incluindo as pontas, têm altura $y = K$.
+
+\textbf{Limites:} $2 \le N \le 100$; $1 \le A_i, K \le 100$;
+$A_i \ne A_{i+1}$; todos inteiros. Como nenhum segmento é horizontal, a
+quantidade é finita.
+\end{enunciado}
+
+\begin{dicas}
+\item Quantas vezes um único segmento pode passar pela altura $K$?
+\item Some os cruzamentos de todos os segmentos. Que pontos são contados
+  duas vezes?
+\end{dicas}
+
+\bloco{Solução}
+Um segmento que não é horizontal passa por cada altura no máximo uma vez.
+Ele chega à altura $K$ quando $K$ está entre $A_i$ e $A_{i+1}$.
+
+\textbf{Por que a ideia ingênua falha.} Contar os segmentos com
+$\min(A_i, A_{i+1}) \le K \le \max(A_i, A_{i+1})$ conta duas vezes um ponto
+$i$ do meio da poligonal com $A_i = K$, porque ele é a ponta de dois
+segmentos.
+
+\textbf{Separar em dois tipos.} Todo ponto da poligonal é um dos $N$ pontos
+dados ou está no interior de um único segmento. Então somamos, sem
+repetição:
+\begin{itemize}
+  \item os pontos dados com $A_i = K$;
+  \item os segmentos que cruzam a altura $K$ no interior, isto é, com
+    $\min(A_i, A_{i+1}) < K < \max(A_i, A_{i+1})$. As desigualdades são
+    estritas, para deixar as pontas de fora.
+\end{itemize}
+Não é preciso calcular a abscissa de nenhum cruzamento.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+As alturas são $1, 3, 1, 5, 1$ e $K = 3$.
+\begin{center}
+\begin{tikzpicture}[xscale=1.5, yscale=0.55]
+  \draw[->, black!60] (0.5, 0) -- (5.6, 0);
+  \foreach \x in {1,...,5} \node[rotulo, below] at (\x, -0.1) {$\x$};
+  \draw[auxiliar] (0.6, 3) -- (5.4, 3) node[rotulo, right] {$y = 3$};
+  \draw[line width=1.2pt] (1, 1) -- (2, 3) -- (3, 1) -- (4, 5) -- (5, 1);
+  \foreach \x/\y in {1/1, 3/1, 4/5, 5/1} \node[ponto] at (\x, \y) {};
+  \foreach \x in {2, 3.5, 4.5}
+    \node[circle, draw, fill=white, line width=1pt, inner sep=2pt] at (\x, 3) {};
+\end{tikzpicture}
+\end{center}
+Só o ponto $2$ tem altura $3$: um. Os segmentos de $3$ a $4$ e de $4$ a $5$
+cruzam a altura $3$ no interior: mais dois. A resposta é $3$. A contagem
+ingênua daria $4$, com o ponto $2$ repetido.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Corrigir a repetição subtraindo todos os pontos com $A_i = K$. O
+    primeiro e o último pertencem a um segmento só e não se repetem.
+  \item Supor $A_i < A_{i+1}$. O segmento pode descer, por isso usamos
+    \cpp|min| e \cpp|max|.
+  \item Acessar \cpp|a[i + 1]| quando $i$ é o último ponto.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:introducao:depuracao}, sobre testar casos de
+borda.}
+\testes{os 3 exemplos oficiais, 5000 casos aleatórios com $N \le 8$ contra
+o conjunto das abscissas dos cruzamentos, guardadas como frações exatas, e
+um caso com $N = 100$. Sem envio ao juiz.}

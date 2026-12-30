@@ -1,0 +1,65 @@
+\dadosproblema{
+  titulo   = {Apartments},
+  fonte    = {CSES 1084},
+  url      = {https://cses.fi/problemset/task/1084},
+  nivel    = 1,
+  tecnicas = {ordenação; dois ponteiros; guloso},
+  teoria   = {sec:fundamentos:dois-ponteiros},
+}
+\begin{enunciado}
+Há $n$ candidatos e $m$ apartamentos. O candidato $i$ quer um
+apartamento de tamanho próximo de $a_i$: ele aceita qualquer tamanho $b$
+com $a_i - k \le b \le a_i + k$. Cada apartamento vai para no máximo um
+candidato. Quantos candidatos, no máximo, conseguem um apartamento?
+Limites: $n, m \le 2 \cdot 10^5$; $0 \le k \le 10^9$; tamanhos entre
+$1$ e $10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Uma ideia que não funciona.} Atender os candidatos na ordem
+da entrada, cada um com o apartamento livre mais próximo do que ele
+quer, parece razoável, mas falha. Com $k = 1$, $a = [2, 1]$ e
+$b = [2, 3]$: o primeiro candidato pega o apartamento $2$ (distância
+zero), e o segundo, que aceita só tamanhos de $0$ a $2$, fica sem nada.
+O ótimo atende os dois: $1 \to 2$ e $2 \to 3$. O problema é que a
+escolha do primeiro candidato ignorou quem vinha depois.
+
+\paragraph{Ordenando os dois lados.} Ordene os candidatos e os
+apartamentos e olhe para o \emph{menor} candidato que ainda não foi
+resolvido, $a_i$, e o menor apartamento livre, $b_j$:
+\begin{itemize}
+  \item se $b_j < a_i - k$, o apartamento é pequeno demais para $a_i$ e,
+    como os outros candidatos são maiores, para todos: descarte-o;
+  \item se $b_j > a_i + k$, nenhum apartamento livre serve para $a_i$
+    (os outros são ainda maiores): $a_i$ fica sem apartamento;
+  \item senão, $b_j$ serve para $a_i$: dê-o a ele.
+\end{itemize}
+São dois ponteiros andando na mesma direção
+(\apostila{sec:fundamentos:dois-ponteiros}): a cada passo, um deles
+avança, então são no máximo $n + m$ passos depois da ordenação.
+
+\paragraph{Por que casar o menor com o menor é seguro.} No terceiro caso,
+tome uma solução ótima qualquer. Se nela $a_i$ recebe outro apartamento
+$b_t$ (com $b_t \ge b_j$) e $b_j$ vai para outro candidato $a_s$ (com
+$a_s \ge a_i$), troque: $a_i$ fica com $b_j$ e $a_s$ com $b_t$. Como
+$a_i - k \le b_j \le b_t \le a_i + k \le a_s + k$ e
+$a_s - k \le b_j \le b_t$, as duas atribuições continuam válidas, e o
+total não muda. Os casos em que $a_i$ ou $b_j$ ficam livres na solução
+ótima são parecidos (dar $b_j$ a $a_i$ nunca diminui o total). Esse é o
+argumento de troca dos gulosos (\apostila{sec:paradigmas:gulosos}).
+
+\paragraph{Exemplo.} Com $k = 3$, candidatos $2, 7, 10, 15, 20$ e
+apartamentos $1, 9, 18, 30$ (já ordenados): $2 \to 1$, $7 \to 9$; o $10$
+não aceita o $18$ e fica de fora; $15 \to 18$; o $20$ não aceita o $30$.
+A resposta é $3$.
+
+\complexidade{\bigO{n \log n + m \log m}}{\bigO{n + m}}
+
+\codigo{cses-1084.cpp}{Apartments}
+
+\begin{dica}
+  Ordenar os dois lados e casar ``o menor com o menor'' resolve muitos
+  problemas de emparelhar dois conjuntos com uma condição de intervalo
+  (pessoas e tamanhos, tarefas e máquinas). Antes de programar, confira
+  o argumento de troca: ele é a prova do guloso.
+\end{dica}
+\end{solucao}

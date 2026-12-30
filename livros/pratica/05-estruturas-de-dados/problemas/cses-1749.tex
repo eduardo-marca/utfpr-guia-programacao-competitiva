@@ -1,0 +1,45 @@
+\dadosproblema{
+  titulo   = {List Removals},
+  fonte    = {CSES 1749},
+  url      = {https://cses.fi/problemset/task/1749},
+  nivel    = 2,
+  tecnicas = {$k$-ésimo presente; busca na Fenwick},
+  teoria   = {sec:ed:fenwick},
+}
+\begin{enunciado}
+Uma lista tem $n$ números. São feitas $n$ remoções; a $i$-ésima remove
+o elemento que está na posição $p_i$ da lista \emph{atual} (contando de
+$1$, depois das remoções anteriores). Imprima os elementos removidos,
+na ordem.
+Limites: $n \le 2 \cdot 10^5$; $p_i \le n - i + 1$.
+\end{enunciado}
+\begin{dicas}
+\item Apagar de um vetor é $\bigO{n}$. Em vez de apagar, marque.
+\item A posição atual $p$ corresponde à posição original em que o
+  número de elementos presentes até ali chega a $p$.
+\item Fenwick com $1$ nos presentes: a busca da apostila acha o menor
+  prefixo com soma $\ge p$ em $\bigO{\log n}$.
+\end{dicas}
+\begin{solucao}
+Nunca apagamos de verdade: cada posição original tem $1$ se o elemento
+ainda está na lista e $0$ se já saiu. O elemento que está na posição
+atual $p$ é o da menor posição original $i$ cuja soma de prefixo
+(quantos presentes até $i$) chega a $p$. A Fenwick da apostila tem
+exatamente essa busca, \cpp|lower_bound|, em $\bigO{\log n}$
+(\apostila{cod:fenwick}); depois, um \cpp|add(i, -1)| remove o
+elemento. Fazer a busca binária por fora, chamando \cpp|soma| a cada
+passo, custaria $\bigO{\log^2 n}$ por remoção, o que também passa.
+
+Para $2, 6, 1, 4, 2$ com posições $3, 1, 3, 1, 1$: sai o $1$ (posição
+original $3$); depois o $2$; depois, na lista $6, 4, 2$, a posição $3$
+é o $2$ final; restam $6, 4$, que saem nessa ordem. Saída: $1, 2, 2, 6,
+4$.
+
+O mesmo resultado sai de uma segment tree com descida
+(\apostila{sec:ed:segtree}) ou de um \cpp|ordered_set| com
+\cpp|find_by_order|, como no Josephus Problem II do capítulo 2.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cses-1749.cpp}{List Removals}
+\end{solucao}

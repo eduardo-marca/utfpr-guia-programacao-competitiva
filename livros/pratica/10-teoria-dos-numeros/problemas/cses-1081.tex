@@ -1,0 +1,39 @@
+\dadosproblema{
+  titulo   = {Common Divisors},
+  fonte    = {CSES 1081},
+  url      = {https://cses.fi/problemset/task/1081},
+  nivel    = 2,
+  tecnicas = {contagem de múltiplos; soma harmônica},
+  teoria   = {sec:tn:divisibilidade},
+}
+\begin{enunciado}
+Dada uma lista de $n$ inteiros positivos, encontre o maior MDC possível
+entre dois deles (em posições diferentes).
+Limites: $n \le 2 \cdot 10^5$; valores até $10^6$.
+\end{enunciado}
+\begin{dicas}
+\item Calcular o MDC de todos os pares é $\bigO{n^2}$. Os valores são
+  pequenos: dá para testar cada resposta candidata?
+\item ``Existe um par com MDC $\ge g$'' tem a ver com quantos números
+  são múltiplos de $g$.
+\item Testar $g$ custa $M/g$ passos; somando sobre todos os $g$, quanto
+  dá?
+\end{dicas}
+\begin{solucao}
+Se dois números são múltiplos de $g$, o MDC deles é pelo menos $g$.
+Então a resposta é o maior $g$ que tem pelo menos dois múltiplos na
+lista (contando repetições): esse par tem MDC $\ge g$, e não pode ser
+maior, porque $g$ é o maior que funciona. Com a tabela de frequências,
+contar os múltiplos de $g$ percorre $g, 2g, \ldots$ até $M = 10^6$:
+$M/g$ passos. Testando $g$ de $M$ para baixo e parando no primeiro que
+serve, o total é no máximo $M(1 + 1/2 + \cdots + 1/M) \approx M \ln M
+\approx 1{,}4 \cdot 10^7$ (a soma harmônica,
+\apostila{sec:tn:divisibilidade}).
+
+Para $3, 14, 15, 7, 9$: nenhum $g \ge 8$ tem dois múltiplos; $g = 7$
+tem $14$ e $7$. A resposta é $7$.
+
+\complexidade{\bigO{M \log M}}{\bigO{M}}
+
+\codigo{cses-1081.cpp}{Common Divisors}
+\end{solucao}

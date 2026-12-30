@@ -1,0 +1,89 @@
+\dadoseditorial{
+  titulo   = {Inverse and Swap},
+  url      = {https://atcoder.jp/contests/abc470/tasks/abc470_d},
+  pontos   = 400,
+  nivel    = 1,
+  tecnicas = {permutação inversa, troca de papéis},
+}
+
+\begin{enunciado}
+É dada uma permutação $P$ de $1, \ldots, N$. Processe $Q$ operações, na
+ordem:
+\begin{itemize}
+  \item \texttt{1 x y}: troque os valores de $P_x$ e $P_y$;
+  \item \texttt{2}: substitua $P$ pela sua inversa, isto é, pela permutação
+    $P'$ em que $P_{P'_i} = i$ para todo $i$.
+\end{itemize}
+Imprima $P$ depois de todas as operações.
+
+\textbf{Limites:} $2 \le N \le 5 \cdot 10^5$; $1 \le Q \le 5 \cdot 10^5$;
+$1 \le x < y \le N$.
+\end{enunciado}
+
+\begin{dicas}
+\item O que acontece se a operação 2 for feita duas vezes seguidas?
+\item Suponha que você já tem $P$ e a inversa prontas. O que a operação 2
+  precisa fazer?
+\item Quando $P_x$ e $P_y$ são trocados, quantas posições da inversa mudam?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{O que é a inversa.} Se $P_i = v$, a inversa responde à pergunta
+contrária: em que posição está o valor $v$? Ou seja, $\mathit{inv}_v = i$. A
+inversa da inversa é a própria $P$.
+
+\textbf{Manter as duas.} Guardamos $P$ e $\mathit{inv}$ ao mesmo tempo e
+fazemos cada operação valer para as duas:
+\begin{itemize}
+  \item \emph{Operação 2.} A nova $P$ é $\mathit{inv}$, e a nova inversa é a
+    antiga $P$. Basta trocar os dois vetores de papel. Em C++, o
+    \cpp|swap| de dois \cpp|vector| troca só os ponteiros internos e custa
+    $\bigO{1}$.
+  \item \emph{Operação 1.} Só os valores nas posições $x$ e $y$ mudam de
+    lugar. Depois da troca, corrigimos a inversa nesses dois valores:
+    $\mathit{inv}_{P_x} = x$ e $\mathit{inv}_{P_y} = y$.
+\end{itemize}
+Depois de cada operação, $\mathit{inv}$ continua sendo a inversa de $P$.
+Como isso vale no início, vale sempre, e no fim basta imprimir $P$.
+
+\textbf{Por que a ideia ingênua falha.} Reconstruir a inversa a cada
+operação 2 custa $N$ passos, e o total chega a
+$N \cdot Q = 2{,}5 \cdot 10^{11}$. Também não adianta só contar as operações
+2 e olhar a paridade no fim, porque as trocas feitas entre elas agem ora em
+$P$, ora na inversa.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+\begin{center}\small
+\begin{tabular}{lcc}
+  \toprule
+  Operação & $P$ & $\mathit{inv}$ \\
+  \midrule
+  início & $2, 1, 3, 5, 4$ & $2, 1, 3, 5, 4$ \\
+  \texttt{1 2 4} & $2, 5, 3, 1, 4$ & $4, 1, 3, 5, 2$ \\
+  \texttt{2} & $4, 1, 3, 5, 2$ & $2, 5, 3, 1, 4$ \\
+  \texttt{1 2 3} & $4, 3, 1, 5, 2$ & $3, 5, 2, 1, 4$ \\
+  \texttt{1 3 4} & $4, 3, 5, 1, 2$ & $4, 5, 2, 1, 3$ \\
+  \texttt{2} & $4, 5, 2, 1, 3$ & $4, 3, 5, 1, 2$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Na primeira operação, os valores $1$ e $5$ trocam de posição, e na inversa
+só mudam as posições $1$ e $5$.
+\end{exemplo}
+
+\complexidade{\bigO{N + Q}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Corrigir a inversa nas posições $x$ e $y$. O que muda nela são as
+    posições $P_x$ e $P_y$, porque a inversa é indexada pelo valor.
+  \item Copiar os vetores na operação 2, com uma variável auxiliar. Cada
+    cópia custa $\bigO{N}$, e o ganho se perde.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:sequenciais}, sobre \cpp|vector|. Permutações
+vistas como grafos aparecem na \apostila{sec:grafos:funcionais}.}
+\testes{os 3 exemplos oficiais, 10000 casos aleatórios com $N \le 8$ contra
+a simulação que reconstrói a inversa e um caso com $N = 5 \cdot 10^5$. Sem
+envio ao juiz.}

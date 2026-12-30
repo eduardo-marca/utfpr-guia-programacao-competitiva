@@ -1,0 +1,103 @@
+% =====================================================================
+%  Prática — Capítulo: Matrizes e Polinômios
+%  Problemas: pratica/12-matrizes-e-polinomios/problemas/<id>.tex
+%  Soluções:  pratica/12-matrizes-e-polinomios/codigos/<id>.cpp
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:algebra}{Matrizes e Polinômios}
+\diretoriopratica{12-matrizes-e-polinomios}
+
+Este capítulo pratica o \apostila{cap:algebra}. O sinal mais comum
+de uma matriz é um $n$ enorme ($10^{18}$) com um estado pequeno que
+evolui de forma linear: aí, a DP vira uma potência de matriz. Os outros
+sinais são sistemas de equações (Gauss), XOR de subconjuntos (base
+XOR, que é Gauss em $\mathrm{GF}(2)$) e convoluções (FFT e NTT). O
+capítulo começa com um roteiro; depois vêm três problemas resolvidos,
+quatro exercícios com dicas, dois exercícios de papel e a lista por
+nível.
+
+% ---------------------------------------------------------------------
+\section{Quando é álgebra}
+\label{sec:pratica:algebra:roteiro}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  recorrência linear, $n$ até $10^{18}$
+    & exponenciação de matrizes
+    & \apostila*{sec:algebra:matrizes} \\
+  passeios com exatamente $k$ arestas
+    & potência da adjacência; $(\min, +)$
+    & \apostila*{sec:algebra:matrizes} \\
+  recorrência com muitos termos ou módulo estranho
+    & polinômio característico
+    & \apostila*{sec:algebra:recorrencia} \\
+  sistema de equações; probabilidades num ciclo
+    & eliminação de Gauss
+    & \apostila*{sec:algebra:gauss} \\
+  número de árvores geradoras
+    & Kirchhoff
+    & \apostila*{sec:algebra:kirchhoff} \\
+  XOR de subconjuntos; paridade de expoentes
+    & base XOR
+    & \apostila*{sec:algebra:base-xor} \\
+  soma de potências; polinômio de grau pequeno
+    & interpolação de Lagrange
+    & \apostila*{sec:algebra:lagrange} \\
+  $c_k = \sum_{i + j = k} a_i b_j$
+    & FFT ou NTT
+    & \apostila*{sec:algebra:fft} \\
+  $c_k = \sum a_i b_j$ com $i$ e $j$ combinados por XOR, AND ou OR
+    & convolução de bits
+    & \apostila*{sec:algebra:convolucao-bits} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Montar a matriz.} O estado é o que a DP precisa lembrar de
+um passo para o próximo; termos constantes entram como uma coordenada
+fixa em $1$, e somas acumuladas como mais uma coordenada. O custo é
+$\bigO{s^3 \log n}$ para um estado de tamanho $s$: com $s = 100$, ainda
+passa; com $s = 1000$, não.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:algebra:resolvidos}
+
+\resolvido{cses-1722}
+\resolvido{cses-1723}
+\resolvido{cses-1724}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:algebra:exercicios}
+
+\exercicio{cf-185a}
+\exercicio{cf-895c}
+\exercicio{sbc2022-k}
+\exercicio{abc212-h}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:algebra:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-matriz}
+\exercicio{papel-base-xor}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:algebra:lista}
+
+Os problemas do \apostila{cap:algebra} que não foram usados acima, por
+nível. Para os juízes sem \emph{rating}, o nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

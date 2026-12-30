@@ -1,62 +1,56 @@
 # Conteúdo do site
 
-O site segue a organização da apostila de programação competitiva: os mesmos 16 capítulos, na mesma ordem e com a mesma numeração. Cada seção da apostila é uma página.
+O site e os livros em PDF ficam no mesmo repositório. A teoria, os códigos, as figuras e as listas são escritos uma vez só, nos livros, e o site é gerado a partir deles. Por isso ele segue a organização da apostila: os mesmos 16 capítulos, na mesma ordem e com a mesma numeração. Cada seção da apostila é uma página.
 
-## Onde fica cada coisa
+## Onde corrigir
 
-| Pasta ou arquivo | O que tem |
+| O que mudar | Onde |
 |---|---|
-| `docs/NN-capitulo/` | as páginas de cada capítulo |
-| `docs/a-…`, `b-…`, `c-…` | os apêndices: ambiente de prova, tabelas e glossário |
-| `docs/praticar/` | trilhas de treino, lista de problemas, simulados e assuntos das provas |
-| `docs/data/topicos.yml` | nível, resumo e técnicas de cada página |
-| `docs/data/problemas-site.yml` | problemas que só existem no site |
-| `docs/data/trilhas.yml` | tópicos e problemas de cada etapa da trilha |
-| `docs/data/capitulos.yml`, `problemas.yml`, `simulados.yml`, `maratona.yml` | gerados a partir da apostila; não edite |
-| `docs/data/editoriais.yml` | links para editoriais de cada problema |
-| `docs/editoriais/problemas/`, `codigos/editoriais/problemas/` | editoriais escritos para o site, um por problema |
-| o resto de `docs/editoriais/` e `codigos/editoriais/`, `docs/data/editoriais-comentados.yml` | gerados a partir dos Editoriais Comentados; não edite, exceto `docs/editoriais/index.md` |
-| `docs/editoriais/sbcAAAA/`, `finalAAAA/`, `codigos/editoriais/` das mesmas provas, `docs/data/provas-comentadas.yml` | as provas da Maratona comentadas, geradas a partir da apostila; não edite |
-| `docs/javascripts/animacoes.js` | as animações passo a passo |
-| `codigos/` | os códigos da apostila, incluídos nas páginas; não edite |
-| `scripts/site_hooks.py` | monta cabeçalhos, índices e listas de problemas |
-| `scripts/trilhas.py`, `docs/javascripts/treino.js` | a trilha com progresso e a página Meu treino |
-| `docs/javascripts/conta.js`, `conta-firebase.js` | a [conta e a sincronização](contas.md) do progresso |
-| `scripts/importar_apostila.py` | traz o conteúdo da apostila para o site |
+| Teoria, códigos e figuras de um capítulo | `livros/capitulos/` e `livros/apendices/` |
+| Lista de problemas por nível | `livros/pratica/NN-capitulo/` |
+| Simulados | `livros/pratica/A-listas-mistas/` |
+| Provas da Maratona e "O que cai na Maratona" | `livros/pratica/B-provas-sbc/` |
+| Editoriais de contests do AtCoder e do Codeforces | `livros/editoriais/` |
+| Editorial de um problema da lista | `docs/editoriais/problemas/`, com o código em `codigos/editoriais/problemas/` |
+| Exemplos, explicações extras e animações | a própria página, em `docs/` |
+| Nível, resumo e técnicas de cada página | `docs/data/topicos.yml` |
+| Problemas que só existem no site | `docs/data/problemas-site.yml` |
+| Links para editoriais de fora | `docs/data/editoriais.yml` |
+| Trilhas | `docs/data/trilhas.yml` e `docs/praticar/trilhas.md` |
+| Animações passo a passo | `docs/javascripts/animacoes.js` |
+| Cabeçalhos, índices e listas de problemas | `scripts/site_hooks.py` |
+| Trilha com progresso e Meu treino | `scripts/trilhas.py` e `docs/javascripts/treino.js` |
+| [Conta e sincronização](contas.md) do progresso | `docs/javascripts/conta.js` e `conta-firebase.js` |
 
-## O que vem da apostila
+Os livros têm regras próprias de escrita, de código e de testes. Leia `livros/INSTRUCOES.md` antes de mexer neles.
 
-Em cada página, o trecho entre estes dois comentários é gerado:
+## O que vem dos livros
+
+Em `docs/`, a página de uma seção tem o título, o que foi escrito para o site e estes dois comentários:
 
 ```markdown
 <!-- apostila:inicio -->
-Teoria, códigos e figuras da apostila.
 <!-- apostila:fim -->
 ```
 
-!!! cuidado "Não edite entre os comentários"
-    A próxima importação apaga o que for escrito ali. Achou um erro nesse trecho? Avise em uma *issue* do repositório: a correção é feita na apostila e volta para o site.
+Na montagem do site, o texto da apostila entra entre eles. Não escreva nada ali. O que está **fora** dos comentários é só do site: simulações, explicações alternativas e exemplos extras, na seção `## Exemplos e detalhes`.
 
-O que está **fora** dos comentários é só do site e nunca é apagado. É ali que entram simulações, explicações alternativas e exemplos extras, na seção `## Exemplos e detalhes`.
-
-## Atualizar a partir da apostila
-
-A atualização é automática. Quando o conteúdo da `main` da apostila muda, uma automação naquele repositório importa tudo e abre um *pull request* aqui, na branch `apostila/atualizacao`. O site só muda quando alguém revisa e faz o merge.
-
-- Se outra mudança entrar na apostila antes do merge, o mesmo *pull request* é atualizado. O que você tiver editado nele fora dos comentários é mantido.
-- Uma seção nova entra sozinha no menu e em `docs/data/topicos.yml`, com nível e resumo provisórios. Confira os dois no próprio *pull request* e, para mostrar problemas na página, acrescente `tecnicas`.
-- Se uma seção sai da apostila, a página continua no site e o *pull request* avisa.
-
-Quem tem acesso ao repositório da apostila também pode importar no próprio computador, com os dois repositórios na mesma pasta:
+Quem gera o texto é este comando, rodado na raiz do repositório:
 
 ```bash
-python scripts/importar_apostila.py ../Apostila-Maratona
+python scripts/importar.py
 ```
 
-O comando precisa de `pandoc`, `pdflatex` e `pdftocairo`. Use `--sem-figuras` para pular as figuras. Depois, rode `mkdocs serve` e revise a diferença com `git diff`. A automação usa o pandoc 3.1.3, do Ubuntu 24.04; outra versão pode mudar a formatação de páginas que não foram alteradas.
+- Rode antes do primeiro `mkdocs serve` e depois de mudar algo em `livros/`. No GitHub, ele roda sozinho em cada *pull request* e em cada publicação.
+- Ele precisa do `pandoc` e, para as figuras, de `pdflatex` e `pdftocairo`. Só as figuras que mudaram são desenhadas de novo. Use `--sem-figuras` para pular essa parte.
+- O que ele gera não vai para o Git: a lista está no `.gitignore`.
+- O GitHub usa o pandoc 3.1.3, do Ubuntu 24.04. Outra versão pode mudar um pouco a formatação no seu computador.
 
-!!! nota "O que não vai para o site"
-    As soluções comentadas do livro de exercícios ficam só no PDF, menos as das provas da Maratona, que viram [editoriais](../editoriais/index.md#provas-da-maratona). Do resto, o site traz os nomes, os links, os níveis e as técnicas dos problemas, os simulados com o gabarito (só técnica e nível) e a seção "O que cai na Maratona".
+!!! nota "Seção nova na apostila"
+    O comando acrescenta a página ao menu (`mkdocs.yml`) e a `docs/data/topicos.yml`, com nível e resumo provisórios. Confira os dois, acrescente `tecnicas` para mostrar problemas na página e inclua essas mudanças no commit: sem elas, a verificação do *pull request* falha. O mesmo vale quando o título de uma seção muda. Se uma seção sai da apostila, a página continua no site, e o comando avisa.
+
+!!! nota "O que fica só no PDF"
+    Das soluções da Prática Comentada, só as das provas da Maratona viram [editoriais](../editoriais/index.md#provas-da-maratona) no site. Do resto, o site traz os nomes, os links, os níveis e as técnicas dos problemas, e os simulados com o gabarito.
 
     Quando uma prova nova entra na tabela de "O que cai na Maratona", acrescente o endereço dela no Codeforces em `PROVAS`, em `scripts/site_hooks.py`, e na tabela do fim da página, com o link dos editoriais.
 
@@ -85,7 +79,7 @@ Se o problema já está na lista da apostila, bastam `url` e `objetivo`: o objet
 
 ## Acrescentar um editorial
 
-O link aparece junto do problema em todas as páginas do site. Os editoriais ficam em `docs/data/editoriais.yml`, ligados pela URL do problema, e a importação da apostila não mexe nesse arquivo:
+O link aparece junto do problema em todas as páginas do site. Os editoriais ficam em `docs/data/editoriais.yml`, ligados pela URL do problema, e a geração a partir dos livros não mexe nesse arquivo:
 
 ```yaml
 https://cses.fi/problemset/task/1676:
@@ -101,7 +95,7 @@ https://cses.fi/problemset/task/1676:
 
 ### Escrever um editorial
 
-Os editoriais escritos para o site ficam em `docs/editoriais/problemas/`, um arquivo por problema, com o nome `juiz-código` (`cses-1646.md`, `beecrowd-2963.md`). O código fica em `codigos/editoriais/problemas/`, com o mesmo nome, e as figuras em `docs/assets/figuras/editoriais/problemas/`. Nenhuma importação mexe nessas pastas.
+Os editoriais escritos para o site ficam em `docs/editoriais/problemas/`, um arquivo por problema, com o nome `juiz-código` (`cses-1646.md`, `beecrowd-2963.md`). O código fica em `codigos/editoriais/problemas/`, com o mesmo nome, e as figuras em `docs/assets/figuras/editoriais/problemas/`. A geração a partir dos livros não mexe nessas pastas. Antes de começar, veja se o problema já tem solução em `livros/pratica/`: um erro corrigido em um lugar deve ser corrigido no outro.
 
 Copie um dos que já existem e troque o conteúdo. O começo do arquivo diz de que problema ele trata:
 
@@ -124,15 +118,7 @@ O problema precisa estar na lista do site: dela vêm o nível, a técnica e o no
 - Resuma o enunciado com as suas palavras e confira os limites na página do problema ou no caderno da prova. Não copie nem traduza outros editoriais; se consultar um, dê o crédito e o link.
 - Teste o código nos exemplos oficiais e, quando der, contra uma força bruta. Só diga que passou no juiz se você enviou.
 
-Os **Editoriais Comentados** entram sozinhos, sem passar por esse arquivo. Eles vêm de outro repositório, e quem tem acesso atualiza com:
-
-```bash
-python scripts/importar_editoriais.py ../Editoriais-Comentados ../Apostila-Maratona
-```
-
-Correções nesses textos são feitas no repositório de origem.
-
-As **provas da Maratona** vêm da apostila, junto com o resto do conteúdo dela. Uma prova nova no apêndice de provas do livro de exercícios vira sozinha uma página em [Editoriais comentados](../editoriais/index.md#provas-da-maratona).
+Os **Editoriais Comentados** (`livros/editoriais/`) e as **provas da Maratona** (`livros/pratica/B-provas-sbc/`) entram sozinhos, sem passar por esse arquivo. Um contest ou uma prova nova vira sozinha uma página em [Editoriais comentados](../editoriais/index.md).
 
 ## Mudar a trilha
 
@@ -174,4 +160,4 @@ Explique na ordem da apostila: um problema concreto, a ideia principal, o funcio
     <!-- animacao:trie antes:"## Trie binária" -->
     ```
 
-    O comentário fica fora do trecho importado, então a importação não o apaga. Se o lugar deixar de existir, a animação volta para o topo da página e o `mkdocs build` avisa. Quem faz isso é `scripts/posiciona_animacoes.py`.
+    Se o lugar deixar de existir, a animação volta para o topo da página e o `mkdocs build` avisa. Quem faz isso é `scripts/posiciona_animacoes.py`.

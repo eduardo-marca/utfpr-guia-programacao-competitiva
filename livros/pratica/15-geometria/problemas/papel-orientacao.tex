@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {Orientação à mão},
+  nivel    = 1,
+  tecnicas = {produto vetorial; interseção de segmentos},
+  teoria   = {sec:geometria:retas-segmentos},
+}
+\begin{enunciado}
+Sejam $a = (1, 1)$, $b = (5, 3)$, $c = (2, 4)$ e $d = (4, 0)$.
+\begin{enumerate}[label=(\alph*)]
+  \item De que lado da reta orientada $a \to b$ está $c$?
+  \item E $d$?
+  \item Os segmentos $ab$ e $cd$ se cruzam? Use só sinais de produtos
+    vetoriais.
+  \item Qual é a área do triângulo $abc$?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item $(x_1, y_1) \times (x_2, y_2) = x_1 y_2 - y_1 x_2$.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $(b - a) \times (c - a) = (4, 2) \times (1, 3) = 12 - 2 = 10 >
+    0$: à esquerda.
+  \item $(4, 2) \times (3, -1) = -4 - 6 = -10 < 0$: à direita.
+  \item $c$ e $d$ estão em lados opostos da reta $ab$; também é preciso
+    que $a$ e $b$ estejam em lados opostos da reta $cd$:
+    $(d - c) \times (a - c) = (2, -4) \times (-1, -3) = -6 - 4 = -10$ e
+    $(d - c) \times (b - c) = (2, -4) \times (3, -1) = -2 + 12 = 10$.
+    Os sinais são opostos nos dois testes: os segmentos se cruzam
+    (\apostila{cod:segmentos}).
+  \item Metade do produto vetorial de (a): $10/2 = 5$.
+\end{enumerate}
+\end{solucao}

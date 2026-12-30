@@ -1,0 +1,59 @@
+\dadoseditorial{
+  titulo   = {Survey Tabulation},
+  url      = {https://atcoder.jp/contests/abc471/tasks/abc471_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {strings, contagem com \texttt{map}},
+}
+
+\begin{enunciado}
+Uma pesquisa recebeu $N$ respostas, e cada uma é uma palavra formada por
+letras. Duas respostas são iguais quando só diferem no uso de maiúsculas e
+minúsculas. Quantas pessoas deram a resposta mais comum?
+
+\textbf{Limites:} $1 \le N \le 100$; cada resposta tem de $1$ a $10$
+letras, maiúsculas ou minúsculas.
+\end{enunciado}
+
+\begin{dicas}
+\item Se todas as respostas já estivessem em minúsculas, como você contaria
+  as repetidas?
+\item Transforme cada resposta em uma forma padrão antes de contar.
+\end{dicas}
+
+\bloco{Solução}
+Duas respostas são iguais exatamente quando ficam idênticas depois de
+passarmos todas as letras para minúsculas. Essa versão serve de
+representante do grupo.
+
+Para cada palavra lida, passamos as letras para minúsculas e somamos $1$ ao
+contador dela, em um \cpp|map<string, int>|. A resposta é o maior contador.
+Como eles só crescem, podemos atualizar o máximo durante a leitura.
+
+Com $N \le 100$, comparar todos os pares também passaria. O \cpp|map| é mais
+curto e continua rápido para $N$ grande.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+As respostas viram \texttt{arc}, \texttt{abc}, \texttt{ahc}, \texttt{abc},
+\texttt{beginner}, \texttt{abc} e \texttt{ahc}. O contador de \texttt{abc}
+chega a $3$, o de \texttt{ahc} a $2$ e os outros ficam em $1$. A resposta é
+$3$.
+\end{exemplo}
+
+\complexidade{\bigO{N L \log N}}{\bigO{N L}}
+Aqui, $L \le 10$ é o tamanho máximo de uma palavra.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Padronizar só a primeira letra. As palavras podem misturar
+    maiúsculas e minúsculas em qualquer posição, como em \texttt{AbC}.
+  \item Percorrer com \cpp|for (char c : s)|, sem o \cpp|&|. O laço altera
+    cópias das letras, e a string continua igual.
+  \item Imprimir a palavra mais comum. O problema pede a quantidade.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:associativos}, sobre \texttt{map} e os outros
+contêineres associativos.}
+\testes{os 2 exemplos oficiais e 3000 casos aleatórios contra a comparação
+de todos os pares. Sem envio ao juiz.}

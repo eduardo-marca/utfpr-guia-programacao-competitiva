@@ -1,0 +1,19 @@
+% Tabela compartilhada: Cap. 5 (seção "Como adaptar a segment tree") e
+% caderno completo (resumo segtree-receitas).
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}*{2}{>{\raggedright\arraybackslash}X}@{}}
+  \toprule
+  \textbf{Problema} & \textbf{Nó e junta} & \textbf{Marca: aplica; compõe} \\
+  \midrule
+  Soma, mín., máx., MDC, XOR & o valor; $a \circ b$ & --- \\
+  Somar $v$; soma & $s$; $s_a + s_b$ & $v$: $s \mathrel{+}= v \cdot len$; $v_1 + v_2$ \\
+  Atribuir $v$; soma & $s$; $s_a + s_b$ & $v$: $s = v \cdot len$; a nova vence \\
+  $x \mapsto bx + c$; soma & $s$; $s_a + s_b$ & $(b, c)$: $s = bs + c \cdot len$; $(b_1 b_2,\ b_1 c_2 + c_1)$ \\
+  Somar $v$; mín. e quantos & $(m, c)$; menor $m$, somando os $c$ se empatar & $v$: $m \mathrel{+}= v$; $v_1 + v_2$ \\
+  Maior soma de subvetor & (soma, pref, suf, melhor) & --- \\
+  Parênteses balanceados & (pares, abre, fecha); casa $\min(\text{abre}_a, \text{fecha}_b)$ & --- \\
+  Hash, palíndromo & $(h, h^R, B^{len})$; $h = h_a B^{len_b} + h_b$ & --- \\
+  Inverter bits; soma & quantos 1 de cada bit & bits a inverter; XOR \\
+  Contar, $k$-ésimo por valor & contagem; $a + b$ & --- (descida) \\
+  Composição de funções, DP & função ou matriz; $b \circ a$ (ordem!) & --- \\
+  \bottomrule
+\end{tabularx}

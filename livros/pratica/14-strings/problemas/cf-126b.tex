@@ -1,0 +1,39 @@
+\dadosproblema{
+  titulo   = {Password},
+  fonte    = {Codeforces 126B},
+  url      = {https://codeforces.com/problemset/problem/126/B},
+  nivel    = 3,
+  tecnicas = {bordas; função de prefixo},
+  teoria   = {sec:strings:kmp},
+}
+\begin{enunciado}
+Encontre a maior substring $t$ de $s$ que é prefixo de $s$, sufixo de
+$s$ e aparece também em alguma posição do meio (que não seja nem o
+começo nem o fim). Se não houver, imprima \texttt{Just a legend}.
+Limites: $\abs{s} \le 10^6$.
+\end{enunciado}
+\begin{dicas}
+\item Os candidatos são as bordas de $s$. Como listá-las?
+\item A borda de tamanho $L$ aparece no meio se ela termina em alguma
+  posição $i < n - 1$. O que $\pi[i]$ diz sobre isso?
+\item Se $\pi[i] \ge L$, então o prefixo de tamanho $L$ termina em $i$.
+\end{dicas}
+\begin{solucao}
+$t$ é prefixo e sufixo: é uma borda de $s$, e as bordas são a cadeia
+$\pi[n-1], \pi[\pi[n-1] - 1], \ldots$ (\apostila{cod:kmp}). A borda de
+tamanho $L$ aparece no meio se o prefixo de tamanho $L$ termina em
+alguma posição $i$ com $L - 1 < i < n - 1$. Como $\pi[i] \ge L$ quer
+dizer que um prefixo de tamanho $\pi[i]$ termina em $i$, e o prefixo
+de tamanho $L$ é sufixo dele, basta haver $\pi[i] \ge L$ para algum
+$i < n - 1$. Com $M = \max_{i < n-1} \pi[i]$, a resposta é a maior
+borda com $L \le M$.
+
+Para \texttt{fixprefixsuffix}, a maior borda é \texttt{fix}, que
+também aparece em \texttt{prefix}. Para \texttt{abcdabc}, a borda
+\texttt{abc} não aparece no meio, e não há borda menor: a resposta é
+\texttt{Just a legend}.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cf-126b.cpp}{Password}
+\end{solucao}

@@ -1,0 +1,109 @@
+\dadoseditorial{
+  titulo   = {Autopilot},
+  url      = {https://atcoder.jp/contests/abc481/tasks/abc481_d},
+  pontos   = 400,
+  nivel    = 2,
+  tecnicas = {grafos, BFS 0-1},
+}
+
+\begin{enunciado}
+Há $N$ planetas e $M$ rotas de mão única; a rota $i$ vai de $A_i$ a $B_i$.
+Uma nave no planeta $u$ pode fazer dois tipos de movimento:
+\begin{itemize}
+  \item ir, sem gastar nada, ao planeta de \emph{menor número} entre os que
+    têm rota saindo de $u$;
+  \item ir a qualquer planeta com rota saindo de $u$, gastando 1 unidade de
+    combustível.
+\end{itemize}
+Calcule o menor gasto para ir de $S$ a $T$, ou $-1$ se for impossível.
+
+\textbf{Limites:} $2 \le N \le 2 \cdot 10^5$; $1 \le M \le 2 \cdot 10^5$;
+$S \ne T$; $A_i \ne B_i$.
+\end{enunciado}
+
+\begin{dicas}
+\item Escreva o problema como um caminho mínimo. Quanto pesa cada rota?
+\item Só existem dois pesos possíveis. Como adaptar a BFS para que os
+  planetas continuem saindo da fila em ordem de distância?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Modelagem.} O custo de uma rota só depende dela: a que leva ao menor
+vizinho de $u$ custa $0$, e as outras custam $1$. Queremos o caminho de
+menor custo de $S$ a $T$ em um grafo com pesos $0$ e $1$.
+
+\textbf{BFS 0-1.} A BFS comum funciona porque a fila está sempre em ordem
+de distância, com no máximo dois valores diferentes: $d$ e $d + 1$. Com
+pesos $0$ e $1$ dá para manter essa ordem usando uma fila de duas pontas.
+Ao sair de um planeta com distância $d$:
+\begin{itemize}
+  \item uma rota de custo $0$ leva à distância $d$, a menor da fila: o
+    vizinho entra na \emph{frente};
+  \item uma rota de custo $1$ leva à distância $d + 1$, a maior possível: o
+    vizinho entra \emph{atrás}.
+\end{itemize}
+Assim, a frente da fila sempre tem a menor distância, como no algoritmo de
+Dijkstra, e a primeira vez que um planeta sai da fila é com a distância
+correta. Ele pode ter entrado antes com um valor pior; essas cópias antigas
+são ignoradas ao sair.
+
+\textbf{Por que as ideias ingênuas falham.} A BFS comum minimiza o número
+de rotas, e um caminho longo de rotas grátis pode ser melhor que uma única
+rota paga. Já seguir as rotas grátis enquanto der pode nunca terminar: no
+exemplo abaixo, a nave ficaria para sempre entre os planetas $2$ e $4$.
+
+\pagebreak % mantém a figura junto do título do exemplo
+\begin{exemplo}[os dois primeiros exemplos do enunciado]
+O grafo é o mesmo nos dois, com $S = 2$. As rotas grossas são as grátis.
+\begin{center}
+\begin{tikzpicture}[grafo, x=1.25cm, y=1.05cm]
+  \node[vertice, destaque] (2) at (0, 0) {2};
+  \node[vertice] (4) at (2, 1) {4};
+  \node[vertice] (5) at (2, -1) {5};
+  \node[vertice] (3) at (4, 1) {3};
+  \node[vertice] (6) at (4, -1) {6};
+  \node[vertice] (1) at (6, 1) {1};
+  \node[vertice] (7) at (6, -1) {7};
+  \draw[arco, caminho] (2) to[bend left=18] (4);
+  \draw[arco, caminho] (4) to[bend left=18] (2);
+  \draw[arco] (2) -- (5);
+  \draw[arco] (4) -- (3);
+  \draw[arco, caminho] (3) -- (1);
+  \draw[arco] (3) -- (5);
+  \draw[arco] (3) -- (6);
+  \draw[arco, caminho] (5) -- (6);
+  \draw[arco, caminho] (6) -- (1);
+  \draw[arco] (6) -- (7);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \emph{Distância 0}: o planeta $2$ e, pela rota grátis, o $4$.
+  \item \emph{Distância 1}: pagando, $2 \to 5$ e $4 \to 3$. De graça a
+    partir deles, $5 \to 6$ e $3 \to 1$.
+  \item \emph{Distância 2}: pagando, $6 \to 7$.
+\end{itemize}
+Para $T = 1$ a resposta é $1$, e para $T = 7$ é $2$.
+\end{exemplo}
+
+\complexidade{\bigO{N + M}}{\bigO{N + M}}
+
+\codigoeditorial
+
+O menor vizinho é procurado só quando o planeta é processado, o que
+acontece uma vez. Por isso, o \cpp|min_element| percorre cada lista uma vez.
+
+\begin{erroscomuns}
+  \item Marcar o planeta como visitado quando ele \emph{entra} na fila, como
+    na BFS comum. Uma rota paga pode chegar primeiro, e a grátis, que viria
+    depois, seria ignorada.
+  \item Achar que a rota grátis é a primeira da entrada. É a que leva ao
+    planeta de menor número.
+  \item Procurar o menor elemento de uma lista vazia, quando nenhuma rota
+    sai do planeta.
+  \item Ler $T$ antes de $S$, ou tratar as rotas como de mão dupla.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:grafos:bfs}, que traz a BFS 0-1.}
+\testes{os 3 exemplos oficiais, 5000 grafos aleatórios com $N \le 8$ contra
+o algoritmo de Floyd-Warshall, um caminho com $N = 10^5$ em que quase todo
+avanço é pago e um planeta com $199999$ rotas. Sem envio ao juiz.}

@@ -1,0 +1,55 @@
+\dadosproblema{
+  titulo   = {Números Virados (Numbers on Both Sides)},
+  fonte    = {SBC 2022, primeira fase, N},
+  url      = {https://codeforces.com/gym/103960/problem/N},
+  nivel    = 2,
+  tecnicas = {janela deslizante; soma dos $k$ maiores},
+  teoria   = {sec:fundamentos:k-maiores},
+}
+\begin{enunciado}
+Há $N$ cartas em fila. A $i$-ésima tem o número $A_i$ na frente e $B_i$
+atrás. Você retira $K$ cartas, uma por vez, sempre de uma das pontas da
+fila, e depois vira $L$ das cartas retiradas. A pontuação é a soma das
+frentes das $K$ cartas mais a soma das costas das $L$ viradas. Qual é a
+maior pontuação possível?
+Limites: $1 \le L \le K \le N \le 10^5$; $1 \le A_i, B_i \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item A ordem em que as cartas saem importa? Quantos conjuntos de $K$
+  cartas são possíveis?
+\item Com $i$ cartas da esquerda, são $K - i$ da direita. O que muda no
+  conjunto quando $i$ aumenta em $1$?
+\item Escreva as últimas $K$ cartas e, depois delas, as primeiras $K$. O
+  que são os conjuntos possíveis nessa fila nova?
+\end{dicas}
+\begin{solucao}
+\paragraph{Os conjuntos possíveis.} Só importa quantas cartas saem da
+esquerda: com $i$ delas, as outras $K - i$ são as últimas da fila. São
+apenas $K + 1$ conjuntos. Fixado um conjunto, a soma das frentes está
+decidida, e vale a pena virar as $L$ cartas de maior $B$.
+
+\paragraph{O que não funciona.} Decidir primeiro pelas frentes e depois
+virar. No exemplo com $A = (9, 7, 2, 2, 9)$, $B = (5, 9, 2, 3, 1)$,
+$K = 2$ e $L = 1$, as frentes escolheriam as duas pontas ($9 + 9$), com
+total $18 + 5 = 23$. As duas da esquerda somam só $16$ na frente, mas
+viram um $9$: total $25$. Também é lento ordenar as costas de cada
+conjunto: são $\bigO{K}$ conjuntos de $K$ cartas.
+
+\paragraph{Uma janela.} Coloque as últimas $K$ cartas e, em seguida, as
+primeiras $K$, numa fila de $2K$ posições. O conjunto com $i$ cartas da
+esquerda é a janela de tamanho $K$ que começa na posição $i$: ao andar uma
+posição, sai a carta mais interna da direita e entra a próxima da
+esquerda. A soma das frentes é uma janela deslizante comum, e a soma dos
+$L$ maiores $B$ da janela é o \apostila{cod:k-maiores}.
+
+Se $2K > N$, algumas cartas aparecem duas vezes na fila nova, mas nunca na
+mesma janela: as duas cópias da carta $j$ estão a distância $N \ge K$ ou
+maior uma da outra.
+
+A pontuação chega a $2 \cdot 10^5 \cdot 10^9 = 2 \cdot 10^{14}$: use
+\cpp|ll|.
+
+\complexidade{\bigO{N + K \log K}}{\bigO{N}}
+
+\codigo{sbc2022-n.cpp}{Números Virados}
+\end{solucao}

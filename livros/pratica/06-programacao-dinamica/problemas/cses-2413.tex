@@ -1,0 +1,68 @@
+\dadosproblema{
+  titulo   = {Counting Towers},
+  fonte    = {CSES 2413},
+  url      = {https://cses.fi/problemset/task/2413},
+  nivel    = 3,
+  tecnicas = {DP de contagem com estado da última linha},
+  teoria   = {sec:dp:fundamentos},
+}
+\begin{enunciado}
+Uma torre tem largura $2$ e altura $n$ e é montada com blocos
+retangulares de lados inteiros, sem buracos. De quantas formas diferentes
+dá para montá-la? Torres que são reflexo uma da outra contam como
+diferentes. Há $t$ consultas, cada uma com um $n$; responda módulo
+$10^9 + 7$.
+Limites: $t \le 100$, $n \le 10^6$.
+\end{enunciado}
+\begin{dicas}
+\item Monte a torre de baixo para cima, uma linha por vez. O que da
+  linha de baixo influencia a linha de cima?
+\item Cada linha é coberta de dois jeitos: por um único bloco de largura
+  $2$ ou por dois blocos de largura $1$. Guarde esses dois casos como
+  estados separados.
+\item Para cada bloco que cruza a fronteira entre as linhas, ele ou
+  continua (o bloco fica mais alto) ou termina e começa outro. Conte as
+  formas de passar de cada estado para cada estado: são $2$, $1$, $1$ e
+  $4$.
+\end{dicas}
+\begin{solucao}
+\paragraph{Estado.} Construindo de baixo para cima, a linha $i$ é
+coberta ou por um bloco largo (largura $2$) ou por dois blocos estreitos
+(largura $1$ cada). Para continuar, só importa qual dos dois casos é o
+da linha $i$: os blocos de baixo já estão fechados ou passam por ela.
+Sejam $L_i$ e $E_i$ os números de torres de altura $i$ cuja linha $i$ é
+larga ou estreita, respectivamente. A base é $L_1 = E_1 = 1$.
+
+\paragraph{Transições.} Da linha $i$ para a linha $i + 1$:
+\begin{itemize}
+  \item larga $\to$ larga: o bloco largo cresce, ou fecha e começa outro
+    largo: $2$ formas;
+  \item larga $\to$ estreita: o largo fecha e começam dois estreitos:
+    $1$ forma;
+  \item estreita $\to$ larga: os dois estreitos fecham e começa um largo:
+    $1$ forma;
+  \item estreita $\to$ estreita: cada um dos dois estreitos cresce ou
+    fecha e recomeça, de forma independente: $2 \cdot 2 = 4$ formas.
+\end{itemize}
+Logo
+\[
+  L_{i+1} = 2 L_i + E_i, \qquad E_{i+1} = L_i + 4 E_i,
+\]
+e a resposta para $n$ é $L_n + E_n$. Por exemplo, $L_2 = 3$ e
+$E_2 = 5$, ou seja, $8$ torres de altura $2$.
+
+\paragraph{Várias consultas.} Calcule $L$ e $E$ uma vez só, até o maior
+$n$ das consultas, e responda cada uma em $\bigO{1}$. Refazer a DP para
+cada consulta custaria $t \cdot n = 10^8$, ainda possível, mas sem
+necessidade.
+
+\complexidade{\bigO{N + t}}{\bigO{N}}
+
+\codigo{cses-2413.cpp}{Counting Towers}
+
+\begin{nota}
+  A transição é linear: $(L, E)$ é multiplicado sempre pela mesma matriz
+  $2 \times 2$. Com $n$ até $10^{18}$, a exponenciação de matrizes
+  (\apostila{cap:algebra}) resolveria em $\bigO{\log n}$.
+\end{nota}
+\end{solucao}

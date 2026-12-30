@@ -1,0 +1,242 @@
+% =====================================================================
+%  pratica.tex — macros do livro de exercícios (Prática Comentada)
+%
+%  Carregado só por pratica.tex (na raiz), depois dos demais arquivos
+%  de config/. Regras de uso: INSTRUCOES.md (itens 5 e 8).
+%
+%  Capítulo (pratica/NN-nome/capitulo.tex):
+%    \capitulopratica{cap:ed}{Estruturas de Dados}
+%        abre o capítulo com o MESMO número do capítulo cap:ed da
+%        apostila (lido dos rótulos da apostila; ver \apostila)
+%    \diretoriopratica{05-estruturas-de-dados}
+%        pasta do capítulo: problemas/ e codigos/ (\codigo usa esta)
+%    \resolvido{id}     problema resolvido e comentado: enunciado, dicas
+%                       (se o arquivo tiver o bloco) e solução no lugar
+%    \exercicio{id}     só o enunciado aqui; dicas e solução vão para
+%                       \dicasesolucoes, no fim do capítulo
+%    \dicasesolucoes    seções "Dicas" e "Soluções" dos \exercicio
+%                       do capítulo, na mesma ordem
+%
+%  Problema (pratica/NN-nome/problemas/<id>.tex; id = juiz-código, ex.:
+%  cses-1676, cf-1234d, beecrowd-1001, sbc2023-a):
+%    \dadosproblema{titulo={...}, fonte={CSES 1676}, url={https://...},
+%                   nivel=2, tecnicas={DSU}, teoria={sec:ed:dsu}}
+%    \begin{enunciado} ... \end{enunciado}
+%    \begin{dicas} \item ... \item ... \end{dicas}
+%    \begin{solucao} ... \end{solucao}
+%  Cada \begin{...} e \end{...} desses três blocos fica SOZINHO na sua
+%  linha, sem recuo (pacote comment). Exercício de papel: fonte e url
+%  vazias. Url com "#" ou "%" não funciona: use outra forma do link.
+%
+%  Outros:
+%    \nivel{1..4}       estrelas de dificuldade (ver a introdução)
+%    \apostila{sec:ed:dsu}   "Seção 5.2 da apostila" (sem link: é outro
+%                       PDF); aceita lista: \apostila{sec:a,cod:b}
+%    \apostila*{sec:ed:dsu}  só "Seção 5.2" (em tabelas)
+%    \begin{listaproblemas}[título opcional]
+%      \problemalista{Nome}{url}{Juiz}{nível}{técnicas (ou vazio)}
+%    \end{listaproblemas}
+% =====================================================================
+
+\RequirePackage{comment}
+\RequirePackage{refcount}
+
+\makeatletter
+
+% --- Capítulo --------------------------------------------------------------
+\newcommand{\dirpratica}{.}
+\newcommand{\diretoriopratica}[1]{%
+  \renewcommand{\dirpratica}{pratica/#1}%
+  \renewcommand{\dircodigos}{pratica/#1/codigos}}
+
+\newcommand{\capitulopratica}[2]{%
+  \@ifundefined{r@ap-#1}{%
+    \PackageWarningNoLine{pratica}{Rótulo #1 da apostila não encontrado:
+      rode "make" (ou "make limpo") antes de "make pratica"}}{}%
+  \setcounter{chapter}{\numexpr\getrefnumber{ap-#1}-1\relax}%
+  \chapter{#2}\label{#1}}
+
+% --- Problemas -------------------------------------------------------------
+\newcounter{problema}[chapter]
+\renewcommand{\theproblema}{\thechapter.\arabic{problema}}
+\crefname{problema}{problema}{problemas}
+\Crefname{problema}{Problema}{Problemas}
+
+\pgfkeys{/problema/.is family, /problema,
+  titulo/.store in=\pr@titulo,
+  fonte/.store in=\pr@fonte,
+  url/.store in=\pr@url,
+  nivel/.store in=\pr@nivel,
+  tecnicas/.store in=\pr@tecnicas,
+  teoria/.store in=\pr@teoria,
+}
+
+% Modo atual: resolvido, enunciado, dicas ou solucao. Cada modo diz quais
+% blocos do arquivo aparecem e o que \dadosproblema escreve.
+\def\pr@modo{resolvido}
+\def\pr@id{}
+
+\newcommand{\dadosproblema}[1]{%
+  \pgfkeys{/problema, titulo=, fonte=, url=, nivel=0, tecnicas=,
+           teoria=}%
+  % #1 colado à vírgula: o pgfkeys tira só um espaço antes de cada chave
+  \pgfkeys{/problema,#1}%
+
+  \csname pr@cabecalho@\pr@modo\endcsname}
+
+% Fonte do problema, com link quando houver url
+\newcommand{\pr@fontelink}{%
+  \ifx\pr@url\@empty\pr@fonte\else\href{\pr@url}{\pr@fonte}\fi}
+
+% Título do problema no corpo do capítulo (resolvido e enunciado)
+\newcommand{\pr@titulo@corpo}[1]{% #1: linha extra (referências)
+  \par\addvspace{1.2em}%
+  \refstepcounter{problema}\label{prob:\pr@id}%
+  \addcontentsline{toc}{subsection}{%
+    \protect\numberline{\theproblema}\pr@titulo}%
+  \noindent{\large\bfseries\color{corprincipal}%
+    Problema~\theproblema\enspace\pr@titulo}%
+  \hfill\ifnum\pr@nivel>0 \nivel{\pr@nivel}\fi\par\nobreak
+  \noindent{\small\color{cornota}%
+    \ifx\pr@fonte\@empty Exercício de papel\else\pr@fontelink\fi
+    #1}\par\nobreak\smallskip}
+
+\def\pr@cabecalho@resolvido{\pr@titulo@corpo{}}
+\def\pr@cabecalho@enunciado{\pr@titulo@corpo{%
+  \quad\textbullet\quad
+  \hyperref[dicas:\pr@id]{dicas na p.~\pageref*{dicas:\pr@id}}%
+  \quad\textbullet\quad
+  \hyperref[sol:\pr@id]{solução na p.~\pageref*{sol:\pr@id}}}}
+
+% Na seção de dicas: só o número, o título e a volta ao enunciado
+\def\pr@cabecalho@dicas{%
+  \par\addvspace{0.8em}\phantomsection\label{dicas:\pr@id}%
+  \noindent\textbf{\color{corprincipal}%
+    \Cref*{prob:\pr@id}: \pr@titulo}\hfill
+  {\small\color{cornota}enunciado na p.~\pageref*{prob:\pr@id}}%
+  \par\nobreak}
+
+% Na seção de soluções: título, técnicas e teoria
+\newcommand{\pr@linhatecnicas}{%
+  \ifx\pr@tecnicas\@empty\else
+    \noindent{\small\color{cornota}\textbf{Técnicas:} \pr@tecnicas
+    \ifx\pr@teoria\@empty\else
+      \quad\textbullet\quad\textbf{Teoria:} \apostila{\pr@teoria}\fi
+    }\par\fi}
+\def\pr@cabecalho@solucao{%
+  \par\addvspace{1.2em}\phantomsection\label{sol:\pr@id}%
+  \noindent{\large\bfseries\color{corprincipal}%
+    Solução do \cref*{prob:\pr@id}: \pr@titulo}\hfill
+  {\small\color{cornota}enunciado na p.~\pageref*{prob:\pr@id}}%
+  \par\nobreak\pr@linhatecnicas\nobreak\smallskip}
+
+% Blocos do arquivo do problema (pacote comment). \pr@blocos{a,b} mostra
+% só os blocos a e b; os outros são pulados sem ser lidos.
+\tcbset{caixaenunciado/.style={enhanced, breakable,
+  colback=fundocodigo, colframe=bordacodigo, boxrule=0.5pt, arc=2pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=0.4em, after skip=0.8em}}
+\newcommand{\pr@mostrar@enunciado}{%
+  \specialcomment{enunciado}{\begingroup\tcolorbox[caixaenunciado]}%
+    {\endtcolorbox\endgroup}}
+\newcommand{\pr@mostrar@dicas}{%
+  \specialcomment{dicas}{\begingroup
+    \ifx\pr@modo\pr@modoresolvido
+      \par\noindent{\bfseries\color{corprincipal}Dicas}\par\nobreak\fi
+    \begin{enumerate}[label=\textbf{Dica~\arabic*.},leftmargin=*]}%
+    {\end{enumerate}\endgroup}}
+\newcommand{\pr@mostrar@solucao}{%
+  \specialcomment{solucao}{\begingroup
+    \ifx\pr@modo\pr@modoresolvido
+      \par\noindent{\bfseries\color{corprincipal}Solução}%
+      \par\nobreak\pr@linhatecnicas\fi}{\par\endgroup}}
+\def\pr@modoresolvido{resolvido}
+\newcommand{\pr@blocos}[1]{%
+  \excludecomment{enunciado}\excludecomment{dicas}%
+  \excludecomment{solucao}%
+  \@for\pr@b:=#1\do{\csname pr@mostrar@\pr@b\endcsname}}
+
+% Lê o arquivo do problema num modo
+\newcommand{\pr@ler}[3]{% #1 id, #2 modo, #3 blocos
+  \begingroup
+  \def\pr@id{#1}\def\pr@modo{#2}\pr@blocos{#3}%
+  \input{\dirpratica/problemas/#1}%
+  \endgroup}
+
+\newcommand{\resolvido}[1]{\pr@ler{#1}{resolvido}{enunciado,dicas,solucao}}
+
+\def\pr@pendentes{}
+\newcommand{\exercicio}[1]{%
+  \pr@ler{#1}{enunciado}{enunciado}%
+  \g@addto@macro\pr@pendentes{\pr@um{#1}}}
+
+\newcommand{\dicasesolucoes}{%
+  \ifx\pr@pendentes\@empty\else
+    \section{Dicas}\label{sec:\thechapter:dicas}
+    Tente cada dica antes de ler a próxima. Elas vão da direção geral
+    até a observação central do problema.
+    \def\pr@um##1{\pr@ler{##1}{dicas}{dicas}}\pr@pendentes
+    \section{Soluções}\label{sec:\thechapter:solucoes}
+    \def\pr@um##1{\pr@ler{##1}{solucao}{solucao}}\pr@pendentes
+    \global\let\pr@pendentes\@empty
+  \fi}
+
+\makeatother
+
+% --- Listas de problemas por nível -----------------------------------------
+\newenvironment{listaproblemas}[1][]{%
+  \begin{tcolorbox}[caixabase=corsecundaria,
+    title={\faListOl\enspace\ifx\relax#1\relax Problemas\else #1\fi}]
+  \begin{itemize}[leftmargin=1.2em,
+                  label=\textcolor{corsecundaria}{\faAngleRight}]}{%
+  \end{itemize}\end{tcolorbox}}
+\newcommand{\problemalista}[5]{%
+  \item \href{#2}{#1}\ifx\relax#5\relax\else\ {\small\color{cornota}(#5)}\fi
+  \hfill{\small\nivel{#4}\enspace\textcolor{cornota}{#3}}}
+
+% --- Simulados (listas mistas) ---------------------------------------------
+% Cada simulado é um arquivo só com \problemamisto, lido duas vezes: na
+% lista (letra, nome e juiz, SEM nível nem técnica) e no gabarito.
+%   \simulado{arquivo}{Título}{duração e formato}
+%   \gabaritosimulados     gabaritos dos \simulado anteriores, em ordem
+%   \problemamisto{Nome}{url}{Juiz}{nível}{cap:ed}{técnica}
+\makeatletter
+\newcounter{simulado}
+\newcounter{letrasimulado}
+\def\pr@simulados{}
+\newcommand{\simulado}[3]{%
+  \refstepcounter{simulado}%
+  \subsection*{Simulado~\thesimulado: #2}%
+  \label{simulado:\thesimulado}%
+  \addcontentsline{toc}{subsection}{Simulado~\thesimulado: #2}%
+  \noindent{\small\color{cornota}#3}\par\nobreak
+  \begingroup
+    \let\problemamisto\pr@mistolista
+    \pr@lersimulado{#1}%
+  \endgroup
+  \protected@edef\pr@tmp{\noexpand\pr@umgabarito{#1}{\thesimulado}}%
+  \expandafter\g@addto@macro\expandafter\pr@simulados
+    \expandafter{\pr@tmp{#2}}}
+\newcommand{\pr@lersimulado}[1]{%
+  \setcounter{letrasimulado}{0}%
+  \begin{tcolorbox}[caixabase=corsecundaria, title={\faListOl\enspace
+    Problemas}, breakable=false]
+  \begin{itemize}[leftmargin=1.6em]%
+  \input{\dirpratica/#1}%
+  \end{itemize}\end{tcolorbox}}
+\newcommand{\pr@letra}{\stepcounter{letrasimulado}%
+  \item[\textbf{\Alph{letrasimulado}}]}
+\newcommand{\pr@mistolista}[6]{%
+  \pr@letra \href{#2}{#1}\hfill{\small\textcolor{cornota}{#3}}}
+\newcommand{\pr@mistogabarito}[6]{%
+  \pr@letra #1 {\small\color{cornota}(#6)}%
+  \hfill{\small\nivel{#4}\enspace\cref{#5}}}
+\newcommand{\gabaritosimulados}{%
+  \def\pr@umgabarito##1##2##3{%
+    \subsection*{Gabarito do simulado~##2: ##3}%
+    \begingroup
+      \let\problemamisto\pr@mistogabarito
+      \pr@lersimulado{##1}%
+    \endgroup}%
+  \pr@simulados}
+\makeatother

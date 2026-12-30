@@ -1,0 +1,45 @@
+\dadosproblema{
+  titulo   = {Qual é o veredito?},
+  nivel    = 1,
+  tecnicas = {vereditos; estimativa de tempo e memória},
+  teoria   = {sec:introducao:juizes},
+}
+\begin{enunciado}
+Para cada situação, diga o veredito mais provável e por quê. Limites:
+$1$ segundo e $256$~MB.
+\begin{enumerate}[label=(\alph*)]
+  \item O programa declara \cpp|vector<int> v(1000000000);|.
+  \item O programa declara uma matriz \cpp|long long| de
+    $5000 \times 5000$. E se o limite de memória fosse $64$~MB?
+  \item $n = 2 \cdot 10^5$ e dois laços aninhados, cada um de $0$ a
+    $n - 1$, com uma soma dentro.
+  \item O número de pares $i < j$ com $n = 10^5$ é calculado e guardado
+    num \cpp|int|.
+  \item Uma DFS recursiva percorre uma árvore com $10^6$ vértices em
+    forma de caminho.
+  \item O programa imprime \texttt{Resposta: 42} quando o enunciado pede
+    só o número.
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Memória: um \cpp|int| ocupa $4$ bytes; um \cpp|long long|, $8$.
+\item Tempo: cerca de $10^8$ operações simples por segundo.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $10^9 \cdot 4$ bytes $= 4$~GB: \veredito{MLE} (ou \veredito{RE},
+    se a alocação falha logo no início).
+  \item $5000^2 \cdot 8 = 2 \cdot 10^8$ bytes $= 200$~MB: cabe em
+    $256$~MB, mas com $64$~MB seria \veredito{MLE}. Confira sempre o
+    limite de memória do problema, não só o de tempo.
+  \item $(2 \cdot 10^5)^2 = 4 \cdot 10^{10}$ operações: \veredito{TLE}.
+  \item $n(n-1)/2 \approx 5 \cdot 10^9$, acima de $2^{31} - 1$: o valor
+    estoura e a resposta sai errada, \veredito{WA}.
+  \item A recursão chega a profundidade $10^6$ e pode estourar a pilha:
+    \veredito{RE} nos juízes com pilha pequena. A apostila discute o
+    tamanho da pilha e como evitar o problema
+    (\apostila{sec:cpp:recursos}).
+  \item O juiz compara a saída caractere a caractere: \veredito{WA} (ou
+    \veredito{PE}, nos juízes que têm esse veredito).
+\end{enumerate}
+\end{solucao}

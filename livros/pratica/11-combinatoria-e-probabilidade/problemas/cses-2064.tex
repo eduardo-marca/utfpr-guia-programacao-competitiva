@@ -1,0 +1,41 @@
+\dadosproblema{
+  titulo   = {Bracket Sequences I},
+  fonte    = {CSES 2064},
+  url      = {https://cses.fi/problemset/task/2064},
+  nivel    = 2,
+  tecnicas = {números de Catalan; princípio da reflexão},
+  teoria   = {sec:combinatoria:sequencias},
+}
+\begin{enunciado}
+Quantas sequências válidas (bem formadas) de parênteses têm tamanho
+$n$? Responda módulo $10^9 + 7$.
+Limites: $n \le 10^6$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Contar as ruins.} Uma sequência de $n = 2k$ parênteses com
+$k$ de cada tipo é válida se nenhum prefixo tem mais ``\texttt{)}'' do
+que ``\texttt{(}''. Há $\binom{2k}{k}$ sequências com $k$ de cada; basta
+descontar as ruins. Numa sequência ruim, olhe para o primeiro prefixo
+em que os ``\texttt{)}'' passam à frente e \emph{inverta} todos os
+parênteses depois dele. O resultado tem $k + 1$ ``\texttt{)}'' e $k - 1$
+``\texttt{(}'', e essa troca é uma bijeção (o primeiro ponto em que os
+``\texttt{)}'' passam à frente é o mesmo, então dá para desfazer).
+Logo, as ruins são $\binom{2k}{k + 1}$, e a resposta é o número de
+Catalan
+\[
+  C_k = \binom{2k}{k} - \binom{2k}{k+1} = \frac{1}{k + 1}\binom{2k}{k}.
+\]
+
+\paragraph{Exemplo.} $n = 6$: das $\binom{6}{3} = 20$ sequências com
+três de cada, $\binom{6}{4} = 15$ são ruins, e sobram $5$. Para $n$
+ímpar, a resposta é $0$.
+
+\paragraph{Implementação.} A recorrência $C_{k+1} = \sum C_i C_{k-i}$
+da apostila (\apostila{cod:sequencias}) é $\bigO{k^2}$, lenta para $k =
+5 \cdot 10^5$. A fórmula fechada, com fatoriais
+(\apostila{cod:binomial}) e um inverso de $k + 1$, é $\bigO{n}$.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-2064.cpp}{Bracket Sequences I}
+\end{solucao}

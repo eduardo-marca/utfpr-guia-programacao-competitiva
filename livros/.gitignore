@@ -1,0 +1,39 @@
+# Saída da compilação
+build/
+apostila.pdf
+apostila-limpo.pdf
+apostila-impressao.pdf
+caderno.pdf
+caderno-completo.pdf
+apostila-capitulo.pdf
+pratica.pdf
+editoriais.pdf
+
+# Auxiliares do LaTeX (caso compile fora do latexmk)
+*.aux
+*.log
+*.out
+# ...exceto a saída esperada dos programas de exemplo (X.in/X.out)
+!**/codigos/*.out
+!**/testes/*.out
+*.toc
+*.loc
+*.lof
+*.lot
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# PDFs de livros de referência (direitos autorais / arquivos grandes)
+referencias/livros/*.pdf
+referencias/livros/*.epub
+referencias/livros/*.djvu
+
+# Editores / sistema
+.vscode/
+*.swp
+.DS_Store

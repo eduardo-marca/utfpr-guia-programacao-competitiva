@@ -1,0 +1,109 @@
+\dadoseditorial{
+  titulo   = {Googol Swaps},
+  url      = {https://atcoder.jp/contests/abc470/tasks/abc470_f},
+  pontos   = 500,
+  nivel    = 2,
+  tecnicas = {DSU, paridade de permutações, multinomiais},
+}
+
+\begin{enunciado}
+São dados uma string $S$ de $N$ letras minúsculas e $M$ pares distintos
+$(A_i, B_i)$, com $A_i < B_i$. Uma operação escolhe um dos pares e troca as
+letras das posições $A_i$ e $B_i$. Conte as strings que podem resultar de
+\emph{exatamente} $10^{100}$ operações, módulo $998244353$.
+
+\textbf{Limites:} $2 \le N \le 2 \cdot 10^5$; $1 \le M \le 2 \cdot 10^5$.
+\end{enunciado}
+
+\begin{dicas}
+\item Veja as posições como vértices e os pares como arestas. Ignorando o
+  número de operações, até onde uma letra consegue ir?
+\item O número $10^{100}$ é enorme, então quase não limita nada. Mas ele é
+  par. O que isso impede?
+\item E se duas letras iguais puderem ser trocadas entre si?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Passo 1: componentes.} No grafo em que as posições são vértices e os
+pares são arestas, uma letra nunca sai da sua componente conexa. Dentro da
+componente, todas as reordenações são possíveis: para trocar as letras de
+duas posições quaisquer, levamos uma até a outra por um caminho e desfazemos
+os passos intermediários na volta. Com várias trocas dessas, chegamos a
+qualquer ordem.
+
+Se o número de operações fosse livre, uma componente com $t$ posições e
+$q_a, q_b, \ldots, q_z$ letras de cada tipo daria
+\[ \frac{t!}{q_a!\, q_b! \cdots q_z!} \]
+strings, e a resposta seria o produto dessas quantidades.
+
+\textbf{Passo 2: o que muda com exatamente $10^{100}$ operações.} Cada troca
+inverte a paridade da permutação das posições. Como $10^{100}$ é par, só
+alcançamos permutações \emph{pares}. E alcançamos todas as que respeitam as
+componentes: cada uma se faz com um número par de trocas, muito menor que
+$10^{100}$, e as que sobram são gastas repetindo a mesma troca, de duas em
+duas, o que não muda nada.
+
+A paridade é da permutação inteira, e não de cada componente. Duas
+componentes podem ter permutações ímpares ao mesmo tempo.
+
+\textbf{Passo 3: quando a paridade importa.} Há dois casos.
+\begin{itemize}
+  \item \emph{Alguma componente tem duas letras iguais.} Se uma string é
+    obtida por uma permutação ímpar, trocamos também essas duas letras
+    iguais. A string é a mesma, e a permutação agora é par. A paridade não
+    elimina nada, e a resposta é o produto do passo 1.
+  \item \emph{Nenhuma componente tem letras iguais.} Cada string vem de uma
+    única permutação, então contamos as permutações pares. Como $M \ge 1$,
+    existe uma aresta. Compor com a troca dessa aresta associa cada
+    permutação par a uma ímpar, e vice-versa. As pares são exatamente a
+    metade, e a resposta é o produto dividido por $2$.
+\end{itemize}
+Letras iguais em componentes \emph{diferentes} não ajudam, porque não podem
+ser trocadas entre si.
+
+\textbf{A divisão no módulo.} Seja $p = 998244353$. Dividir por $2$ é
+multiplicar pelo inverso de $2$ módulo $p$, que é $(p + 1)/2$. Os fatoriais do
+denominador também são tratados com inversos.
+
+\begin{exemplo}[os dois primeiros exemplos do enunciado]
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \node[vertice] (1) at (0, 0) {m};
+  \node[vertice] (3) at (1.4, 0) {r};
+  \node[vertice, destaque] (2) at (3.2, 0) {i};
+  \node[vertice] (5) at (4.6, 0) {a};
+  \node[vertice, destaque] (4) at (6, 0) {i};
+  \draw[aresta] (1) -- (3);
+  \draw[aresta] (2) -- (5) -- (4);
+  \foreach \v in {1, ..., 5} \node[indice, below=1pt of \v] {\v};
+\end{tikzpicture}
+\end{center}
+Em \texttt{miria}, a componente $\{1, 3\}$ tem $2! = 2$ ordens, e a
+componente $\{2, 4, 5\}$ tem $\frac{3!}{2!} = 3$. Há dois \texttt{i} na
+mesma componente, então a resposta é $2 \cdot 3 = 6$.
+
+Em \texttt{yiwayi}, as componentes têm as letras \texttt{yiw} e
+\texttt{ayi}. As letras \texttt{y} e \texttt{i} se repetem na string, mas
+não dentro de uma componente. A resposta é
+$\frac{3! \cdot 3!}{2} = 18$.
+\end{exemplo}
+
+\complexidade{\bigO{(N + M)\,\alpha(N) + 26\,N}}{\bigO{26\,N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Dividir por $2$ uma vez para cada componente. A restrição de
+    paridade é uma só, para a permutação inteira.
+  \item Procurar letras repetidas na string toda, e não em cada componente.
+    O segundo exemplo dá $36$ nesse caso.
+  \item Escrever \cpp|resp / 2| depois de reduzir no módulo. O resto pode
+    ser ímpar.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:ed:dsu}, \apostila{sec:combinatoria:principios}
+(anagramas), \apostila{sec:tn:modular} (inverso modular) e
+\apostila{sec:adicionais:ad-hoc} (paridade de uma permutação).}
+\testes{os 3 exemplos oficiais, 3000 casos aleatórios com $N \le 6$ contra a
+geração de todas as strings alcançáveis e 3 casos de resposta conhecida, com
+$N$ até $2 \cdot 10^5$. Sem envio ao juiz.}

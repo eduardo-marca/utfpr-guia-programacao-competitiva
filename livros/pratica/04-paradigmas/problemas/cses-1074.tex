@@ -1,0 +1,49 @@
+\dadosproblema{
+  titulo   = {Stick Lengths},
+  fonte    = {CSES 1074},
+  url      = {https://cses.fi/problemset/task/1074},
+  nivel    = 1,
+  tecnicas = {mediana; argumento de troca},
+  teoria   = {sec:paradigmas:gulosos},
+}
+\begin{enunciado}
+Há $n$ palitos de comprimentos $p_1, \ldots, p_n$. Queremos deixar todos
+com o mesmo comprimento; mudar um palito de $p$ para $x$ custa
+$|x - p|$. Qual é o menor custo total?
+Limites: $n \le 2 \cdot 10^5$; $1 \le p_i \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item O comprimento final pode ser qualquer inteiro, mas testar todos é
+  lento. Desenhe o custo total em função de $x$ para um exemplo
+  pequeno.
+\item Se $x$ aumenta de $1$, quanto o custo muda? Depende de quantos
+  palitos estão abaixo e acima de $x$.
+\item O custo para de cair quando há tantos palitos abaixo quanto acima:
+  a mediana. A média não serve.
+\end{dicas}
+\begin{solucao}
+\paragraph{Como o custo varia.} Seja $C(x) = \sum |x - p_i|$. Ao passar
+de $x$ para $x + 1$, cada palito com $p_i \le x$ fica $1$ mais longe e
+cada palito com $p_i > x$ fica $1$ mais perto. Então
+$C(x+1) - C(x) = (\#\{p_i \le x\}) - (\#\{p_i > x\})$: o custo cai
+enquanto a maioria está acima de $x$ e sobe quando a maioria está
+abaixo. O mínimo está na \emph{mediana}: com os comprimentos ordenados,
+$p_{\lfloor n/2 \rfloor}$ (índice a partir de $0$). Para $n$ par,
+qualquer $x$ entre os dois do meio serve.
+
+\paragraph{A média não serve.} Para $1, 1, 1, 1, 10$, a média é $2{,}8$;
+$x = 3$ custa $4 \cdot 2 + 7 = 15$, enquanto a mediana $x = 1$ custa
+$9$. A média minimiza a soma dos \emph{quadrados} das diferenças, não a
+dos valores absolutos.
+
+\paragraph{Exemplo.} Para $8, 1, 6, 2, 9, 3$ (ordenado: $1, 2, 3, 6, 8,
+9$), qualquer $x$ de $3$ a $6$ custa $17$; já $x = 2$ custa $19$.
+
+\paragraph{Detalhes.} O custo chega a $2 \cdot 10^5 \cdot 10^9$:
+\cpp|long long|. \cpp|nth_element| acha a mediana em $\bigO{n}$, sem
+ordenar tudo.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1074.cpp}{Stick Lengths}
+\end{solucao}

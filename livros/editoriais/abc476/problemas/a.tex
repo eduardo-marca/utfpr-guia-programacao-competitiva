@@ -1,0 +1,55 @@
+\dadoseditorial{
+  titulo   = {Appender},
+  url      = {https://atcoder.jp/contests/abc476/tasks/abc476_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {strings, condicionais},
+}
+
+\begin{enunciado}
+É dada uma palavra $S$. Se ela termina com \texttt{e}, acrescente
+\texttt{r} ao fim. Caso contrário, acrescente \texttt{er}. Imprima o
+resultado.
+
+\textbf{Limites:} $S$ tem de $1$ a $10$ letras minúsculas.
+\end{enunciado}
+
+\begin{dicas}
+\item Qual é a única letra de $S$ que importa para a decisão?
+\item O que os dois casos têm em comum no fim da palavra pronta?
+\end{dicas}
+
+\bloco{Solução}
+Nos dois casos, o resultado termina com \texttt{er}. A diferença é só se o
+\texttt{e} já está lá. Então fazemos em dois passos: se a última letra não
+é \texttt{e}, acrescentamos um \texttt{e}; depois, acrescentamos
+\texttt{r} sempre.
+
+Em C++, \cpp|s.back()| é a última letra de uma string não vazia, e o
+enunciado garante que $S$ tem pelo menos uma letra.
+
+\begin{exemplo}[os três exemplos do enunciado]
+\texttt{live} termina com \texttt{e} e vira \texttt{liver}.
+
+\texttt{femur} termina com \texttt{r}. Recebe o \texttt{e}, depois o
+\texttt{r}, e vira \texttt{femurer}.
+
+\texttt{chimpanzee} termina com \texttt{e} e vira \texttt{chimpanzeer}.
+\end{exemplo}
+
+\complexidade{\bigO{\abs{S}}}{\bigO{\abs{S}}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Procurar um \texttt{e} em qualquer lugar da palavra. Em
+    \texttt{femur} há um \texttt{e}, mas não no fim.
+  \item Comparar com \cpp|"e"|, entre aspas duplas. \cpp|s.back()| é um
+    \cpp|char|, e a comparação é com \cpp|'e'|.
+  \item Ler a posição \cpp|s[s.size()]|, que fica depois da última letra.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:sequenciais}, sobre \cpp|string|.}
+\testes{os 3 exemplos oficiais, todas as palavras de até 3 letras e 2000
+palavras aleatórias de até 10 letras, conferindo o começo, o fim e o
+tamanho da resposta. Sem envio ao juiz.}

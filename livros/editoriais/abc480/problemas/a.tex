@@ -1,0 +1,64 @@
+\dadoseditorial{
+  titulo   = {ADjacent},
+  url      = {https://atcoder.jp/contests/abc480/tasks/abc480_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {strings, análise de casos},
+}
+
+\begin{enunciado}
+Uma grade $2 \times 2$ contém as letras \texttt{A}, \texttt{B}, \texttt{C}
+e \texttt{D}, uma em cada casa. Responda \texttt{Yes} se as casas de
+\texttt{A} e \texttt{D} têm um lado em comum e \texttt{No} caso contrário.
+
+\textbf{Limites:} as quatro letras são distintas. A entrada traz as duas
+linhas da grade, com as letras sem espaço entre elas.
+\end{enunciado}
+
+\begin{dicas}
+\item Em uma grade $2 \times 2$, quais pares de casas \emph{não} são
+  vizinhos?
+\item Junte as duas linhas em uma string de $4$ letras. Em que posições
+  ficam as casas de cada diagonal?
+\end{dicas}
+
+\bloco{Solução}
+Há seis pares de casas, e só dois deles não têm lado em comum: as duas
+diagonais. É mais fácil reconhecer a diagonal do que listar os quatro
+casos em que a resposta é \texttt{Yes}.
+
+Juntando as linhas em uma string $s$, as posições ficam assim:
+\begin{center}
+\begin{tikzpicture}
+  \node[celula] at (0, 0.8) {0};
+  \node[celula] at (0.8, 0.8) {1};
+  \node[celula] at (0, 0) {2};
+  \node[celula] at (0.8, 0) {3};
+\end{tikzpicture}
+\end{center}
+As diagonais são $\{0, 3\}$ e $\{1, 2\}$. Nos dois casos a soma das
+posições é $3$, e nenhum outro par soma $3$: os que restam somam $1$, $2$,
+$4$ e $5$. Então a resposta é \texttt{No} exatamente quando as posições de
+\texttt{A} e de \texttt{D} somam $3$.
+
+\begin{exemplo}[segundo exemplo do enunciado]
+Com \texttt{AB} em cima e \texttt{CD} embaixo, temos $s = {}$\texttt{ABCD}.
+A letra \texttt{A} está na posição $0$ e \texttt{D}, na posição $3$. A soma
+é $3$, e a resposta é \texttt{No}.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Procurar \texttt{AD} como trecho da string. Isso ignora \texttt{DA}
+    e os pares na vertical, e ainda aceita as posições $1$ e $2$, que são
+    uma diagonal.
+  \item Ler quatro strings separadas. As letras de uma linha vêm juntas.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:introducao:lendo-problema}, sobre a leitura do
+enunciado.}
+\testes{os 3 exemplos oficiais e as $24$ grades possíveis contra a
+distância entre as casas. Sem envio ao juiz.}

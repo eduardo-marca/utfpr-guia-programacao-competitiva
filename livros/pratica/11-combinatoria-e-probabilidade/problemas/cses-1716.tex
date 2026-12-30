@@ -1,0 +1,47 @@
+\dadosproblema{
+  titulo   = {Distributing Apples},
+  fonte    = {CSES 1716},
+  url      = {https://cses.fi/problemset/task/1716},
+  nivel    = 2,
+  tecnicas = {stars and bars},
+  teoria   = {sec:combinatoria:stars-bars},
+}
+\begin{enunciado}
+De quantas maneiras $m$ maçãs iguais podem ser distribuídas entre $n$
+crianças, se uma criança pode ficar sem nenhuma? Responda módulo
+$10^9 + 7$.
+Limites: $n, m \le 10^6$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{O que se conta.} Uma distribuição é uma solução de $x_1 +
+\cdots + x_n = m$ com $x_i \ge 0$ inteiros: as maçãs são iguais, então
+só importa quantas cada criança recebe. Uma DP que distribui criança
+por criança funcionaria, mas custaria $\bigO{nm} = 10^{12}$.
+
+\paragraph{Estrelas e barras.} Escreva as $m$ maçãs como estrelas
+numa fila e separe as crianças com $n - 1$ barras: o que fica antes da
+primeira barra é da criança $1$, entre a primeira e a segunda é da
+criança $2$, e assim por diante. Cada distribuição corresponde a
+exatamente uma fila com $m$ estrelas e $n - 1$ barras, e vice-versa.
+Escolher onde ficam as barras entre $m + n - 1$ posições dá
+\[
+  \binom{m + n - 1}{n - 1}
+\]
+maneiras (\apostila{sec:combinatoria:stars-bars}). Com fatoriais e
+inversos pré-calculados até $n + m$ (\apostila{cod:binomial}), é uma
+conta.
+
+\paragraph{Exemplo.} $4$ crianças e $3$ maçãs: $\binom{6}{3} = 20$. A
+fila $\star \mid \mid \star\star \mid$ quer dizer $(1, 0, 2, 0)$.
+
+\begin{dica}
+  Se cada criança tem de receber pelo menos uma maçã, dê uma a cada uma
+  antes: sobram $m - n$, e a resposta é $\binom{m - 1}{n - 1}$. Com
+  limites superiores ($x_i \le c$), use inclusão-exclusão por cima
+  disso (\apostila{sec:combinatoria:inclusao-exclusao}).
+\end{dica}
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\codigo{cses-1716.cpp}{Distributing Apples}
+\end{solucao}

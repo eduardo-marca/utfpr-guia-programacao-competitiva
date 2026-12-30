@@ -1,0 +1,59 @@
+\dadosproblema{
+  titulo   = {Graph and Queries},
+  fonte    = {Codeforces 1416D},
+  url      = {https://codeforces.com/problemset/problem/1416/D},
+  nivel    = 4,
+  tecnicas = {árvore de reconstrução de Kruskal; operações de trás para a frente},
+  teoria   = {sec:arvores:reconstrucao-kruskal},
+}
+\begin{enunciado}
+Um grafo tem $n$ vértices, com valores $p_i$ distintos de $1$ a $n$, e $m$
+arestas. Processe $q$ operações: (1) dado $v$, ache o vértice de maior valor na
+componente de $v$, imprima esse valor e troque-o por $0$; (2) apague a $i$-ésima
+aresta. Se todos os valores da componente já são $0$, a operação (1) imprime
+$0$.
+Limites: $n \le 2 \cdot 10^5$; $m \le 3 \cdot 10^5$; $q \le 5 \cdot 10^5$. O
+grafo é simples, e cada aresta é apagada no máximo uma vez.
+\end{enunciado}
+\begin{dicas}
+\item Apagar arestas é difícil para um DSU. Todas as operações são conhecidas
+  desde o começo: em que ordem elas ficam fáceis?
+\item De trás para a frente, as arestas só entram. Mas os valores zerados
+  precisam da ordem normal. Como separar as duas coisas?
+\item Primeiro descubra \emph{quais vértices} formam a componente em cada
+  consulta; depois, na ordem normal, cuide dos valores.
+\item Se as componentes fossem intervalos de um vetor, bastaria uma segment
+  tree de máximo. Que ordem dos vértices faz isso para todas ao mesmo tempo?
+\end{dicas}
+\begin{solucao}
+\paragraph{Duas ordens em conflito.} Com um DSU, as arestas precisam entrar, o
+que pede a ordem inversa. Já os zeros dependem da ordem normal: a segunda
+consulta à mesma componente vê o que a primeira apagou. Só inverter as
+operações não funciona.
+
+\paragraph{Peso = instante.} Dê a cada aresta o peso $0$, se ela nunca é
+apagada, ou $q - i$, se é apagada na operação $i$ (contando de $0$). Na
+consulta $i$, existem as arestas apagadas depois de $i$, que são as de peso
+menor que $q - i$. A componente de $v$ nesse momento é, portanto, a componente
+de $v$ com um limite de peso.
+
+\paragraph{Componentes viram intervalos.} É a consulta da árvore de
+reconstrução (\apostila{cod:reconstrucao-kruskal}). Na ordem das folhas, a
+componente é um intervalo $[l, r)$ que já não depende dos valores. O código usa
+o limite $q - i$, porque nenhuma aresta tem esse peso: a operação $i$ é uma
+consulta.
+
+\paragraph{Valores, na ordem normal.} Uma segment tree de máximo sobre as
+folhas acha o maior valor em $[l, r)$. Como os valores são distintos,
+\cpp|onde[p]| diz a posição que será zerada.
+
+\paragraph{Exemplo.} Nos dados da prova, os valores são $1, 2, 5, 4, 3$, e as
+arestas, $1$--$2$, $2$--$3$, $1$--$3$ e $4$--$5$. A primeira consulta, em $1$, vê
+$\{1, 2, 3\}$ e zera o $5$. Depois saem $1$--$2$ e $1$--$3$, e o vértice $1$ fica
+só: a consulta dá $1$. As duas últimas, em $2$, veem $\{2, 3\}$, com valores $2$
+e $0$: respondem $2$ e $0$.
+
+\complexidade{\bigO{m \log m + (n + q) \log n}}{\bigO{n \log n + m + q}}
+
+\codigo{cf-1416d.cpp}{Graph and Queries}
+\end{solucao}

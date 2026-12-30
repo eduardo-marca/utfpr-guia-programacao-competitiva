@@ -1,0 +1,63 @@
+\dadosproblema{
+  titulo   = {M. Moving Mountains},
+  fonte    = {Final Brasileira 2026, problema M},
+  url      = {https://codeforces.com/gym/106849/problem/M},
+  nivel    = 4,
+  tecnicas = {reformulação; escolhas independentes},
+  teoria   = {sec:paradigmas:gulosos},
+}
+\begin{enunciado}
+Dois perfis de montanha são sequências balanceadas de \texttt{U} e
+\texttt{D}, de mesmo tamanho. Uma operação troca um trecho
+$\texttt{D}\texttt{U}^k\texttt{D}$ por $\texttt{U}^k\texttt{D}\texttt{D}$ em
+um deles. Ache o menor número de operações para os dois ficarem iguais.
+Limite: tamanho até $2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Descreva cada perfil por outra sequência: quantos \texttt{U} há antes
+    de cada \texttt{D}. O que a operação faz com ela?
+  \item Escolha as alturas do perfil final. Quanto custa levar o começo de
+    cada bloco até o lugar dele?
+  \item Onde começa o bloco seguinte ao de uma altura $v$? Isso depende de
+    qual é a altura seguinte? Se não depende, as escolhas são independentes.
+\end{dicas}
+\begin{solucao}
+\paragraph{Reformule.} Seja $n$ o número de \texttt{D} e $a_i$ quantos
+\texttt{U} há antes do $i$-ésimo \texttt{D}. A sequência $a$ é não
+decrescente e termina em $n$. A operação faz $a_i \gets a_{i+1}$ quando
+$a_i < a_{i+1}$. O outro perfil dá uma sequência $b$.
+
+\paragraph{Quanto custa um destino.} Os valores só andam para a esquerda, um
+passo por operação. Se o perfil final $c$ usa a altura $v$, ela tem de
+existir em $a$ e em $b$. Levar o começo do bloco de $v$ da posição
+$\mathrm{ini}_a(v)$ até a posição $p$ custa $\mathrm{ini}_a(v) - p$. O total é
+a soma, sobre as alturas usadas, de
+\[
+  \mathrm{ini}_a(v) + \mathrm{ini}_b(v) - 2 p(v) .
+\]
+
+\paragraph{Onde cada bloco começa.} Queremos os $p$ o mais à direita
+possível. O primeiro bloco começa na posição $1$. Depois de $v$, o bloco
+seguinte precisa começar assim que $a$ ou $b$ passa de $v$, porque alturas
+não diminuem. Essa posição, $g(v)$, é o menor dos fins dos blocos de $v$ mais
+um, e \textbf{não depende} de qual é a altura seguinte.
+
+\paragraph{Escolhas independentes.} Passe o termo $-2g(v)$ do bloco seguinte
+para o próprio $v$. Cada altura comum $v < n$ contribui com
+$\mathrm{ini}_a(v) + \mathrm{ini}_b(v) - 2g(v)$, sem depender das outras:
+escolha as que dão valor negativo. A altura $n$ entra sempre.
+
+\paragraph{Exemplo.} No primeiro exemplo, $a = (2, 2, 3)$ e $b = (3, 3, 3)$. A
+única altura comum é $3$, com começos $3$ e $1$, e o custo é
+$3 + 1 - 2 \cdot 1 = 2$.
+
+\begin{nota}
+  Só duas equipes resolveram este problema durante a prova, e a solução tem
+  poucas linhas. O difícil é achar a representação. O teste confere a
+  fórmula com uma BFS nos perfis, para todos os pares com até $12$ letras.
+\end{nota}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{final2026-m.cpp}{M. Moving Mountains (Final 2026)}
+\end{solucao}

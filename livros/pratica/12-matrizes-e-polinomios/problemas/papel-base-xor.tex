@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {Base XOR à mão},
+  nivel    = 2,
+  tecnicas = {eliminação em GF(2)},
+  teoria   = {sec:algebra:base-xor},
+}
+\begin{enunciado}
+Insira na base XOR, nesta ordem, os números $6$, $5$, $3$ e $9$.
+\begin{enumerate}[label=(\alph*)]
+  \item Mostre a base depois de cada inserção. Qual é o posto?
+  \item Qual é o maior XOR de um subconjunto?
+  \item $12$ é XOR de algum subconjunto? E $2$?
+  \item Quantos subconjuntos (contando o vazio) têm XOR $0$?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Escreva em binário: $6 = 0110$, $5 = 0101$, $3 = 0011$, $9 =
+  1001$.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $6$ entra na posição do bit $2$. $5$ tem o bit $2$; $5 \oplus 6
+    = 3$ entra na posição do bit $1$. $3$ vira $0$ ao passar pela
+    posição $1$: não entra (já era gerado, $3 = 6 \oplus 5$). $9$ entra
+    na posição do bit $3$. A base é $\{9, 6, 3\}$, e o posto é $3$.
+  \item Do bit mais alto para o mais baixo, usamos cada elemento se ele
+    aumentar o valor: $9$, depois $9 \oplus 6 = 15$; $15 \oplus 3 = 12$
+    é menor. O máximo é $15$.
+  \item $12 = 9 \oplus 5$: sim. $2$: reduzindo, $2$ tem o bit $1$, e $2
+    \oplus 3 = 1$, que tem o bit $0$, sem elemento na base: não.
+  \item $2^{4 - 3} = 2$: o vazio e $\{6, 5, 3\}$.
+\end{enumerate}
+\end{solucao}

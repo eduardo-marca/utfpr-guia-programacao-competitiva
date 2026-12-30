@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {Josephus Problem I},
+  fonte    = {CSES 2162},
+  url      = {https://cses.fi/problemset/task/2162},
+  nivel    = 1,
+  tecnicas = {simulação com fila},
+  teoria   = {sec:adicionais:ad-hoc},
+}
+\begin{enunciado}
+As crianças $1, 2, \ldots, n$ estão em roda. Começando da criança $1$,
+pula-se uma e a seguinte sai da roda; isso se repete até não sobrar
+ninguém. Imprima a ordem em que as crianças saem.
+Limites: $n \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Apagar de um \cpp|vector| custa $\bigO{n}$ por remoção.
+\item Uma fila resolve: a criança pulada vai para o fim.
+\end{dicas}
+\begin{solucao}
+Uma fila guarda a roda a partir da posição atual. Pular uma criança é
+tirá-la da frente e pô-la no fim; a próxima da frente é a que sai.
+Cada criança entra no fim da fila no máximo uma vez por volta, e o
+total de operações é $\bigO{n}$ (cada remoção vem com um único
+movimento). Para $n = 7$: $2, 4, 6, 1, 5, 3, 7$.
+
+A última criança é a do problema de Josephus com $k = 2$
+(\apostila{cod:josephus}): com $n = 2^a + L$, sobra a criança $2L + 1$
+(numerando a partir de $1$). Para $n = 7 = 4 + 3$, sobra a $7$.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-2162.cpp}{Josephus Problem I}
+\end{solucao}

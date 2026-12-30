@@ -1,0 +1,81 @@
+\dadoseditorial{
+  titulo   = {Fraction and Six},
+  url      = {https://codeforces.com/contest/2278/problem/A},
+  rating   = 800,
+  nivel    = 1,
+  tecnicas = {contagem de letras, strings},
+}
+
+\begin{enunciado}
+As letras da string $p$ são variáveis multiplicadas no numerador de uma
+fração, e as da string $q$, no denominador. A ordem das letras não importa.
+Uma ocorrência de uma letra em $p$ pode ser cancelada com uma ocorrência da
+mesma letra em $q$. Diga se é possível cancelar até sobrar exatamente
+\texttt{six}, em alguma ordem, no numerador e nada no denominador.
+
+\textbf{Limites:} até $100$ casos de teste; $p$ e $q$ têm de $1$ a $100$
+letras minúsculas.
+\end{enunciado}
+
+\begin{dicas}
+\item Se a letra \texttt{a} aparece $5$ vezes em cima e $3$ embaixo, o que
+  sobra dela depois de todos os cancelamentos?
+\item Para cada letra, que diferença entre as duas quantidades é necessária
+  para sobrar \texttt{six}?
+\end{dicas}
+
+\bloco{Solução}
+Para cada letra $c$, chame de \emph{saldo} o número de vezes que ela
+aparece em $p$ menos o número de vezes que aparece em $q$. Um cancelamento
+tira uma ocorrência de cada lado, portanto \textbf{não muda o saldo}.
+
+No fim, queremos uma ocorrência de \texttt{s}, uma de \texttt{i} e uma de
+\texttt{x} no numerador, e o denominador vazio. O saldo dessas três letras
+é $1$, e o das outras é $0$. Como o saldo nunca muda, ele já precisa ser
+esse no começo.
+
+A condição também basta. Se o saldo de uma letra é $0$, todas as suas
+ocorrências se cancelam. Se é $1$, sobra exatamente uma, no numerador.
+
+\textbf{Uma ideia que falha.} Verificar apenas se \texttt{s}, \texttt{i} e
+\texttt{x} aparecem em $p$ ignora o que resta no denominador e as letras
+extras. No segundo caso do exemplo oficial, $p$ contém as três letras, mas o
+\texttt{i} e os dois \texttt{x} são cancelados.
+
+\begin{exemplo}[dois casos do exemplo oficial]
+Com $p = \texttt{sinx}$ e $q = \texttt{n}$, o saldo de \texttt{n} é
+$1 - 1 = 0$, e os de \texttt{s}, \texttt{i} e \texttt{x} são $1$. A resposta
+é \texttt{YES}.
+
+Com $p = \texttt{xixsms}$ e $q = \texttt{mixsxim}$, os saldos são:
+\begin{center}
+\begin{tabular}{lcccc}
+  \toprule
+  letra & \texttt{s} & \texttt{i} & \texttt{x} & \texttt{m} \\
+  \midrule
+  em $p$ & 2 & 1 & 2 & 1 \\
+  em $q$ & 1 & 2 & 2 & 2 \\
+  saldo & $1$ & $-1$ & $0$ & $-1$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Sobram \texttt{i} e \texttt{m} no denominador. A resposta é \texttt{NO}.
+\end{exemplo}
+
+\complexidade{\bigO{n + m}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Não verificar as letras fora de \texttt{six}: o saldo delas precisa
+    ser zero.
+  \item Aceitar saldo maior que $1$ em \texttt{s}, \texttt{i} ou
+    \texttt{x}. Com $p = \texttt{ssix}$ e um $q$ sem \texttt{s}, sobra um
+    \texttt{s} a mais.
+  \item Não zerar os contadores entre os casos de teste.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:sequenciais} (vetores de tamanho fixo) e
+\apostila{sec:strings:fundamentos}.}
+\testes{o exemplo oficial (5 casos) e $20000$ casos aleatórios contra a
+simulação dos cancelamentos, par a par. Sem envio ao juiz.}

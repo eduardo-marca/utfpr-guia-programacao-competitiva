@@ -1,0 +1,46 @@
+\dadoseditorial{
+  titulo   = {Fizz},
+  url      = {https://atcoder.jp/contests/abc470/tasks/abc470_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {laços, resto da divisão},
+}
+
+\begin{enunciado}
+É dado um inteiro $N$. Imprima $N$ linhas. A linha $i$ deve ter a palavra
+\texttt{Fizz} se $i$ é múltiplo de $3$ e o próprio número $i$ caso
+contrário.
+
+\textbf{Limites:} $1 \le N \le 100$.
+\end{enunciado}
+
+\begin{dicas}
+\item Como testar, em C++, se um número é múltiplo de $3$?
+\item Cada linha depende só do próprio $i$. Um laço de $1$ a $N$ resolve.
+\end{dicas}
+
+\bloco{Solução}
+Um número é múltiplo de $3$ exatamente quando o resto da divisão dele por
+$3$ é zero, o que em C++ se escreve \cpp|i % 3 == 0|. Percorremos $i$ de $1$
+a $N$ e, em cada linha, escolhemos entre a palavra e o número.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $N = 4$, os restos de $1, 2, 3, 4$ por $3$ são $1, 2, 0, 1$. Só o $3$
+tem resto zero, e a saída é \texttt{1}, \texttt{2}, \texttt{Fizz},
+\texttt{4}, um por linha.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Começar o laço em $0$. O zero é múltiplo de $3$, e sairia um
+    \texttt{Fizz} a mais.
+  \item Imprimir também \texttt{Buzz} nos múltiplos de $5$, por hábito. Este
+    enunciado só trata do $3$: na linha $5$ sai \texttt{5}.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:recursos}.}
+\testes{os 2 exemplos oficiais e todos os valores de $N$, contra uma lista
+marcada de três em três. Sem envio ao juiz.}

@@ -1,0 +1,107 @@
+\dadoseditorial{
+  titulo   = {Count Cells in a Window},
+  url      = {https://atcoder.jp/contests/abc477/tasks/abc477_f},
+  pontos   = 525,
+  nivel    = 3,
+  tecnicas = {consultas offline, varredura, árvore de Fenwick},
+}
+
+\begin{enunciado}
+Numa grade de $N$ linhas e $M$ colunas, a linha $i$ tem as casas das colunas
+$L_i$ a $R_i$ pintadas de preto, e as outras são brancas. Responda a $Q$
+consultas: quantas casas pretas há no retângulo formado pelas linhas de $A$
+a $B$ e pelas colunas de $C$ a $D$?
+
+\textbf{Limites:} $1 \le N, M, Q \le 2 \cdot 10^5$;
+$1 \le L_i \le R_i \le M$; $1 \le A \le B \le N$; $1 \le C \le D \le M$.
+\end{enunciado}
+
+\begin{dicas}
+\item Suponha que toda consulta tivesse $A = 1$. Que informação sobre as
+  linhas de $1$ a $B$ bastaria guardar?
+\item As consultas são todas conhecidas desde o começo. Em que ordem é mais
+  cômodo responder a elas?
+\item Guarde, para cada coluna, quantas casas pretas ela já tem. O que uma
+  linha nova faz com esse vetor? E o que a consulta pede dele?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Passo 1: tirar uma das bordas.} Seja $f(k, C, D)$ o número de casas
+pretas nas linhas de $1$ a $k$ e nas colunas de $C$ a $D$. A resposta é
+\[ f(B, C, D) - f(A - 1, C, D), \]
+a mesma subtração das somas de prefixo. Cada consulta vira dois pedidos, um
+para a linha $B$ e outro para a linha $A - 1$.
+
+\textbf{Passo 2: varrer as linhas.} Descemos pela grade e mantemos
+$\mathit{col}_j$, o número de casas pretas da coluna $j$ nas linhas já
+vistas. Ao chegar à linha $k$:
+\begin{itemize}
+  \item somamos $1$ em $\mathit{col}_j$ para todo $j$ de $L_k$ a $R_k$;
+  \item respondemos aos pedidos da linha $k$, cada um igual a
+    $\mathit{col}_C + \cdots + \mathit{col}_D$.
+\end{itemize}
+Os pedidos da linha $0$ valem $0$.
+
+\textbf{Passo 3: a estrutura.} Precisamos somar um valor num intervalo e
+consultar a soma de um intervalo. Uma segment tree com \emph{lazy
+propagation} faz isso, mas duas árvores de Fenwick bastam. Somar $v$ em
+todas as posições a partir de $l$ aumenta a soma do prefixo $1..i$, para
+$i \ge l$, em
+\[ v\,(i - l + 1) = v \cdot i - v\,(l - 1). \]
+Guardamos $v$ numa árvore e $v\,(l - 1)$ na outra, ambos na posição $l$. A
+soma do prefixo $1..i$ é (soma da primeira até $i$) $\cdot\, i\, -$ (soma da
+segunda até $i$). Para parar em $r$, somamos $-v$ a partir de $r + 1$.
+
+\textbf{Por que a ideia ingênua falha.} Percorrer as linhas de $A$ a $B$ em
+cada consulta e somar o tamanho de cada interseção está certo, mas custa
+até $N \cdot Q = 4 \cdot 10^{10}$ passos. Uma tabela de somas de prefixo em
+duas dimensões também não serve, porque teria $N \cdot M$ casas, a mesma
+quantidade.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+As linhas pretas são $[2, 4]$, $[1, 1]$ e $[4, 6]$, em $6$ colunas:
+\begin{center}
+\begin{tikzpicture}[scale=0.55]
+  \foreach \lin/\esq/\dir in {1/2/4, 2/1/1, 3/4/6}
+    \fill[black!45] (\esq - 1, -\lin) rectangle (\dir, -\lin + 1);
+  \draw (0, 0) grid (6, -3);
+  \foreach \c in {1,...,6} \node[rotulo] at (\c - 0.5, 0.4) {\c};
+  \foreach \lin in {1,...,3} \node[rotulo] at (-0.4, -\lin + 0.5) {\lin};
+  \draw[line width=1.6pt] (2, -1) rectangle (6, -3);
+\end{tikzpicture}
+\end{center}
+O contorno grosso é a segunda consulta: linhas $2$ e $3$, colunas de $3$ a
+$6$. O vetor $\mathit{col}$ depois de cada linha é:
+\begin{center}\small
+\begin{tabular}{cccccccl}
+  \toprule
+  linha & 1 & 2 & 3 & 4 & 5 & 6 & pedidos da segunda consulta \\
+  \midrule
+  1 & 0 & 1 & 1 & 1 & 0 & 0 & $f(1, 3, 6) = 1 + 1 + 0 + 0 = 2$ \\
+  2 & 1 & 1 & 1 & 1 & 0 & 0 & \\
+  3 & 1 & 1 & 1 & 2 & 1 & 1 & $f(3, 3, 6) = 1 + 2 + 1 + 1 = 5$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+A resposta é $5 - 2 = 3$.
+\end{exemplo}
+
+\complexidade{\bigO{(N + Q) \log M}}{\bigO{N + M + Q}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Subtrair o pedido da linha $A$ em vez da linha $A - 1$. As casas da
+    linha $A$ sumiriam da resposta.
+  \item Responder aos pedidos da linha $k$ antes de somar o intervalo dela.
+  \item Usar \cpp|int|. A grade toda preta tem $4 \cdot 10^{10}$ casas, e os
+    valores da segunda árvore também passam de $2^{31}$.
+  \item Esquecer que $R_i + 1$ pode ser $M + 1$, fora do vetor.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:ed:fenwick}, que traz a versão com atualização e
+consulta em intervalo, e \apostila{sec:adicionais:offline}. A varredura
+também aparece na \apostila{sec:geometria:varredura}.}
+\testes{os 2 exemplos oficiais, $20000$ grades aleatórias com
+$N, M \le 7$ contra a contagem casa a casa e 2 casos com
+$N = M = Q = 2 \cdot 10^5$ e resposta conhecida. Sem envio ao juiz.}

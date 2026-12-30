@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {Maximum Subsequence},
+  fonte    = {Codeforces 888E},
+  url      = {https://codeforces.com/problemset/problem/888/E},
+  nivel    = 3,
+  tecnicas = {meet in the middle; busca binária},
+  teoria   = {sec:paradigmas:meet-in-the-middle},
+}
+\begin{enunciado}
+São dados $n$ inteiros e um módulo $m$. Escolha um subconjunto dos
+números (pode ser vazio) de modo que a soma dos escolhidos, módulo $m$,
+seja a maior possível. Imprima esse valor.
+Limites: $n \le 35$; $1 \le m, a_i \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{O tamanho da busca.} São $2^{35} \approx 3{,}4 \cdot 10^{10}$
+subconjuntos: lento demais. Uma DP sobre os restos também não serve,
+porque $m$ chega a $10^9$. O limite $n \le 35$ é o sinal do
+\emph{meet in the middle} (\apostila{sec:paradigmas:meet-in-the-middle}):
+duas metades com $2^{17}$ e $2^{18}$ subconjuntos.
+
+\paragraph{Combinando as metades.} Calcule os restos (módulo $m$) das
+somas dos subconjuntos da esquerda, $E$, e da direita, $D$. Todo
+subconjunto do vetor é um par $(s, t)$ com $s \in E$ e $t \in D$, e o
+valor dele é $(s + t) \bmod m$. Como $0 \le s, t < m$, há dois casos:
+\begin{itemize}
+  \item $s + t < m$: o valor é $s + t$. Para um $s$ fixo, o melhor é o
+    \emph{maior} $t \le m - 1 - s$: busca binária em $D$ ordenado.
+  \item $s + t \ge m$: o valor é $s + t - m$, que é \emph{menor que $s$}
+    (porque $t < m$). Como $t = 0$ (subconjunto vazio da direita) está
+    em $D$ e dá exatamente $s$, esse caso nunca é o melhor.
+\end{itemize}
+Então basta, para cada $s$, um \cpp|upper_bound| em $D$. Diferente do
+código da apostila, que conta pares com soma \emph{igual} a $x$ com dois
+ponteiros, aqui o alvo muda com $s$ e queremos o \emph{maior} valor
+abaixo dele.
+
+\paragraph{Exemplo.} Com $m = 14$ e os números $4, 5 \mid 6, 10$: os
+restos da esquerda são $0, 4, 5, 9$ e os da direita $0, 2, 6, 10$
+($16 \bmod 14 = 2$). Para $s = 5$, o maior $t \le 8$ é $6$, e o valor é
+$11$; para $s = 9$, o maior $t \le 4$ é $2$, também $11$. Nenhum par
+passa de $11$, que é a resposta.
+
+\paragraph{Detalhes.} Reduza cada $a_i$ módulo $m$ ao ler e mantenha as
+somas reduzidas: assim todas ficam abaixo de $10^9$ e $s + t$ cabe com
+folga em \cpp|long long|. Gerar as somas com o vetor dobrando (cada
+elemento copia a lista com ele somado) custa $\bigO{2^{n/2}}$; a
+ordenação de $D$ custa $\bigO{2^{n/2} n}$.
+
+\complexidade{\bigO{2^{n/2} \cdot n}}{\bigO{2^{n/2}}}
+
+\codigo{cf-888e.cpp}{Maximum Subsequence}
+\end{solucao}

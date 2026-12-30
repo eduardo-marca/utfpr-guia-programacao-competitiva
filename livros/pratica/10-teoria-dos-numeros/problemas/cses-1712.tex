@@ -1,0 +1,45 @@
+\dadosproblema{
+  titulo   = {Exponentiation II},
+  fonte    = {CSES 1712},
+  url      = {https://cses.fi/problemset/task/1712},
+  nivel    = 2,
+  tecnicas = {pequeno teorema de Fermat; expoente módulo $p - 1$},
+  teoria   = {sec:tn:modular},
+}
+\begin{enunciado}
+Para cada uma de $n$ triplas $(a, b, c)$, calcule $a^{(b^c)}$ módulo
+$p = 10^9 + 7$, considerando $0^0 = 1$.
+Limites: $n \le 10^5$; $0 \le a, b, c \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{O expoente é enorme.} $b^c$ pode ter bilhões de dígitos: não
+dá para calculá-lo e depois usar a exponenciação rápida. Precisamos de
+$b^c$ só ``até onde importa'' para $a$.
+
+\paragraph{Fermat.} Como $p$ é primo e $p \nmid a$ (para $1 \le a \le
+10^9 < p$), vale $a^{p-1} \equiv 1 \Mod{p}$
+(\apostila{sec:tn:modular}). Então as potências de $a$ se repetem com
+período $p - 1$, e $a^e \equiv a^{e \bmod (p - 1)}$. Basta calcular $e
+= b^c \bmod (p - 1)$ com uma exponenciação rápida e depois $a^e \bmod
+p$ com outra.
+
+\begin{cuidado}
+  Reduzir o expoente módulo $p$, e não $p - 1$, é o erro clássico: o
+  período das potências é $p - 1$. Com $a = 2$, $b = 3$ e $c = 20$, as
+  duas contas dão resultados diferentes.
+\end{cuidado}
+
+\paragraph{O caso $a = 0$.} Aqui Fermat não vale: $0^e$ é $1$ se $e =
+0$ e $0$ caso contrário. E ``$e \bmod (p - 1) = 0$'' não quer dizer $e
+= 0$: com $b = p - 1$ e $c = 1$, o expoente é $p - 1$, e $0^{p-1} = 0$.
+O expoente é $0$ exatamente quando $b = 0$ e $c > 0$ (lembre que
+$0^0 = 1$, então $b^c = 1$ quando $c = 0$). O código trata isso à
+parte.
+
+\paragraph{Exemplo.} Para $(3, 7, 1)$, o expoente é $7$ e a resposta
+é $3^7 = 2187$; para $(15, 2, 2)$, é $15^4 = 50625$.
+
+\complexidade{\bigO{n \log p}}{\bigO{1}}
+
+\codigo{cses-1712.cpp}{Exponentiation II}
+\end{solucao}

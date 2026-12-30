@@ -1,0 +1,51 @@
+\dadoseditorial{
+  titulo   = {Chocolate Bar Count},
+  url      = {https://atcoder.jp/contests/abc484/tasks/abc484_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {aritmética, entrada e saída},
+}
+
+\begin{enunciado}
+Uma barra de chocolate tem $30$ linhas e $30$ colunas de pedaços. Primeiro
+retiramos a última linha $B$ vezes; depois, a última coluna $R$ vezes.
+Calcule quantos pedaços sobram.
+
+\textbf{Limites:} $1 \le B, R \le 29$, inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Que forma tem o chocolate depois das retiradas?
+\item Quantas linhas e quantas colunas ela tem?
+\end{dicas}
+
+\bloco{Solução}
+Retirar linhas e colunas das bordas sempre deixa um retângulo. Sobram
+$30 - B$ linhas e $30 - R$ colunas, então a resposta é
+\[ (30 - B)(30 - R). \]
+
+Quem prefere subtrair o que saiu precisa de cuidado. São $30B$ pedaços nas
+linhas, mas cada coluna retirada depois já está mais curta e leva só
+$30 - B$ pedaços. A conta $900 - 30B - 30R$ desconta duas vezes o canto
+comum, que tem $B \cdot R$ pedaços.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $B = 8$ e $R = 8$, sobram $22$ linhas e $22$ colunas, ou seja,
+$22 \cdot 22 = 484$ pedaços. A conta errada daria
+$900 - 240 - 240 = 420$, que são $8 \cdot 8 = 64$ a menos.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Descontar $30R$ pelas colunas, sem notar que elas já perderam $B$
+    pedaços cada uma.
+  \item Esquecer os parênteses: \cpp|30 - b * 30 - r| é outra conta.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:introducao:lendo-problema}, sobre a leitura do
+enunciado.}
+\testes{os 3 exemplos oficiais e todas as $841$ entradas possíveis contra
+uma simulação das retiradas. Sem envio ao juiz.}

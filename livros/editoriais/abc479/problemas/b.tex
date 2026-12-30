@@ -1,0 +1,64 @@
+\dadoseditorial{
+  titulo   = {Longest Rainy Streak},
+  url      = {https://atcoder.jp/contests/abc479/tasks/abc479_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {strings, contador},
+}
+
+\begin{enunciado}
+Uma string $S$ de tamanho $N$ registra o tempo em $N$ dias seguidos:
+\texttt{S} é um dia de sol, e \texttt{R}, um dia de chuva. Imprima a maior
+quantidade de dias de chuva consecutivos, ou $0$ se não choveu nenhuma vez.
+
+\textbf{Limites:} $1 \le N \le 100$.
+\end{enunciado}
+
+\begin{dicas}
+\item Percorra os dias em ordem. O que você precisa lembrar sobre os dias
+  anteriores?
+\item O que acontece com a sequência atual de chuva quando aparece um dia de
+  sol?
+\end{dicas}
+
+\bloco{Solução}
+Guardamos quantos dias de chuva seguidos terminam no dia atual. Se o dia é
+\texttt{R}, o contador aumenta em $1$. Se é \texttt{S}, a sequência acabou, e
+ele volta a $0$.
+
+Toda sequência de dias de chuva termina em algum dia, e nesse dia o
+contador vale pelo menos o tamanho dela. Por isso, a resposta é o maior
+valor que o contador assume.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+\begin{center}\small
+\begin{tabular}{lccccccc}
+  \toprule
+  dia & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+  \midrule
+  $S$ & \texttt{R} & \texttt{R} & \texttt{S} & \texttt{R} & \texttt{R} &
+    \texttt{R} & \texttt{S} \\
+  contador & 1 & 2 & 0 & 1 & 2 & 3 & 0 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+O maior valor é $3$.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Atualizar a resposta só quando aparece um \texttt{S}. Se a maior
+    sequência termina no último dia, ela é esquecida.
+  \item Contar o total de dias de chuva, sem zerar o contador.
+  \item Trocar as letras: \texttt{S} é \emph{sunny} (sol), e \texttt{R},
+    \emph{rainy} (chuva).
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:sequenciais}. A mesma forma de pensar, com
+``o melhor trecho que termina aqui'', aparece em
+\apostila{sec:fundamentos:kadane}.}
+\testes{os 3 exemplos oficiais e todas as strings com $N \le 12$, contra a
+busca de cada bloco de \texttt{R}. Sem envio ao juiz.}

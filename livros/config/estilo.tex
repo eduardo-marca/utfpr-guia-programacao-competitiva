@@ -1,0 +1,84 @@
+% =====================================================================
+%  estilo.tex — cores, títulos, cabeçalhos e aparência geral
+% =====================================================================
+
+\input{config/cores}
+
+\hypersetup{pdftitle={\tituloapostila}}
+\ifversaoimpressao
+  \hypersetup{hidelinks}   % links sem cor no papel
+\else
+  \hypersetup{colorlinks=true, linkcolor=corprincipal,
+              citecolor=cordica, urlcolor=corsecundaria}
+\fi
+
+% --- Espaçamento --------------------------------------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.08}
+\setlist{itemsep=0.2em, topsep=0.3em}
+
+% --- Títulos ------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{corprincipal}}
+  {\Large\scshape\chaptertitlename~\thechapter}
+  {0.6ex}
+  {\titlerule[1.2pt]\vspace{1.2ex}\Huge}
+  [{\vspace{0.6ex}\titlerule[0.4pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{30pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{corprincipal}}{\thesection}{0.8em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{corsecundaria}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+% --- Cabeçalho e rodapé ---------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\makeatletter
+\if@twoside % versão de impressão (frente e verso)
+  \fancyhead[LO,RE]{\small\color{cornota}\nouppercase{\leftmark}}
+  \fancyhead[RO,LE]{\small\color{cornota}\nouppercase{\rightmark}}
+\else
+  \fancyhead[L]{\small\color{cornota}\nouppercase{\leftmark}}
+  \fancyhead[R]{\small\color{cornota}\nouppercase{\rightmark}}
+\fi
+\makeatother
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+% --- Legendas -------------------------------------------------------------
+\captionsetup{font=small,labelfont={bf,color=corprincipal}}
+
+% --- Pseudocódigo em português -------------------------------------------
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\listalgorithmname}{Lista de Algoritmos}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Saída:}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicforall{\textbf{para cada}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicwhile{\textbf{enquanto}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\algrenewcommand\algorithmicfunction{\textbf{função}}
+\algrenewcommand\algorithmicprocedure{\textbf{procedimento}}
+
+% --- Índice remissivo ---------------------------------------------------------
+\makeindex[intoc, columns=2, columnsep=2em, title={Índice Remissivo}]
+\newcommand{\indicegrupo}[1]{%
+  \par\penalty-200\vspace{0.8em}%
+  {\large\bfseries\color{corprincipal}#1}\par\nobreak\vspace{0.2em}\nobreak}
+\indexsetup{level=\chapter*, toclevel=chapter, noclearpage,
+  othercode={\small\setlength{\parskip}{0pt}}}

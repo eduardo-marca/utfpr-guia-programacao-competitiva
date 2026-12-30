@@ -1,0 +1,39 @@
+\dadosproblema{
+  titulo   = {Valores esperados},
+  nivel    = 2,
+  tecnicas = {linearidade da esperança; indicadoras},
+  teoria   = {sec:combinatoria:probabilidade},
+}
+\begin{enunciado}
+Calcule o valor esperado de:
+\begin{enumerate}[label=(\alph*)]
+  \item a soma de dois dados;
+  \item o número de valores distintos em três lançamentos de um dado;
+  \item o maior de dois dados;
+  \item o número de lançamentos de um dado até sair o primeiro $6$
+    (contando esse);
+  \item o número de ``recordes'' numa permutação aleatória de $1, 2, 3,
+    4$ (posições cujo valor é maior que todos os anteriores).
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Em (b) e (e), escreva a quantidade como soma de indicadoras: uma
+  para cada face, uma para cada posição.
+\item Em (c), $E[X] = \sum_{x \ge 1} P(X \ge x)$.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $3{,}5 + 3{,}5 = 7$, pela linearidade.
+  \item A face $f$ aparece com probabilidade $1 - (5/6)^3$; somando as
+    $6$ indicadoras, $6(1 - 125/216) = 91/36 \approx 2{,}53$.
+  \item $P(\max \ge x) = 1 - ((x - 1)/6)^2$; somando para $x = 1..6$,
+    $161/36 \approx 4{,}47$. É a ideia do Candy Lottery
+    (\apostila{cod:esperanca}).
+  \item $6$: com sucesso de probabilidade $p$ a cada tentativa, a espera
+    média é $1/p$.
+  \item A posição $i$ é recorde se o maior dos $i$ primeiros está nela:
+    probabilidade $1/i$. Total $1 + 1/2 + 1/3 + 1/4 = 25/12$.
+\end{enumerate}
+Em nenhum item foi preciso a distribuição completa: a linearidade vale
+mesmo quando as indicadoras não são independentes, como em (b) e (e).
+\end{solucao}

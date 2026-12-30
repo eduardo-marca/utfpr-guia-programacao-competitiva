@@ -1,0 +1,71 @@
+\dadoseditorial{
+  titulo   = {D/vided by 2},
+  url      = {https://atcoder.jp/contests/abc487/tasks/abc487_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {simulação, soma de progressão geométrica},
+}
+
+\begin{enunciado}
+Alguém come fatias de pão, uma por vez. A primeira dá satisfação $A$ e cada
+uma das seguintes dá exatamente metade da satisfação da anterior, sem
+arredondar. Qual é o menor número de fatias para que a satisfação total
+seja pelo menos $B$? Se for impossível, imprima $-1$.
+
+\textbf{Limites:} $1 \le A, B \le 100$; valores inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Quando a resposta existe, um laço que soma fatia por fatia resolve.
+  O problema é saber quando parar.
+\item Some $A + \frac{A}{2} + \frac{A}{4} + \cdots$ à mão, com $A = 4$. De
+  que valor o total se aproxima? Ele chega lá?
+\end{dicas}
+
+\bloco{Solução}
+Depois de $k$ fatias, o total é
+\[ A + \frac{A}{2} + \cdots + \frac{A}{2^{k-1}}
+   = 2A - \frac{A}{2^{k-1}}. \]
+A última fatia comida é sempre igual ao que ainda falta para $2A$. Daí
+saem os dois casos:
+\begin{itemize}
+  \item se $B \ge 2A$, a resposta é $-1$: o total se aproxima de $2A$, mas
+    nunca chega lá;
+  \item se $B < 2A$, a resposta existe, porque a parte que falta fica tão
+    pequena quanto quisermos. Basta simular.
+\end{itemize}
+
+\textbf{A simulação é curta.} Como $A$ e $B$ são inteiros, $B < 2A$
+significa $2A - B \ge 1$. Paramos, no máximo, quando
+$A / 2^{k-1} \le 1$. Para $A \le 100$, isso dá $k \le 8$; testando todas
+as entradas, o maior valor que aparece é $7$.
+
+\textbf{E a precisão?} Dividir por $2$ um \cpp|double| é uma operação
+exata, e as somas aqui têm poucos dígitos binários. Não há erro de
+arredondamento, nem na comparação com $B$.
+
+\begin{exemplo}[os dois exemplos do enunciado]
+Com $A = 15$ e $B = 26$, temos $26 < 30$, então existe resposta. Os totais
+são $15$, $22{,}5$ e $26{,}25$. O terceiro já é pelo menos $26$: a
+resposta é $3$.
+
+Com $A = 4$ e $B = 87$, temos $87 \ge 8$: a resposta é $-1$.
+\end{exemplo}
+
+\complexidade{\bigO{\log A}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Dividir com \cpp|int|. Com $A = 15$, as fatias virariam $15$, $7$,
+    $3$, $1$ e $0$, com total $26$ em vez de quase $30$.
+  \item Testar $B > 2A$ no lugar de $B \ge 2A$. Quando $B = 2A$, o total
+    exato nunca chega a $B$, mas o \cpp|double| acaba arredondando para
+    $2A$ depois de umas $54$ fatias, e o programa imprime um número em vez
+    de $-1$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:tabelas:formulas} (soma da progressão
+geométrica) e \apostila{sec:geometria:precisao}.}
+\testes{os 2 exemplos oficiais e todas as $10^4$ entradas, contra uma soma
+feita só com inteiros. Sem envio ao juiz.}

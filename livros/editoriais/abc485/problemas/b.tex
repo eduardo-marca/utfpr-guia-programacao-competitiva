@@ -1,0 +1,78 @@
+\dadoseditorial{
+  titulo   = {Faucets and Drains},
+  url      = {https://atcoder.jp/contests/abc485/tasks/abc485_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {matrizes, simulação},
+}
+
+\begin{enunciado}
+Um tanque tem $N$ torneiras e $M$ ralos, e exatamente uma dessas $N + M$
+peças está entupida. É dada uma tabela com $N$ linhas e $M$ colunas: na
+linha $i$ e coluna $j$ há um \texttt{o} se a água da torneira $i$ sai pelo
+ralo $j$, isto é, se nenhum dos dois está entupido, e um \texttt{x} caso
+contrário. Imprima \texttt{Faucet} $i$ se a peça entupida é a torneira $i$,
+ou \texttt{Drain} $j$ se é o ralo $j$. A resposta é sempre única.
+
+\textbf{Limites:} $2 \le N, M \le 100$.
+\end{enunciado}
+
+\begin{dicas}
+\item Desenhe a tabela quando a torneira $2$ está entupida. E quando o
+  ralo $2$ está?
+\item Que linha ou coluna procurar?
+\end{dicas}
+
+\bloco{Solução}
+Se a torneira $i$ está entupida, a água dela não sai por ralo nenhum, e a
+linha $i$ só tem \texttt{x}. Todas as outras peças funcionam, então o resto
+da tabela é \texttt{o}. Se quem está entupido é o ralo $j$, acontece o
+mesmo com a coluna $j$.
+
+Basta então procurar uma linha sem nenhum \texttt{o} e uma coluna sem
+nenhum \texttt{o}.
+
+\textbf{Por que não há confusão.} Com a torneira $i$ entupida, toda coluna
+tem algum \texttt{o}, porque $N \ge 2$ e existe outra linha. Do mesmo modo,
+com um ralo entupido, toda linha tem algum \texttt{o}, porque $M \ge 2$.
+Logo, o programa imprime exatamente uma resposta.
+
+\begin{exemplo}[os dois primeiros exemplos do enunciado]
+\begin{center}
+\begin{tikzpicture}
+  \foreach \i in {0, 1, 2} \foreach \j in {0, 1, 2, 3} {
+    \ifnum\i=1
+      \node[celula, destaque] at (0.6*\j, -0.6*\i) {\texttt{x}};
+    \else
+      \node[celula] at (0.6*\j, -0.6*\i) {\texttt{o}};
+    \fi}
+  \node[rotulo] at (0.9, -2.5) {linha 2: \texttt{Faucet 2}};
+  \begin{scope}[shift={(5, 0)}]
+    \foreach \i in {0, 1, 2, 3} \foreach \j in {0, 1, 2} {
+      \ifnum\j=1
+        \node[celula, destaque] at (0.6*\j, -0.6*\i) {\texttt{x}};
+      \else
+        \node[celula] at (0.6*\j, -0.6*\i) {\texttt{o}};
+      \fi}
+    \node[rotulo] at (0.6, -2.5) {coluna 2: \texttt{Drain 2}};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\end{exemplo}
+
+\complexidade{\bigO{NM}}{\bigO{NM}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Parar no primeiro \texttt{x} e culpar a torneira daquela linha. Um
+    \texttt{x} isolado também aparece quando o ralo está entupido.
+  \item Trocar $N$ por $M$ nos laços das colunas. Com a tabela quadrada do
+    exemplo 3, o erro passa despercebido.
+  \item Esquecer de somar $1$ ao índice na hora de imprimir.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:sequenciais} (vetores e strings).}
+\testes{os 3 exemplos oficiais e todas as peças entupidas possíveis em
+todas as tabelas de $2 \times 2$ a $12 \times 12$ e nas de
+$100 \times 100$, $2 \times 100$ e $100 \times 2$. Sem envio ao juiz.}

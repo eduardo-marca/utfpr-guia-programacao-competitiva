@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {J. Journey of the Robber},
+  fonte    = {Final Brasileira 2023, problema J},
+  url      = {https://codeforces.com/gym/104736/problem/J},
+  nivel    = 3,
+  tecnicas = {árvore de centroides; ordem decrescente},
+  teoria   = {sec:arvores:centroide},
+}
+\begin{enunciado}
+Em uma árvore de $N$ vértices, ache para cada $i$ o vértice mais próximo com
+número maior que $i$. No empate, vale o menor número; se não há, a resposta é o
+próprio $i$. Limite: $N \le 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item A condição \emph{número maior que $i$} atrapalha. Em que ordem
+    processar os vértices para que ela desapareça?
+  \item Sobra o problema de inserir vértices e perguntar qual dos inseridos
+    está mais perto. Que decomposição da árvore dá caminhos curtos para essa
+    consulta?
+  \item Se cada nó guarda um par, qual par já resolve o empate sozinho?
+\end{dicas}
+\begin{solucao}
+\paragraph{Tire a condição.} Processe os vértices de $N$ a $1$: quando chega a
+vez de $i$, os já inseridos são exatamente os maiores. Sobra o problema de
+inserir um vértice e achar o inserido mais próximo.
+
+\paragraph{Centroides.} É a operação clássica da árvore de centroides. Cada
+centroide $c$ guarda o melhor par (distância até $c$, número) entre os
+inseridos do seu componente. A consulta de $i$ olha os ancestrais de $i$ nessa
+árvore, no máximo $\log_2 N$ mais um, e soma $\mathrm{dist}(i, c)$.
+
+\paragraph{E se os dois estão no mesmo pedaço?} A soma passa por $c$ sem
+necessidade e fica maior que a distância real. Não atrapalha: o centroide que
+separa os dois dá o valor certo, que é menor.
+
+\paragraph{Empates.} Comparar os pares em ordem dá a menor distância e, nela, o
+menor número.
+
+\complexidade{\bigO{N \log N}}{\bigO{N \log N}}
+
+\codigo{final2023-j.cpp}{J. Journey of the Robber (Final 2023)}
+\end{solucao}

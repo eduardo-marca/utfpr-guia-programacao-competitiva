@@ -1,0 +1,46 @@
+\dadosproblema{
+  titulo   = {D. Dragões em Harmonia},
+  fonte    = {Maratona SBC 2026, primeira fase, problema D},
+  url      = {https://codeforces.com/gym/106679/problem/D},
+  nivel    = 2,
+  tecnicas = {simetrias; simulação},
+  teoria   = {sec:combinatoria:burnside},
+}
+\begin{enunciado}
+Um terreno $N \times M$ tem células livres e obstáculos. Uma folha
+transparente do mesmo tamanho marca as células livres. De quantas maneiras
+dá para pôr a folha sobre o terreno, girando-a ou virando-a, com as bordas
+alinhadas e todas as marcas sobre células livres? Orientações diferentes
+contam separadamente, mesmo que deem o mesmo desenho. Limites: $N, M \le
+1000$.
+\end{enunciado}
+\begin{dicas}
+  \item De quantas maneiras dá para girar e virar uma folha quadrada? E uma
+    retangular?
+  \item A folha tem tantas marcas quantas são as células livres. Se todas caem
+    em células livres, o que se pode dizer das duas grades?
+  \item Dá para gerar todas as orientações com uma função que gira $90$ graus
+    e outra que espelha?
+\end{dicas}
+\begin{solucao}
+\paragraph{Quais são as orientações?} Um quadrado tem $8$: quatro
+rotações, com a folha de frente ou de verso. Num retângulo com $N \ne M$,
+as de $90$ e $270$ graus não encaixam, e sobram $4$.
+
+\paragraph{Basta comparar as grades.} A folha tem tantas marcas quantas
+são as células livres. Se todas caem em células livres, ocupam todas elas:
+a grade transformada é \emph{igual} à original.
+
+\paragraph{Implementação.} Uma função que gira $90$ graus e o
+\cpp|reverse| de cada linha geram as oito orientações. Não é preciso tratar
+o retângulo à parte: girada de $90$ graus, a grade fica $M \times N$, e a
+comparação dos vetores já dá falso. Isso evita o erro mais provável, que é
+trocar índices em oito fórmulas escritas à mão.
+
+\paragraph{Caso de borda.} Num terreno $1 \times 1$ a resposta é $8$, e não
+$1$.
+
+\complexidade{\bigO{NM}}{\bigO{NM}}
+
+\codigo{sbc2026-d.cpp}{D. Dragões em Harmonia (2026)}
+\end{solucao}

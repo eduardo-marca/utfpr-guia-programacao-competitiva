@@ -1,0 +1,91 @@
+\dadoseditorial{
+  titulo   = {Walk the Line},
+  url      = {https://atcoder.jp/contests/abc475/tasks/abc475_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {busca completa, somas de prefixo},
+}
+
+\begin{enunciado}
+Há $N$ cidades em fila, e uma estrada de comprimento $A_i$ liga as cidades
+$i$ e $i + 1$. Você começa na cidade $S$ e pode andar pelas estradas nos
+dois sentidos, quantas vezes quiser. Qual é o maior número de cidades
+diferentes que dá para visitar andando no máximo $L$ no total? A cidade $S$
+também conta.
+
+\textbf{Limites:} $2 \le N \le 8000$; $1 \le S \le N$;
+$0 \le L \le 10^{18}$; $1 \le A_i \le 10^9$; valores inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Que forma tem o conjunto das cidades visitadas?
+\item Fixe a cidade mais à esquerda e a mais à direita. Qual é o caminho
+  mais curto que passa pelas duas?
+\item Quantos pares de extremos existem, com $N \le 8000$?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: o conjunto visitado é um intervalo.} Para ir de uma
+cidade a outra é preciso passar por todas as que ficam entre elas. Se a mais
+à esquerda é $e$ e a mais à direita é $d$, as visitadas são exatamente
+$e, e+1, \ldots, d$, com $e \le S \le d$.
+
+\textbf{Observação 2: o custo de um intervalo.} Seja $x$ a distância de $S$
+até $e$ e $y$ a distância de $S$ até $d$. É preciso chegar às duas pontas, e
+uma delas vem primeiro:
+\begin{itemize}
+  \item primeiro a esquerda: andamos $x$, voltamos $x$ e andamos $y$, num
+    total de $2x + y$;
+  \item primeiro a direita: $x + 2y$.
+\end{itemize}
+O menor dos dois é $x + y + \min(x, y)$: repetimos o lado mais curto.
+Quando um dos lados é vazio, a fórmula dá só a distância do outro.
+
+\textbf{Testar todos.} As somas de prefixo $\mathit{pos}[i]$, a distância da
+cidade $1$ até a $i$, dão $x$ e $y$ em tempo constante. Há
+$S \cdot (N - S + 1)$ intervalos, no máximo cerca de $4000 \cdot 4000 = 1{,}6
+\cdot 10^7$. Testamos todos e guardamos o maior que cabe em $L$.
+
+\textbf{Por que a ideia ingênua falha.} Parece natural ir sempre à cidade
+nova mais próxima. Com $A = (2, 3, 1)$, $S = 2$ e $L = 4$, essa regra vai
+para a cidade $1$, gasta $2$ e não alcança mais nenhuma: são $2$ cidades. O
+melhor é ir para a direita e gastar $3 + 1 = 4$, visitando $3$.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+$S = 3$, $L = 10$ e $A = (5, 2, 4, 1, 6)$. A tabela mostra o custo de cada
+intervalo $[e, d]$; os que cabem em $L$ estão em negrito.
+\begin{center}\small
+\begin{tabular}{lcccc}
+  \toprule
+  & $d = 3$ ($y = 0$) & $d = 4$ ($y = 4$) & $d = 5$ ($y = 5$) & $d = 6$ ($y = 11$) \\
+  \midrule
+  $e = 3$ ($x = 0$) & \textbf{0} & \textbf{4} & \textbf{5} & 11 \\
+  $e = 2$ ($x = 2$) & \textbf{2} & \textbf{8} & \textbf{9} & 15 \\
+  $e = 1$ ($x = 7$) & \textbf{7} & 15 & 17 & 25 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+O maior intervalo em negrito é $[2, 5]$, com $4$ cidades.
+\end{exemplo}
+
+\complexidade{\bigO{N^2}}{\bigO{N}}
+Dá para chegar a $\bigO{N}$ com dois ponteiros: quando $e$ vai para a
+esquerda, o maior $d$ possível só pode diminuir.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Usar \cpp|int| para as distâncias ou para $L$. O custo de um
+    intervalo chega a cerca de $1{,}2 \cdot 10^{13}$, e $L$, a $10^{18}$.
+  \item Contar a volta ao ponto de partida. O caminho pode terminar em
+    qualquer cidade.
+  \item Dobrar sempre o mesmo lado. O lado repetido é o mais curto dos dois.
+  \item Esquecer que a resposta é pelo menos $1$, mesmo com $L = 0$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:paradigmas:busca-completa} e
+\apostila{sec:fundamentos:prefixos}. A versão linear usa
+\apostila{sec:fundamentos:dois-ponteiros}.}
+\testes{os 4 exemplos oficiais, 3000 casos aleatórios com $N \le 7$ contra
+um Dijkstra que guarda o conjunto de cidades visitadas, o caso do texto e 2
+casos com $N = 8000$ e resposta conhecida. Sem envio ao juiz.}

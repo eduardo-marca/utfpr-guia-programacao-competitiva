@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {Missing Number},
+  fonte    = {CSES 1083},
+  url      = {https://cses.fi/problemset/task/1083},
+  nivel    = 1,
+  tecnicas = {soma; overflow},
+  teoria   = {sec:introducao:lendo-problema},
+}
+\begin{enunciado}
+A entrada traz $n$ e depois $n - 1$ números distintos entre $1$ e $n$:
+todos os números de $1$ a $n$, menos um. Qual está faltando?
+Limite: $2 \le n \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Você sabe quanto vale a soma de \emph{todos} os números de $1$ a
+  $n$.
+\item A soma esperada menos a soma lida é o número que falta. Qual é o
+  maior valor que essas somas podem ter?
+\end{dicas}
+\begin{solucao}
+\paragraph{Ideia.} A soma de $1$ a $n$ é $n(n+1)/2$. Subtraindo a soma
+dos números lidos, sobra exatamente o que falta. Outra opção é marcar
+os números lidos num vetor de \cpp|bool| e procurar o desmarcado; a
+soma é mais curta e não usa memória extra.
+
+\paragraph{A armadilha.} Com $n = 2 \cdot 10^5$, a soma é cerca de $2
+\cdot 10^{10}$, bem acima do limite do \cpp|int|. A soma de $1$ a $n$
+passa de $2^{31} - 1$ a partir de $n = 65\,536$, e a conta
+\cpp|n * (n + 1)| estoura ainda antes, a partir de $n = 46\,341$, se
+\cpp|n| for \cpp|int|. Por isso o código declara \cpp|n| e a soma como
+\cpp|long long|.
+
+\paragraph{Sem soma nenhuma.} O XOR (\apostila{sec:fundamentos:bits})
+também resolve e não tem o risco de overflow: $x \oplus x = 0$, então o
+XOR de $1, \ldots, n$ com o XOR dos lidos deixa só o que falta. Para
+$n = 6$ e os números $3, 6, 1, 2, 4$: $1 \oplus \cdots \oplus 6 = 7$, o
+XOR dos lidos é $2$, e $7 \oplus 2 = 5$.
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\codigo{cses-1083.cpp}{Missing Number}
+\end{solucao}

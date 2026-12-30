@@ -1,0 +1,35 @@
+\dadosproblema{
+  titulo   = {Jogadas no Nim},
+  nivel    = 1,
+  tecnicas = {Nim; jogada vencedora},
+  teoria   = {sec:jogos:nim},
+}
+\begin{enunciado}
+\begin{enumerate}[label=(\alph*)]
+  \item No Nim com pilhas $2, 5, 6, 9$, quem vence?
+  \item Qual é a jogada vencedora? Ela é única?
+  \item Com pilhas $1, 1, 1$, quem vence no Nim comum? E no Nim misère,
+    em que quem tira o último \emph{perde}?
+  \item Por que, com duas pilhas iguais, o segundo jogador sempre vence?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Escreva as pilhas em binário e faça o XOR coluna a coluna.
+\item A jogada vencedora mexe numa pilha que tem o bit mais alto do XOR
+  ligado.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $2 \oplus 5 \oplus 6 \oplus 9 = 8 \ne 0$: o primeiro vence.
+  \item Só a pilha $9 = 1001_2$ tem o bit $8$ ligado; ela vira $9 \oplus
+    8 = 1$, ou seja, tira $8$ palitos dela. É a única: nas outras
+    pilhas, $a \oplus 8 > a$.
+  \item No comum, o XOR é $1$: o primeiro vence (tira uma, sobram duas
+    pilhas iguais). No misère, com todas as pilhas de tamanho $1$, vence
+    quem recebe um número par delas: com três, o primeiro perde
+    (\apostila{cod:nim-variacoes}).
+  \item O segundo repete na outra pilha a jogada do primeiro: as pilhas
+    continuam iguais, e é sempre o primeiro que fica sem jogada. É o
+    caso $a \oplus a = 0$.
+\end{enumerate}
+\end{solucao}

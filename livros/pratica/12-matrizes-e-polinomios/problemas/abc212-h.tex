@@ -1,0 +1,51 @@
+\dadosproblema{
+  titulo   = {Nim Counting},
+  fonte    = {AtCoder ABC 212 H},
+  url      = {https://atcoder.jp/contests/abc212/tasks/abc212_h},
+  nivel    = 4,
+  tecnicas = {convolução XOR; Nim; soma geométrica},
+  teoria   = {sec:algebra:convolucao-bits,sec:jogos:nim},
+}
+\begin{enunciado}
+Num jogo de Nim há de $1$ a $N$ pilhas, em ordem, e cada uma tem um dos
+tamanhos $A_1, \ldots, A_K$ (distintos). Das $K + K^2 + \cdots + K^N$ posições
+iniciais, em quantas o primeiro jogador vence? Responda módulo $998244353$.
+Limites: $N \le 2 \cdot 10^5$; $1 \le K < 2^{16}$; $1 \le A_i < 2^{16}$.
+\end{enunciado}
+\begin{dicas}
+\item Quem vence no Nim? Conte o complementar.
+\item Para um número fixo $M$ de pilhas, escreva a contagem por valor do XOR
+  como uma operação repetida $M$ vezes.
+\item No mundo da transformada, repetir a convolução é elevar cada posição à
+  potência $M$. O que vira a soma sobre todos os $M$?
+\end{dicas}
+\begin{solucao}
+\paragraph{Nim.} O primeiro jogador perde exatamente quando o XOR das pilhas é
+$0$ (\apostila{sec:jogos:nim}). Basta contar as posições de XOR $0$ e subtrair
+do total.
+
+\paragraph{Convolução.} Seja $a_x = 1$ se $x$ é um dos tamanhos, e $0$ se não. O
+número de posições com $M$ pilhas e XOR $x$ é a posição $x$ de
+$a \oplus a \oplus \cdots \oplus a$ ($M$ fatores, na convolução XOR). Fazer as
+$N$ convoluções uma a uma custaria
+$2 \cdot 10^5 \cdot 16 \cdot 2^{16} \approx 2 \cdot 10^{11}$ operações.
+
+\paragraph{Uma transformada só.} Se $w$ é a transformada de $a$
+(\apostila{cod:convolucao-bits}), a de $M$ fatores é $w^M$, posição a posição.
+Como ela é linear, a soma sobre todos os $M$ tem transformada
+\[ w + w^2 + \cdots + w^N = \frac{w (w^N - 1)}{w - 1}. \]
+Calculamos isso em cada posição, voltamos e lemos a posição $0$.
+
+\paragraph{O caso $w = 1$.} A fórmula dividiria por zero, e a soma vale $N$.
+Isso acontece mesmo: com um só tamanho, todo $w$ é $1$ ou $-1$. Fora isso,
+$\abs{w} \le K < 2^{16}$, e $w - 1$ nunca é múltiplo do módulo.
+
+\paragraph{Exemplo.} Com $N = 2$ e tamanhos $1$ e $2$, são $2 + 4 = 6$ posições.
+XOR $0$ só em $(1, 1)$ e $(2, 2)$: a resposta é $4$. Com um só tamanho e
+$N = 7$, vence quem tem um número ímpar de pilhas: $M = 1, 3, 5, 7$, e a resposta
+também é $4$.
+
+\complexidade{\bigO{V (\log V + \log N)}, \text{ com } V = 2^{16}}{\bigO{V}}
+
+\codigo{abc212-h.cpp}{Nim Counting}
+\end{solucao}

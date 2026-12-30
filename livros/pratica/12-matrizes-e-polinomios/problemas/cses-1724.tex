@@ -1,0 +1,35 @@
+\dadosproblema{
+  titulo   = {Graph Paths II},
+  fonte    = {CSES 1724},
+  url      = {https://cses.fi/problemset/task/1724},
+  nivel    = 3,
+  tecnicas = {produto $(\min, +)$; exponenciação},
+  teoria   = {sec:algebra:matrizes},
+}
+\begin{enunciado}
+Num grafo dirigido com pesos, encontre o menor peso de um passeio de $1$
+a $n$ com exatamente $k$ arestas, ou $-1$ se não existe.
+Limites: $n \le 100$; $m \le n(n-1)$; $k \le 10^9$; pesos até $10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Trocar as operações.} A DP agora é $d_{s+1}[v] = \min_u
+(d_s[u] + w[u][v])$: a mesma forma do Graph Paths I, com $\min$ no
+lugar da soma e $+$ no lugar do produto. Esse produto $(\min, +)$ também
+é associativo, e por isso a exponenciação rápida continua valendo
+(\apostila{cod:matriz}). Na matriz, a ausência de aresta é $\infty$, e a
+identidade tem $0$ na diagonal e $\infty$ fora dela (o elemento neutro
+do $\min$ é $\infty$, o da soma é $0$).
+
+\paragraph{Estouro.} Um passeio com $10^9$ arestas de peso $10^9$ pesa
+$10^{18}$, que cabe em \cpp|ll|. O $\infty$ precisa ser grande o
+bastante e não estourar quando somado: a apostila usa
+\cpp|LLONG_MAX / 4| e pula as entradas infinitas antes de somar.
+
+\paragraph{Exemplo.} Com as arestas $1 \to 2$ ($5$), $2 \to 3$ ($4$), $3
+\to 1$ ($1$) e $3 \to 2$ ($2$) e $k = 8$, o menor peso é $27$. Arestas
+repetidas entre o mesmo par: guarde só a mais leve.
+
+\complexidade{\bigO{n^3 \log k}}{\bigO{n^2}}
+
+\codigo{cses-1724.cpp}{Graph Paths II}
+\end{solucao}

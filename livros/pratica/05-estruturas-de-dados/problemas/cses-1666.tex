@@ -1,0 +1,38 @@
+\dadosproblema{
+  titulo   = {Building Roads},
+  fonte    = {CSES 1666},
+  url      = {https://cses.fi/problemset/task/1666},
+  nivel    = 1,
+  tecnicas = {DSU; componentes conexas},
+  teoria   = {sec:ed:dsu},
+}
+\begin{enunciado}
+Um país tem $n$ cidades e $m$ estradas de mão dupla. Queremos construir
+o menor número possível de estradas novas para que todas as cidades
+fiquem ligadas entre si. Imprima esse número $k$ e, em seguida, $k$
+estradas novas (quaisquer, se houver mais de uma resposta).
+Limites: $n \le 10^5$; $m \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Observação.} As estradas existentes dividem as cidades em
+componentes conexas. Uma estrada nova dentro de uma mesma componente é
+desperdício; uma estrada entre duas componentes diferentes junta as
+duas numa só. Começando com $c$ componentes, cada estrada útil reduz a
+contagem em exatamente um, então são necessárias pelo menos $c - 1$
+estradas, e $c - 1$ bastam: basta ligar um representante de cada
+componente ao representante de outra.
+
+\paragraph{Como construir.} Um DSU (\apostila{cod:dsu}) com as $m$
+estradas dá as componentes. Depois, percorremos as cidades $2, \ldots,
+n$: se a cidade $i$ ainda não está ligada à cidade $1$, construímos a
+estrada $(1, i)$ e unimos as duas. Cada estrada construída junta duas
+componentes diferentes, então são exatamente $c - 1$.
+
+\paragraph{Uma alternativa.} Uma BFS ou DFS também encontra as
+componentes e é igualmente correta. O DSU tem a vantagem de já estar
+pronto no caderno e de funcionar sem montar a lista de adjacência.
+
+\complexidade{\bigO{(n + m)\,\alpha(n)}}{\bigO{n}}
+
+\codigo{cses-1666.cpp}{Building Roads com DSU}
+\end{solucao}

@@ -1,0 +1,29 @@
+\dadosproblema{
+  titulo   = {Nim Game I},
+  fonte    = {CSES 1730},
+  url      = {https://cses.fi/problemset/task/1730},
+  nivel    = 1,
+  tecnicas = {Nim; XOR},
+  teoria   = {sec:jogos:nim},
+}
+\begin{enunciado}
+Há $n$ pilhas; cada jogada retira qualquer quantidade positiva de uma
+pilha; quem tira o último vence. Diga quem vence. Há vários casos.
+Limites: soma dos $n$ até $2 \cdot 10^5$; pilhas até $10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Com duas pilhas iguais, o segundo jogador pode imitar o primeiro.
+\item O que o XOR das pilhas tem a ver com isso?
+\end{dicas}
+\begin{solucao}
+É o Nim clássico (\apostila{sec:jogos:nim}): o jogador da vez vence se e
+só se o XOR das pilhas é diferente de zero. De uma posição com XOR
+$0$, toda jogada muda um único número e deixa o XOR diferente de zero;
+de uma posição com XOR $x \ne 0$, há uma pilha $a_i$ com o bit mais
+alto de $x$ ligado, e trocá-la por $a_i \oplus x < a_i$ zera o XOR.
+Para $3, 5, 6$: $3 \oplus 5 \oplus 6 = 0$, e o segundo vence.
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\codigo{cses-1730.cpp}{Nim Game I}
+\end{solucao}

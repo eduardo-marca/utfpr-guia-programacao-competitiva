@@ -1,0 +1,20 @@
+% =====================================================================
+%  CADERNO DE CONSULTA — para levar impresso à prova
+%
+%  Reúne as implementações da apostila (os MESMOS arquivos .cpp de
+%  capitulos/*/codigos/) e resumos, em A4 paisagem com duas colunas.
+%  O que entra e em que ordem: caderno/conteudo.tex. Duas versões:
+%
+%  make caderno           caderno.pdf: só o essencial, até 25 páginas
+%                         (limite das fases internacionais)
+%  make caderno-completo  caderno-completo.pdf: todas as implementações,
+%                         sem limite de páginas
+% =====================================================================
+\documentclass[9pt,a4paper,landscape]{extarticle}
+
+\input{config/metadados}
+\input{caderno/preambulo}
+
+\begin{document}
+\input{caderno/conteudo}
+\end{document}

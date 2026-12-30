@@ -1,0 +1,41 @@
+\dadosproblema{
+  titulo   = {F. Father's Footsteps},
+  fonte    = {Final Brasileira 2026, problema F},
+  url      = {https://codeforces.com/gym/106849/problem/F},
+  nivel    = 1,
+  tecnicas = {contagem por valor},
+  teoria   = {sec:adicionais:ad-hoc},
+}
+\begin{enunciado}
+Dada uma sequência de $N$ valores, escolha um valor e apague todas as suas
+ocorrências, de modo a minimizar o número de vizinhos diferentes no que
+sobra. Limite: $N \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Valores iguais seguidos não mudam a conta. O que sobra depois de
+    juntá-los?
+  \item Ao apagar um bloco no meio, quantas trocas somem, e quando aparece uma
+    nova? Os blocos do mesmo valor atrapalham uns aos outros?
+\end{dicas}
+\begin{solucao}
+Junte primeiro os valores iguais seguidos, o que não muda a resposta. Agora
+são $M$ blocos e $M - 1$ trocas, e dois blocos do mesmo valor nunca são
+vizinhos. Por isso cada bloco apagado pode ser analisado sozinho:
+\begin{itemize}
+  \item na ponta, some uma troca;
+  \item no meio, somem duas e, se os dois vizinhos são diferentes, aparece
+    uma entre eles.
+\end{itemize}
+Some o ganho por valor e fique com o maior. Em $1\,2\,1\,2\,3\,2\,1$ (o
+primeiro exemplo, já com os blocos juntos), o valor $1$ ganha $1 + 2 + 1 = 4$
+das $6$ trocas, e sobram $2$.
+
+\begin{cuidado}
+  Não basta apagar o valor mais frequente: em $1\,1\,1\,2\,3\,2$, apagar o
+  $1$ deixa duas trocas, e apagar o $2$ deixa uma.
+\end{cuidado}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigo{final2026-f.cpp}{F. Father's Footsteps (Final 2026)}
+\end{solucao}

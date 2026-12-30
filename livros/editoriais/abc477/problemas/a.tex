@@ -1,0 +1,51 @@
+\dadoseditorial{
+  titulo   = {Traffic Light},
+  url      = {https://atcoder.jp/contests/abc477/tasks/abc477_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {condicionais, ciclo com resto da divisão},
+}
+
+\begin{enunciado}
+Um semáforo repete sempre a sequência azul (\texttt{B}), amarelo
+(\texttt{Y}), vermelho (\texttt{R}). Dada a letra $c$ da cor atual, imprima
+a letra da próxima cor.
+
+\textbf{Limites:} $c$ é \texttt{B}, \texttt{Y} ou \texttt{R}.
+\end{enunciado}
+
+\begin{dicas}
+\item São só três entradas possíveis. Qual é a resposta de cada uma?
+\item Para não escrever três condições, guarde o ciclo na string
+  \texttt{BYR}. Como avançar uma posição e voltar ao começo depois da
+  última?
+\end{dicas}
+
+\bloco{Solução}
+Três condições resolvem o problema. Outra forma, que continua curta em
+ciclos maiores, é guardar o ciclo na string \texttt{BYR} e achar a posição
+$p$ da cor atual. A próxima cor está na posição $(p + 1) \bmod 3$: o resto
+da divisão leva a posição $3$, que não existe, de volta para a $0$.
+
+\begin{exemplo}[os três exemplos do enunciado]
+\texttt{B} está na posição $0$, e a posição $1$ tem \texttt{Y}.
+\texttt{Y} está na posição $1$, e a posição $2$ tem \texttt{R}.
+\texttt{R} está na posição $2$, e $(2 + 1) \bmod 3 = 0$, a posição de
+\texttt{B}.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Esquecer o resto da divisão. Para \texttt{R}, o programa leria a
+    posição $3$, fora do ciclo.
+  \item Escrever \cpp|if| separados que alteram a própria variável $c$.
+    Depois de trocar \texttt{B} por \texttt{Y}, a condição seguinte vale e
+    troca \texttt{Y} por \texttt{R}. Use \cpp|else if| ou imprima direto.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:recursos}.}
+\testes{os 3 exemplos oficiais, que são todas as entradas possíveis. Sem
+envio ao juiz.}

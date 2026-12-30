@@ -1,0 +1,36 @@
+\dadosproblema{
+  titulo   = {F. Férias Cansativas},
+  fonte    = {Maratona SBC 2023, primeira fase, problema F},
+  url      = {https://codeforces.com/gym/104555/problem/F},
+  nivel    = 1,
+  tecnicas = {simulação; dois índices},
+  teoria   = {sec:introducao:lendo-problema},
+}
+\begin{enunciado}
+William tem disposição $d$, uma lista de $c$ atividades cansativas (a
+$i$-ésima gasta $c_i$) e uma de $r$ revigorantes (a $i$-ésima devolve
+$r_i$), cada lista numa ordem fixa. A cada passo, se a próxima cansativa
+cabe na disposição atual, ele a faz; senão, faz a próxima revigorante.
+Quando as cansativas acabam, faz as revigorantes que restam. Quantas
+atividades ele faz? Limites: $d, c_i, r_i \le 10^5$; $c, r \le 10^4$.
+\end{enunciado}
+\begin{dicas}
+  \item Que informação basta para saber qual é a próxima atividade? Pense em
+    um índice para cada lista.
+  \item Escreva a condição de fazer uma cansativa. Todos os outros casos em
+    que ainda há revigorantes podem ser tratados juntos?
+\end{dicas}
+\begin{solucao}
+Simule com um índice em cada lista. O laço só tem três casos: cabe a
+cansativa; não cabe (ou acabou), mas há revigorante; nenhum dos dois, e
+termina. Escrito assim, as revigorantes que sobram no fim entram no
+segundo caso, sem tratamento especial.
+
+\paragraph{Cuidado.} A disposição pode chegar a zero: a comparação é
+$c_i \le d$. E ela pode passar de $10^9$ quando há muitas revigorantes
+($10^4$ de $10^5$ cada); \cpp|long long| evita ter de pensar nisso.
+
+\complexidade{\bigO{c + r}}{\bigO{c + r}}
+
+\codigo{sbc2023-f.cpp}{F. Férias Cansativas (2023)}
+\end{solucao}

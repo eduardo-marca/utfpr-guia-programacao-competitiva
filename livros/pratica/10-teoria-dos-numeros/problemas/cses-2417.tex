@@ -1,0 +1,45 @@
+\dadosproblema{
+  titulo   = {Counting Coprime Pairs},
+  fonte    = {CSES 2417},
+  url      = {https://cses.fi/problemset/task/2417},
+  nivel    = 3,
+  tecnicas = {inclusão-exclusão pelos divisores; Möbius},
+  teoria   = {sec:tn:multiplicativas},
+}
+\begin{enunciado}
+Dada uma lista de $n$ inteiros positivos, conte os pares (de posições
+diferentes) cujo MDC é $1$.
+Limites: $n \le 10^5$; valores até $10^6$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Contar o fácil.} Contar pares com MDC exatamente $1$ é
+difícil, mas contar pares em que $d$ divide os dois é fácil: se $c_d$
+números da lista são múltiplos de $d$, são $\binom{c_d}{2}$ pares. Os
+$c_d$ de todos os $d \le M = 10^6$ saem de uma tabela de frequências,
+percorrendo os múltiplos de cada $d$: $M/1 + M/2 + \cdots \approx M \ln
+M$ passos.
+
+\paragraph{Inclusão-exclusão.} Um par tem MDC $1$ se não há primo que
+divida os dois. Pela inclusão-exclusão sobre os primos: todos os
+pares, menos os que têm $2$ em comum, menos os que têm $3$, \ldots,
+mais os que têm $6 = 2 \cdot 3$ em comum (descontados duas vezes), e
+assim por diante. O sinal de cada $d$ é dado pela função de Möbius
+(\apostila{cod:mobius}): $\mu(d) = (-1)^k$ se $d$ é produto de $k$
+primos distintos, e $0$ se $d$ tem fator repetido. A resposta é
+\[
+  \sum_{d \ge 1} \mu(d) \binom{c_d}{2}.
+\]
+
+\paragraph{Exemplo.} Para $2, 3, 4, 6$: $c_1 = 4$ dá $6$ pares; $c_2 =
+3$ ($2, 4, 6$) tira $3$; $c_3 = 2$ ($3, 6$) tira $1$; $c_6 = 1$ não
+contribui. Sobram $6 - 3 - 1 = 2$ pares: $(2, 3)$ e $(3, 4)$.
+
+\paragraph{Por que não a força bruta.} Testar os $\binom{n}{2} \approx 5
+\cdot 10^9$ pares é lento demais. O truque de trocar ``exatamente''
+por ``múltiplo de'' e corrigir com $\mu$ reaparece sempre que o
+problema fala de MDC (\apostila{sec:tn:multiplicativas}).
+
+\complexidade{\bigO{M \log M}}{\bigO{M}}
+
+\codigo{cses-2417.cpp}{Counting Coprime Pairs}
+\end{solucao}

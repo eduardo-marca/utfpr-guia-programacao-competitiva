@@ -1,0 +1,46 @@
+\dadosproblema{
+  titulo   = {Counting Paths},
+  fonte    = {CSES 1136},
+  url      = {https://cses.fi/problemset/task/1136},
+  nivel    = 3,
+  tecnicas = {LCA; diferenças na árvore},
+  teoria   = {sec:arvores:lca},
+}
+\begin{enunciado}
+Uma árvore tem $n$ vértices, e são dados $m$ caminhos, cada um pelas
+suas pontas $a$ e $b$. Para cada vértice, conte quantos dos caminhos
+passam por ele.
+Limites: $n, m \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Ingênuo.} Percorrer cada caminho custa até $n$ passos:
+$\bigO{nm}$, lento.
+
+\paragraph{Diferenças num vetor.} Para somar $1$ num intervalo $[l, r]$
+de um vetor, somamos $1$ em $l$ e $-1$ em $r + 1$; no fim, a soma de
+prefixos dá os valores (\apostila{sec:fundamentos:prefixos}). Na árvore,
+o papel da soma de prefixos é a \emph{soma da subárvore}: o valor de
+$v$ é a soma das marcas na subárvore de $v$.
+
+\paragraph{Diferenças na árvore.} Enraíze a árvore e seja $\ell =
+\mathrm{lca}(a, b)$ (\apostila{cod:lca}). O caminho é a subida de $a$
+até $\ell$ mais a de $b$ até $\ell$. Marcamos $+1$ em $a$ e em $b$,
+$-1$ em $\ell$ e $-1$ no pai de $\ell$. Conferindo: um vértice do
+caminho abaixo de $\ell$ tem na subárvore uma das pontas (soma $1$);
+$\ell$ tem as duas pontas e o próprio $-1$ (soma $1$); acima de $\ell$,
+as quatro marcas se cancelam; fora do caminho, nenhuma marca está na
+subárvore. Se $\ell$ é a raiz, não há pai para marcar.
+
+\paragraph{Exemplo.} Na árvore com arestas $1$--$2$, $1$--$3$,
+$3$--$4$, $3$--$5$ e os caminhos $1$--$3$, $2$--$5$ e $1$--$4$, as
+respostas são $3, 1, 3, 1, 1$: os três caminhos passam por $1$ e por
+$3$.
+
+As somas das subárvores saem processando os vértices do mais fundo
+para o mais raso, somando cada um no pai: sem recursão, que estouraria
+a pilha numa árvore em linha com $2 \cdot 10^5$ vértices.
+
+\complexidade{\bigO{(n + m) \log n}}{\bigO{n \log n}}
+
+\codigo{cses-1136.cpp}{Counting Paths}
+\end{solucao}

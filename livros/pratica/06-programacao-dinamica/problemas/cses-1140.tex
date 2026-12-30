@@ -1,0 +1,65 @@
+\dadosproblema{
+  titulo   = {Projects},
+  fonte    = {CSES 1140},
+  url      = {https://cses.fi/problemset/task/1140},
+  nivel    = 2,
+  tecnicas = {DP sobre intervalos ordenados; busca binária},
+  teoria   = {sec:paradigmas:gulosos,sec:fundamentos:busca-binaria},
+}
+\begin{enunciado}
+Há $n$ projetos. O projeto $i$ ocupa os dias de $a_i$ a $b_i$ (inclusive)
+e paga $p_i$. Não é possível trabalhar em dois projetos no mesmo dia.
+Qual é o maior total que dá para receber?
+Limites: $n \le 2 \cdot 10^5$; $a_i \le b_i \le 10^9$; $p_i \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Os gulosos não servem.} Se todos os projetos pagassem o
+mesmo, o guloso que escolhe sempre o que \emph{termina primeiro} seria
+ótimo (escalonamento de intervalos, \apostila{sec:paradigmas:gulosos}).
+Com pagamentos diferentes ele falha: com $[1, 2]$ pagando $1$ e
+$[1, 10]$ pagando $100$, ele fica com o $1$. Escolher o que paga mais
+também falha: $[1, 10]$ pagando $10$ bloqueia $[1, 5]$ e $[6, 10]$, que
+pagam $6$ cada. As escolhas interagem: é hora de uma DP.
+
+\paragraph{Estado.} Uma DP por dia ($dp[d]$ = melhor total até o dia
+$d$) é natural, mas os dias vão até $10^9$. Em vez de dias, usamos os
+próprios projetos, ordenados pelo fim $b$:
+\[
+  dp[i] = \text{melhor total usando só os } i \text{ primeiros projetos
+  (na ordem do fim).}
+\]
+
+\paragraph{Transição.} Olhe para o projeto $i$, o que termina por
+último entre os $i$ primeiros. Ou ele fica de fora, e o melhor é
+$dp[i-1]$; ou ele entra, e os outros escolhidos precisam terminar antes
+do dia $a_i$. Como a lista está ordenada pelo fim, os projetos que
+terminam antes de $a_i$ formam um \emph{prefixo}: os $j$ primeiros, em
+que $j$ sai de uma busca binária no vetor dos fins
+(\apostila{sec:fundamentos:busca-binaria}). Todos os projetos desse
+prefixo são compatíveis com o $i$, então
+\[
+  dp[i] = \max\bigl(dp[i-1],\; dp[j] + p_i\bigr), \qquad dp[0] = 0.
+\]
+A ordenação pelo fim é o que faz o conjunto ``compatível com $i$'' ser
+um prefixo. Ordenando pelo início, ele não seria.
+
+\paragraph{Exemplo.} Projetos $[1,3]$ pagando $5$, $[2,5]$ pagando $8$,
+$[4,6]$ pagando $4$, $[7,8]$ pagando $2$ e $[6,9]$ pagando $3$, já na
+ordem do fim. Os valores de $dp[1..5]$ são $5$, $8$, $9$
+($[1,3]$ e $[4,6]$), $11$ (mais $[7,8]$) e $11$. A resposta é $11$.
+
+\paragraph{Detalhes.} O total chega a $2 \cdot 10^5 \cdot 10^9$:
+use \cpp|long long|. A busca é por fim \emph{estritamente} menor que
+$a_i$ (\cpp|lower_bound|), porque um projeto que termina no dia $a_i$
+ocupa esse dia também.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cses-1140.cpp}{Projects}
+
+\begin{nota}
+  É o problema clássico de \emph{escalonamento de intervalos com pesos}
+  \ingles{weighted interval scheduling}. A mesma DP resolve variações
+  como ``no máximo $k$ projetos'' (acrescente $k$ ao estado).
+\end{nota}
+\end{solucao}

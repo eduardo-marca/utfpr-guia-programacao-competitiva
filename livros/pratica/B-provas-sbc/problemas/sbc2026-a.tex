@@ -1,0 +1,32 @@
+\dadosproblema{
+  titulo   = {A. Alta Frequência},
+  fonte    = {Maratona SBC 2026, primeira fase, problema A},
+  url      = {https://codeforces.com/gym/106679/problem/A},
+  nivel    = 1,
+  tecnicas = {somas de prefixos},
+  teoria   = {sec:fundamentos:prefixos},
+}
+\begin{enunciado}
+Um livro de ofertas tem $N$ níveis; no nível $i$ há $c_i$ ações em pedidos
+de compra e $v_i$ em pedidos de venda. Para cada uma de $Q$ profundidades
+$n$, sejam $C$ e $V$ as somas dos $n$ primeiros $c_i$ e $v_i$. Informe o
+sinal de $(C - V) / (C + V)$: \texttt{COMPRA} se positivo, \texttt{VENDA}
+se negativo, \texttt{NEUTRO} se zero. Limites: $N, Q \le 10^5$;
+$0 \le c_i, v_i \le 10^4$; $c_1 + v_1 > 0$.
+\end{enunciado}
+\begin{dicas}
+  \item Você precisa do valor da divisão, ou só do sinal? O denominador pode
+    ser negativo?
+  \item Como responder a soma dos $n$ primeiros níveis sem refazê-la a cada
+    consulta?
+\end{dicas}
+\begin{solucao}
+O denominador é sempre positivo, então o sinal é o de $C - V$ e a divisão
+é uma distração. Somar de novo a cada consulta custaria até $10^{10}$
+operações; a soma de prefixos de $c_i - v_i$ responde cada uma em
+$\bigO{1}$. Os valores não passam de $10^9$ e cabem em \cpp|int|.
+
+\complexidade{\bigO{N + Q}}{\bigO{N}}
+
+\codigo{sbc2026-a.cpp}{A. Alta Frequência (2026)}
+\end{solucao}

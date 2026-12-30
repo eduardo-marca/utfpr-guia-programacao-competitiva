@@ -1,0 +1,34 @@
+\dadosproblema{
+  titulo   = {L. Lexicograficamente Agradável},
+  fonte    = {Maratona SBC 2023, primeira fase, problema L},
+  url      = {https://codeforces.com/gym/104555/problem/L},
+  nivel    = 1,
+  tecnicas = {classes módulo $k$; ordenação},
+  teoria   = {sec:fundamentos:ordenacao},
+}
+\begin{enunciado}
+Dada uma string $s$ de letras minúsculas e um inteiro $k$, você pode
+trocar $s_i$ com $s_{i+k}$ quantas vezes quiser, para qualquer $i$. Qual é
+a menor string, em ordem lexicográfica, que dá para obter? Limites:
+$1 \le k < |s| \le 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item A partir da posição $r$, a que posições uma letra pode chegar?
+  \item Dentro de uma dessas cadeias, que ordenações as trocas de vizinhos
+    conseguem? Uma cadeia interfere na outra?
+\end{dicas}
+\begin{solucao}
+As posições $r, r + k, r + 2k, \ldots$ formam uma cadeia em que só se
+trocam vizinhos. Trocas de vizinhos bastam para qualquer ordenação (é o
+\emph{bubble sort}), e cadeias diferentes nunca se misturam. Então cada
+cadeia pode ser ordenada separadamente, e ordenar todas dá a menor string:
+em cada posição fica a menor letra possível, dadas as anteriores.
+
+No exemplo \texttt{njoab} com $k = 2$, as cadeias são \texttt{nob} e
+\texttt{ja}; ordenadas, \texttt{bno} e \texttt{aj}, que intercaladas dão
+\texttt{banjo}.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{sbc2023-l.cpp}{L. Lexicograficamente Agradável (2023)}
+\end{solucao}

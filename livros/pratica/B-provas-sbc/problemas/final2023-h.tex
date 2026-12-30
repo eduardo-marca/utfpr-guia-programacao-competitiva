@@ -1,0 +1,48 @@
+\dadosproblema{
+  titulo   = {H. Health in Hazard},
+  fonte    = {Final Brasileira 2023, problema H},
+  url      = {https://codeforces.com/gym/104736/problem/H},
+  nivel    = 3,
+  tecnicas = {arcos de circunferência; busca binária},
+  teoria   = {sec:geometria:circulos},
+}
+\begin{enunciado}
+Um urso sai da origem e quer chegar a algum ponto à distância $D$. São dadas
+$N$ retas, em ordem de tempo, que ele não pode cruzar. Ache a primeira reta a
+partir da qual isso é impossível. Limites: $N \le 2 \cdot 10^5$ e coordenadas
+até $10^6$. Mudar $D$ em $10^{-5}$ não altera a resposta.
+\end{enunciado}
+\begin{dicas}
+  \item O urso precisa fazer curvas? Que forma tem a região que ele alcança?
+  \item Olhe para a circunferência de raio $D$. Que parte dela uma reta torna
+    inalcançável?
+  \item Mais retas só podem piorar a situação. Como usar isso para achar a
+    primeira que fecha tudo?
+\end{dicas}
+\begin{solucao}
+\paragraph{Basta andar em linha reta.} A região alcançável é a interseção de
+semiplanos que contêm a origem, que é convexa. Um ponto da circunferência é
+alcançável se, e somente se, nenhuma reta o separa da origem.
+
+\paragraph{Cada reta tira um arco.} Seja $h$ a distância da reta à origem. Se
+$h \ge D$, ela não atrapalha. Senão, tira o arco centrado na direção da
+perpendicular, com meia abertura $\arccos \frac{h}{D}$. A pergunta vira: quando
+os arcos cobrem a circunferência?
+
+\paragraph{Busca binária.} Mais retas só cobrem mais. Ordene os arcos pelo
+começo \emph{uma vez}. Para testar as $k$ primeiras retas, percorra essa lista
+ignorando as outras e veja se sobra alguma falha. São $18$ passadas lineares.
+
+\begin{cuidado}
+  Um arco que passa pelo ângulo zero deve ser dividido em dois. E calcule $h$
+  com inteiros até a última divisão: o produto vetorial chega a
+  $2 \cdot 10^{12}$ e cabe em 64 bits.
+\end{cuidado}
+
+\paragraph{Exagero.} Manter a interseção de semiplanos e a distância do vértice
+mais longe também funciona, mas pede muito mais código.
+
+\complexidade{\bigO{N \log N}}{\bigO{N}}
+
+\codigo{final2023-h.cpp}{H. Health in Hazard (Final 2023)}
+\end{solucao}

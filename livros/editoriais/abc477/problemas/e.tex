@@ -1,0 +1,110 @@
+\dadoseditorial{
+  titulo   = {Wheel Distance},
+  url      = {https://atcoder.jp/contests/abc477/tasks/abc477_e},
+  pontos   = 450,
+  nivel    = 2,
+  tecnicas = {caminhos mínimos, somas de prefixo, vetor circular},
+}
+
+\begin{enunciado}
+Um grafo em forma de roda tem os vértices $1, \ldots, N$ na borda e o
+vértice $N + 1$ no centro. Para cada $i \le N$, há uma aresta de peso $A_i$
+entre $i$ e o vértice seguinte da borda (depois do $N$ vem o $1$) e uma
+aresta de peso $B_i$ entre $i$ e o centro. Responda a $Q$ consultas: qual é
+a menor distância entre $S$ e $T$?
+
+\textbf{Limites:} $3 \le N \le 2 \cdot 10^5$; $1 \le Q \le 2 \cdot 10^5$;
+$1 \le A_i, B_i \le 10^9$; $1 \le S < T \le N + 1$.
+\end{enunciado}
+
+\begin{dicas}
+\item Separe os caminhos de $S$ a $T$ em dois grupos: os que passam pelo
+  centro e os que não passam. Quantos há no segundo?
+\item Um caminho mínimo que passa pelo centro é formado por dois pedaços
+  independentes. Quais?
+\item Falta a menor distância de cada vértice até o centro. Um caminho
+  mínimo até lá só anda pela borda, num mesmo sentido, e depois entra.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: só há três candidatos.} Um caminho mínimo não repete
+vértices. Se ele não usa o centro, anda pela borda em um dos dois sentidos.
+Se usa, é um caminho mínimo de $S$ até o centro seguido de um do centro até
+$T$. Chamando de $D_v$ a menor distância de $v$ até o centro, a resposta é
+\[ \min(\mathit{arco},\; \mathit{volta} - \mathit{arco},\; D_S + D_T), \]
+em que $\mathit{arco} = A_S + \cdots + A_{T-1}$ e $\mathit{volta}$ é a soma
+de todos os $A_i$. Com somas de prefixo, o arco sai em tempo constante. Se
+$T$ é o próprio centro, a resposta é $D_S$.
+
+\textbf{Observação 2: $D$ sai de passadas pela borda.} O melhor caminho de
+$v$ até o centro anda zero ou mais passos pela borda, sempre no mesmo
+sentido, e entra por alguma aresta $B_u$. Começamos com $D_i = B_i$ e
+percorremos a borda no sentido crescente, fazendo
+\[ D_{i+1} \gets \min(D_{i+1},\; D_i + A_i). \]
+Isso leva o valor de cada vértice para os seguintes. Como a borda é
+circular, um valor bom perto do fim precisa passar pelo $N$ e continuar a
+partir do $1$, e por isso damos \emph{duas} voltas. Nenhum caminho útil dá
+mais de uma volta, então duas bastam, qualquer que seja o ponto de partida.
+Depois, fazemos o mesmo no sentido contrário.
+
+Um Dijkstra a partir do centro também calcula $D$, em
+$\bigO{N \log N}$. As passadas são mais curtas de escrever.
+
+\textbf{Por que a ideia ingênua falha.} Um Dijkstra por consulta custaria
+$Q$ vezes $N \log N$, mais de $10^{11}$ passos.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+$A = (1, 3, 4, 2, 5)$ e $B = (5, 2, 4, 3, 7)$:
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \node[vertice] (6) at (0, 0) {6};
+  \foreach \i in {1,...,5}
+    \node[vertice] (\i) at ({90 - 72*(\i - 1)}:2.3) {\i};
+  \draw[aresta] (1) -- node[peso] {1} (2);
+  \draw[aresta] (2) -- node[peso] {3} (3);
+  \draw[aresta] (3) -- node[peso] {4} (4);
+  \draw[aresta] (4) -- node[peso] {2} (5);
+  \draw[aresta] (5) -- node[peso] {5} (1);
+  \draw[aresta] (6) -- node[peso] {5} (1);
+  \draw[aresta] (6) -- node[peso] {2} (2);
+  \draw[aresta] (6) -- node[peso] {4} (3);
+  \draw[aresta] (6) -- node[peso] {3} (4);
+  \draw[aresta] (6) -- node[peso] {7} (5);
+\end{tikzpicture}
+\end{center}
+As distâncias até o centro são $D = (3, 2, 4, 3, 5)$. O vértice $1$ prefere
+ir pelo $2$ ($1 + 2 = 3$, contra $5$ direto), e o vértice $5$ prefere ir
+pelo $4$ ($2 + 3 = 5$, contra $7$). A volta inteira mede $15$.
+\begin{center}\small
+\begin{tabular}{ccccc}
+  \toprule
+  consulta & arco & volta $-$ arco & $D_S + D_T$ & resposta \\
+  \midrule
+  $2, 5$ & 9 & 6 & 7 & 6 \\
+  $5, 6$ & --- & --- & --- & $D_5 = 5$ \\
+  $1, 4$ & 8 & 7 & 6 & 6 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{exemplo}
+
+\complexidade{\bigO{N + Q}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Usar $B_S + B_T$ no lugar de $D_S + D_T$. Na consulta $1, 4$ do
+    exemplo, isso daria $5 + 3 = 8$, e a resposta sairia $7$ em vez de $6$.
+  \item Dar uma volta só ao calcular $D$. O valor que passa do vértice $N$
+    para o $1$ não chega aos seguintes.
+  \item Esquecer o sentido contrário da borda ou o caso em que $T$ é o
+    centro.
+  \item Somar em \cpp|int|. Um arco pode chegar perto de
+    $2 \cdot 10^{14}$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:grafos:menor-caminho} e
+\apostila{sec:fundamentos:prefixos}.}
+\testes{os 2 exemplos oficiais, $20000$ rodas aleatórias com $N \le 9$, em
+todos os pares, contra Floyd--Warshall e 3 casos com
+$N = Q = 2 \cdot 10^5$. Sem envio ao juiz.}

@@ -1,0 +1,78 @@
+\dadoseditorial{
+  titulo   = {Outweigh},
+  url      = {https://atcoder.jp/contests/abc474/tasks/abc474_d},
+  pontos   = 400,
+  nivel    = 1,
+  tecnicas = {construção, estimativa de grandeza},
+}
+
+\begin{enunciado}
+Há $N$ tipos de pedra, e pedras do mesmo tipo têm o mesmo peso. Do tipo
+$i$, Takahashi tem $A_i$ pedras e Aoki tem $B_i$. Escolha pesos inteiros
+$W_1, \ldots, W_N$, com $1 \le W_i \le 10^{18}$, para que o peso total das
+pedras de Takahashi seja \emph{estritamente} maior que o das de Aoki.
+Imprima \texttt{Yes} e os pesos, ou \texttt{No} se for impossível. Qualquer
+escolha válida é aceita.
+
+\textbf{Limites:} $1 \le N \le 10^5$; $1 \le A_i, B_i \le 10^9$.
+\end{enunciado}
+
+\begin{dicas}
+\item Se Aoki tem pelo menos tantas pedras quanto Takahashi em
+  \emph{todos} os tipos, os pesos podem ajudar?
+\item Suponha que Takahashi tem mais pedras de um tipo. Que peso você daria
+  a ele? E aos outros?
+\item No pior caso, quanto Takahashi perde nos outros tipos, se todos pesam
+  $1$? Compare com $10^{18}$.
+\end{dicas}
+
+\bloco{Solução}
+A diferença entre os pesos totais é
+\[ W_1 (A_1 - B_1) + W_2 (A_2 - B_2) + \cdots + W_N (A_N - B_N), \]
+e queremos que ela seja positiva.
+
+\textbf{Quando é impossível.} Os pesos são positivos. Se $A_i \le B_i$ para
+todo $i$, nenhuma parcela é positiva, e a soma também não é. A resposta é
+\texttt{No}.
+
+\textbf{Nos outros casos, sempre dá.} Seja $i$ um tipo com $A_i > B_i$. Damos
+a ele o maior peso, $10^{18}$, e peso $1$ a todos os outros. Então:
+\begin{itemize}
+  \item o tipo $i$ contribui com pelo menos $10^{18}$, pois
+    $A_i - B_i \ge 1$;
+  \item cada um dos outros tira no máximo $10^9 - 1$, e são menos de $10^5$
+    tipos. A perda total é menor que $10^{14}$.
+\end{itemize}
+O ganho supera a perda com folga. O limite de $10^{18}$ para os pesos é um
+sinal de que a solução usa um peso enorme.
+
+\textbf{Uma ideia que falha.} O primeiro exemplo usa $W = A$, e é tentador
+repetir isso. Com $A = (2, 5)$ e $B = (1, 9)$, a diferença seria
+$2 \cdot 1 + 5 \cdot (-4) = -18$, mas a resposta é \texttt{Yes}: com
+$W = (10^{18}, 1)$, a diferença é $10^{18} - 4$.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Para $A = (4, 7, 4)$ e $B = (5, 5, 5)$, só o tipo $2$ tem $A_i > B_i$. Com
+$W = (1, 10^{18}, 1)$, a diferença é $-1 + 2 \cdot 10^{18} - 1 > 0$. A saída
+não é a do enunciado, mas também é válida.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Aceitar $A_i = B_i$ como vantagem. Esse tipo contribui com $0$,
+    qualquer que seja o peso, e o terceiro exemplo é esse caso.
+  \item Dar peso $0$ aos outros tipos. O menor peso permitido é $1$.
+  \item Escrever o peso como \cpp|1e18|. O literal é um \cpp|double|, e o
+    \cpp|cout| imprimiria \texttt{1e+18}. Use uma variável
+    \cpp|long long| ou escreva os zeros.
+  \item Calcular a soma dos pesos para conferir. Ela pode passar do limite
+    de \cpp|long long|, e a solução não precisa dela.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:adicionais:ad-hoc}, na parte sobre construções.}
+\testes{os 3 exemplos oficiais, 20\,000 casos aleatórios com $N \le 3$
+contra todos os pesos de $1$ a $7$ e 2 casos com $N = 10^5$. O teste confere
+os pesos impressos com aritmética de 128 bits. Sem envio ao juiz.}

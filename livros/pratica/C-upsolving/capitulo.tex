@@ -1,0 +1,138 @@
+% =====================================================================
+%  Prática — Apêndice: checklist de upsolving
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\chapter{Checklist de upsolving}
+\label{cap:pratica:upsolving}
+
+\emph{Upsolving} é resolver, depois da prova, os problemas que ficaram
+abertos. É a parte do treino que mais ensina, porque mostra exatamente o
+que faltou, e a primeira a ser abandonada. As fichas deste apêndice
+servem para que isso não aconteça: imprima ou copie quantas precisar.
+
+\section{Roteiro}
+
+\begin{enumerate}
+  \item \textbf{No mesmo dia}, preencha a ficha da prova, com o motivo de
+    cada problema não resolvido. No dia seguinte você já não lembra se
+    faltou ideia ou tempo.
+  \item \textbf{Escolha dois ou três problemas}, não todos: os mais
+    fáceis entre os que você não resolveu. São os que você deveria
+    acertar na próxima.
+  \item \textbf{Tente de novo, sem limite de prova}, por até uma hora
+    cada um.
+  \item \textbf{Peça só o que falta}: primeiro a técnica, depois uma
+    dica, e só então a solução completa. Pare de ler assim que tiver uma
+    ideia nova.
+  \item \textbf{Implemente sem olhar} e envie até ser aceito.
+  \item \textbf{Escreva uma frase} com a observação que resolvia o
+    problema, no formato ``quando aparecer \ldots, pensar em \ldots''.
+  \item \textbf{Refaça do zero} depois de uma ou duas semanas. Se
+    travar, volte ao passo 3.
+\end{enumerate}
+
+\section{Motivos}
+
+Um código de uma letra por problema permite ver o padrão depois de
+algumas provas. O que fazer depende dele:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clX@{}}
+  \toprule
+  & \textbf{Motivo} & \textbf{Se aparece muito} \\
+  \midrule
+  \textbf{L} & Leitura: não li ou entendi errado
+    & Use o roteiro da \cref{sec:pratica:introducao:roteiro} e resuma o
+      enunciado para um colega antes de programar. \\
+  \textbf{I} & Ideia: conhecia a técnica, mas não a vi
+    & Faça mais listas mistas (\cref{cap:pratica:mistas}) e releia a
+      seção de reconhecimento do capítulo. \\
+  \textbf{T} & Teoria: não conhecia a técnica
+    & Estude a seção da apostila e resolva três problemas dela. \\
+  \textbf{C} & Código: sabia a solução, mas não a fiz funcionar
+    & Digite implementações do papel, com tempo marcado. \\
+  \textbf{B} & Borda, \emph{overflow} ou formato
+    & Escreva os casos de borda antes de enviar
+      (\apostila{sec:introducao:depuracao}). \\
+  \textbf{O} & Ordem: faltou tempo por causa de outro problema
+    & Reveja a estratégia (\apostila{sec:introducao:estrategia}). \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\clearpage
+\section{Ficha da prova}
+
+\noindent Prova: \hrulefill\ Data: \rule{2.5cm}{0.4pt}\
+Resolvidos: \rule{1.2cm}{0.4pt} de \rule{1.2cm}{0.4pt}
+
+\medskip
+\noindent{\small
+\renewcommand{\arraystretch}{1.75}%
+\begin{tabularx}{\linewidth}{|c|c|c|c|X|c|c|}
+  \hline
+  & \textbf{Lido} & \textbf{Aceito} & \textbf{Motivo}
+  & \textbf{Quando aparecer \ldots, pensar em \ldots}
+  & \textbf{Aceito depois} & \textbf{Refeito} \\
+  \hline
+  A & & & & & & \\ \hline
+  B & & & & & & \\ \hline
+  C & & & & & & \\ \hline
+  D & & & & & & \\ \hline
+  E & & & & & & \\ \hline
+  F & & & & & & \\ \hline
+  G & & & & & & \\ \hline
+  H & & & & & & \\ \hline
+  I & & & & & & \\ \hline
+  J & & & & & & \\ \hline
+  K & & & & & & \\ \hline
+  L & & & & & & \\ \hline
+  M & & & & & & \\ \hline
+  N & & & & & & \\ \hline
+  O & & & & & & \\ \hline
+\end{tabularx}}
+
+\medskip
+\noindent\emph{Lido} e \emph{Aceito}: minuto da prova. \emph{Motivo}: L,
+I, T, C, B ou O. \emph{Aceito depois} e \emph{Refeito}: datas.
+
+\medskip
+\noindent O que funcionou na estratégia: \hrulefill
+
+\bigskip
+\noindent O que mudar na próxima: \hrulefill
+
+\clearpage
+\section{Progresso por capítulo}
+
+Marque a data em que terminou cada parte. ``Terminar'' um nível não é
+resolver a lista toda: três ou quatro problemas aceitos sem dica bastam
+para seguir em frente.
+
+\newcommand{\linhaprogresso}[1]{\ref{#1} & \nameref{#1} & & & & & & \\ \hline}
+\medskip
+\noindent{\small\setlength{\tabcolsep}{4pt}%
+\renewcommand{\arraystretch}{1.6}%
+\begin{tabularx}{\linewidth}{|r|X|*{6}{>{\centering\arraybackslash}p{1.42cm}|}}
+  \hline
+  & \textbf{Capítulo} & \textbf{Teoria} & \textbf{Exerc.}
+  & \leavevmode\nivel{1} & \leavevmode\nivel{2} & \leavevmode\nivel{3}
+  & \leavevmode\nivel{4} \\ \hline
+  \linhaprogresso{cap:introducao}
+  \linhaprogresso{cap:cpp}
+  \linhaprogresso{cap:fundamentos}
+  \linhaprogresso{cap:paradigmas}
+  \linhaprogresso{cap:ed}
+  \linhaprogresso{cap:dp}
+  \linhaprogresso{cap:grafos}
+  \linhaprogresso{cap:arvores}
+  \linhaprogresso{cap:fluxo}
+  \linhaprogresso{cap:tn}
+  \linhaprogresso{cap:combinatoria}
+  \linhaprogresso{cap:algebra}
+  \linhaprogresso{cap:jogos}
+  \linhaprogresso{cap:strings}
+  \linhaprogresso{cap:geometria}
+  \linhaprogresso{cap:adicionais}
+\end{tabularx}}

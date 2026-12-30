@@ -1,0 +1,62 @@
+% =====================================================================
+%  EDITORIAIS COMENTADOS — arquivo principal
+%
+%  Compilar:  make editoriais (gera editoriais.pdf; usa os rótulos da
+%             última compilação da apostila para citar as seções dela)
+%  Novo contest: crie editoriais/<id>/contest.tex e acrescente um \include
+%  abaixo (passo a passo no INSTRUCOES.md, item 5).
+% =====================================================================
+\documentclass[11pt,a4paper,oneside,openany]{book}
+
+\input{config/metadados}
+% A capa e os metadados do PDF usam os textos deste livro
+\renewcommand{\tituloapostila}{\tituloeditoriais}
+\renewcommand{\subtituloapostila}{\subtituloeditoriais}
+\renewcommand{\versaoapostila}{\versaoeditoriais}
+
+\usepackage{xr}          % números das seções da apostila
+\input{config/pacotes}
+\input{config/figuras}
+\input{config/estilo}
+\input{config/codigo}
+\input{config/ambientes}
+\input{config/comandos}
+\input{config/referencias}
+\input{config/editoriais}
+% Rótulos da apostila, gerados pelo Makefile em build/editoriais/
+\externaldocument[ap-]{apostila-rotulos}
+
+\begin{document}
+
+\frontmatter
+\input{config/capa}
+\tableofcontents
+\include{editoriais/introducao}
+
+\mainmatter
+\include{editoriais/abc470/contest}
+\include{editoriais/abc471/contest}
+\include{editoriais/abc472/contest}
+\include{editoriais/abc473/contest}
+\include{editoriais/abc474/contest}
+\include{editoriais/abc475/contest}
+\include{editoriais/abc476/contest}
+\include{editoriais/abc477/contest}
+\include{editoriais/abc478/contest}
+\include{editoriais/abc479/contest}
+\include{editoriais/abc480/contest}
+\include{editoriais/abc481/contest}
+\include{editoriais/abc482/contest}
+\include{editoriais/abc483/contest}
+\include{editoriais/abc484/contest}
+\include{editoriais/abc485/contest}
+\include{editoriais/abc486/contest}
+\include{editoriais/abc487/contest}
+\include{editoriais/abc488/contest}
+\include{editoriais/abc489/contest}
+\include{editoriais/abc490/contest}
+\include{editoriais/cf2272/contest}
+\include{editoriais/cf2278/contest}
+\include{editoriais/cf2283/contest}
+
+\end{document}

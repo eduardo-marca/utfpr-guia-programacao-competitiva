@@ -1,0 +1,52 @@
+\dadoseditorial{
+  titulo   = {Nineball},
+  url      = {https://atcoder.jp/contests/abc484/tasks/abc484_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {busca em vetor, mínimo},
+}
+
+\begin{enunciado}
+Numa partida de sinuca com bolas numeradas de $1$ a $9$, restam $K$ bolas
+na mesa, com números $A_1, \ldots, A_K$. O jogador deve mirar na de menor
+número. Se a bola $9$ não está mais na mesa, porém, o jogo já acabou.
+Imprima o número da bola a mirar, ou $-1$ se o jogo acabou.
+
+\textbf{Limites:} $1 \le K \le 9$; $1 \le A_i \le 9$, todos diferentes.
+\end{enunciado}
+
+\begin{dicas}
+\item Há duas perguntas independentes sobre a lista. Quais são?
+\item A biblioteca padrão responde a cada uma com uma função: \cpp|count|
+  (ou \cpp|find|) e \cpp|min_element|.
+\end{dicas}
+
+\bloco{Solução}
+Primeiro verificamos se o $9$ aparece na lista. Se não aparece, a resposta
+é $-1$, sejam quais forem as outras bolas. Se aparece, a resposta é o menor
+elemento.
+
+Também dá para responder às duas perguntas durante a leitura, sem vetor.
+
+\begin{exemplo}[os três exemplos do enunciado]
+Em $(6, 4, 2, 9, 8)$, o $9$ está presente e o menor é $2$. Em
+$(8, 2, 4, 6)$, o menor também é $2$, mas falta o $9$, e a resposta é $-1$.
+Em $(7, 9, 6)$, a resposta é $6$.
+\end{exemplo}
+
+\complexidade{\bigO{K}}{\bigO{K}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Imprimir o mínimo sem conferir a bola $9$, como no segundo exemplo.
+  \item Supor que a lista vem ordenada e olhar só o primeiro ou o último
+    elemento.
+  \item Tratar à parte o caso em que só resta a bola $9$. Ela é o mínimo, e
+    a regra geral já responde $9$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:algoritmos}, sobre os algoritmos da
+biblioteca padrão.}
+\testes{os 3 exemplos oficiais e todos os $511$ conjuntos de bolas, cada um
+em 10 ordens aleatórias. Sem envio ao juiz.}

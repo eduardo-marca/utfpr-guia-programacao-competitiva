@@ -1,0 +1,156 @@
+% =====================================================================
+%  Prefácio — apresentação e convenções da apostila
+% =====================================================================
+\chapter{Prefácio}
+\label{cap:prefacio}
+
+Esta apostila reúne, em português, os assuntos de programação
+competitiva que aparecem nas Maratonas de Programação (SBC e ICPC):
+para cada tema, as ideias principais, os conceitos, o funcionamento dos
+algoritmos, uma justificativa de por que eles funcionam e uma
+implementação em C++ pronta para usar.
+
+\paragraph{Para quem é.} Para estudantes que estão começando na
+programação competitiva e para equipes que se preparam para as fases
+regionais e nacionais da Maratona, além de técnicos que organizam
+treinamentos. O texto vai do básico (entrada e saída, complexidade,
+STL) ao avançado (fluxo de custo mínimo, FFT, autômato de sufixos,
+interseção de semiplanos), sempre apresentando um assunto depois dos
+que ele usa.
+
+\paragraph{Pré-requisitos.} Saber programar o básico em C ou C++
+(variáveis, laços, funções e vetores) e matemática do ensino médio. O
+\cref{cap:cpp} apresenta os recursos de C++ e da STL usados no resto
+da apostila, e cada capítulo indica, na introdução, de quais capítulos
+anteriores depende.
+
+\paragraph{Dois usos.} A apostila foi escrita para servir a dois
+propósitos:
+\begin{itemize}
+  \item \textbf{Treinamento.} Lida na ordem, ela é um curso: cada
+    capítulo explica um tema com exemplos e termina com uma lista de
+    problemas recomendados, em ordem crescente de dificuldade, para
+    praticar no CSES, no Codeforces, no AtCoder e em outros juízes. O
+    livro de exercícios que a acompanha, a \emph{Prática Comentada},
+    continua o treino, com a mesma numeração de capítulos.
+  \item \textbf{Consulta impressa durante a prova.} Na Maratona SBC, a
+    primeira fase e a Final Brasileira permitem levar qualquer material
+    impresso, sem limite de páginas (regras de 2026; confira as regras a
+    cada ano, pois elas mudam). Por isso o texto foi pensado para o
+    papel: é legível em preto e branco, os códigos estão completos e
+    testados, prontos para digitar, e o que se usa na prova (código,
+    complexidade e armadilhas) fica junto do algoritmo.
+\end{itemize}
+
+\paragraph{Versões.} O mesmo material é gerado em quatro PDFs, todos a
+partir dos mesmos arquivos (um código corrigido na apostila sai
+corrigido em todos eles), e um quinto PDF traz o livro de exercícios:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \textbf{PDF} & \textbf{O que é e quando usar} \\
+  \midrule
+  \texttt{apostila-limpo} & Esta apostila para ler na tela, com links
+    clicáveis e os códigos anexados. Para estudar e treinar. \\
+  \texttt{apostila-impressao} & O mesmo conteúdo preparado para
+    imprimir em frente e verso, sem cores nos links. Para estudar no
+    papel e levar às fases sem limite de páginas. \\
+  \texttt{caderno} & Caderno de consulta compacto (A4 paisagem, duas
+    colunas): ambiente de prova, tabelas, fórmulas e os códigos
+    essenciais, sem explicações, em até 25 páginas. Para as fases
+    internacionais. \\
+  \texttt{caderno-completo} & O caderno com \emph{todas} as
+    implementações, sem limite de páginas. Para consultar rápido nas
+    fases sem limite, junto com a apostila. \\
+  \texttt{pratica} & A \emph{Prática Comentada}: problemas resolvidos,
+    exercícios com dicas, listas por nível, simulados, provas
+    da Maratona SBC comentadas e trilhas de treino. Para treinar; não é material de prova. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+Para as fases internacionais (Latino-Americana e Mundial), o
+regulamento permite um único material impresso de até 25 páginas: é
+para isso que existe o \emph{caderno de consulta}\indexar{caderno de
+consulta}, com o ambiente de prova, as tabelas do
+\cref{cap:apendice-tabelas} e os códigos mais úteis. O \emph{caderno
+completo} é mais rápido de consultar que a apostila e um bom
+complemento a ela nas fases sem limite de páginas.
+
+\paragraph{Encontrando um algoritmo durante a prova.} O sumário lista
+capítulos e seções; a \emph{Lista de Códigos}, logo depois dele, dá a
+página de cada implementação; o índice remissivo, no fim, tem os nomes
+dos algoritmos e estruturas (em português e em inglês quando os dois
+são usados); e o resumo de complexidades
+(\cref{sec:tabelas:resumo}) relaciona cada algoritmo ao seu tempo de
+execução e ao seu código.
+
+\paragraph{Fontes.} O conteúdo se baseia nos livros e sites listados na
+bibliografia, principalmente \cite{laaksonen-handbook},
+\cite{halim-cp4-1} e \cite{halim-cp4-2}, e na experiência de prova. O
+texto foi escrito com palavras e exemplos próprios; algumas
+implementações foram adaptadas das bibliotecas de domínio público KACTL
+\cite{kactl} e AtCoder Library \cite{atcoder-library}, com o crédito
+indicado no próprio código.
+
+\paragraph{Agradecimentos.} Aos autores dos livros, bibliotecas e
+juízes citados, que tornam o estudo de programação competitiva
+acessível a todos, e a todos que mantêm viva a comunidade da Maratona
+de Programação no Brasil. Correções e sugestões são bem-vindas: um erro
+encontrado no treino é um erro a menos na prova.
+
+\section*{Como usar esta apostila}
+\addcontentsline{toc}{section}{Como usar esta apostila}
+
+Os capítulos seguem uma ordem lógica: os primeiros apresentam a linguagem e
+as técnicas básicas, e os seguintes constroem sobre eles. Dentro de cada
+capítulo, cada tópico segue (sempre que fizer sentido) a sequência
+\emph{motivação} $\to$ \emph{ideia} $\to$ \emph{algoritmo} $\to$
+\emph{correção} $\to$ \emph{complexidade} $\to$ \emph{implementação} $\to$
+\emph{exemplos e variações}. Todo capítulo termina com uma lista de
+problemas recomendados para praticar.
+
+\section*{Convenções}
+\addcontentsline{toc}{section}{Convenções}
+
+Todas as implementações estão em C++ e assumem o \emph{template}\indexar{template} do
+\cref{cap:apendice-ambiente}, que inclui \cpp|<bits/stdc++.h>|, declara
+\cpp|using namespace std;| e define abreviações como \cpp|ll| (para
+\cpp|long long|). Cada implementação está em um arquivo \texttt{.cpp}
+próprio dentro da pasta do capítulo, testado com \texttt{make codigos}.
+A complexidade é indicada como no exemplo abaixo.
+
+\paragraph{Copiando os códigos.} Na versão digital, os números de linha
+não entram no texto copiado: basta selecionar o código e colar no editor
+(alguns leitores de PDF perdem a indentação, que o editor refaz). Para
+obter o arquivo exato, clique (ou dê um duplo clique, conforme o leitor)
+no nome do arquivo, com um clipe (\faPaperclip), no canto do título de
+cada código: o arquivo está anexado ao PDF e também aparece no painel de
+anexos do leitor. Isso funciona em leitores como Acrobat, Firefox, Okular
+e Evince; o leitor de PDF embutido no Chrome pode não mostrar anexos.
+
+\complexidade{\bigO{(n+m)\log n}}{\bigO{n+m}}
+
+Ao longo do texto aparecem as seguintes caixas:
+
+\begin{ideia}
+  A intuição central por trás de um algoritmo ou técnica.
+\end{ideia}
+
+\begin{dica}
+  Conselhos práticos para usar durante a prova.
+\end{dica}
+
+\begin{cuidado}
+  Armadilhas comuns: \emph{overflow}, casos de borda, indexação, precisão.
+\end{cuidado}
+
+\begin{exemplo}[título opcional]
+  Exemplos resolvidos e simulações passo a passo.
+\end{exemplo}
+
+\begin{nota}
+  Observações, curiosidades e indicações de leitura complementar.
+\end{nota}

@@ -1,0 +1,56 @@
+\dadosproblema{
+  titulo   = {Encontre a entrada que derruba},
+  nivel    = 1,
+  tecnicas = {casos de borda; overflow},
+  teoria   = {sec:introducao:depuracao},
+}
+\begin{enunciado}
+Cada item traz um problema do CSES e um trecho de solução que passa no
+exemplo do enunciado, mas está errado. Encontre uma
+entrada pequena em que ele falha e corrija o código.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Increasing Array} (CSES 1094): dado um vetor de $n \le 2
+    \cdot 10^5$ inteiros entre $1$ e $10^9$, quantas operações ``some
+    $1$ a um elemento'' são necessárias para deixá-lo não decrescente?
+\begin{codigocpp}
+int resp = 0, mx = 0;
+for (int v : x) { mx = max(mx, v); resp += mx - v; }
+\end{codigocpp}
+  \item \emph{Repetitions} (CSES 1069): dada uma string de até $10^6$
+    letras \texttt{A}, \texttt{C}, \texttt{G}, \texttt{T}, qual é o maior
+    trecho de letras iguais seguidas?
+\begin{codigocpp}
+int melhor = 1, atual = 1;
+for (int i = 1; i < sz(s); i++)
+    if (s[i] == s[i - 1]) atual++;
+    else { melhor = max(melhor, atual); atual = 1; }
+\end{codigocpp}
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item (a) A lógica está certa. Qual é o maior valor que \cpp|resp| pode
+  ter?
+\item (b) Quando \cpp|melhor| é atualizado? E se a maior sequência for a
+  última da string?
+\end{dicas}
+\begin{solucao}
+(a) A lógica está certa (cada elemento sobe até o maior anterior), mas
+\cpp|resp| estoura. Com \texttt{1000000000 1 1 1}, a resposta é
+$3 \cdot 999\,999\,999 = 2\,999\,999\,997$, acima de $2^{31} - 1$; o
+programa imprime um número negativo. Com só dois \texttt{1} depois, a
+resposta $1\,999\,999\,998$ ainda cabe: é preciso pensar no pior caso, e
+não só testar ``um número grande''. No pior caso, a resposta chega a
+cerca de $2 \cdot 10^5 \cdot 10^9 = 2 \cdot 10^{14}$. Correção:
+\cpp|long long resp|.
+
+(b) \cpp|melhor| só é atualizado quando a letra muda, então a última
+sequência nunca é comparada. Com \texttt{ACGTTT}, a resposta é $3$ e o
+programa imprime $1$; com \texttt{AAAA}, também imprime $1$. O exemplo
+do enunciado (\texttt{ATTCGGGA}) termina com uma sequência curta e não
+pega o erro. Correção: atualizar \cpp|melhor| a cada posição, depois de
+atualizar \cpp|atual|, ou comparar mais uma vez depois do laço.
+
+Os dois erros estão na lista de ``erros mais comuns'' da apostila
+(\apostila{sec:introducao:depuracao}): overflow de \cpp|int| e laços
+que esquecem o último elemento.
+\end{solucao}

@@ -1,0 +1,46 @@
+\dadosproblema{
+  titulo   = {K. Kool Strings},
+  fonte    = {Final Brasileira 2024, problema K},
+  url      = {https://codeforces.com/gym/105505/problem/K},
+  nivel    = 2,
+  tecnicas = {guloso; caso especial},
+  teoria   = {sec:paradigmas:gulosos},
+}
+\begin{enunciado}
+Dada uma string binária $S$, troque o menor número de caracteres para que
+não haja $K$ ou mais iguais seguidos. Imprima o número de trocas e a string
+obtida. Limites: $2 \le K \le |S| \le 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Em um bloco de $t$ caracteres iguais, quantas trocas são necessárias,
+    no mínimo? Onde colocá-las?
+  \item O que acontece com o bloco seguinte se a última troca cai na borda do
+    bloco?
+  \item Teste o seu conserto com $K = 2$. Quantas strings são possíveis nesse
+    caso?
+\end{dicas}
+\begin{solucao}
+\paragraph{Um bloco de cada vez.} Num bloco de $t$ caracteres iguais, cada
+$K$ seguidos precisam de uma troca, então são pelo menos $\floor{t / K}$.
+Trocar o de número $K$, o de número $2K$, e assim por diante, atinge esse
+limite: entre duas trocas sobram $K - 1$ iguais.
+
+\paragraph{O detalhe da borda.} Se $t$ é múltiplo de $K$, a última troca
+cai no último caractere do bloco, que passa a ser igual ao bloco
+\emph{seguinte} e o aumenta. Em \texttt{00001111} com $K = 4$, isso daria
+\texttt{00011111}, pior que antes. Nesse caso, troque o penúltimo: ele fica
+isolado, e o último continua separando os blocos.
+
+\paragraph{Por que $K = 2$ é diferente.} Com $K = 2$, o caractere trocado
+encosta nos dois vizinhos, e o conserto acima cria outro par igual. Mas
+então só há duas strings possíveis, as alternadas: conte as diferenças
+para uma delas, $d$, e escolha entre $d$ e $|S| - d$.
+
+\paragraph{Como achar esse caso na prova.} Foram $1149$ envios para $221$
+aceitos. Uma força bruta com strings de até $10$ caracteres mostra os dois
+problemas em segundos.
+
+\complexidade{\bigO{|S|}}{\bigO{|S|}}
+
+\codigo{final2024-k.cpp}{K. Kool Strings (Final 2024)}
+\end{solucao}

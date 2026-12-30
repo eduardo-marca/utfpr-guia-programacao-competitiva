@@ -1,0 +1,153 @@
+\dadoseditorial{
+  titulo   = {Quiz Competition: Qualifiers},
+  url      = {https://atcoder.jp/contests/abc475/tasks/abc475_e},
+  pontos   = 475,
+  nivel    = 3,
+  tecnicas = {trie, simulação},
+}
+
+\begin{enunciado}
+$N$ participantes responderam a $K$ questões de duas alternativas,
+\texttt{o} ou \texttt{x}. A resposta do participante $i$ à questão $j$ é o
+caractere $j$ de $S_i$, e o gabarito é a string $T$. No máximo $M$ pessoas se
+classificam. No começo, todos estão \emph{indefinidos}. Para cada questão
+$k = 1, \ldots, K$, nessa ordem:
+\begin{itemize}
+  \item se os já classificados mais os indefinidos que acertaram a questão
+    $k$ são no máximo $M$, esses indefinidos se classificam;
+  \item senão, os indefinidos que \emph{erraram} a questão $k$ são
+    eliminados.
+\end{itemize}
+Quem continua indefinido no fim é eliminado.
+
+São $Q$ consultas $(i, j)$. Cada uma troca a resposta do participante $i$ à
+questão $j$, de \texttt{o} para \texttt{x} ou o contrário, e pergunta se
+\textbf{esse participante} se classifica. As trocas são permanentes.
+
+\textbf{Limites:} $1 \le M \le N \le 3 \cdot 10^4$; $1 \le K \le 200$;
+$1 \le Q \le 5 \cdot 10^4$.
+\end{enunciado}
+
+\begin{dicas}
+\item Depois de cada questão, o que os indefinidos que sobraram têm em
+  comum?
+\item Troque as respostas por acertos e erros. Os indefinidos são todos os
+  participantes com um certo prefixo. Que estrutura conta strings por
+  prefixo?
+\item A consulta é só sobre o participante $i$. Enquanto ele está
+  indefinido, você já sabe qual é o prefixo.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: os indefinidos têm o mesmo prefixo.} Troque cada
+resposta por $1$ (acertou) ou $0$ (errou). Em cada questão, um destes dois
+casos acontece:
+\begin{itemize}
+  \item quem acertou se classifica, e continuam indefinidos só os que
+    \emph{erraram};
+  \item quem errou é eliminado, e continuam indefinidos só os que
+    \emph{acertaram}.
+\end{itemize}
+Nos dois casos, os que sobram têm o mesmo valor na questão $k$. Depois de $k$
+questões, portanto, os indefinidos são exatamente os participantes com um
+certo prefixo de $k$ acertos e erros.
+
+\textbf{Observação 2: uma \emph{trie} conta prefixos.} Guardamos as strings
+de $0$ e $1$ em uma \emph{trie}, e cada nó tem a quantidade de participantes
+que passam por ele. Se os indefinidos são os do nó $v$, os que acertam a
+próxima questão são os do filho $1$ de $v$.
+
+\textbf{Observação 3: basta seguir o participante $i$.} Enquanto $i$ está
+indefinido, o nó dos indefinidos está no caminho dele. Descemos por esse
+caminho com o número de vagas restantes, que começa em $M$. Em cada questão,
+seja $c$ a contagem do filho $1$:
+\begin{itemize}
+  \item se $c \le \mathit{vagas}$ e $i$ acertou, ele se classifica; se
+    errou, as vagas diminuem em $c$ e descemos para o filho $0$;
+  \item se $c > \mathit{vagas}$ e $i$ errou, ele é eliminado; se acertou,
+    descemos para o filho $1$.
+\end{itemize}
+
+\textbf{Atualização.} Para trocar uma resposta, subtraímos $1$ em todos os
+nós do caminho antigo, mudamos o caractere e somamos $1$ no caminho novo,
+criando os nós que faltam. Cada consulta faz, então, três descidas de até $K$
+passos, ou $3 \cdot 10^7$ passos ao todo.
+
+\textbf{Por que a ideia ingênua falha.} Simular a regra inteira a cada
+consulta custa até $N \cdot K = 6 \cdot 10^6$ passos, e $Q$ consultas chegam a
+$3 \cdot 10^{11}$. Só uma string muda de cada vez, e a \emph{trie} aproveita
+isso.
+
+\begin{exemplo}[terceira consulta do primeiro exemplo]
+$M = 3$ e $T = {}$\texttt{oxo}. Depois das três trocas, os acertos dos
+participantes $1$ a $5$ são $110$, $110$, $011$, $100$ e $101$. Em cada nó
+está a contagem, e o caminho do participante $4$ está em destaque:
+
+\begin{center}
+\begin{tikzpicture}[arvore,
+    level 1/.style={sibling distance=52mm},
+    level 2/.style={sibling distance=30mm},
+    level 3/.style={sibling distance=15mm}]
+  \node[noarvore, destaque] {5}
+    child {node[noarvore] {1}
+      child {node[noarvore] {1}
+        child {node[noarvore] (p3) {1}
+          edge from parent node[peso] {1}}
+        edge from parent node[peso] {1}}
+      edge from parent node[peso] {0}}
+    child {node[noarvore, destaque] {4}
+      child {node[noarvore, destaque] {2}
+        child {node[noarvore, destaque] (p4) {1}
+          edge from parent[caminho] node[peso] {0}}
+        child {node[noarvore, semithick] (p5) {1}
+          edge from parent[thin] node[peso] {1}}
+        edge from parent[caminho] node[peso] {0}}
+      child {node[noarvore, semithick] {2}
+        child {node[noarvore] (p12) {2}
+          edge from parent node[peso] {0}}
+        edge from parent[thin] node[peso] {1}}
+      edge from parent[caminho] node[peso] {1}};
+  \node[rotulo, below=1pt of p3] {part.\ 3};
+  \node[rotulo, below=1pt of p4] {part.\ 4};
+  \node[rotulo, below=1pt of p5] {part.\ 5};
+  \node[rotulo, below=1pt of p12] {part.\ 1 e 2};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{cccl}
+  \toprule
+  questão & vagas & $c$ & o que acontece \\
+  \midrule
+  1 & 3 & 4 & $4 > 3$: quem errou sai; o participante 4 acertou e continua \\
+  2 & 3 & 2 & $2 \le 3$: os participantes 1 e 2 passam; o 4 errou e continua \\
+  3 & 1 & 1 & $1 \le 1$: o participante 5 passa; o 4 errou e continua \\
+  \bottomrule
+\end{tabular}
+\end{center}
+As questões acabam com o participante $4$ indefinido: a resposta é
+\texttt{No}.
+\end{exemplo}
+
+\complexidade{\bigO{(N + Q) K}}{\bigO{(N + Q) K}}
+São até $1{,}6 \cdot 10^7$ nós de $12$ bytes, ou $192$~MB. O limite é de
+$1024$~MiB.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Reservar nós só para as $N$ strings iniciais. Cada consulta pode
+    criar até $K$ nós novos.
+  \item Eliminar quem errou quando ninguém acertou. Com $c = 0$, vale
+    $c \le \mathit{vagas}$, e todos continuam indefinidos.
+  \item Tratar \texttt{o} como acerto. Quem decide é o gabarito: se $T_j$ é
+    \texttt{x}, acerta quem respondeu \texttt{x}.
+  \item Responder antes de aplicar a troca. A pergunta é sobre a situação
+    já atualizada.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:strings:trie}.}
+\testes{os 3 exemplos oficiais, 20000 casos aleatórios com $N \le 8$ e
+$K \le 5$ contra a simulação literal da regra, e um caso com $N$, $K$ e $Q$
+máximos e resposta conhecida. Com strings aleatórias desse tamanho, o tempo
+ficou perto de $0{,}4$~s. Sem envio ao juiz.}

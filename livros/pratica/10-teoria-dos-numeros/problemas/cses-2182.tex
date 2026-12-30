@@ -1,0 +1,54 @@
+\dadosproblema{
+  titulo   = {Divisor Analysis},
+  fonte    = {CSES 2182},
+  url      = {https://cses.fi/problemset/task/2182},
+  nivel    = 3,
+  tecnicas = {funções de divisores; expoentes módulo $p - 1$},
+  teoria   = {sec:tn:fatoracao},
+}
+\begin{enunciado}
+Um número $N$ é dado pela fatoração: $n$ pares $(x_i, k_i)$, com $x_i$
+primos distintos e $N = \prod x_i^{k_i}$. Imprima o número, a soma e o
+produto dos divisores de $N$, todos módulo $p = 10^9 + 7$.
+Limites: $n \le 10^5$; $x_i \le 10^6$; $k_i \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item O número e a soma são as fórmulas da apostila. E o produto?
+\item Junte o primo $x^k$ a um número $N$ com $D$ divisores e produto
+  $Q$: cada divisor $d$ de $N$ gera $d, dx, \ldots, dx^k$.
+\item O produto novo tem expoentes enormes: reduza-os módulo $p - 1$.
+\end{dicas}
+\begin{solucao}
+\paragraph{Número e soma.} Pela fatoração (\apostila{cod:fatoracao}):
+$d(N) = \prod (k_i + 1)$ e $\sigma(N) = \prod (1 + x_i + \cdots +
+x_i^{k_i})$. Com $k_i$ até $10^9$, cada soma geométrica é calculada
+pela fórmula $(x^{k+1} - 1)/(x - 1)$, com a divisão feita pelo inverso
+modular (\apostila{sec:tn:modular}).
+
+\paragraph{Produto.} Os divisores podem ser montados um primo por vez.
+Se $N$ tem $D$ divisores com produto $Q$, os divisores de $N x^k$ são
+$d x^j$, com $d$ divisor de $N$ e $0 \le j \le k$. O produto deles é
+\[
+  \prod_{j=0}^{k} \prod_d d\,x^j = Q^{k+1} \cdot x^{D (0 + 1 + \cdots +
+  k)} = Q^{k+1} \cdot x^{D k(k+1)/2}.
+\]
+Os expoentes crescem muito (o $D$ acumulado pode ter milhares de
+dígitos), mas como nenhum $x_i$ é múltiplo de $p$, os expoentes podem
+ser reduzidos módulo $p - 1$ (Fermat). Por isso o código guarda $D$
+também módulo $p - 1$, separado do $D$ que é impresso.
+
+\paragraph{Exemplo.} $N = 2^2 \cdot 3 = 12$: divisores $1, 2, 3, 4, 6,
+12$. São $6$, com soma $28$ e produto $1728 = 12^3$.
+
+\begin{cuidado}
+  A fórmula conhecida $Q = N^{D/2}$ exige dividir $D$ por $2$ antes de
+  reduzir, e $D$ pode ser ímpar (quando $N$ é quadrado perfeito). Fazer
+  o produto primo a primo evita esse problema. Outro detalhe: $k(k+1)/2$
+  deve ser calculado dividindo por $2$ o fator par \emph{antes} de
+  reduzir módulo $p - 1$.
+\end{cuidado}
+
+\complexidade{\bigO{n \log p}}{\bigO{1}}
+
+\codigo{cses-2182.cpp}{Divisor Analysis}
+\end{solucao}

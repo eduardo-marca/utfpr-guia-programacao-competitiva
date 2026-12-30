@@ -1,0 +1,48 @@
+% =====================================================================
+%  comandos.tex — macros de notação usadas no texto
+%  Adicione aqui novas macros (e documente-as em INSTRUCOES.md).
+% =====================================================================
+
+% --- Complexidade -----------------------------------------------------------
+\newcommand{\bigO}[1]{\mathcal{O}\!\left(#1\right)}
+\newcommand{\bigTheta}[1]{\Theta\!\left(#1\right)}
+\newcommand{\bigOmega}[1]{\Omega\!\left(#1\right)}
+
+% Linha de resumo de complexidade, usada logo após apresentar um algoritmo:
+%   \complexidade{\bigO{(n+m)\log n}}{\bigO{n+m}}
+\newcommand{\complexidade}[2]{%
+  \par\smallskip\noindent
+  {\small\textcolor{corprincipal}{\faClock[regular]}\enspace
+   \textbf{Tempo:}~$#1$\qquad
+   \textcolor{corprincipal}{\faMemory}\enspace
+   \textbf{Memória:}~$#2$}\par\smallskip}
+
+% --- Matemática ---------------------------------------------------------------
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclareMathOperator{\mdc}{mdc}
+\DeclareMathOperator{\mmc}{mmc}
+\newcommand{\Mod}[1]{\ (\mathrm{mod}\ #1)}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+
+% --- Texto --------------------------------------------------------------------
+\newcommand{\termo}[1]{\textbf{\emph{#1}}}      % termo sendo definido
+\newcommand{\ingles}[1]{(\emph{#1})}             % termo original em inglês
+\newcommand{\veredito}[1]{\textsf{\textbf{#1}}}  % AC, WA, TLE, ...
+
+% --- Índice remissivo -----------------------------------------------------------
+%  \indexar{Dijkstra}                  entrada simples
+%  \indexar{segment tree!lazy propagation}   subentrada (use "!")
+%  \indexar{arvore@árvore de segmentos}      termo com acento: chave@texto
+%                                     (a chave SEM acento define a ordem)
+%  \indexardef{Dijkstra}               local principal (número em negrito):
+%                                     use onde o tópico é definido/implementado
+%  \termoindice{texto}                 = \termo{texto} + \indexardef{texto}
+%  \termoindice[chave]{texto}          idem, com chave de ordenação
+\newcommand{\indexar}[1]{\index{#1}}
+\newcommand{\indexardef}[1]{\index{#1|textbf}}
+\newcommand{\termoindice}[2][]{\termo{#2}%
+  \ifx\relax#1\relax\indexardef{#2}\else\indexardef{#1@#2}\fi}

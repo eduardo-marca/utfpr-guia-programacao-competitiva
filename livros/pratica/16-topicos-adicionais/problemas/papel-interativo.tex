@@ -1,0 +1,35 @@
+\dadosproblema{
+  titulo   = {Contar perguntas},
+  nivel    = 1,
+  tecnicas = {busca binária; limite de consultas},
+  teoria   = {sec:adicionais:interativos},
+}
+\begin{enunciado}
+Num problema interativo, o juiz escolhe um inteiro em $[1, 10^9]$.
+\begin{enumerate}[label=(\alph*)]
+  \item Se cada pergunta é ``o número é $\le m$?'', quantas perguntas
+    bastam no pior caso?
+  \item Se o limite fosse $25$ perguntas, até que tamanho de intervalo
+    daria para garantir a resposta?
+  \item Se o juiz responde ``menor'', ``igual'' ou ``maior'' a uma
+    pergunta ``é $m$?'', quantas perguntas bastam?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Cada resposta com $r$ possibilidades divide os candidatos em $r$
+  grupos.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item Cada pergunta corta o intervalo pela metade (arredondando para
+    cima): $\lceil \log_2 10^9 \rceil = 30$ perguntas
+    (\apostila{sec:adicionais:interativos}).
+  \item Com $25$ respostas sim/não há $2^{25} = 33\,554\,432$ sequências
+    diferentes, então no máximo esse número de candidatos.
+  \item Cada resposta divide em três partes (abaixo, $m$, acima):
+    $\lceil \log_3 10^9 \rceil = 19$ perguntas. O argumento de contagem
+    é o mesmo: com $q$ perguntas há $3^q$ sequências de respostas.
+\end{enumerate}
+Lembre-se de dar \cpp|flush| depois de cada pergunta e de contar as
+perguntas: passar do limite dá \veredito{WA}.
+\end{solucao}

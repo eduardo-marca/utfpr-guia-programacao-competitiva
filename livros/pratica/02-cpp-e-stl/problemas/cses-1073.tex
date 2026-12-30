@@ -1,0 +1,55 @@
+\dadosproblema{
+  titulo   = {Towers},
+  fonte    = {CSES 1073},
+  url      = {https://cses.fi/problemset/task/1073},
+  nivel    = 2,
+  tecnicas = {guloso; multiset com upper\_bound},
+  teoria   = {sec:cpp:associativos},
+}
+\begin{enunciado}
+Cubos de tamanhos $k_1, \ldots, k_n$ chegam nessa ordem. Cada cubo é
+colocado no topo de uma torre já existente, desde que seja
+\emph{menor} que o cubo do topo, ou começa uma torre nova. Qual é o
+menor número de torres possível?
+Limites: $n \le 2 \cdot 10^5$; tamanhos até $10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Quando um cubo pode ir para várias torres, qual escolher? Pense
+  em qual torre ``desperdiça'' menos.
+\item Coloque o cubo na torre de \emph{menor} topo que ainda seja maior
+  que ele.
+\item Guarde os topos num \cpp|multiset|: \cpp|upper_bound(k)| acha
+  essa torre.
+\end{dicas}
+\begin{solucao}
+\paragraph{A escolha gulosa.} O cubo $k$ só pode ir para torres com
+topo $> k$, e depois dela o topo passa a ser $k$. Entre as opções, use
+a de menor topo maior que $k$: as torres de topo grande ficam livres
+para cubos maiores que venham depois. Usar a de \emph{maior} topo erra:
+com os cubos $4, 5, 3, 4$, o $3$ iria para a torre do $5$, e o último
+$4$ precisaria de uma terceira torre; colocando o $3$ sobre o $4$, o
+último $4$ vai sobre o $5$, e bastam $2$ torres.
+
+\paragraph{Por que funciona.} É um argumento de troca
+(\apostila{sec:paradigmas:gulosos}): se uma solução ótima põe $k$ numa
+torre de topo $T' > T$, em que $T$ é o menor topo $> k$, trocar o
+``futuro'' das duas torres não atrapalha nenhum cubo seguinte, porque
+o que cabia sobre $T$ continua cabendo sobre $T'$.
+
+\paragraph{Implementação.} Os topos ficam num \cpp|multiset|, porque
+pode haver topos iguais. Para cada cubo, a chamada
+\cpp|upper_bound(k)| dá o menor topo $> k$: se existe, ele é removido (uma cópia, pelo iterador); em
+qualquer caso, $k$ entra como topo. A resposta é o tamanho do
+\cpp|multiset| no fim. Para $5, 3, 4, 1, 4, 2, 6$, os topos terminam
+como $1, 2, 4, 6$: $4$ torres.
+
+\paragraph{Curiosidade.} O número de torres é o tamanho da maior
+subsequência \emph{não decrescente} dos tamanhos: cubos de uma
+subsequência assim precisam de torres diferentes. O código é a mesma
+ideia do algoritmo $\bigO{n \log n}$ da maior subsequência crescente
+(\apostila{sec:dp:classicos}).
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cses-1073.cpp}{Towers}
+\end{solucao}

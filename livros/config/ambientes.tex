@@ -1,0 +1,91 @@
+% =====================================================================
+%  ambientes.tex — caixas didáticas e ambientes de teoremas
+%
+%  Caixas (todas aceitam um título opcional entre colchetes):
+%    \begin{ideia}[...]       ideia principal / intuição do algoritmo
+%    \begin{dica}[...]        dica prática de competição
+%    \begin{cuidado}[...]     armadilha comum, caso de borda, overflow...
+%    \begin{exemplo}[...]     exemplo resolvido / simulação passo a passo
+%    \begin{nota}[...]        observação, curiosidade, leitura extra
+%    \begin{problemas}        lista de problemas recomendados (use \problema)
+%
+%  Teoremas (numerados por capítulo):
+%    definicao, teorema, lema, corolario, proposicao, observacao
+%    \begin{proof} ... \end{proof}  (aparece como "Demonstração")
+% =====================================================================
+
+% --- Caixas didáticas -------------------------------------------------------
+\tcbset{
+  caixabase/.style={
+    enhanced, breakable,
+    colback=#1!4!white,
+    colframe=#1,
+    coltitle=#1!80!black,
+    colbacktitle=#1!12!white,
+    fonttitle=\bfseries,
+    boxrule=0pt, leftrule=3pt,
+    arc=0pt, outer arc=0pt,
+    titlerule=0pt,
+    left=8pt, right=8pt, top=4pt, bottom=4pt,
+    before skip=1em, after skip=1em,
+  }
+}
+
+% \novacaixa{nome}{cor}{ícone}{título padrão}
+\newcommand{\novacaixa}[4]{%
+  \newtcolorbox{#1}[1][]{caixabase=#2,
+    title={#3\enspace\ifx\relax##1\relax #4\else #4: ##1\fi}}}
+
+\novacaixa{ideia}{corideia}{\faLightbulb[regular]}{Ideia principal}
+\novacaixa{dica}{cordica}{\faCheckCircle[regular]}{Dica}
+\novacaixa{cuidado}{corcuidado}{\faExclamationTriangle}{Cuidado}
+\novacaixa{exemplo}{corexemplo}{\faPencil*}{Exemplo}
+\novacaixa{nota}{cornota}{\faInfoCircle}{Nota}
+
+% --- Teoremas ----------------------------------------------------------------
+\theoremstyle{definition}
+\newtheorem{definicao}{Definição}[chapter]
+\newtheorem{observacao}[definicao]{Observação}
+\theoremstyle{plain}
+\newtheorem{teorema}[definicao]{Teorema}
+\newtheorem{lema}[definicao]{Lema}
+\newtheorem{corolario}[definicao]{Corolário}
+\newtheorem{proposicao}[definicao]{Proposição}
+
+\crefname{definicao}{definição}{definições}
+\Crefname{definicao}{Definição}{Definições}
+\crefname{teorema}{teorema}{teoremas}
+\crefname{lema}{lema}{lemas}
+\crefname{corolario}{corolário}{corolários}
+\crefname{proposicao}{proposição}{proposições}
+\crefname{observacao}{observação}{observações}
+
+% --- Lista de problemas recomendados -----------------------------------------
+%  \begin{problemas}
+%    \problema{Nome do problema}{https://...}{CSES}
+%  \end{problemas}
+%  A caixa termina com a nota para a lista completa, por nível, no
+%  capítulo de mesmo número do livro de exercícios (pratica.tex).
+\newenvironment{problemas}{%
+  \begin{tcolorbox}[caixabase=corsecundaria,
+    title={\faTrophy\enspace Problemas recomendados}]
+  \begin{itemize}[leftmargin=1.2em,label=\textcolor{corsecundaria}{\faAngleRight}]}{%
+  \end{itemize}\par\smallskip
+  {\small\color{cornota}\faBook\enspace Mais problemas, separados por nível
+   e com a técnica de cada um, no Capítulo~\thechapter\ da
+   \emph{Prática Comentada} (\texttt{pratica.pdf}).}\end{tcolorbox}}
+\newcommand{\problema}[3]{\item \href{#2}{#1} \hfill{\small\textcolor{cornota}{#3}}}
+
+% --- Conteúdo pendente (rascunho) --------------------------------------------
+%  \pendente{O que deve ser escrito aqui.}
+%  Some do PDF quando \mostrarpendentesfalse (ver config/metadados.tex).
+\newtcolorbox{caixapendente}{enhanced, breakable,
+  colback=corpendente!3!white, colframe=corpendente!70,
+  boxrule=0.6pt, arc=2pt, borderline={0.6pt}{0pt}{corpendente!70,dashed},
+  frame hidden, fontupper=\small\color{corpendente!80!black},
+  left=6pt, right=6pt, top=3pt, bottom=3pt,
+  before skip=0.5em, after skip=0.5em}
+\newcommand{\pendente}[1]{%
+  \ifmostrarpendentes
+    \begin{caixapendente}\faEdit[regular]\enspace\textbf{A escrever:} #1\end{caixapendente}%
+  \fi}

@@ -1,0 +1,24 @@
+% Tabela compartilhada: Apêndice B e caderno de consulta.
+% Armadilhas comuns e como evitá-las. Fonte e espaçamento vêm de quem
+% inclui a tabela.
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Armadilha} & \textbf{Como evitar} \\
+  \midrule
+  \texttt{a * b} com \texttt{int} & \texttt{1LL * a * b}; somas e contagens em \texttt{ll} \\
+  \texttt{1 <{}< k} com $k \ge 31$ & \texttt{1LL <{}< k}; \texttt{\_\_builtin\_popcountll} \\
+  \texttt{a * b \% m} com $m > 3 \cdot 10^9$ & \texttt{(\_\_int128)a * b \% m} \\
+  \texttt{(a - b) \% m} negativo & \texttt{((a - b) \% m + m) \% m} \\
+  \texttt{INF + peso} & \texttt{INF = 1e18}; teste \texttt{d[u] < INF} antes de somar \\
+  \texttt{v.size() - 1} com \texttt{v} vazio & \texttt{sz(v) - 1} (\texttt{int}, não \texttt{size\_t}) \\
+  Casos extremos & $n = 1$, iguais, negativos, máximos; grafo desconexo, laços, multiarestas \\
+  Vários casos de teste & zere globais e adjacências; leia a entrada toda \\
+  \texttt{endl}; \texttt{getline} após \texttt{cin >{}>} & \texttt{'\textbackslash n'}; \texttt{cin.ignore()} antes \\
+  \texttt{x == y} em \texttt{double} & \texttt{fabs(x - y) < EPS}; prefira inteiros \\
+  Arredondar e imprimir & \texttt{llround(x)}; \texttt{fixed <{}< setprecision(9)}; \texttt{-0.000} \\
+  \texttt{sort} com comparador \texttt{<=} & ordem estrita (\texttt{<}); \texttt{<=} dá \veredito{RE} \\
+  \texttt{lower\_bound(all(s), x)} em \texttt{set} & \texttt{s.lower\_bound(x)}: $\bigO{\log n}$, não $\bigO{n}$ \\
+  \texttt{m[k]} só para consultar; apagar ao percorrer & \texttt{m.count(k)} (\texttt{m[k]} insere); \texttt{it = s.erase(it)} \\
+  Recursão de $10^5$ níveis; vetor local grande & iterativa ou \texttt{ulimit -s unlimited}; vetor global \\
+  \bottomrule
+\end{tabularx}

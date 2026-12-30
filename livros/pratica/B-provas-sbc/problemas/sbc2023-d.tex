@@ -1,0 +1,48 @@
+\dadosproblema{
+  titulo   = {D. Desvio},
+  fonte    = {Maratona SBC 2023, primeira fase, problema D},
+  url      = {https://codeforces.com/gym/104555/problem/D},
+  nivel    = 4,
+  tecnicas = {Dijkstra com dois rótulos por vértice},
+  teoria   = {sec:grafos:menor-caminho},
+}
+\begin{enunciado}
+Num mapa com $n$ cidades e ruas de mão dupla de comprimentos positivos,
+imprima, para cada rua $u$--$v$, o tamanho do menor caminho de $u$ a $v$
+que não usa essa rua, ou $-1$ se não houver. Limites: $n \le 300$;
+comprimentos até $10^6$; no máximo uma rua por par.
+\end{enunciado}
+\begin{dicas}
+  \item Um Dijkstra por rua é caro demais. Quantos você consegue fazer se cada
+    um sair de uma cidade?
+  \item Em que lugar do caminho de $u$ a $v$ a própria rua $u$--$v$ poderia
+    aparecer?
+  \item Só importa o primeiro vizinho do caminho. Quantas distâncias por
+    vértice bastam, se no máximo um primeiro vizinho é proibido?
+\end{dicas}
+\begin{solucao}
+\paragraph{Um Dijkstra por rua é demais.} Há até $44\,850$ ruas. Um
+Dijkstra denso por rua faria cerca de $4 \cdot 10^9$ passos.
+
+\paragraph{Quando um caminho usa a rua.} Um caminho simples de $u$ a $v$
+que passa pela rua $u$--$v$ é só essa rua: para usá-la, ele teria de
+estar em $u$, que é o começo. Então ``não usar a rua'' é o mesmo que
+``\textbf{não começar} por ela''.
+
+\paragraph{Dois rótulos.} Fixe a origem $s$. Para cada vértice, guarde as
+duas menores distâncias cujos caminhos têm \emph{primeiro vizinho}
+diferente. Para a rua $s$--$v$, a resposta é o melhor rótulo de $v$ cujo
+primeiro vizinho não é $v$. Dois rótulos bastam, pois no máximo um é
+proibido. E eles se propagam como no Dijkstra comum: se um terceiro
+vizinho fosse necessário em $v$ passando por $u$, um dos dois rótulos de
+$u$ já daria algo melhor ou igual.
+
+\paragraph{Implementação.} Cada vértice é finalizado no máximo duas vezes,
+e o Dijkstra sem heap custa $\bigO{n^2}$ por origem. A origem não recebe
+rótulo: voltar a ela nunca ajuda. No pior caso, o programa levou cerca de
+$0{,}4$ s no nosso teste.
+
+\complexidade{\bigO{n^3}}{\bigO{n^2}}
+
+\codigo{sbc2023-d.cpp}{D. Desvio (2023)}
+\end{solucao}

@@ -1,0 +1,68 @@
+\dadoseditorial{
+  titulo   = {Player Substitution},
+  url      = {https://atcoder.jp/contests/abc486/tasks/abc486_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {simulação, conjuntos},
+}
+
+\begin{enunciado}
+Uma partida começa com $N$ jogadores em campo, de camisas $A_1, \dots,
+A_N$, todas diferentes. Acontecem $M$ substituições, em ordem: na $i$-ésima,
+sai a camisa $X_i$, que está em campo, e entra a camisa $Y_i$, que não está.
+Imprima, em ordem crescente, as camisas em campo no fim da partida.
+
+\textbf{Limites:} $1 \le N, M \le 100$; todas as camisas vão de $1$ a
+$100$. Quem saiu pode voltar.
+\end{enunciado}
+
+\begin{dicas}
+\item A única informação que importa é quais camisas estão em campo agora.
+\item Que estrutura permite inserir, remover e percorrer em ordem crescente?
+\end{dicas}
+
+\bloco{Solução}
+Basta simular. Guardamos as camisas em campo em um \cpp|set|, e cada
+substituição vira um \cpp|erase| e um \cpp|insert|. O \cpp|set| já mantém os
+elementos em ordem crescente, então a saída é só percorrê-lo.
+
+Como as camisas vão só até $100$, um vetor \cpp|bool em_campo[101]| faz o
+mesmo papel, sem nenhuma estrutura: ligamos e desligamos posições e, no fim,
+imprimimos os índices ligados.
+
+\textbf{Um atalho que falha.} Pode parecer que basta apagar todos os $X_i$
+e inserir todos os $Y_i$ no final, sem olhar a ordem. No segundo exemplo, a
+camisa $1$ sai, volta, sai e volta. Ela aparece tanto entre os que saíram
+quanto entre os que entraram, e só a ordem diz onde ela terminou.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+\begin{center}\small
+\begin{tabular}{lcc}
+  \toprule
+  Momento & Sai / entra & Em campo \\
+  \midrule
+  Início            & ---     & $\{1, 3, 4\}$ \\
+  1ª substituição   & $3 / 2$ & $\{1, 2, 4\}$ \\
+  2ª substituição   & $2 / 5$ & $\{1, 4, 5\}$ \\
+  3ª substituição   & $1 / 8$ & $\{4, 5, 8\}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+O jogador $2$ entra e logo depois sai: a segunda substituição mexe em quem
+veio da primeira.
+\end{exemplo}
+
+\complexidade{\bigO{(N + M) \log N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Procurar $X_i$ só entre os jogadores iniciais. Ele pode ter entrado
+    em uma substituição anterior.
+  \item Guardar as camisas em um vetor e esquecer de ordenar no fim.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:associativos}, sobre o \cpp|set| e os outros
+contêineres associativos.}
+\testes{os 2 exemplos oficiais e 3000 partidas aleatórias, contra uma
+simulação que troca as camisas em um vetor. Sem envio ao juiz.}

@@ -1,0 +1,45 @@
+\dadosproblema{
+  titulo   = {Enemy is weak},
+  fonte    = {Codeforces 61E},
+  url      = {https://codeforces.com/problemset/problem/61/E},
+  nivel    = 3,
+  tecnicas = {fixar o elemento do meio; duas Fenwick},
+  teoria   = {sec:ed:fenwick},
+}
+\begin{enunciado}
+Dado um vetor de $n$ números distintos, conte as triplas de posições
+$i < j < k$ com $a_i > a_j > a_k$.
+Limites: $3 \le n \le 10^6$; $a_i \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Contar inversões (pares) com Fenwick é o exemplo da apostila.
+  Para triplas, qual dos três elementos vale a pena fixar?
+\item Fixe o do meio, $j$: quantos maiores que $a_j$ há à esquerda, e
+  quantos menores à direita?
+\item As duas contagens saem de duas Fenwick sobre os valores
+  comprimidos.
+\end{dicas}
+\begin{solucao}
+Fixando o elemento do meio $j$, as escolhas de $i$ e de $k$ são
+independentes: $i$ é qualquer posição à esquerda com valor maior que
+$a_j$, e $k$, qualquer posição à direita com valor menor. O número de
+triplas com meio $j$ é o produto dessas duas quantidades, e a resposta
+é a soma dos produtos.
+
+As duas quantidades são contagens de inversões
+(\apostila{sec:ed:fenwick}): percorrendo o vetor, uma Fenwick
+\texttt{antes} tem os valores já vistos e outra, \texttt{depois}, os
+que ainda faltam. Os valores vão até $10^9$, então são comprimidos
+para $0, \ldots, n - 1$ (como são distintos, cada um vira a sua
+posição no vetor ordenado). Para $5, 2, 4, 1, 3$: o $2$ tem um maior
+antes e um menor depois ($1$ tripla); o $4$ tem um maior antes e dois
+menores depois ($2$ triplas); os outros contribuem $0$. Total: $3$.
+
+A resposta chega a $\binom{10^6}{3} \approx 1{,}7 \cdot 10^{17}$
+(vetor decrescente), o que cabe em \cpp|long long|. Com $n = 10^6$, a
+leitura rápida (\cpp|ios::sync_with_stdio(false)|) é obrigatória.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cf-61e.cpp}{Enemy is weak}
+\end{solucao}

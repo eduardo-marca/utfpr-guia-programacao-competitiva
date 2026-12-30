@@ -1,0 +1,112 @@
+\dadoseditorial{
+  titulo   = {Christmas Wish Exchange},
+  url      = {https://atcoder.jp/contests/abc489/tasks/abc489_d},
+  pontos   = 400,
+  nivel    = 2,
+  tecnicas = {grafo funcional, ciclos, remoção por grau de entrada},
+}
+
+\begin{enunciado}
+Cada uma de $N$ pessoas levou um presente a uma festa: a pessoa $i$ levou
+o presente $i$ e quer o presente $A_i$, de outra pessoa. Distribua os
+presentes de modo que cada pessoa receba exatamente um, que ninguém receba
+o mesmo que outro e que a pessoa $i$ fique com $A_i$ ou com o próprio
+presente $i$. Qual é o maior número de pessoas que podem receber o que
+querem?
+
+\textbf{Limites:} $2 \le N \le 2 \cdot 10^5$; $1 \le A_i \le N$;
+$A_i \ne i$. Várias pessoas podem querer o mesmo presente.
+\end{enunciado}
+
+\begin{dicas}
+\item Se a pessoa $i$ recebe o presente $A_i$, o que a pessoa $A_i$ é
+  obrigada a fazer?
+\item Desenhe uma seta de $i$ para $A_i$ e siga a obrigação da dica
+  anterior. Onde essa sequência termina?
+\item Uma pessoa que está fora de um ciclo, mas cuja seta leva até ele,
+  pode ser atendida?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Uma troca puxa a outra.} Chame de \emph{atendida} a pessoa que
+recebe o que quer. Se $i$ é atendida, o presente $A_i$ saiu das mãos da
+pessoa $A_i$. Ela não pode mais ficar com o próprio presente, e a única
+opção que resta é ser atendida também. A obrigação passa de $A_i$ para
+$A_{A_i}$, e assim por diante.
+
+\textbf{O desenho.} Com uma seta de cada $i$ para $A_i$, temos um grafo em
+que cada vértice tem exatamente uma seta de saída: um \emph{grafo
+funcional}. Toda caminhada nele acaba num ciclo.
+
+\textbf{Só os ciclos podem ser atendidos.} Suponha que $i$ é atendida, mas
+não está em um ciclo. Todos no caminho a partir de $i$ são atendidos, até
+o ciclo e ao longo dele. Seja $c$ o primeiro vértice do ciclo nesse
+caminho. Duas pessoas atendidas apontam para $c$: a que vem antes dele no
+caminho, de fora do ciclo, e a que vem antes dele no ciclo. As duas
+receberiam o presente $c$, o que é proibido.
+
+\textbf{Todos os ciclos podem ser atendidos juntos.} Em cada ciclo, todos
+recebem o que querem; fora deles, cada um fica com o seu. Dentro de um
+ciclo, os presentes só mudam de mão entre os membros, então nenhum se
+repete.
+
+A resposta é o \textbf{número de vértices que estão em ciclos}.
+
+\textbf{Como contar.} Um presente que ninguém quer pertence a alguém fora
+dos ciclos. Removemos essa pessoa. Isso pode deixar outro presente sem
+interessados, e repetimos. É a ordenação topológica com fila: quem está
+fora dos ciclos acaba removido, e os ciclos sobram, porque ali cada
+vértice sempre tem uma seta chegando.
+
+\textbf{Por que as ideias ingênuas falham.} Testar todas as escolhas custa
+$2^N$. Já contar os presentes \emph{distintos} que alguém quer dá um valor
+alto demais: no exemplo 1, seriam $4$, mas a pessoa 5 só consegue o
+presente 4 se a pessoa 4 pegar o 3, que já vai para a pessoa 2.
+
+\begin{exemplo}[terceiro exemplo do enunciado]
+Para $A = (6, 3, 5, 7, 2, 4, 4, 7, 3)$:
+
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \node[vertice] (1) at (0, 0) {1};
+  \node[vertice] (6) at (1.4, 0) {6};
+  \node[vertice, destaque] (4) at (2.8, 0) {4};
+  \node[vertice, destaque] (7) at (4.2, 0) {7};
+  \node[vertice] (8) at (5.6, 0) {8};
+  \node[vertice] (9) at (7.4, 0) {9};
+  \node[vertice, destaque] (3) at (8.8, 0) {3};
+  \node[vertice, destaque] (5) at (10.2, 0.7) {5};
+  \node[vertice, destaque] (2) at (10.2, -0.7) {2};
+  \draw[arco] (1) -- (6);
+  \draw[arco] (6) -- (4);
+  \draw[arco] (4) to[bend left] (7);
+  \draw[arco] (7) to[bend left] (4);
+  \draw[arco] (8) -- (7);
+  \draw[arco] (9) -- (3);
+  \draw[arco] (3) -- (5);
+  \draw[arco] (5) -- (2);
+  \draw[arco] (2) -- (3);
+\end{tikzpicture}
+\end{center}
+
+Ninguém quer os presentes 1, 8 e 9, então essas três pessoas saem
+primeiro. Sem a pessoa 1, ninguém mais quer o presente 6, e a pessoa 6
+também sai. Sobram os ciclos $\{4, 7\}$ e $\{2, 3, 5\}$, com $2 + 3 = 5$
+pessoas.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Contar os ciclos em vez dos vértices que estão neles.
+  \item Contar a componente inteira, com DSU. As caudas não entram.
+  \item Procurar os ciclos com uma DFS recursiva sem cuidado: o caminho
+    pode ter $2 \cdot 10^5$ vértices. A versão com fila não tem recursão.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:grafos:topologica,sec:grafos:funcionais}. A remoção com
+fila é o algoritmo de Kahn, da ordenação topológica.}
+\testes{os 3 exemplos oficiais, 3000 casos aleatórios com $N \le 10$ contra
+as $2^N$ escolhas e dois casos com $N = 2 \cdot 10^5$. Sem envio ao juiz.}

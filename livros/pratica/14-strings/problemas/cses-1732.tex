@@ -1,0 +1,40 @@
+\dadosproblema{
+  titulo   = {Finding Borders},
+  fonte    = {CSES 1732},
+  url      = {https://cses.fi/problemset/task/1732},
+  nivel    = 2,
+  tecnicas = {função de prefixo; cadeia de bordas},
+  teoria   = {sec:strings:kmp},
+}
+\begin{enunciado}
+Uma \emph{borda} de uma string é um prefixo que também é sufixo, sem
+ser a string inteira. Imprima os tamanhos de todas as bordas de $s$, em
+ordem crescente.
+Limites: $\abs{s} \le 10^6$; letras minúsculas.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Ingênuo.} Testar cada tamanho $k$ comparando o prefixo e o
+sufixo custa $\bigO{k}$, e $\bigO{n^2}$ no total: lento para $n =
+10^6$ (por exemplo, com $s = \texttt{aaa\ldots a}$, em que todo tamanho é
+borda).
+
+\paragraph{A cadeia de bordas.} A função de prefixo
+(\apostila{cod:kmp}) dá $\pi[n - 1]$, a maior borda de $s$. A
+observação central é: uma borda de uma borda de $s$ também é borda de
+$s$ (ela é prefixo do prefixo e sufixo do sufixo), e toda borda menor
+de $s$ é borda da maior. Então as bordas são exatamente
+\[
+  \pi[n-1], \quad \pi[\pi[n-1] - 1], \quad \ldots
+\]
+até chegar a $0$: cada passo pula para a maior borda da borda atual. É
+o mesmo salto que o KMP faz quando um caractere não casa.
+
+\paragraph{Exemplo.} Para \texttt{abcababcab}, a maior borda é
+\texttt{abcab} ($5$), e a maior borda de \texttt{abcab} é \texttt{ab}
+($2$), que não tem borda. A resposta é $2, 5$. Para \texttt{aaaaa}, são
+$1, 2, 3, 4$.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1732.cpp}{Finding Borders}
+\end{solucao}

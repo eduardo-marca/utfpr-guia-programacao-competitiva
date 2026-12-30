@@ -1,0 +1,127 @@
+\dadoseditorial{
+  titulo   = {Cake Cutting},
+  url      = {https://atcoder.jp/contests/abc480/tasks/abc480_f},
+  pontos   = 525,
+  nivel    = 3,
+  tecnicas = {DP sobre subconjuntos, grafos, componentes conexas},
+}
+
+\begin{enunciado}
+Há $N$ bolos, de tamanhos $A_1, \ldots, A_N$, para repartir entre $M$
+pessoas. Uma operação corta um pedaço em dois, de tamanhos positivos
+quaisquer, não necessariamente inteiros. Calcule o menor número de
+operações para que os pedaços possam ser distribuídos de modo que todas as
+pessoas recebam o mesmo total, $S/M$, em que $S = A_1 + \cdots + A_N$.
+
+\textbf{Limites:} $1 \le N \le 20$; $1 \le M \le 100$;
+$1 \le A_i \le 10^9$; $S$ é múltiplo de $M$.
+\end{enunciado}
+
+\begin{dicas}
+\item Coloque os bolos em fila, como uma barra só, e corte nos múltiplos de
+  $S/M$. Quantos cortes bastam sempre? Quando dá para economizar um?
+\item Ligue cada pessoa aos bolos de que ela recebeu algum pedaço. O que as
+  partes separadas desse desenho têm de especial?
+\item O problema virou: em quantos grupos, no máximo, podemos dividir os
+  bolos, com a soma de cada grupo múltipla de $S/M$? Note que $N \le 20$.
+\end{dicas}
+
+\bloco{Solução}
+Seja $p = S/M$ a parte de cada pessoa.
+
+\textbf{Passo 1: uma solução com $M - 1$ cortes.} Enfileire os bolos,
+formando uma barra de comprimento $S$, e corte-a em $p, 2p, \ldots,
+(M-1)p$. Cada pessoa leva um trecho de comprimento $p$. São no máximo
+$M - 1$ cortes, e economizamos um sempre que um desses pontos cai
+exatamente entre dois bolos.
+
+\textbf{Passo 2: economizar é formar grupos.} Um ponto entre dois bolos que
+não precisa de corte separa a fila em duas partes independentes, cada uma
+com soma múltipla de $p$. Se os bolos podem ser divididos em $g$ grupos com
+soma múltipla de $p$, cada grupo atende às suas próprias pessoas. Um grupo
+de soma $k p$ gasta no máximo $k - 1$ cortes. Somando todos, gastamos no
+máximo $M - g$.
+
+\textbf{Passo 3: não dá para fazer melhor.} Tome uma solução qualquer e
+desenhe um grafo com um vértice por bolo e um por pessoa. Cada pedaço vira
+uma aresta entre o bolo de onde saiu e a pessoa que o recebeu.
+\begin{itemize}
+  \item Cada corte aumenta em $1$ o número de pedaços. Com $c$ cortes, há
+    $N + c$ arestas.
+  \item Um grafo com $N + M$ vértices e $C$ componentes conexas tem pelo
+    menos $N + M - C$ arestas. Logo, $c \ge M - C$.
+  \item Em cada componente, os bolos são repartidos por inteiro entre as
+    pessoas dela, então a soma dos bolos é múltipla de $p$. As componentes
+    formam uma divisão válida em $C$ grupos.
+\end{itemize}
+Se $G$ é o maior número possível de grupos, então $C \le G$ e
+$c \ge M - G$. Com o passo 2, a resposta é exatamente $M - G$.
+
+\textbf{Passo 4: maximizar os grupos.} Imagine os bolos em fila e conte
+quantas vezes a soma acumulada é múltipla de $p$. Cada uma dessas vezes
+fecha um grupo. Reciprocamente, uma divisão em grupos vira uma fila,
+pondo um grupo depois do outro. Então $G$ é o maior número de fechamentos
+entre todas as filas.
+
+Seja $\mathit{dp}[c]$ o maior número de fechamentos ao enfileirar os bolos
+do conjunto $c$. Testamos qual deles é o último da fila:
+\[ \mathit{dp}[c] = \max_{i \in c} \mathit{dp}[c \setminus \{i\}] +
+   \begin{cases} 1 & \text{se a soma de } c \text{ é múltipla de } p, \\
+                 0 & \text{caso contrário.} \end{cases} \]
+A soma de $c$ não depende da ordem, e por isso o conjunto basta como
+estado. São $2^{20} \cdot 20 \approx 2 \cdot 10^7$ passos.
+
+\textbf{Por que as ideias ingênuas falham.} Separar o primeiro grupo
+válido que aparece pode estragar os outros. Com $p = 10$ e bolos
+$1, 2, 7, 9, 8, 3$, quem fecha $\{1, 2, 7\}$ fica com $\{9, 8, 3\}$, que não
+se divide mais: $2$ grupos. O melhor são $3$: $\{1, 9\}$, $\{2, 8\}$ e
+$\{7, 3\}$. E escolher o próximo grupo inteiro, percorrendo os subconjuntos
+de cada conjunto, custa $3^{20} \approx 3{,}5 \cdot 10^9$. A fila troca isso
+por um bolo de cada vez.
+
+\begin{exemplo}[cinco bolos e quatro pessoas]
+Sejam $A = (3, 7, 4, 6, 20)$ e $M = 4$. Então $S = 40$ e $p = 10$. O melhor
+são três grupos: $\{3, 7\}$, $\{4, 6\}$ e $\{20\}$. Os círculos são os
+bolos, os quadrados cinza são as pessoas, e cada aresta traz o tamanho do
+pedaço:
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \foreach \v/\x in {3/0, 7/1.8, 4/3.6, 6/5.4, 20/8.1}
+    \node[vertice] (b\v) at (\x, 1.7) {\v};
+  \foreach \i/\x in {1/0.9, 2/4.5, 3/7.2, 4/9}
+    \node[noarvore, destaque] (p\i) at (\x, 0) {$P_\i$};
+  \foreach \b/\p/\t in {3/1/3, 7/1/7, 4/2/4, 6/2/6, 20/3/10, 20/4/10}
+    \draw[aresta] (b\b) -- node[peso] {\t} (p\p);
+\end{tikzpicture}
+\end{center}
+Há $9$ vértices, $3$ componentes e $9 - 3 = 6$ arestas, isto é, $6$
+pedaços. Começamos com $5$ bolos, então foi $1$ corte, que é
+$M - G = 4 - 3$.
+\end{exemplo}
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+$A = (7, 23)$ e $M = 3$, com $p = 10$. Nem $7$ nem $23$ é múltiplo de $10$,
+então só o conjunto todo fecha um grupo. A resposta é $3 - 1 = 2$.
+\end{exemplo}
+
+\complexidade{\bigO{2^N N}}{\bigO{2^N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Exigir que a soma do grupo seja \emph{igual} a $p$. Um bolo maior
+    que $p$ atende a várias pessoas, e o grupo precisa apenas ser múltiplo
+    de $p$.
+  \item Guardar a soma em \cpp|int|: ela chega a $2 \cdot 10^{10}$.
+  \item Pôr as pessoas no estado da DP. São até $100$, e elas não são
+    necessárias: a soma do grupo já diz quantas ele atende.
+  \item Tentar escolher os pontos de corte. Só o número de grupos importa.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:dp:bitmask}, \apostila{sec:fundamentos:bits}
+(conjuntos como máscaras) e \apostila{sec:grafos:conceitos} (componentes e
+número de arestas).}
+\testes{os 2 exemplos oficiais, 400 casos aleatórios com $N, M \le 5$ e
+$S \le 10$ contra uma BFS em todas as formas de cortar os bolos, de meia em
+meia unidade, e 4 casos escolhidos à mão, dois deles com $N = 20$. Sem envio
+ao juiz.}

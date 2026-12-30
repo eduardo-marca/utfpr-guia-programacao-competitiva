@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {Company Queries II},
+  fonte    = {CSES 1688},
+  url      = {https://cses.fi/problemset/task/1688},
+  nivel    = 2,
+  tecnicas = {LCA com binary lifting},
+  teoria   = {sec:arvores:lca},
+}
+\begin{enunciado}
+Uma empresa com $n$ funcionários tem o chefe direto de cada funcionário
+$2, \ldots, n$. Para cada uma de $q$ consultas $a, b$, diga o
+funcionário de nível mais baixo que é chefe (direto ou indireto) de $a$
+e de $b$, contando cada funcionário como chefe de si mesmo.
+Limites: $n, q \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item É o menor ancestral comum.
+\item Subir um passo por vez é $\bigO{n}$ por consulta numa árvore em
+  linha. Como subir $2^j$ passos de uma vez?
+\end{dicas}
+\begin{solucao}
+É o LCA, com o funcionário $1$ como raiz. Com \emph{binary lifting}
+(\apostila{cod:lca}), $\mathrm{up}[j][v]$ é o ancestral $2^j$ de $v$:
+igualamos as profundidades de $a$ e $b$ e depois subimos os dois juntos
+pelos saltos de $2^j$ que não os fazem se encontrar, do maior para o
+menor; o pai de onde paramos é o LCA. Se um é ancestral do outro, a
+resposta é ele mesmo. Para chefes $1, 1, 3, 3$ (dos funcionários $2$ a
+$5$), $\mathrm{lca}(4, 5) = 3$ e $\mathrm{lca}(2, 5) = 1$.
+
+\complexidade{\bigO{(n + q) \log n}}{\bigO{n \log n}}
+
+\codigo{cses-1688.cpp}{Company Queries II}
+\end{solucao}

@@ -1,0 +1,158 @@
+# =====================================================================
+#  Livros (livros/): compila os PDFs e testa os códigos. O site é o ci.yml.
+#
+#  Só roda quando muda algo em livros/ que não seja .md.
+#
+#  - codigos:  make codigos (g++)
+#  - ortografia: make ortografia (aspell); só avisa, nunca falha
+#  - pdf:      as versões publicadas (TeX Live completo): apostila,
+#              cadernos, livro de exercícios e editoriais; os PDFs ficam
+#              como artefato. A versão de trabalho (apostila.pdf, com as
+#              caixas \pendente) só é gerada localmente.
+#  - publicar: só em push na main — recria a release "pdfs"
+#              com os PDFs; os links de download do README apontam
+#              para ela e nunca mudam.
+#
+#  Para gastar menos minutos:
+#  - os dois jobs guardam um cache entre execuções: build/testes e
+#    build/pch (só os códigos que mudaram são testados de novo) e os
+#    auxiliares do LaTeX em build/ (o latexmk só recompila o que mudou,
+#    com menos passadas). Os caches são conferidos pelo conteúdo dos
+#    arquivos, então um cache velho nunca dá resultado errado.
+# =====================================================================
+name: livros
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'livros/**'
+      - '!livros/**.md'
+      - '.github/workflows/livros.yml'
+  pull_request:
+    paths:
+      - 'livros/**'
+      - '!livros/**.md'
+      - '.github/workflows/livros.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Na main não cancela uma execução em andamento (evita publicar pela metade)
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  codigos:
+    name: Testar códigos C++
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: livros } }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache dos testes
+        uses: actions/cache@v6
+        with:
+          path: |
+            livros/build/testes
+            livros/build/pch
+          key: codigos-${{ runner.os }}-${{ github.sha }}
+          restore-keys: codigos-${{ runner.os }}-
+      - name: Compilar e testar
+        run: make codigos
+
+  # Só avisa: uma palavra desconhecida não impede a publicação
+  ortografia:
+    name: Verificar ortografia (aviso)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: livros } }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar aspell
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq aspell aspell-pt-br aspell-en
+      - name: Verificar
+        run: |
+          make ortografia || echo "::warning title=Ortografia::há palavras desconhecidas; veja o log deste passo"
+
+  pdf:
+    name: Compilar PDFs
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    defaults: { run: { working-directory: livros } }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar make
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends make
+      - name: Cache da compilação LaTeX
+        uses: actions/cache@v6
+        with:
+          path: livros/build
+          key: latex-${{ github.sha }}
+          restore-keys: latex-
+      - name: Compilar as versões publicadas
+        run: make -j4 -Otarget limpo impressao caderno caderno-completo
+      # Depois da apostila: usam os rótulos dela (build/limpo) nas referências
+      - name: Compilar o livro de exercícios e os editoriais
+        run: make -j2 -Otarget pratica editoriais
+      - name: Guardar log em caso de erro
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs
+          path: livros/build/**/*.log
+      - name: Guardar PDFs
+        uses: actions/upload-artifact@v7
+        with:
+          name: pdfs
+          path: |
+            livros/apostila-limpo.pdf
+            livros/apostila-impressao.pdf
+            livros/caderno.pdf
+            livros/caderno-completo.pdf
+            livros/pratica.pdf
+            livros/editoriais.pdf
+          if-no-files-found: error
+          retention-days: 30
+
+  publicar:
+    name: Publicar PDFs
+    needs: [codigos, pdf]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pdfs
+          path: pdfs
+      - name: Recriar a release "pdfs"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          data=$(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')
+          curto=${GITHUB_SHA::7}
+          cat > notas.md <<EOF
+          PDFs gerados automaticamente a partir do commit ${curto} (${data}).
+
+          | Arquivo | Conteúdo |
+          |---|---|
+          | apostila-limpo.pdf | Apostila para ler na tela (links clicáveis, códigos anexados) |
+          | apostila-impressao.pdf | Apostila para imprimir: frente e verso, links sem cor |
+          | caderno.pdf | Caderno de consulta compacto para levar à prova (até 25 páginas) |
+          | caderno-completo.pdf | Caderno de consulta com todas as implementações, sem limite de páginas |
+          | pratica.pdf | Livro de exercícios: problemas resolvidos, dicas, listas por nível, simulados, provas da SBC comentadas e trilhas de treino |
+          | editoriais.pdf | Editoriais Comentados: contests do AtCoder e do Codeforces resolvidos passo a passo |
+          EOF
+          gh release delete pdfs --cleanup-tag --yes || true
+          gh release create pdfs pdfs/*.pdf \
+            --title "PDFs (${curto})" \
+            --notes-file notas.md \
+            --target "$GITHUB_SHA" \
+            --latest

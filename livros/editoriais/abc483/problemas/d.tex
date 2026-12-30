@@ -1,0 +1,116 @@
+\dadoseditorial{
+  titulo   = {Glitchy Robot},
+  url      = {https://atcoder.jp/contests/abc483/tasks/abc483_d},
+  pontos   = 400,
+  nivel    = 2,
+  tecnicas = {somas de prefixo, mínimos e máximos de sufixo},
+}
+
+\begin{enunciado}
+Um robô começa na coordenada $0$ de uma reta e faz $N$ movimentos: no
+$i$-ésimo, ele se desloca $A_i$, para a direita se $A_i > 0$ e para a
+esquerda se $A_i < 0$. Antes de ligá-lo, podemos trocar o sinal de no
+máximo um elemento de $A$. O robô anda de forma contínua e passa por todas
+as coordenadas inteiras do caminho, incluindo as pontas de cada movimento.
+Calcule o maior número possível de coordenadas inteiras visitadas pelo
+menos uma vez.
+
+\textbf{Limites:} $1 \le N \le 2 \cdot 10^5$;
+$1 \le \abs{A_i} \le 10^9$.
+\end{enunciado}
+
+\begin{dicas}
+\item O robô não pula coordenadas. O que basta saber sobre o caminho para
+  contar as coordenadas visitadas?
+\item Escreva as posições como somas de prefixo. Se o sinal de $A_i$ muda,
+  o que acontece com as posições antes dele? E com as posições depois?
+\item Para testar cada $i$ em tempo constante, de quais mínimos e máximos
+  você precisa?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Só os extremos importam.} O caminho é contínuo, então o robô passa
+por todos os inteiros entre a menor posição $m$ e a maior posição $M$ que
+alcança. São $M - m + 1$ coordenadas. Além disso, os extremos sempre
+ocorrem no início ou no fim de algum movimento. Basta olhar as posições
+$P_0 = 0$ e $P_i = A_1 + \cdots + A_i$.
+
+\textbf{Inverter desloca o sufixo em bloco.} Trocar $A_i$ por $-A_i$ não
+muda $P_0, \ldots, P_{i-1}$. Cada posição a partir de $P_i$ contém a
+parcela $A_i$, que vira $-A_i$. Logo, todas elas diminuem exatamente
+$2A_i$:
+\[ P'_j = P_j \;\text{ se } j < i, \qquad P'_j = P_j - 2A_i \;\text{ se } j \ge i. \]
+Um deslocamento igual para todos não muda \emph{qual} posição do sufixo é a
+menor ou a maior.
+
+\textbf{Testar todos os $i$.} Os novos extremos são
+\begin{align*}
+  m_i &= \min\Bigl(\min_{j < i} P_j,\; \min_{j \ge i} P_j - 2A_i\Bigr), \\
+  M_i &= \max\Bigl(\max_{j < i} P_j,\; \max_{j \ge i} P_j - 2A_i\Bigr).
+\end{align*}
+Os mínimos e máximos dos sufixos são calculados antes, da direita para a
+esquerda. Os dos prefixos são atualizados durante o laço. A resposta é o
+maior valor entre $M_i - m_i + 1$, para todo $i$, e a opção de não inverter
+nada. Todas as escolhas permitidas são testadas, então o resultado é
+ótimo.
+
+\textbf{Por que as ideias ingênuas falham.} Simular o caminho inteiro para
+cada $i$ custa $N^2 = 4 \cdot 10^{10}$ passos. Já inverter sempre o
+elemento de maior valor absoluto dá resposta errada: em $A = (2, 3)$, isso
+leva a $0 \to 2 \to -1$, com $4$ coordenadas, e não inverter nada dá $6$.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Para $A = (-2, 3, -2)$, as posições são $P = (0, -2, 1, -1)$. Inverter
+$A_2 = 3$ desloca $P_2$ e $P_3$ em $-6$:
+\begin{center}
+\begin{tikzpicture}[x=14mm, y=4mm]
+  \draw[->, black!60] (0, -7.8) -- (0, 2.2) node[above, rotulo] {posição};
+  \draw[->, black!60] (0, 0) -- (3.9, 0) node[right, rotulo] {$j$};
+  \foreach \y in {-7, -5, -2, 1} {
+    \draw[black!60] (-0.05, \y) -- (0.05, \y);
+    \node[rotulo, left] at (-0.08, \y) {$\y$};
+  }
+  \draw[auxiliar, thick] (1, -2) -- (2, 1) -- (3, -1);
+  \foreach \x/\y in {2/1, 3/-1}
+    \node[circle, draw, fill=white, inner sep=1.3pt] at (\x, \y) {};
+  \draw[line width=1.4pt] (0, 0) -- (1, -2) -- (2, -5) -- (3, -7);
+  \foreach \x/\y in {0/0, 1/-2, 2/-5, 3/-7} \node[ponto] at (\x, \y) {};
+  \draw[arco, >={Stealth[length=2mm]}] (2, 0.4) --
+    node[right, rotulo, pos=0.62] {$-6$} (2, -4.4);
+  \draw[arco, >={Stealth[length=2mm]}] (3, -1.6) --
+    node[right, rotulo] {$-6$} (3, -6.4);
+  \node[rotulo, right] at (3.15, -1) {original};
+  \node[rotulo, right] at (3.15, -7) {com $A_2$ invertido};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabular}{lcccc}
+  \toprule
+  Inverter & Posições & $m$ & $M$ & Visitadas \\
+  \midrule
+  nada  & $0, -2, 1, -1$  & $-2$ & $1$ & 4 \\
+  $A_1$ & $0, 2, 5, 3$    & $0$  & $5$ & 6 \\
+  $A_2$ & $0, -2, -5, -7$ & $-7$ & $0$ & \textbf{8} \\
+  $A_3$ & $0, -2, 1, 3$   & $-2$ & $3$ & 6 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Usar \cpp|int|: a resposta chega a $2 \cdot 10^{14} + 1$.
+  \item Esquecer a posição inicial $P_0 = 0$ nos extremos do prefixo.
+  \item Esquecer a opção de não inverter nada, que é a melhor em
+    $A = (2, 3)$.
+  \item Deslocar o sufixo em $A_i$, e não em $2A_i$.
+  \item Esquecer o $+1$: entre $m$ e $M$ há $M - m + 1$ inteiros.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:prefixos} (somas de prefixo).}
+\testes{os 2 exemplos oficiais, 5000 casos aleatórios com $N \le 7$ e
+$\abs{A_i} \le 6$ contra a simulação de cada escolha e um caso com
+$N = 2 \cdot 10^5$ e $\abs{A_i} = 10^9$. Sem envio ao juiz.}

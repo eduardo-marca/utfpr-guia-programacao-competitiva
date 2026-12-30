@@ -11,7 +11,7 @@ Comece por [Instalação](instalacao.md) para rodar o site no seu computador. De
 Algumas coisas que podem ser feitas para contribuir são:
 
 - Criar uma nova página de conteúdo.
-- Corrigir erros de digitação/formatação.
+- Corrigir erros de digitação/formatação, no site ou nos livros.
 - Adicionar novos algoritmos às páginas.
 - Adicionar novos exemplos às páginas.
 - Adicionar novas imagens, vídeos ou outros recursos.

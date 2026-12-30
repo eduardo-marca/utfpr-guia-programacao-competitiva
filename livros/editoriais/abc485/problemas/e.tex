@@ -1,0 +1,110 @@
+\dadoseditorial{
+  titulo   = {Colorful Route},
+  url      = {https://atcoder.jp/contests/abc485/tasks/abc485_e},
+  pontos   = 450,
+  nivel    = 3,
+  tecnicas = {BFS, estados (vértice e cor), redução de estados},
+}
+
+\begin{enunciado}
+Há $N$ cidades e $M$ estradas de mão única. A estrada $i$ vai de $U_i$ para
+$V_i$ e tem a cor $C_i$. Queremos ir da cidade $1$ até a cidade $N$ sem
+usar duas estradas da mesma cor em seguida. Calcule o menor número de
+estradas percorridas, contando repetições, ou $-1$ se for impossível.
+
+\textbf{Limites:} $2 \le N \le 2 \cdot 10^5$; $1 \le M \le 2 \cdot 10^5$;
+$U_i \ne V_i$; $1 \le C_i \le M$. Pode haver várias estradas entre as
+mesmas cidades.
+\end{enunciado}
+
+\begin{dicas}
+\item Por que a BFS comum, que visita cada cidade uma vez, pode errar? O
+  que mais, além da cidade, decide para onde se pode ir?
+\item A primeira vez que você chega a uma cidade, pela cor $c$, quais
+  estradas de saída continuam proibidas?
+\item Quantas chegadas em cada cidade realmente trazem algo novo?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: o estado é a cidade e a última cor.} As próximas
+estradas permitidas dependem da cor da última estrada usada. Uma BFS nos
+pares (cidade, última cor) está correta. São no máximo $M + 1$ pares
+alcançáveis, porque cada estrada leva a um único par.
+
+\textbf{O problema: estados demais na mesma cidade.} Se a cidade $u$ tem
+muitas entradas de cores diferentes, percorrer todas as saídas para cada
+uma custa (entradas) $\times$ (saídas). Com $10^5$ de cada, são $10^{10}$
+passos.
+
+\textbf{Observação 2: bastam duas chegadas.} A BFS processa as chegadas em
+ordem de distância. Seja $c_1$ a cor da \emph{primeira} chegada em $u$.
+\begin{itemize}
+  \item Na primeira chegada, usamos todas as saídas de cor diferente de
+    $c_1$. Nenhuma chegada futura faz isso mais cedo.
+  \item Só faltam as saídas de cor $c_1$. Outra chegada pela cor $c_1$ não
+    ajuda. A primeira chegada por uma cor $c_2 \ne c_1$ libera todas elas,
+    e também é a mais cedo possível.
+  \item Depois disso, cada saída de $u$ já foi usada no melhor momento, e
+    qualquer outra chegada pode ser ignorada.
+\end{itemize}
+Assim, cada estrada entra na fila no máximo uma vez, e a lista de saídas
+de cada cidade é percorrida no máximo duas vezes. No começo, na cidade
+$1$, a última cor é $0$, que não existe, e todas as saídas são permitidas.
+
+A resposta é a distância da primeira chegada à cidade $N$, com qualquer
+cor.
+
+\begin{exemplo}[uma volta necessária]
+O número em cada estrada é a cor dela, e o objetivo é ir de $1$ a $4$:
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \node[vertice] (1) at (0, 0) {1};
+  \node[vertice] (2) at (2.2, 0) {2};
+  \node[vertice] (4) at (4.4, 0) {4};
+  \node[vertice] (3) at (2.2, -2.1) {3};
+  \draw[arco] (1) -- node[peso] {1} (2);
+  \draw[arco] (2) -- node[peso] {1} (4);
+  \draw[arco] (2) to[bend left=50] node[peso] {2} (3);
+  \draw[arco] (3) to[bend left=50] node[peso] {3} (2);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabular}{cccl}
+  \toprule
+  cidade & cor & distância & o que acontece \\
+  \midrule
+  1 & 0 & 0 & primeira chegada: usa $1 \to 2$ \\
+  2 & 1 & 1 & primeira chegada: usa $2 \to 3$; $2 \to 4$ é da cor $1$ \\
+  3 & 2 & 2 & primeira chegada: usa $3 \to 2$ \\
+  2 & 3 & 3 & segunda chegada, com outra cor: usa $2 \to 4$ \\
+  4 & 1 & 4 & fim: a resposta é $4$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+A BFS que visita cada cidade uma vez ignoraria a segunda chegada em $2$ e
+responderia $-1$.
+\end{exemplo}
+
+\complexidade{\bigO{N + M}}{\bigO{N + M}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Marcar a cidade como visitada na primeira chegada. O caminho ótimo
+    pode passar duas vezes pela mesma cidade.
+  \item Aceitar a segunda chegada sem comparar as cores. Se ela vem pela
+    mesma cor $c_1$, não libera nada, e a chegada que importa seria
+    descartada depois.
+  \item Guardar os pares (cidade, cor) visitados e, mesmo assim, percorrer
+    todas as saídas em cada par. A resposta está certa, mas o tempo pode
+    ser quadrático.
+  \item Na segunda chegada, usar as saídas de cor diferente de $c_2$ em vez
+    das de cor $c_1$. Elas já foram usadas, e a fila cresce à toa.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:grafos:bfs}. A ideia de aumentar o estado também
+aparece em \apostila{sec:grafos:menor-caminho}.}
+\testes{os 3 exemplos oficiais, $60000$ grafos aleatórios com $N \le 7$ e
+$M \le 14$ contra uma BFS que guarda a última estrada usada, e um caso com
+$M = 2 \cdot 10^5$ em que quase todas as estradas entram ou saem da cidade
+$2$. Sem envio ao juiz.}

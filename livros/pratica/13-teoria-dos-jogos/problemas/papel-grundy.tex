@@ -1,0 +1,34 @@
+\dadosproblema{
+  titulo   = {Grundy à mão},
+  nivel    = 2,
+  tecnicas = {mex; soma de jogos},
+  teoria   = {sec:jogos:sprague-grundy},
+}
+\begin{enunciado}
+No jogo de subtração em que cada jogada tira $2$ ou $5$ palitos de uma
+pilha (quem não pode jogar perde):
+\begin{enumerate}[label=(\alph*)]
+  \item calcule o número de Grundy das pilhas de $0$ a $14$ palitos;
+  \item com três pilhas de $5$, $6$ e $9$ palitos, quem vence?
+  \item qual é uma jogada vencedora?
+  \item e com uma única pilha de $100$ palitos?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item $g(x) = \mathrm{mex}\{g(x - 2), g(x - 5)\}$, só com os termos que
+  existem.
+\item O Grundy da soma é o XOR. Procure um período na sequência.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $0, 0, 1, 1, 0, 2, 1, 0, 0, 1, 1, 0, 2, 1, 0$: com $0$ e $1$
+    palito não há jogada; a partir daí, o padrão se repete com período
+    $7$.
+  \item $g(5) \oplus g(6) \oplus g(9) = 2 \oplus 1 \oplus 1 = 2 \ne 0$:
+    o primeiro vence.
+  \item É preciso trocar a pilha de Grundy $2$ (a de $5$) por uma de
+    Grundy $0$: tirar os $5$ palitos dela deixa $0 \oplus 1 \oplus 1 =
+    0$.
+  \item $100 \bmod 7 = 2$, então $g(100) = g(2) = 1$: o primeiro vence.
+\end{enumerate}
+\end{solucao}

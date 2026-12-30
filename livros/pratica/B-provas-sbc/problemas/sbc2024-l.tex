@@ -1,0 +1,35 @@
+\dadosproblema{
+  titulo   = {L. Lexicograficamente Máximo},
+  fonte    = {Maratona SBC 2024, primeira fase, problema L},
+  url      = {https://codeforces.com/gym/105327/problem/L},
+  nivel    = 2,
+  tecnicas = {bits independentes; guloso},
+  teoria   = {sec:fundamentos:bits,sec:paradigmas:gulosos},
+}
+\begin{enunciado}
+Dada uma lista de $n$ inteiros, uma operação escolhe $i$, $j$ e $k$ e
+troca o $k$-ésimo bit de $a_i$ com o $k$-ésimo bit de $a_j$. Com quantas
+operações quiser, qual é a maior sequência em ordem lexicográfica?
+Limites: $n \le 10^5$; $0 \le a_i \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+  \item As trocas misturam posições de bit diferentes? O que se conserva em
+    cada posição?
+  \item Para a sequência ser a maior possível, quem deve receber os uns de
+    cada posição?
+\end{dicas}
+\begin{solucao}
+As posições de bit não se misturam: o que se conserva é a
+\textbf{quantidade de uns em cada posição}, e dentro dela os uns podem ir
+para qualquer número. Para maximizar $a_1$, dê a ele um bit $1$ de cada
+posição que tenha algum; depois, o mesmo para $a_2$, e assim por diante.
+Ou seja, os \cpp|qtd[b]| uns da posição $b$ vão para os primeiros
+\cpp|qtd[b]| números.
+
+No exemplo $12, 15, 1, 20$, a resposta é $31, 13, 4, 0$. Os valores têm até
+$30$ bits, porque $10^9 < 2^{30}$.
+
+\complexidade{\bigO{30\, n}}{\bigO{n}}
+
+\codigo{sbc2024-l.cpp}{L. Lexicograficamente Máximo (2024)}
+\end{solucao}

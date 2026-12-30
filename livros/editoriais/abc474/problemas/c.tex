@@ -1,0 +1,84 @@
+\dadoseditorial{
+  titulo   = {Remove and Append},
+  url      = {https://atcoder.jp/contests/abc474/tasks/abc474_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {processar de trás para frente, vetor de marcação},
+}
+
+\begin{enunciado}
+É dada uma permutação $P$ de $1, \ldots, N$. Em cada uma das $Q$ operações,
+o elemento de valor $a_q$ sai de onde está e vai para o fim de $P$. Imprima
+$P$ depois de todas as operações.
+
+\textbf{Limites:} $1 \le N, Q \le 2 \cdot 10^5$; $1 \le a_q \le N$.
+\end{enunciado}
+
+\begin{dicas}
+\item Depois da última operação, qual é o último elemento de $P$? E o
+  penúltimo?
+\item Se um valor é movido várias vezes, quais dessas operações afetam o
+  resultado final?
+\item Em que ordem ficam os elementos que nunca foram movidos?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Por que a ideia ingênua falha.} Apagar de um \cpp|vector| e inserir
+no fim custa $\bigO{N}$ por operação, porque os elementos seguintes precisam
+andar uma casa. No total, são cerca de $4 \cdot 10^{10}$ passos.
+
+\textbf{Observação 1: só a última operação de cada valor importa.} Se um
+valor é movido duas vezes, a segunda o tira de onde a primeira o colocou. A
+primeira não deixa rastro na ordem dos outros elementos.
+
+\textbf{Observação 2: o fim de $P$ é conhecido.} O último elemento é $a_Q$.
+Antes dele vem o valor diferente movido mais recentemente, e assim por
+diante. Os que nunca foram movidos ficam no começo, na ordem original.
+
+\textbf{Algoritmo.} Montamos a resposta do fim para o começo. Percorremos as
+operações da última para a primeira e colocamos cada valor na resposta, se
+ele ainda não estiver lá. Depois percorremos $P$ do fim para o começo e
+fazemos o mesmo com o que sobrou. No fim, invertemos a lista.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $P = (2, 4, 3, 1)$ e as operações $3$ e $2$, a leitura de trás para
+frente é:
+\begin{center}\small
+\begin{tabular}{lcll}
+  \toprule
+  \textbf{Origem} & \textbf{Valor} & \textbf{Ação} & \textbf{Lista} \\
+  \midrule
+  operação 2 & 2 & entra & 2 \\
+  operação 1 & 3 & entra & 2, 3 \\
+  $P_4$ & 1 & entra & 2, 3, 1 \\
+  $P_3$ & 3 & já está & 2, 3, 1 \\
+  $P_2$ & 4 & entra & 2, 3, 1, 4 \\
+  $P_1$ & 2 & já está & 2, 3, 1, 4 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Invertendo a lista, a resposta é $(4, 1, 3, 2)$.
+\end{exemplo}
+
+\complexidade{\bigO{N + Q}}{\bigO{N + Q}}
+
+\codigoeditorial
+
+\textbf{Outra solução.} Uma lista ligada, com um vetor que guarda onde está
+cada valor, faz cada operação em $\bigO{1}$. É a simulação direta, sem a
+parte lenta. Em C++, \cpp|list| e um vetor de iteradores resolvem.
+
+\begin{erroscomuns}
+  \item Confundir valor com posição. A operação move o elemento de
+    \emph{valor} $a_q$, e não o que está na posição $a_q$.
+  \item Esquecer de inverter a lista no fim.
+  \item Percorrer $P$ do começo para o fim na segunda parte. Como a lista
+    será invertida, os elementos parados sairiam na ordem trocada.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:adicionais:offline}, que inclui processar de trás
+para frente, e \apostila{sec:cpp:sequenciais}, sobre \cpp|vector| e
+\cpp|list|.}
+\testes{os 3 exemplos oficiais, 20\,000 casos aleatórios com $N \le 8$ e
+$Q \le 12$ contra a simulação direta e um caso com $N = Q = 2 \cdot 10^5$.
+Sem envio ao juiz.}

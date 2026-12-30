@@ -1,0 +1,38 @@
+\dadosproblema{
+  titulo   = {Two Sets},
+  fonte    = {CSES 1092},
+  url      = {https://cses.fi/problemset/task/1092},
+  nivel    = 1,
+  tecnicas = {construção; guloso},
+  teoria   = {sec:adicionais:ad-hoc},
+}
+\begin{enunciado}
+Divida os números $1, 2, \ldots, n$ em dois conjuntos com a mesma soma,
+ou diga que é impossível. Imprima os conjuntos (qualquer divisão
+válida é aceita).
+Limites: $n \le 10^6$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Quando é impossível.} A soma total é $n(n+1)/2$; se ela é
+ímpar, não se divide em duas metades iguais. Isso acontece quando $n
+\bmod 4$ é $1$ ou $2$ (por exemplo, $n = 6$ dá $21$).
+
+\paragraph{Quando é possível.} Com a soma par, uma construção gulosa
+funciona: percorra $i = n, n - 1, \ldots, 1$ e ponha $i$ no primeiro
+conjunto se ele ainda cabe no que falta para a metade. Por que sempre
+fecha? Enquanto o que falta é maior que $i$, pegamos $i$; no primeiro
+momento em que falta $f \le i$, o número $f$ ainda não foi usado
+(estamos descendo e $f \le i$), e será pego quando chegarmos nele,
+zerando o que falta. Para $n = 7$, a metade é $14$: o primeiro conjunto
+fica $\{7, 6, 1\}$ e o segundo, $\{5, 4, 3, 2\}$.
+
+Há também uma construção direta em blocos de quatro ($i$ e $i + 3$ de um
+lado, $i + 1$ e $i + 2$ do outro). Problemas ``imprima qualquer
+solução'' são típicos de \emph{ad hoc} (\apostila{sec:adicionais:ad-hoc}):
+vale testar a construção com um verificador, como faz o teste desta
+solução.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1092.cpp}{Two Sets}
+\end{solucao}

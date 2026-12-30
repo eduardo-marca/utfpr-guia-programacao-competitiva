@@ -1,0 +1,833 @@
+% =====================================================================
+%  Capítulo: Teoria dos Jogos
+%  Códigos:  capitulos/13-teoria-dos-jogos/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Teoria dos Jogos}
+\label{cap:jogos}
+\diretoriocapitulo{13-teoria-dos-jogos}
+
+Em problemas de jogos, dois jogadores alternam jogadas seguindo regras
+fixas, ambos jogam de forma ótima, e a pergunta é: quem vence? A resposta
+nunca depende de sorte nem de informação escondida; tudo está determinado
+pela posição inicial. O trabalho é descobrir uma forma eficiente de
+classificar as posições.
+
+Este capítulo começa pela classificação de posições em vencedoras e
+perdedoras por programação dinâmica, resolve o jogo de Nim com o XOR e
+apresenta o teorema de Sprague-Grundy, que reduz qualquer soma de jogos
+imparciais a um Nim. As seções seguintes tratam de variações do Nim, de
+jogos clássicos com resultado conhecido (Kayles, Wythoff, Fibonacci Nim,
+Chomp, Hackenbush), de estratégias de simetria, de jogos partidários e
+de jogos de soma zero.
+
+\textbf{Pré-requisitos:} programação dinâmica (\cref{sec:dp:fundamentos})
+e operações com bits (\cref{sec:fundamentos:bits}).
+
+% ---------------------------------------------------------------------
+\section{Jogos combinatórios imparciais}
+\label{sec:jogos:imparciais}
+
+\indexardef{jogo imparcial}\indexardef{jogo combinatorio@jogo combinatório}
+
+\begin{definicao}[Jogo combinatório imparcial]
+  Dois jogadores alternam jogadas; as jogadas possíveis dependem só da
+  posição (não de quem joga, por isso \emph{imparcial}); não há sorte nem
+  informação escondida; o jogo sempre termina; e, na \termo{convenção
+  normal}, quem não consegue jogar \emph{perde}.
+\end{definicao}
+
+Xadrez não é imparcial (cada jogador move as suas peças); o jogo de
+retirar palitos de uma pilha é.
+
+\begin{definicao}[Posições P e N]
+  \indexardef{posicao P e N@posição P e N}
+  Uma posição é \termo{N} (\emph{next}: o próximo a jogar vence) se existe
+  uma jogada para uma posição P, e é \termo{P} (\emph{previous}: quem
+  acabou de jogar vence) se todas as jogadas levam a posições N. Em
+  particular, uma posição sem jogadas é P.
+\end{definicao}
+
+A definição é recursiva e, como o jogo termina, classifica todas as
+posições: basta processá-las de forma que as posições alcançáveis sejam
+classificadas antes, como numa DP em DAG (\cref{sec:grafos:topologica}).
+A estratégia vencedora a partir de uma posição N é sempre jogar para uma
+posição P; o adversário então só tem jogadas para posições N.
+
+\paragraph{Exemplo: jogo de subtração.} Há $n$ palitos e cada jogador
+retira 1, 3 ou 4. A tabela das posições, a partir de 0 (que é P), é:
+
+\begin{center}
+\begin{tabular}{@{}l*{15}{c}@{}}
+  \toprule
+  $x$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 \\
+  \midrule
+  tipo & P & N & P & N & N & N & N & P & N & P & N & N & N & N & P \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Por exemplo, $5$ é N porque $5 - 3 = 2$ é P; e $7$ é P porque $6$, $4$ e
+$3$ são todos N. O padrão se repete com período 7: as posições P são as
+com $x \bmod 7 \in \{0, 2\}$.
+
+\codigo[label=cod:posicoes]{posicoes.cpp}{Posições P e N de um jogo de subtração}
+
+\complexidade{\bigO{n \cdot k}}{\bigO{n}}
+
+\begin{dica}
+  Quando $n$ é grande demais para a DP (por exemplo, $10^{18}$), calcule
+  as posições para $n$ pequeno com o código acima, imprima a tabela e
+  procure um padrão (periodicidade, potências de 2, paridade). Depois,
+  confira o padrão contra a DP para todos os $n$ até alguns milhares
+  antes de enviar.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{O jogo de Nim}
+\label{sec:jogos:nim}
+
+\indexardef{Nim}
+
+\paragraph{O jogo.} Há $n$ pilhas com $a_1, \ldots, a_n$ pedras. Na sua
+vez, o jogador escolhe uma pilha e retira dela quantas pedras quiser
+(pelo menos uma). Quem não puder jogar (todas as pilhas vazias) perde.
+
+\begin{teorema}[Bouton]
+  Uma posição de Nim é P se e somente se
+  $a_1 \oplus a_2 \oplus \cdots \oplus a_n = 0$, em que $\oplus$ é o
+  XOR bit a bit.
+\end{teorema}
+\begin{proof}
+  Seja $x$ o XOR das pilhas. Basta mostrar três fatos:
+  \begin{enumerate}
+    \item A posição final (todas vazias) tem $x = 0$.
+    \item De $x = 0$, toda jogada leva a $x \ne 0$: a jogada troca $a_i$
+      por $a_i' \ne a_i$, e o novo XOR é $x \oplus a_i \oplus a_i' =
+      a_i \oplus a_i' \ne 0$.
+    \item De $x \ne 0$, existe jogada para $x = 0$: seja $b$ o bit mais
+      alto de $x$. Alguma pilha $a_i$ tem o bit $b$ ligado; então
+      $a_i \oplus x < a_i$ (o bit $b$ desliga e os bits mais altos não
+      mudam). Trocar $a_i$ por $a_i \oplus x$ é uma jogada válida e
+      deixa o XOR em $x \oplus a_i \oplus (a_i \oplus x) = 0$.
+  \end{enumerate}
+  Pelos fatos 2 e 3, as posições com $x = 0$ satisfazem a definição de
+  posição P, e as com $x \ne 0$, a de posição N.
+\end{proof}
+
+\codigo[label=cod:nim]{nim.cpp}{Nim: vencedor e jogada vencedora}
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\begin{exemplo}[Pilhas $3, 4, 5$]
+  $3 \oplus 4 \oplus 5 = 011 \oplus 100 \oplus 101 = 010 = 2 \ne 0$: o
+  primeiro jogador vence. O bit mais alto de $x = 2$ está ligado só em
+  $3$; a jogada é trocar $3$ por $3 \oplus 2 = 1$, deixando
+  $1 \oplus 4 \oplus 5 = 0$.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Teorema de Sprague-Grundy}
+\label{sec:jogos:sprague-grundy}
+
+\indexardef{Sprague-Grundy}\indexardef{numero de Grundy@número de Grundy}\indexardef{mex}
+
+Muitos jogos são \termo{somas} de jogos independentes: várias pilhas,
+várias peças em tabuleiros separados, e em cada vez o jogador escolhe
+\emph{um} dos componentes e joga nele. Saber se cada componente é P ou N
+\emph{não basta} para decidir a soma (duas posições N podem somar P ou
+N). O teorema de Sprague-Grundy diz exatamente o que guardar de cada
+componente.
+
+\begin{definicao}[mex e número de Grundy]
+  O \termo{mex} (\emph{minimum excludant}) de um conjunto de naturais é o
+  menor natural que não está nele: $\operatorname{mex}\{0, 1, 3\} = 2$ e
+  $\operatorname{mex}\{\} = 0$. O \termo{número de Grundy} de uma posição
+  $x$ é
+  \[
+    g(x) = \operatorname{mex}\{\, g(y) : y \text{ é alcançável de } x
+    \text{ em uma jogada} \,\}.
+  \]
+\end{definicao}
+
+Uma posição é P se e somente se $g(x) = 0$: se $g(x) = 0$, nenhuma
+jogada leva a uma posição de Grundy 0; se $g(x) > 0$, alguma leva (pela
+definição do mex). Além disso, uma posição com $g(x) = k$ se comporta
+como uma pilha de Nim com $k$ pedras: dela é possível ir para posições
+com Grundy $0, 1, \ldots, k - 1$ (como diminuir a pilha). Ela também
+pode ter jogadas para valores maiores, mas essas jogadas podem ser
+desfeitas pelo adversário e não mudam o resultado.
+
+\begin{teorema}[Sprague-Grundy]
+  O número de Grundy de uma soma de jogos imparciais independentes é o
+  XOR dos números de Grundy dos componentes:
+  $g(x_1 + \cdots + x_n) = g(x_1) \oplus \cdots \oplus g(x_n)$. Em
+  particular, a soma é P se e somente se esse XOR é zero.
+\end{teorema}
+\begin{proof}[Ideia da prova]
+  Seja $s = g(x_1) \oplus \cdots \oplus g(x_n)$. Pelo mesmo argumento
+  do Nim, de uma soma com XOR $s$ conseguimos jogar para qualquer XOR
+  $t < s$ (diminuindo o Grundy de um componente, o que é sempre
+  possível pela definição do mex) e não conseguimos jogar para XOR
+  igual a $s$ (mudar um único componente muda o XOR). Logo, o mex das
+  posições alcançáveis é exatamente $s$.
+\end{proof}
+
+O Nim é o caso em que cada componente é uma pilha com $g(a) = a$.
+
+\paragraph{Como usar.} Decomponha a posição em componentes
+independentes, calcule o Grundy de cada componente (por DP com o mex,
+ou por um padrão), e faça o XOR. Quando uma jogada \emph{divide} um
+componente em vários (como no jogo de Grundy abaixo), o Grundy do
+resultado é o XOR das partes.
+
+\codigo[label=cod:grundy]{grundy.cpp}{mex, Grundy de jogo de subtração e do jogo de Grundy}
+
+\complexidade{\bigO{n \cdot k} \text{ (subtração)}, \bigO{n^2} \text{ (divisão)}}{\bigO{n}}
+
+\begin{exemplo}[Subtração $\{1, 3, 4\}$ com várias pilhas]
+  Os números de Grundy para $x = 0, 1, \ldots, 13$ são
+  $0, 1, 0, 1, 2, 3, 2,\ 0, 1, 0, 1, 2, 3, 2$ (período 7). Com pilhas
+  $5$, $6$ e $8$: $g = 3 \oplus 2 \oplus 1 = 0$, e o primeiro jogador
+  perde, apesar de cada pilha, sozinha, ser uma posição N.
+\end{exemplo}
+
+\begin{exemplo}[Grundy's Game, CSES]
+  Uma jogada divide uma pilha em duas pilhas não vazias de tamanhos
+  diferentes. A posição alcançada é a soma de duas pilhas, com Grundy
+  $g(a) \oplus g(x - a)$, e $g(x)$ é o mex desses valores. A DP é
+  $\bigO{n^2}$, o que não serve para $n = 10^6$. Mas, calculando até
+  alguns milhares, observamos que a última posição P é $x = 1222$; daí em
+  diante o primeiro jogador sempre vence. Esse é um exemplo típico de
+  ``calcule e procure o padrão''.
+\end{exemplo}
+
+\begin{cuidado}
+  O teorema vale para jogos \emph{imparciais} na convenção normal (quem
+  não joga perde). Na convenção \emph{misère} (quem não joga vence), ou
+  em jogos em que os jogadores têm jogadas diferentes, ele não se aplica
+  diretamente.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Variações de Nim}
+\label{sec:jogos:variacoes}
+
+Muitos jogos de maratona são o Nim disfarçado, ou uma pequena variação
+dele com resposta fechada. Esta seção reúne as mais comuns; todas estão
+em \cref{cod:nim-variacoes}.
+
+\subsection{Misère Nim}
+\indexardef{Nim!misere@misère}
+
+Na convenção \termo{misère}, quem tira o último objeto \emph{perde}.
+
+\begin{teorema}
+  Se todas as pilhas têm tamanho no máximo 1, o jogador da vez vence se
+  e somente se o número de pilhas não vazias é par. Caso contrário, ele
+  vence se e somente se o XOR das pilhas é diferente de zero (como no
+  Nim normal).
+\end{teorema}
+
+\begin{proof}[Ideia da prova]
+  O caso com pilhas de tamanho 1 é só paridade: cada jogada esvazia uma
+  pilha. Com alguma pilha maior que 1, jogue como no Nim normal até o
+  momento em que a sua jogada deixaria só pilhas de tamanho até 1. Nesse
+  momento resta exatamente uma pilha grande, e você escolhe reduzi-la a
+  0 ou a 1 de modo a deixar um número \emph{ímpar} de pilhas com 1
+  objeto: o adversário perde a disputa de paridade. Enquanto houver duas
+  pilhas grandes, o adversário não consegue chegar a esse ponto antes de
+  você, pois uma posição de XOR zero não pode ter uma só pilha grande.
+\end{proof}
+
+\subsection{Staircase Nim}
+\indexardef{Nim!staircase}
+
+Há moedas em degraus $0, 1, \ldots, n$; uma jogada move qualquer
+quantidade positiva de moedas de um degrau $i > 0$ para o degrau
+$i - 1$. Quem não pode jogar perde (todas as moedas no chão).
+
+\begin{teorema}
+  A posição é perdedora se e somente se o XOR das quantidades nos
+  degraus \emph{ímpares} é zero.
+\end{teorema}
+
+\begin{proof}
+  Mover moedas de um degrau ímpar para o par logo abaixo é exatamente
+  uma jogada de Nim nas pilhas ímpares. Se o adversário move $t$ moedas
+  de um degrau par $2j$ para o ímpar $2j - 1$, respondemos movendo as
+  mesmas $t$ moedas de $2j - 1$ para $2j - 2$: o Nim dos degraus ímpares
+  volta ao que era. Como o jogo é finito, essas respostas não podem
+  continuar para sempre, e quem joga a partir de XOR zero acaba sem
+  jogada.
+\end{proof}
+
+Muitos problemas viram Staircase Nim depois de uma observação: por
+exemplo, fichas numa linha que só andam para a esquerda sem passar umas
+pelas outras (os ``degraus'' são os espaços vazios entre fichas
+consecutivas).
+
+\subsection{Nim de Moore}
+\indexardef{Nim!de Moore}
+
+No \termo{Nim de Moore} ($\text{Nim}_k$), uma jogada retira objetos de
+qualquer quantidade de pilhas entre 1 e $k$ (com $k = 1$, é o Nim).
+
+\begin{teorema}
+  Escreva os tamanhos em binário. A posição é perdedora se e somente se,
+  para cada bit, o número de pilhas com aquele bit ligado é múltiplo de
+  $k + 1$.
+\end{teorema}
+
+A prova segue a do Nim: de uma posição com todas as colunas múltiplas
+de $k + 1$, qualquer jogada mexe em no máximo $k$ pilhas e, olhando o
+bit mais alto alterado, muda aquela coluna em $1$ a $k$ unidades, o que
+estraga a divisibilidade; da outra, é possível escolher até $k$ pilhas
+e consertar as colunas do bit mais alto para o mais baixo.
+
+\codigo[label=cod:nim-variacoes]{nim-variacoes.cpp}{Misère Nim, Staircase Nim e Nim de Moore}
+
+\complexidade{\bigO{n} \text{ (Moore: } \bigO{n \log \max a_i}\text{)}}{\bigO{1}}
+
+\subsection{Poker Nim e o jogo de Northcott}
+\indexardef{Nim!Poker Nim}\indexardef{jogo de Northcott}
+
+No \termo{Poker Nim}, além de tirar fichas de uma pilha, o jogador pode
+\emph{acrescentar} fichas a uma pilha, tiradas de um estoque finito que
+ganhou antes. As posições perdedoras são as mesmas do Nim (XOR zero).
+Quem está numa posição vencedora joga como no Nim; se o adversário
+acrescenta $t$ fichas a uma pilha, basta tirar as mesmas $t$ fichas e
+voltar à posição anterior. Uma jogada que pode ser desfeita assim é
+\termo{reversível} e não muda o resultado; como os estoques são
+finitos, o adversário não consegue repeti-la para sempre.
+
+O \termo{jogo de Northcott} é um Nim disfarçado por essa mesma ideia. Um
+tabuleiro tem várias linhas, e em cada linha há uma peça branca e uma
+preta. Na sua vez, o jogador move uma das \emph{suas} peças, numa linha
+qualquer, para outra casa da mesma linha, sem pular a peça adversária;
+quem não pode mover perde. Aproximar a peça da adversária diminui a
+distância entre elas como uma jogada de Nim; afastá-la é reversível (o
+adversário aproxima a peça dele o mesmo tanto) e, como o tabuleiro é
+limitado, não pode ser repetido para sempre. Logo, a posição é
+perdedora se e somente se o XOR das casas livres entre as duas peças de
+cada linha é zero:
+
+\begin{codigocpp}[title={Jogo de Northcott: Nim nas distâncias}]
+ll x = 0;
+for (auto [b, p] : linhas) x ^= abs(b - p) - 1;   // casas entre as peças
+bool vence = x != 0;                              // jogador da vez vence
+\end{codigocpp}
+
+\subsection{Jogos de subtração e periodicidade}
+\indexardef{jogo de subtracao@jogo de subtração}
+
+No jogo de subtração com conjunto de jogadas $S$ (retirar $k \in S$
+objetos), a sequência de vitórias e de valores de Grundy é
+\emph{eventualmente periódica} quando $S$ é finito: o valor de $x$
+depende só dos últimos $\max S$ valores, e há finitos ``estados'' desses.
+Na prática, calcule os valores para $x$ pequeno com
+\cref{cod:posicoes} ou \cref{cod:grundy}, imprima e procure o período;
+com $x$ até $10^{18}$, use o período. Com $S = \{1, \ldots, k\}$, por
+exemplo, as posições perdedoras são os múltiplos de $k + 1$.
+
+% ---------------------------------------------------------------------
+\section{Jogos clássicos}
+\label{sec:jogos:classicos}
+
+Alguns jogos aparecem tanto em livros quanto em provas que vale conhecer
+o resultado de cada um: quando o enunciado é um deles (às vezes
+disfarçado), a resposta é uma fórmula ou um código curto. Esta seção
+segue \cite{ferguson-game-theory} e \cite{winning-ways}; os resultados
+que não são provados aqui foram conferidos por força bruta nos testes
+dos códigos.
+
+\subsection{Jogos de retirar e dividir: Kayles e jogos octais}
+\label{sec:jogos:octais}
+\indexardef{Kayles}\indexardef{jogo octal}\indexardef{Dawson's Kayles}
+
+No \termo{Kayles} há uma fila de $n$ pinos de boliche, e cada jogada
+derruba um pino ou dois pinos vizinhos. Derrubar pinos do meio
+\emph{divide} a fila em duas filas independentes: a posição vira uma
+soma, e o seu Grundy é o XOR das partes (\cref{sec:jogos:sprague-grundy}).
+Assim, $g(n)$ é o mex de $g(a) \oplus g(b)$ sobre todas as formas de
+tirar $k \in \{1, 2\}$ pinos deixando filas $a$ e $b$, com
+$a + b = n - k$:
+\[
+  g(0), g(1), \ldots, g(11) = 0, 1, 2, 3, 1, 4, 3, 2, 1, 4, 2, 6.
+\]
+
+Kayles faz parte de uma família inteira, os \termo{jogos octais}, de
+jogos com pilhas em que se retiram $k$ objetos de uma pilha e o resto
+pode sumir, ficar numa pilha ou ser dividido em duas. Um jogo octal é
+descrito por um código $0.d_1 d_2 d_3 \ldots$, em que o dígito $d_k$
+(de 0 a 7) diz o que é permitido ao retirar $k$ objetos: o bit 1
+permite retirar a pilha inteira (se ela tem exatamente $k$ objetos), o
+bit 2 permite deixar uma pilha não vazia e o bit 4 permite dividir o
+resto em duas pilhas não vazias. Kayles é $0.77$; o \termo{Dawson's
+Kayles}, em que cada jogada derruba exatamente dois pinos vizinhos, é
+$0.07$; e o Nim é $0.333\ldots$ (qualquer $k$, sem dividir).
+
+A DP calcula $g$ de qualquer jogo octal em $\bigO{n^2}$. Para $n$ até
+$10^{18}$, use a periodicidade: os valores de Kayles se repetem com
+período 12 a partir de $n = 71$ ($g(n) = g(n - 12)$ para $n \ge 83$), e
+os do Dawson's Kayles, com período 34 a partir de $n = 53$. Não se sabe
+se todo jogo octal com código finito é periódico, mas os que aparecem em
+prova costumam ser; a dica da \cref{sec:jogos:imparciais} vale aqui:
+calcule alguns milhares de valores e procure o período.
+
+\paragraph{Nim de Lasker.}
+\indexardef{Nim!de Lasker}
+Uma jogada tira qualquer quantidade de uma pilha \emph{ou} divide uma
+pilha em duas não vazias, sem tirar nada. Os valores de Grundy seguem
+um padrão de período 4, que se prova por indução a partir da DP:
+\[
+  g(4k + 1) = 4k + 1,\quad g(4k + 2) = 4k + 2,\quad
+  g(4k + 3) = 4k + 4,\quad g(4k + 4) = 4k + 3.
+\]
+
+\codigo[label=cod:retirar-dividir]{retirar-dividir.cpp}{Jogos octais (Kayles, Dawson's Kayles) e Nim de Lasker}
+
+\complexidade{\bigO{n^2 |d|} \text{ (DP)}; \bigO{1} \text{ com o período}}{\bigO{n}}
+
+\subsection{Jogo de Wythoff}
+\label{sec:jogos:wythoff}
+\indexardef{jogo de Wythoff}\index{Wythoff|see{jogo de Wythoff}}\indexardef{sequencia de Beatty@sequência de Beatty}
+
+\paragraph{O jogo.} Há duas pilhas, com $x$ e $y$ objetos. Uma jogada
+tira qualquer quantidade positiva de uma pilha ou a \emph{mesma}
+quantidade das duas. Quem tira o último objeto vence. É o mesmo que uma
+rainha de xadrez num tabuleiro, que só anda para baixo, para a esquerda
+ou na diagonal para baixo e para a esquerda: quem leva a rainha ao canto
+$(0, 0)$ vence.
+
+\begin{teorema}[Wythoff]
+  Seja $\varphi = (1 + \sqrt 5) / 2$. As posições P são os pares
+  $(a_k, b_k)$ e $(b_k, a_k)$, para $k = 0, 1, 2, \ldots$, com
+  \[
+    a_k = \floor{k \varphi}, \qquad b_k = a_k + k = \floor{k \varphi^2}.
+  \]
+  Os primeiros são $(0, 0)$, $(1, 2)$, $(3, 5)$, $(4, 7)$, $(6, 10)$ e
+  $(8, 13)$.
+\end{teorema}
+
+\begin{proof}[Ideia da prova]
+  Defina $a_k$ como o menor natural que ainda não apareceu entre
+  $a_0, b_0, \ldots, a_{k-1}, b_{k-1}$, e $b_k = a_k + k$. Assim, cada
+  natural positivo aparece exatamente uma vez entre os $a$ e os $b$, e
+  as diferenças $b_k - a_k = k$ são todas distintas. De um par $(a_k,
+  b_k)$, uma jogada numa pilha só muda um número, que já está ``usado''
+  pelo par $k$; uma jogada nas duas mantém a diferença $k$ e diminui
+  $a_k$. Nenhuma das duas chega a outro par: os pares são P. De
+  qualquer outra posição há uma jogada para um par (os três casos do
+  \cref{cod:wythoff}). Que esses $a_k$ são $\floor{k \varphi}$ é o
+  teorema de Beatty: como $1/\varphi + 1/\varphi^2 = 1$, as sequências
+  $\floor{k\varphi}$ e $\floor{k\varphi^2}$ ($k \ge 1$) dividem os
+  naturais positivos entre si.
+\end{proof}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=5.5mm, y=5.5mm]
+    \foreach \x in {0, ..., 9} {
+      \foreach \y in {0, ..., 9} {
+        \node[celula, minimum size=5.5mm] at (\x, \y) {};
+      }
+      \node[indice] at (\x, -0.9) {\x};
+      \node[indice] at (-0.9, \x) {\x};
+    }
+    \foreach \x/\y in {0/0, 1/2, 2/1, 3/5, 5/3, 4/7, 7/4} {
+      \node[celula, destaque, minimum size=5.5mm] at (\x, \y) {P};
+    }
+    \node[rotulo] at (4.5, -1.8) {pilha $x$};
+    \node[rotulo, rotate=90] at (-1.8, 4.5) {pilha $y$};
+  \end{tikzpicture}
+  \caption{Posições P do jogo de Wythoff com pilhas até 9. Cada linha,
+    cada coluna e cada diagonal tem no máximo uma posição P.}
+  \label{fig:jogos:wythoff}
+\end{figure}
+
+\paragraph{Sem ponto flutuante.} Com $x, y$ até $10^{18}$, calcular
+$\floor{k\varphi}$ em \cpp|long double| pode errar por 1. Como $k \sqrt
+5$ é irracional para $k > 0$,
+\[
+  \floor{k \varphi} = \floor*{\frac{k + k\sqrt 5}{2}}
+  = \floor*{\frac{k + \floor{\sqrt{5k^2}}}{2}},
+\]
+e $\floor{\sqrt{5k^2}}$ é uma raiz quadrada inteira, exata com
+\cpp|__int128|. Para achar a jogada vencedora de $(x, y)$, com $x \le y$
+e $k = y - x$: se $x > a_k$, tire $x - a_k$ das duas pilhas; se $x <
+a_k$, então $x$ é algum $a_j$ ou algum $b_j$ com $j < k$, e basta mudar
+$y$ para $b_j$ ou $a_j$ (achamos $j$ por busca binária, já que $a_j$ e
+$b_j$ crescem com $j$).
+
+\codigo[label=cod:wythoff]{wythoff.cpp}{Jogo de Wythoff (exato até $10^{18}$)}
+
+\complexidade{\bigO{\log^2 \max(x, y)}}{\bigO{1}}
+
+\subsection{Fibonacci Nim}
+\indexardef{Fibonacci Nim}\indexardef{representacao de Zeckendorf@representação de Zeckendorf}
+
+\paragraph{O jogo.} Uma pilha tem $n \ge 2$ objetos. O primeiro jogador
+tira de 1 a $n - 1$; depois, cada jogada tira de 1 até o \emph{dobro}
+da jogada anterior. Quem tira o último objeto vence.
+
+Pelo \termo{teorema de Zeckendorf}, todo inteiro positivo se escreve de
+forma única como soma de números de Fibonacci ($1, 2, 3, 5, 8, \ldots$)
+sem dois consecutivos; a representação sai do algoritmo guloso (tire o
+maior Fibonacci que cabe e repita). Por exemplo, $20 = 13 + 5 + 2$.
+
+\begin{teorema}
+  Com $n$ objetos e limite $m$ (o máximo que pode ser tirado agora), o
+  jogador da vez vence se e somente se o menor termo $q$ da
+  representação de Zeckendorf de $n$ satisfaz $q \le m$, e a jogada
+  vencedora é tirar $q$. Na primeira jogada ($m = n - 1$), o primeiro
+  jogador perde se e somente se $n$ é um número de Fibonacci.
+\end{teorema}
+
+A ideia: depois de tirar $q$, o menor termo $q'$ do que sobra é um
+Fibonacci não consecutivo a $q$, logo $q' > 2q$, e o adversário não
+consegue tirá-lo inteiro. Qualquer quantidade que ele tire ``quebra'' o
+termo $q'$ e deixa um novo menor termo pequeno o bastante para nós.
+Com $n = 20$, o primeiro tira 2; sobram $18 = 13 + 5$, e o adversário,
+que só pode tirar até 4, não alcança o 5.
+
+\codigo[label=cod:fibonacci-nim]{fibonacci-nim.cpp}{Fibonacci Nim}
+
+\complexidade{\bigO{\log n}}{\bigO{\log n}}
+
+\subsection{Jogo de Euclides}
+\indexardef{jogo de Euclides}
+
+\paragraph{O jogo.} Há dois números positivos. Uma jogada tira do maior
+um múltiplo positivo do menor, sem deixá-lo negativo; quem chega a zero
+vence. As jogadas imitam o algoritmo de Euclides
+(\cref{sec:tn:divisibilidade}), e o jogo sempre termina.
+
+Seja $a \ge b$. Se $b$ divide $a$, o jogador da vez zera $a$ e vence.
+Se $a \ge 2b$, ele também vence: das posições alcançáveis, $(a \bmod b
++ b,\ b)$ só tem uma jogada, para $(b,\ a \bmod b)$, que também é
+alcançável direto. Uma das duas é perdedora para o adversário, e o
+jogador escolhe essa. Sobra o caso $b < a < 2b$, em que a única jogada
+leva a $(b, a - b)$: a resposta é a contrária à dessa posição. Como os
+números diminuem como no algoritmo de Euclides, a recursão faz
+$\bigO{\log \min(a, b)}$ passos.
+
+\codigo[label=cod:euclides-jogo]{euclides-jogo.cpp}{Jogo de Euclides}
+
+\begin{exemplo}[Pares $(25, 7)$ e $(24, 15)$]
+  Em $(25, 7)$, $25 \ge 14$: o primeiro vence (ele escolhe entre
+  $(11, 7)$ e $(4, 7)$). Em $(24, 15)$, as jogadas são forçadas:
+  $(15, 9)$, $(9, 6)$, $(6, 3)$, e quem recebe $(6, 3)$ zera o 6. Quem
+  joga em $(24, 15)$ perde.
+\end{exemplo}
+
+\subsection{Chomp}
+\label{sec:jogos:chomp}
+\indexardef{Chomp}
+
+No Chomp, uma barra de chocolate retangular tem a casa do canto
+inferior esquerdo envenenada. Cada jogada come uma casa e todas as que
+estão acima e à direita dela; quem come a casa envenenada perde. Pelo
+roubo de estratégia (\cref{sec:jogos:estrategias}), o primeiro jogador
+vence em todo tabuleiro maior que $1 \times 1$, mas o argumento não diz
+\emph{como}, e não se conhece uma regra geral para a jogada vencedora.
+
+Dois casos têm estratégia explícita:
+\begin{itemize}
+  \item \textbf{Quadrado $n \times n$}: coma a casa $(1, 1)$, deixando
+    um ``L'' com dois braços iguais, e depois repita no outro braço o
+    que o adversário fizer num deles.
+  \item \textbf{Duas linhas, $2 \times n$}: coma a casa do canto
+    superior direito. Depois, sempre deixe a linha de baixo com
+    exatamente uma casa a mais que a de cima; o adversário sempre
+    desfaz essa forma, e nós sempre a refazemos.
+\end{itemize}
+
+Nos outros casos, para tabuleiros pequenos, a força bruta resolve. O
+tabuleiro depois de qualquer sequência de jogadas é uma ``escada'':
+as alturas das colunas não crescem da esquerda para a direita. Há
+$S = \binom{r + c}{c}$ escadas num tabuleiro $r \times c$ (184\,756
+para $10 \times 10$), e a memoização sobre as alturas dá a jogada
+vencedora.
+
+\codigo[label=cod:chomp]{chomp.cpp}{Chomp por força bruta}
+
+\complexidade{\bigO{S \cdot r c^2 \log S}}{\bigO{S \cdot c}}
+
+\subsection{Green Hackenbush}
+\label{sec:jogos:hackenbush}
+\indexardef{Hackenbush!Green Hackenbush}\indexardef{principio dos dois-pontos@princípio dos dois-pontos}\indexardef{principio da fusao@princípio da fusão}
+
+\paragraph{O jogo.} Um desenho feito de arestas está apoiado no chão.
+Uma jogada apaga uma aresta, e tudo o que ficar desconectado do chão
+cai (some). Quem não tem aresta para apagar perde. Na versão
+\emph{Green}, todas as arestas podem ser apagadas pelos dois jogadores
+(o jogo é imparcial).
+
+\paragraph{Bambus.} Um caminho de $n$ arestas saindo do chão (um
+\termo{bambu}) é uma pilha de Nim com $n$ objetos: apagar a $i$-ésima
+aresta deixa um bambu de $i - 1$ arestas. Vários bambus no chão são um
+Nim.
+
+\paragraph{Árvores.} Pelo \termo{princípio dos dois-pontos}, vários
+ramos que saem do mesmo vértice podem ser trocados por um único bambu
+com o XOR dos seus valores. Uma aresta que liga um vértice a um ramo de
+valor $g$ forma, com ele, um ramo de valor $g + 1$ (um bambu de $g$
+arestas mais uma). Calculando das folhas para a raiz (o chão):
+\[
+  g(v) = \bigoplus_{c \text{ filho de } v} \bigl(g(c) + 1\bigr),
+\]
+e o valor do desenho é $g(\text{chão})$
+(\cref{fig:jogos:hackenbush}).
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \draw[very thick] (-2.4, 0) -- (2.4, 0);
+    \node[rotulo] at (2.9, 0) {chão};
+    \node[vertice] (g) at (0, 0) {5};
+    \node[vertice] (a) at (-1, 1.2) {3};
+    \node[vertice] (b) at (-1.8, 2.4) {0};
+    \node[vertice] (c) at (-0.2, 2.4) {1};
+    \node[vertice] (d) at (-0.2, 3.6) {0};
+    \node[vertice] (e) at (1.2, 1.2) {0};
+    \draw[aresta] (g) -- (a) (a) -- (b) (a) -- (c) (c) -- (d) (g) -- (e);
+  \end{tikzpicture}
+  \caption{Green Hackenbush numa árvore: cada vértice mostra $g(v)$. O
+    vértice com valor 3 tem dois filhos, de valores 0 e 1:
+    $(0 + 1) \oplus (1 + 1) = 3$. No chão, $(3 + 1) \oplus (0 + 1) = 5$:
+    o desenho equivale a uma pilha de Nim com 5 objetos.}
+  \label{fig:jogos:hackenbush}
+\end{figure}
+
+\paragraph{Grafos com ciclos.} Pelo \termo{princípio da fusão}, os
+vértices de um ciclo podem ser juntados num só vértice sem mudar o
+valor; as arestas do ciclo viram laços, e cada laço vale 1 (é como um
+bambu de uma aresta). Juntando assim cada componente
+2-aresta-conexa (\cref{sec:grafos:pontes}), sobra uma árvore cujas
+arestas são as pontes do grafo, com laços nos vértices. Laços em número
+par se cancelam no XOR, então cada vértice ganha um $\oplus 1$ se tem um
+número ímpar de laços. Um triângulo apoiado no chão, por exemplo, vale
+1. O \cref{cod:hackenbush} faz isso com as pontes do
+\cref{cod:pontes}; o chão é o vértice 0 (ligue a ele tudo o que toca o
+chão).
+
+\codigo[label=cod:hackenbush]{hackenbush.cpp}{Green Hackenbush em grafos}
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\subsection{Jogos de virar moedas e Mock Turtles}
+\indexardef{jogo de virar moedas}\indexardef{Mock Turtles}\indexardef{numero odioso@número odioso}
+
+Há uma fila de moedas, umas com a cara para cima. Num \termo{jogo de
+virar moedas}, uma jogada vira algumas moedas, seguindo uma regra, e a
+moeda mais à direita entre as viradas precisa ir de cara para coroa
+(isso garante que o jogo termina). O fato central é que a posição é a
+\emph{soma} das posições com uma única cara: virar uma moeda que já é
+coroa equivale a criar um jogo novo, e virar uma moeda duas vezes é o
+mesmo que não virar, exatamente como o XOR. Logo, o Grundy da posição é
+o XOR dos Grundy de cada cara sozinha.
+
+No \termo{Mock Turtles}, cada jogada vira 1, 2 ou 3 moedas. Com as
+posições numeradas a partir de 0, o Grundy de uma cara na posição $x$ é
+o $x$-ésimo \termo{número odioso} (com quantidade ímpar de bits 1):
+$1, 2, 4, 7, 8, 11, 13, 14, \ldots$, isto é, $2x$ ou $2x + 1$, o que
+tiver quantidade ímpar de bits 1. Outros jogos dessa família trocam a
+regra (virar duas moedas quaisquer, virar moedas consecutivas) e se
+resolvem da mesma forma: Grundy de uma cara por DP ou por padrão, e XOR
+sobre as caras.
+
+\codigo[label=cod:mock-turtles]{mock-turtles.cpp}{Mock Turtles}
+
+\complexidade{\bigO{1} \text{ por moeda}}{\bigO{1}}
+
+A \cref{tab:jogos:resultados} resume os resultados deste capítulo para
+consulta rápida.
+
+\begin{table}[ht]
+  \centering\small
+  \input{capitulos/13-teoria-dos-jogos/tabelas/jogos-resultados}
+  \caption{Resultados dos jogos imparciais deste capítulo (P: posição
+    perdedora para quem joga; $g$: número de Grundy) e do Red-Blue
+    Hackenbush.}
+  \label{tab:jogos:resultados}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Estratégias de simetria e emparelhamento}
+\label{sec:jogos:estrategias}
+
+\indexardef{estrategia de espelhamento@estratégia de espelhamento}
+
+Algumas provas de que um jogador vence não calculam nada: elas mostram
+uma estratégia. Duas ideias aparecem com frequência.
+
+\paragraph{Espelhamento (simetria).} Se o segundo jogador consegue
+sempre responder com a jogada ``simétrica'' à do primeiro, a posição
+volta a ser simétrica depois de cada par de jogadas, e o segundo nunca
+fica sem resposta. Exemplos:
+\begin{itemize}
+  \item Nim com duas pilhas iguais: repita a jogada do adversário na
+    outra pilha (é o caso XOR zero com duas pilhas).
+  \item Moedas numa mesa redonda: o primeiro jogador põe uma moeda
+    exatamente no centro e depois copia cada jogada do adversário
+    refletida pelo centro. O primeiro vence.
+  \item Kayles (\cref{sec:jogos:octais}): numa fila de $n$ pinos, em
+    que cada jogada derruba um pino ou dois vizinhos, o primeiro derruba
+    o meio (1 ou 2 pinos, conforme a paridade), separando duas metades
+    iguais, e espelha. O primeiro sempre vence.
+\end{itemize}
+
+\paragraph{Roubo de estratégia.}
+\indexardef{roubo de estrategia@roubo de estratégia}
+Às vezes dá para provar que o primeiro jogador vence sem saber
+\emph{como}. No \emph{Chomp} (tabuleiro retangular de chocolate; cada
+jogada come uma casa e todas acima e à direita dela; quem come a casa do
+canto inferior esquerdo perde), suponha que o segundo jogador tenha uma
+estratégia vencedora. O primeiro come só a casa do canto superior
+direito; o segundo responde com sua jogada vencedora. Mas essa jogada
+já estava disponível no início (ela também remove o canto superior
+direito), então o primeiro poderia tê-la feito antes e ``roubado'' a
+estratégia: contradição. Logo o primeiro vence em todo tabuleiro maior
+que $1 \times 1$ (a \cref{sec:jogos:chomp} mostra como achar a jogada).
+
+\begin{dica}
+  Em problemas de prova, a resposta desses jogos costuma ser uma
+  fórmula simples (``o primeiro sempre vence'', ``depende da
+  paridade''). Escreva uma força bruta (\cref{cod:posicoes}) para
+  tamanhos pequenos, imprima a tabela e procure o padrão; o argumento de
+  simetria serve para confirmar.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Jogos partidários: Red-Blue Hackenbush}
+\label{sec:jogos:partidarios}
+
+\indexardef{jogo partidario@jogo partidário}\indexardef{Hackenbush!Red-Blue Hackenbush}
+
+Num \termo{jogo partidário}, os dois jogadores têm jogadas diferentes,
+como no xadrez. O teorema de Sprague-Grundy não vale mais, mas, em
+muitos desses jogos, cada posição tem um \emph{valor} numérico, e uma
+soma de jogos tem como valor a soma dos valores \cite{winning-ways,siegel-cgt}.
+Os jogadores se chamam Left e Right, e o sinal do valor decide:
+\begin{itemize}
+  \item valor $> 0$: Left vence, comece quem começar;
+  \item valor $< 0$: Right vence, comece quem começar;
+  \item valor $= 0$: quem começa perde.
+\end{itemize}
+
+No \termo{Red-Blue Hackenbush}, as arestas são azuis (só Left pode
+apagá-las) ou vermelhas (só Right pode). Uma aresta azul no chão vale
+$+1$ (é uma jogada ``de reserva'' de Left), e uma vermelha, $-1$. Um
+bambu azul-vermelho (azul embaixo) vale $\tfrac12$: somado a outro
+igual e a uma aresta vermelha, dá um jogo em que quem começa perde
+($\tfrac12 + \tfrac12 - 1 = 0$), o que se confere à mão.
+
+\paragraph{Valor de um talo.} Para um caminho que sai do chão (um
+\termo{talo}), lido de baixo para cima: cada aresta até a primeira troca
+de cor vale $+1$ (azul) ou $-1$ (vermelha); a partir da troca, as
+arestas valem $\pm\tfrac12, \pm\tfrac14, \pm\tfrac18, \ldots$, com o
+sinal da sua cor. Por exemplo, azul-azul-vermelha vale $2 - \tfrac12 =
+\tfrac32$, e azul-vermelha-azul vale $1 - \tfrac12 + \tfrac14 =
+\tfrac34$. O valor de vários talos é a soma; como os valores são
+frações com denominador potência de 2 (\emph{diádicos}), o
+\cref{cod:hackenbush-rb} os guarda multiplicados por $2^{100}$, em
+\cpp|__int128|, e a comparação com zero é exata.
+
+\codigo[label=cod:hackenbush-rb]{hackenbush-rb.cpp}{Red-Blue Hackenbush em talos}
+
+\complexidade{\bigO{\text{total de arestas}}}{\bigO{1}}
+
+\begin{cuidado}
+  Valores numéricos assim só existem para alguns jogos partidários
+  (como o Red-Blue Hackenbush). Em geral, o valor de um jogo partidário
+  pode não ser um número, e o problema pede outra abordagem: força
+  bruta com memoização sobre (posição, de quem é a vez), como no
+  minimax da \cref{sec:jogos:minimax}.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Jogos de soma zero e minimax}
+\label{sec:jogos:minimax}
+
+\indexardef{minimax}\indexardef{poda alfa-beta}\indexardef{retroanalise@retroanálise}
+
+Até aqui, os jogos terminavam com um vencedor e um perdedor. Em jogos de
+\termo{soma zero}, cada posição final tem um \emph{valor} (o que o
+primeiro jogador ganha, que é o que o segundo perde), e cada jogador
+quer otimizar o seu.
+
+\subsection{Minimax}
+
+O jogador MAX escolhe a jogada de maior valor; MIN, a de menor.
+Recursivamente,
+\[
+  \text{valor}(p) = \begin{cases}
+    \text{resultado}(p) & \text{se } p \text{ é final},\\
+    \max_{p \to q} \text{valor}(q) & \text{se é a vez de MAX},\\
+    \min_{p \to q} \text{valor}(q) & \text{se é a vez de MIN}.
+  \end{cases}
+\]
+Com estados que se repetem, é uma DP (\cref{cap:dp}): o jogo nas pontas
+(\cref{cod:jogo-pontas}) é um minimax com memoização.
+
+\subsection{Poda alfa-beta}
+
+Quando o espaço de estados é grande demais para memoizar, busca-se na
+árvore do jogo com \termo{poda alfa-beta}. Mantemos o intervalo
+$[\alpha, \beta]$: $\alpha$ é o valor que MAX já garante por outro
+caminho e $\beta$, o que MIN já garante. Se, num nó de MAX, achamos
+uma jogada com valor $\ge \beta$, MIN nunca deixará o jogo chegar a
+esse nó, e os irmãos restantes podem ser ignorados (simétrico para
+MIN). O resultado na raiz é o mesmo do minimax; com boa ordem de
+jogadas (as melhores primeiro), o número de nós visitados cai de
+$b^d$ para cerca de $b^{d/2}$.
+
+\codigo[label=cod:minimax]{minimax.cpp}{Minimax com poda alfa-beta (jogo da velha)}
+
+\complexidade{\bigO{b^d} \text{ no pior caso}}{\bigO{d}}
+
+\subsection{Jogos com ciclos: retroanálise}
+
+Num jogo em grafo com ciclos, a recursão não termina e o jogo pode
+durar para sempre (empate). A \termo{retroanálise} resolve isso
+caminhando \emph{para trás} a partir das posições finais, como uma BFS:
+\begin{itemize}
+  \item posições sem jogada são \emph{derrotas};
+  \item uma posição com uma jogada para uma derrota é \emph{vitória};
+  \item uma posição em que \emph{todas} as jogadas levam a vitórias é
+    \emph{derrota}: guardamos quantas jogadas ainda não foram
+    classificadas e, quando o contador chega a zero, ela vira derrota;
+  \item o que nunca é classificado é \emph{empate}: de lá, nenhum dos
+    jogadores consegue forçar o fim do jogo a seu favor.
+\end{itemize}
+Cada aresta é examinada uma vez: $\bigO{n + m}$. Quando os dois
+jogadores têm jogadas diferentes (por exemplo, perseguidor e fugitivo),
+o vértice do grafo é o par (posição, de quem é a vez), e a mesma ideia
+se aplica.
+
+\codigo[label=cod:retroanalise]{retroanalise.cpp}{Retroanálise: vitória, derrota ou empate em grafos com ciclos}
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\begin{cuidado}
+  Não use DFS com memoização para jogos com ciclos: um vértice ``em
+  processamento'' não tem valor conhecido, e tratá-lo como derrota ou
+  vitória dá respostas erradas. A retroanálise é a forma correta.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:jogos:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook}, \cite{halim-cp4-2} e \cite{cp-algorithms}; para os jogos clássicos e os partidários, \cite{ferguson-game-theory}, \cite{winning-ways} e \cite{siegel-cgt}.
+
+\begin{problemas}
+  \problema{Stick Game}{https://cses.fi/problemset/task/1729}{CSES}
+  \problema{Nim Game I}{https://cses.fi/problemset/task/1730}{CSES}
+  \problema{Permutation Game}{https://codeforces.com/problemset/problem/1033/C}{Codeforces 1033C}
+  \problema{Grundy's Game}{https://cses.fi/problemset/task/2207}{CSES}
+  \problema{Stair Game}{https://cses.fi/problemset/task/1099}{CSES}
+  \problema{MADMAX}{https://codeforces.com/problemset/problem/917/B}{Codeforces 917B}
+  \problema{Bolinhas de Gude}{https://judge.beecrowd.com/pt/problems/view/2877}{beecrowd 2877 (SBC 2018)}
+\end{problemas}

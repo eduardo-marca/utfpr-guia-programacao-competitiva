@@ -1,37 +1,35 @@
 #!/usr/bin/env python3
-"""Importa o conteúdo da apostila (LaTeX) para as páginas do site (Markdown).
+"""Converte a apostila (LaTeX, em livros/) nas páginas do site (Markdown).
 
-Uso, a partir da raiz deste repositório:
-
-    python scripts/importar_apostila.py ../Apostila-Maratona [--sem-figuras]
-
-Também roda sozinho, no GitHub Actions da apostila, a cada mudança na main
-dela (veja docs/contribuir/conteudo.md).
+Quem chama é importar.py; não rode sozinho.
 
 O que ele faz:
 
-- cada \\section de um capítulo vira uma página: docs/<NN-capitulo>/<id>.md;
-- a introdução do capítulo vai para docs/<NN-capitulo>/index.md;
+- cada \\section de um capítulo vira o texto de uma página,
+  docs/<NN-capitulo>/<id>.md, e a introdução do capítulo, o do index.md;
 - os códigos .cpp são copiados para codigos/<NN-capitulo>/ e incluídos nas
-  páginas com "--8<--" (nunca edite as cópias: corrija na apostila);
+  páginas com "--8<--";
 - as figuras TikZ viram SVG em docs/assets/figuras/;
 - as listas por nível do livro de exercícios viram docs/data/problemas.yml, e
   os simulados, docs/data/simulados.yml;
-- a seção "O que cai na Maratona" vira docs/praticar/o-que-cai.md, com a
-  tabela por prova em docs/data/maratona.yml;
+- a seção "O que cai na Maratona" vira o texto de docs/praticar/o-que-cai.md,
+  com a tabela por prova em docs/data/maratona.yml;
 - as provas comentadas do livro de exercícios viram docs/editoriais/sbcAAAA/ e
-  docs/editoriais/finalAAAA/ (ver importar_provas.py);
-- seções novas entram no menu (mkdocs.yml) e em docs/data/topicos.yml, com
-  nível e resumo provisórios.
+  docs/editoriais/finalAAAA/ (ver importar_provas.py).
 
-Nas páginas, só o trecho entre os marcadores INICIO e FIM é reescrito. O que
-estiver fora deles (metadados, exemplos próprios do site) é preservado, e
-nenhuma página é apagada: se uma seção sai da apostila, o script só avisa.
+Nada disso vai para o Git (ver .gitignore). O texto de cada página fica em
+gerado/paginas/, e texto_importado.py o põe no lugar durante o mkdocs build:
+o arquivo em docs/ tem só o título, os comentários INICIO e FIM e o que foi
+escrito para o site.
+
+Vão para o Git, porque também são editados à mão ou servem de comparação:
+seção nova ou renomeada muda o menu (mkdocs.yml), docs/data/topicos.yml,
+docs/data/capitulos.yml e a página dela. Nenhuma página é apagada: se uma
+seção sai da apostila, o script só avisa.
 
 Requisitos: pandoc; para as figuras, pdflatex e pdftocairo.
 """
 
-import argparse
 import hashlib
 import json
 import re
@@ -45,10 +43,14 @@ from pathlib import Path
 import yaml
 
 RAIZ = Path(__file__).resolve().parents[1]
+LIVROS = RAIZ / "livros"
+GERADO = RAIZ / "gerado"
+TEXTOS = GERADO / "paginas"
 DOCS = RAIZ / "docs"
 MENU = RAIZ / "mkdocs.yml"
 CODIGOS = RAIZ / "codigos"
-FIGURAS = DOCS / "assets" / "figuras"
+FIGURAS = GERADO / "figuras"  # os SVG já desenhados; publica_figuras copia os que estão em uso
+FIGURAS_SITE = DOCS / "assets" / "figuras"
 INICIO = "<!-- apostila:inicio -->"
 FIM = "<!-- apostila:fim -->"
 
@@ -964,24 +966,25 @@ def le_provas(corpo, capitulos):
 
 # --------------------------------------------------------------------------
 def grava_pagina(caminho, titulo, md, titulo_antigo=None):
-    """Troca só o trecho importado; cria a página se ela não existir."""
+    """Grava o texto importado; em docs/, só cria a página ou troca o título."""
+    texto = TEXTOS / caminho
+    texto.parent.mkdir(parents=True, exist_ok=True)
+    texto.write_text(md, encoding="utf-8")
     destino = DOCS / caminho
-    bloco = f"{INICIO}\n\n{md}\n{FIM}"
-    if destino.exists():
-        antigo = destino.read_text(encoding="utf-8")
-        if INICIO in antigo:
-            i, j = antigo.index(INICIO), antigo.index(FIM) + len(FIM)
-            topo = antigo[:i]
-            if titulo_antigo and titulo_antigo != titulo:
-                topo = re.sub(rf"^# {re.escape(titulo_antigo)}$", lambda m: f"# {titulo}", topo, count=1, flags=re.M)
-            destino.write_text(topo + bloco + antigo[j:], encoding="utf-8")
-        else:  # página que era só do site: o texto dela fica depois do importado
-            m = re.search(r"^# .+\n", antigo, re.M)
-            i = m.end() if m else 0
-            destino.write_text(f"{antigo[:i]}\n{bloco}\n\n{antigo[i:].lstrip()}", encoding="utf-8")
+    if not destino.exists():
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(f"# {titulo}\n\n{INICIO}\n{FIM}\n", encoding="utf-8")
         return
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(f"# {titulo}\n\n{bloco}\n", encoding="utf-8")
+    antigo = destino.read_text(encoding="utf-8")
+    novo = antigo
+    if INICIO not in antigo:  # página que era só do site: o texto dela fica depois do importado
+        m = re.search(r"^# .+\n", antigo, re.M)
+        i = m.end() if m else 0
+        novo = f"{antigo[:i]}\n{INICIO}\n{FIM}\n\n{antigo[i:].lstrip()}"
+    if titulo_antigo and titulo_antigo != titulo:
+        novo = re.sub(rf"^# {re.escape(titulo_antigo)}$", lambda m: f"# {titulo}", novo, count=1, flags=re.M)
+    if novo != antigo:
+        destino.write_text(novo, encoding="utf-8")
 
 
 # --------------------------------------------------------------------------
@@ -1037,8 +1040,7 @@ def atualiza_menu(indice):
 
 def resumo_provisorio(chave, titulo):
     """Primeira frase da página, sem marcação; sem uma boa frase, o título."""
-    texto = (DOCS / f"{chave}.md").read_text(encoding="utf-8")
-    texto = texto[texto.index(INICIO) + len(INICIO) : texto.index(FIM)]
+    texto = (TEXTOS / f"{chave}.md").read_text(encoding="utf-8")
     for paragrafo in re.split(r"\n\s*\n", texto):
         if not re.match(r"\*{0,2}[A-ZÀ-Ú]", paragrafo):
             continue
@@ -1051,95 +1053,59 @@ def resumo_provisorio(chave, titulo):
 
 
 def atualiza_topicos(indice):
-    """Acrescenta a topicos.yml as seções que faltam, sem mexer nas outras."""
+    """Acrescenta a topicos.yml as seções que faltam; devolve quais são."""
     arquivo = DOCS / "data" / "topicos.yml"
     linhas = arquivo.read_text(encoding="utf-8").rstrip("\n").split("\n")
     conhecidos = yaml.safe_load("\n".join(linhas))
-    anterior = None
+    anterior, novas = None, []
     for cap in indice:
         for s in cap["secoes"]:
             chave = f'{cap["pasta"]}/{s["slug"]}'
             if chave not in conhecidos:
+                novas.append(chave)
                 # se a anterior não estiver numa linha só, vai para o fim
                 k = next((k for k, l in enumerate(linhas) if l.startswith(f"{anterior}: {{")), len(linhas) - 1)
                 linhas.insert(k + 1, f"{chave}: {{nivel: importante, resumo: {aspas(resumo_provisorio(chave, s['titulo']))}}}")
             anterior = chave
     arquivo.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    return novas
 
 
-# --------------------------------------------------------------------------
-# Relatório para o pull request (público: só o que está no site)
-# --------------------------------------------------------------------------
-def git(*args):
-    return subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=RAIZ, capture_output=True, text=True, check=True).stdout
-
-
-def secoes_em(ref):
-    indice = yaml.safe_load(git("show", f"{ref}:docs/data/capitulos.yml"))
-    return {f'{c["pasta"]}/{s["slug"]}': s for c in indice for s in c["secoes"]}
-
-
-def monta_resumo(indice, base, avisos):
-    """Texto do pull request: o que mudou em relação a base."""
-    antes = secoes_em(base)
-    agora = {f'{c["pasta"]}/{s["slug"]}': s for c in indice for s in c["secoes"]}
-    topicos = yaml.safe_load((DOCS / "data/topicos.yml").read_text(encoding="utf-8"))
-    mudou = (git("diff", "--name-only", base, "--", "docs", "codigos") + git("ls-files", "--others", "--exclude-standard", "docs", "codigos")).split("\n")
-    novas = [k for k in agora if k not in antes]
-    saiu = [k for k in antes if k not in agora]
-    alteradas = [k for k in agora if k in antes and f"docs/{k}.md" in mudou]
-
-    def nome(chave):
-        s = agora.get(chave) or antes[chave]
-        return f'{s["numero"]} {s["titulo"]} (`docs/{chave}.md`)'
-
-    partes = ["Conteúdo importado da apostila. O merge publica o site."]
-    if novas:
-        itens = [f'- [ ] {nome(k)}: nível `{topicos[k]["nivel"]}`, resumo "{topicos[k]["resumo"]}"' for k in novas]
-        partes.append("## Seções novas\n\nJá estão no menu. Confira o nível e o resumo, que são provisórios, em "
-                      "`docs/data/topicos.yml`. Para mostrar problemas na página, acrescente `tecnicas`.\n\n" + "\n".join(itens))
-    if saiu:
-        partes.append("## Seções que saíram da apostila\n\nAs páginas continuam no site, sem número. Decida se elas ficam.\n\n"
-                      + "\n".join(f"- [ ] {nome(k)}" for k in saiu))
-    if alteradas:
-        partes.append("## Seções alteradas\n\n" + "\n".join(f"- {nome(k)}" for k in alteradas))
-    outros = [("códigos", "codigos/"), ("figuras", "docs/assets/figuras/")]
-    contas = [f"{n} {t}" for t, p in outros if (n := sum(m.startswith(p) for m in mudou))]
-    for arquivo, nome_ in (("data/problemas.yml", "lista de problemas"), ("data/simulados.yml", "simulados"),
-                           ("praticar/o-que-cai.md", "O que cai na Maratona"), ("data/maratona.yml", "tabela por prova"),
-                           ("data/provas-comentadas.yml", "lista das provas comentadas")):
-        if f"docs/{arquivo}" in mudou:
-            contas.append(nome_)
-    if n := sum(bool(re.match(r"docs/editoriais/(sbc|final)\d+/", m)) for m in mudou):
-        contas.append(f"{n} páginas das provas comentadas")
-    if contas:
-        partes.append("**Também mudaram:** " + ", ".join(contas) + ".")
-    if avisos:
-        partes.append(f"**Atenção:** a importação deu {len(avisos)} aviso(s). Os detalhes estão no log da execução, no repositório da apostila.")
-    return "\n\n".join(partes) + "\n"
-
-
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("apostila", type=Path)
-    ap.add_argument("--sem-figuras", action="store_true", help="não redesenha as figuras")
-    ap.add_argument("--relatorio", type=Path, help="grava um JSON com o texto do pull request e o número de figuras a desenhar")
-    ap.add_argument("--base", default="HEAD", help="com o que comparar no relatório (padrão: HEAD)")
-    op = ap.parse_args()
-    apostila = op.apostila.resolve()
-
+def le_capitulos():
+    """Capítulos e apêndices da apostila, e o que cada rótulo significa."""
     capitulos = []
-    for pasta in sorted((apostila / "capitulos").glob("[0-9][0-9]-*")):
+    for pasta in sorted((LIVROS / "capitulos").glob("[0-9][0-9]-*")):
         if (pasta / "capitulo.tex").exists():
             cap = Capitulo(pasta.name, pasta / "capitulo.tex", int(pasta.name[:2]))
             cap.pasta_origem = pasta.name
             capitulos.append(cap)
     for nome, letra in APENDICES.items():
-        cap = Capitulo(nome.lower(), apostila / "apendices" / nome / "apendice.tex", letra, apendice=True)
+        cap = Capitulo(nome.lower(), LIVROS / "apendices" / nome / "apendice.tex", letra, apendice=True)
         cap.pasta_origem = nome
         capitulos.append(cap)
+    return capitulos, numera(capitulos)
 
-    refs = numera(capitulos)
+
+def publica_figuras(figuras, sem_figuras):
+    """Desenha as figuras que mudaram e copia as que estão em uso para docs/.
+
+    Devolve (figuras que faltam desenhar, avisos).
+    """
+    avisos = []
+    if not sem_figuras:
+        with ThreadPoolExecutor(4) as ex:
+            avisos += filter(None, ex.map(lambda kv: desenha(*kv, LIVROS), figuras.items()))
+    for nome in figuras:
+        origem, destino = FIGURAS / f"{nome}.svg", FIGURAS_SITE / f"{nome}.svg"
+        if origem.exists():
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(origem, destino)
+    return [nome for nome, corpo in figuras.items() if not em_dia(nome, corpo, LIVROS)], avisos
+
+
+def importa(capitulos, refs):
+    """Converte tudo; devolve (figuras, avisos)."""
+    apostila = LIVROS
     bib = le_bibliografia(apostila / "referencias/bibliografia.bib")
     conv = Conversor(capitulos, refs, bib)
     indice = []
@@ -1170,42 +1136,23 @@ def main():
     opcoes = dict(allow_unicode=True, sort_keys=False, width=1000)
     (dados / "capitulos.yml").write_text(aviso + yaml.safe_dump(indice, **opcoes), encoding="utf-8")
     (dados / "problemas.yml").write_text(aviso + yaml.safe_dump(le_problemas(apostila, capitulos), **opcoes), encoding="utf-8")
-    # uma cópia da apostila sem estes arquivos não apaga o que já está no site
-    if (apostila / "pratica/A-listas-mistas/capitulo.tex").exists():
-        simulados = le_simulados(apostila)
-        for p in (p for s in simulados for p in s["problemas"]):
-            p["capitulo"] = refs[p["capitulo"]][2].split("/")[0]
-        (dados / "simulados.yml").write_text(aviso + yaml.safe_dump(simulados, **opcoes), encoding="utf-8")
-    if (arquivo_temas := apostila / "pratica/B-provas-sbc/temas.tex").exists():
-        temas = PaginaAvulsa(arquivo_temas)
-        conv.provas = None
-        grava_pagina("praticar/o-que-cai.md", temas.titulo, conv.pagina(temas.corpo, temas, "praticar/o-que-cai.md"))
-        (dados / "maratona.yml").write_text(aviso + yaml.safe_dump(conv.provas, **opcoes), encoding="utf-8")
-    if (apostila / "pratica/B-provas-sbc/capitulo.tex").exists():
-        import importar_provas  # só aqui: ele importa este módulo
-        n, avisos = importar_provas.importa(apostila, capitulos, refs)
-        print(f"{n} problemas das provas da Maratona")
-        conv.avisos += avisos
+    simulados = le_simulados(apostila)
+    for p in (p for s in simulados for p in s["problemas"]):
+        p["capitulo"] = refs[p["capitulo"]][2].split("/")[0]
+    (dados / "simulados.yml").write_text(aviso + yaml.safe_dump(simulados, **opcoes), encoding="utf-8")
+    temas = PaginaAvulsa(apostila / "pratica/B-provas-sbc/temas.tex")
+    conv.provas = None
+    grava_pagina("praticar/o-que-cai.md", temas.titulo, conv.pagina(temas.corpo, temas, "praticar/o-que-cai.md"))
+    (dados / "maratona.yml").write_text(aviso + yaml.safe_dump(conv.provas, **opcoes), encoding="utf-8")
     usadas = {c for cap in capitulos for t in [cap.intro] + [s.corpo for s in cap.secoes]
               for m in re.finditer(r"\\cite(?:\[[^\]]*\])?\{([^}]*)\}", t) for c in map(str.strip, m[1].split(","))}
     grava_bibliografia(bib, usadas)
     atualiza_menu(indice)
-    atualiza_topicos(indice)
-
-    pendentes = [nome for nome, corpo in conv.figuras.items() if not em_dia(nome, corpo, apostila)]
-    if not op.sem_figuras:
-        with ThreadPoolExecutor(4) as ex:
-            conv.avisos += filter(None, ex.map(lambda kv: desenha(*kv, apostila), conv.figuras.items()))
-    print(f"{sum(len(c.paginas) + 1 for c in capitulos)} páginas, {len(conv.figuras)} figuras")
-    if op.sem_figuras and pendentes:
-        print(f"{len(pendentes)} figuras a desenhar: {', '.join(pendentes)}")
-    if op.relatorio:
-        relatorio = {"figuras_pendentes": len(pendentes) if op.sem_figuras else 0, "resumo": monta_resumo(indice, op.base, conv.avisos)}
-        op.relatorio.write_text(json.dumps(relatorio, ensure_ascii=False), encoding="utf-8")
-    for aviso in conv.avisos:
-        print("aviso:", aviso, file=sys.stderr)
-    (Path(tempfile.gettempdir()) / "refs-apostila.json").write_text(json.dumps(refs, ensure_ascii=False))
-
-
-if __name__ == "__main__":
-    main()
+    for chave in atualiza_topicos(indice):
+        print(f"seção nova: {chave}. Confira o nível e o resumo dela, provisórios, em docs/data/topicos.yml")
+    atuais = {f'{c["pasta"]}/{s["slug"]}' for c in indice for s in c["secoes"]}
+    for chave in (f'{c["pasta"]}/{s["slug"]}' for c in antigo for s in c["secoes"]):
+        if chave not in atuais:
+            print(f"seção que saiu da apostila: {chave}. A página continua no site, sem número; decida se ela fica")
+    print(f"{len(atuais) + len(capitulos)} páginas, {len(conv.figuras)} figuras")
+    return conv.figuras, conv.avisos

@@ -1,0 +1,40 @@
+\dadosproblema{
+  titulo   = {I. Inversions},
+  fonte    = {Final Brasileira 2023, problema I},
+  url      = {https://codeforces.com/gym/104736/problem/I},
+  nivel    = 2,
+  tecnicas = {inversões; contagem por letra},
+  teoria   = {sec:tn:modular},
+}
+\begin{enunciado}
+Conte as inversões da cadeia $S$ repetida $N$ vezes, módulo $10^9 + 7$: os
+pares de posições em que a letra da esquerda é maior que a da direita.
+Limites: $\abs{S} \le 10^5$ e $N \le 10^{12}$.
+\end{enunciado}
+\begin{dicas}
+  \item Separe os pares de posições em dois tipos: os que estão na mesma cópia
+    e os que estão em cópias diferentes.
+  \item Para duas cópias diferentes, a ordem das letras dentro de cada uma
+    importa? Quantos pares de cópias existem?
+\end{dicas}
+\begin{solucao}
+Separe os pares pela cópia a que cada letra pertence:
+\begin{itemize}
+  \item \textbf{na mesma cópia}, são as inversões de $S$, vezes $N$. Com $26$
+    letras, basta manter quantas de cada uma já passaram;
+  \item \textbf{em cópias diferentes}, a ordem dentro da cópia não importa.
+    São $\sum_{x > y} c_x c_y$ pares, com $c$ a contagem de cada letra, para
+    cada um dos $\binom{N}{2}$ pares de cópias.
+\end{itemize}
+Com $S = \texttt{cab}$ e $N = 7$: $2$ inversões dentro e $3$ entre cópias dão
+$2 \cdot 7 + 3 \cdot 21 = 77$.
+
+\begin{cuidado}
+  $\frac{N(N - 1)}{2}$ chega a $5 \cdot 10^{23}$. Divida por $2$ o fator que é
+  par \emph{antes} de tirar o módulo; depois, a paridade se perde.
+\end{cuidado}
+
+\complexidade{\bigO{26\,|S|}}{\bigO{|S|}}
+
+\codigo{final2023-i.cpp}{I. Inversions (Final 2023)}
+\end{solucao}

@@ -1,0 +1,561 @@
+% =====================================================================
+%  Capítulo: Paradigmas de Resolução de Problemas
+%  Códigos:  capitulos/04-paradigmas/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Paradigmas de Resolução de Problemas}
+\label{cap:paradigmas}
+\diretoriocapitulo{04-paradigmas}
+
+Diante de um problema novo, raramente existe um algoritmo pronto. O que
+existe são \termo{paradigmas}: maneiras gerais de organizar a busca pela
+solução. Este capítulo apresenta os mais básicos: a \emph{busca completa}
+(testar tudo), o \emph{backtracking} (testar tudo, mas abandonando cedo os
+caminhos sem futuro), o \emph{meet in the middle} (dividir a busca em duas
+metades), os \emph{algoritmos gulosos} (decidir localmente e nunca voltar
+atrás) e a \emph{divisão e conquista} (quebrar em subproblemas
+independentes). A programação dinâmica, que também é um paradigma, tem um
+capítulo próprio (\cref{cap:dp}).
+
+\textbf{Pré-requisitos:} \cref{cap:fundamentos}, em especial análise de
+complexidade e máscaras de bits.
+
+% ---------------------------------------------------------------------
+\section{Busca completa}
+\label{sec:paradigmas:busca-completa}
+\indexardef{busca completa}\indexardef{forca bruta@força bruta}
+
+A \termo{busca completa} (ou \termo{força bruta}) gera todas as soluções
+candidatas e escolhe a melhor (ou conta as válidas). É o primeiro
+paradigma a considerar: se a estimativa de operações cabe no limite de
+tempo (\cref{tab:limites-introducao}), a força bruta é a solução mais
+simples e com menor risco de erro. Mesmo quando não cabe, ela serve de
+\emph{solução de referência} para testar a solução rápida com
+\emph{stress testing} (\cref{sec:apendice:stress}).
+
+\begin{ideia}
+  Identifique o espaço de busca (pares, subconjuntos, permutações,
+  valores possíveis da resposta), estime o seu tamanho e verifique se cabe
+  no tempo. Se não couber, procure reduzir o espaço: fixar uma variável e
+  calcular as outras, aproveitar simetrias ou cortar candidatos inválidos.
+\end{ideia}
+
+\subsection{Gerando subconjuntos}
+\indexardef{subconjuntos!geracao@geração}
+
+Há $2^n$ subconjuntos de $\{0, \ldots, n-1\}$. Duas formas de gerá-los:
+
+\begin{itemize}
+  \item \textbf{Máscaras de bits.} Cada inteiro $m \in [0, 2^n)$
+    representa um subconjunto (\cref{sec:fundamentos:bits}): o elemento
+    $i$ pertence a ele se o bit $i$ de $m$ está ligado.
+  \item \textbf{Recursão.} Para cada elemento, em ordem, decidimos se ele
+    entra ou não; ao chegar ao fim, temos um subconjunto. A recursão forma
+    uma árvore binária de decisões com $2^n$ folhas.
+\end{itemize}
+
+\subsection{Gerando permutações}
+\indexardef{permutacoes@permutações!geração}
+
+Há $n!$ permutações de $n$ elementos. A forma mais simples é
+\cpp|next_permutation| (\cref{sec:cpp:algoritmos}), começando do vetor
+ordenado. A versão recursiva escolhe, em cada nível, um dos elementos
+ainda não usados, e ``desmarca'' a escolha ao voltar; ela é a base do
+backtracking, pois permite interromper a geração no meio.
+
+\codigo[label=cod:subconjuntos]{subconjuntos.cpp}{Subconjuntos e permutações}
+
+\complexidade{\bigO{2^n \cdot n} \text{ e } \bigO{n! \cdot n}}{\bigO{n} \text{ além da saída}}
+
+\begin{exemplo}[Apple Division, CSES]
+  Dividir $n \le 20$ maçãs com pesos $p_i$ em dois grupos com a menor
+  diferença de peso possível. Basta testar todos os $2^n \approx 10^6$
+  subconjuntos como ``grupo 1'': para cada máscara, calcule a soma $s$ do
+  grupo e a diferença $\abs{\mathit{total} - 2s}$. São
+  $2^{20} \cdot 20 \approx 2 \cdot 10^7$ operações.
+\end{exemplo}
+
+\begin{dica}
+  Muitas vezes fixar uma parte da solução determina o resto. Para contar
+  triplas $a + b + c = x$ com valores em $[0, n]$, não é preciso testar
+  $c$: fixados $a$ e $b$, $c = x - a - b$ é único, e basta verificar se está
+  no intervalo. Isso reduz $\bigO{n^3}$ para $\bigO{n^2}$.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Backtracking e poda}
+\label{sec:paradigmas:backtracking}
+\indexardef{backtracking}\indexardef{poda}
+
+O \termo{backtracking} (retrocesso) constrói a solução passo a passo,
+recursivamente. A cada passo, tenta cada opção possível; se a opção leva a
+um estado inválido, ela é descartada \emph{imediatamente}, sem explorar o
+que viria depois. Essa \termo{poda} é o que torna o backtracking muito mais
+rápido que gerar todas as soluções completas e testá-las só no fim.
+
+\begin{algorithm}[ht]
+  \caption{Esquema geral do backtracking}
+  \label{alg:backtracking}
+  \begin{algorithmic}[1]
+    \Procedure{Resolver}{estado}
+      \If{estado é uma solução completa}
+        \State registre a solução \Comment{ou conte, ou pare}
+        \State \Return
+      \EndIf
+      \ForAll{opção possível no estado atual}
+        \If{a opção é compatível com o estado} \Comment{poda}
+          \State aplique a opção
+          \State \Call{Resolver}{novo estado}
+          \State desfaça a opção \Comment{retrocesso}
+        \EndIf
+      \EndFor
+    \EndProcedure
+  \end{algorithmic}
+\end{algorithm}
+
+\subsection{N rainhas}
+\indexardef{N rainhas}
+
+\paragraph{Problema.} De quantas formas é possível colocar $n$ rainhas em
+um tabuleiro $n \times n$ de modo que nenhuma ataque outra (na mesma
+linha, coluna ou diagonal)?
+
+Como cada linha tem exatamente uma rainha, colocamos uma por linha, de cima
+para baixo. Na linha $i$, tentamos cada coluna $c$ que não esteja atacada
+por rainhas das linhas anteriores. Para testar isso em $\bigO{1}$, mantemos
+três vetores de ocupação: colunas, diagonais ``$\backslash$'' (em que
+$i - c$ é constante) e diagonais ``$/$'' (em que $i + c$ é constante).
+
+\codigo[label=cod:n-rainhas]{n-rainhas.cpp}{N rainhas por backtracking}
+
+Sem poda, haveria $n^n$ (ou $n!$, com uma por coluna) posicionamentos a
+testar; com ela, a árvore de busca é muito menor: para $n = 8$, a função é
+chamada $2057$ vezes, e $n = 13$ roda em uma fração de segundo.
+
+\subsection{Sudoku}
+\indexardef{sudoku}
+
+Para resolver um sudoku, preenchemos as células vazias uma a uma, tentando
+os dígitos que ainda não aparecem na linha, na coluna e no bloco $3 \times
+3$. Duas ideias tornam o resolvedor do \cref{cod:sudoku} rápido:
+
+\begin{itemize}
+  \item \textbf{Máscaras de bits} para os dígitos usados em cada linha,
+    coluna e bloco: os candidatos de uma célula são
+    \cpp!~(lin[i] | col[j] | bloco[b]) & 0x3FE! (bits 1 a 9), calculados em
+    $\bigO{1}$.
+  \item \textbf{Escolher a célula mais restrita.} Em vez de preencher na
+    ordem, escolhemos a célula vazia com \emph{menos} candidatos. Se ela
+    não tem nenhum, a poda acontece na hora; se tem um só, não há
+    ramificação. Essa heurística reduz a árvore de busca drasticamente.
+\end{itemize}
+
+\codigo[label=cod:sudoku]{sudoku.cpp}{Resolvedor de sudoku}
+
+\begin{dica}
+  Técnicas gerais de poda: (1) ordenar as opções para tentar primeiro as
+  mais promissoras; (2) em problemas de otimização, interromper um ramo
+  quando uma estimativa otimista do que ainda pode ser ganho não supera a
+  melhor solução encontrada; (3) explorar simetrias (no tabuleiro de
+  rainhas, basta testar metade das colunas na primeira linha e dobrar).
+\end{dica}
+
+\begin{cuidado}
+  Esquecer de \emph{desfazer} uma alteração ao voltar da recursão é o erro
+  mais comum em backtracking. Toda modificação feita antes da chamada
+  recursiva deve ser revertida depois dela.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Meet in the middle}
+\label{sec:paradigmas:meet-in-the-middle}
+\indexardef{meet in the middle}
+
+\paragraph{Problema.} Dados $n \le 40$ inteiros e um valor $x$, quantos
+subconjuntos têm soma exatamente $x$? Testar os $2^{40} \approx 10^{12}$
+subconjuntos é inviável.
+
+\begin{ideia}
+  Divida os elementos em duas metades de tamanho $n/2$. Liste as
+  $2^{n/2}$ somas de subconjuntos de cada metade. Um subconjunto do vetor
+  todo é a união de um subconjunto da esquerda com um da direita, então
+  basta contar os pares de somas $(s_E, s_D)$ com $s_E + s_D = x$.
+\end{ideia}
+
+Com $n = 40$, cada metade tem $2^{20} \approx 10^6$ somas. Ordenadas as
+duas listas, os pares com soma $x$ são contados com dois ponteiros
+(\cref{sec:fundamentos:dois-ponteiros}): como a lista da esquerda é
+crescente, o valor procurado $x - s_E$ na direita é decrescente, e um
+ponteiro que só recua basta. O \termo{meet in the middle} troca
+$\bigO{2^n}$ por $\bigO{2^{n/2}}$, ao custo de $\bigO{2^{n/2}}$ de memória.
+
+\codigo[label=cod:meet-in-the-middle]{meet-in-the-middle.cpp}{Meet in the middle: subconjuntos com soma $x$}
+
+\complexidade{\bigO{2^{n/2} \cdot n}}{\bigO{2^{n/2}}}
+
+A geração das somas evita o \cpp|sort|: começando da lista $\{0\}$, cada
+novo elemento $a_i$ cria uma cópia da lista com $a_i$ somado a todos;
+como as duas listas já estão ordenadas, basta intercalá-las com
+\cpp|merge| em tempo linear. O custo total é
+$1 + 2 + 4 + \cdots + 2^{n/2} = \bigO{2^{n/2}}$ por metade.
+
+\begin{dica}
+  A técnica funciona sempre que a solução se decompõe em duas metades
+  independentes que podem ser combinadas de forma eficiente: somas,
+  produtos, XOR (com um \cpp|map| ou \cpp|unordered_map| das somas de uma
+  metade), caminhos em grafos com profundidade limitada, etc. Para
+  ``maior soma $\le x$'', em vez de igualdade, use busca binária na lista
+  da direita para cada soma da esquerda.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Algoritmos gulosos}
+\label{sec:paradigmas:gulosos}
+\indexardef{algoritmo guloso}\indexardef{greedy|see{algoritmo guloso}}
+
+Um \termo{algoritmo guloso} \ingles{greedy} constrói a solução tomando, a
+cada passo, a decisão que parece melhor \emph{naquele momento}, sem nunca
+voltar atrás. Algoritmos gulosos são simples e rápidos (geralmente uma
+ordenação e um laço), mas a dificuldade está em saber se a escolha local
+leva ao ótimo global. Muitas estratégias gulosas ``óbvias'' estão erradas.
+
+\subsection{Escalonamento de intervalos}
+\indexardef{escalonamento de intervalos}
+
+\paragraph{Problema.} Dados $n$ intervalos (por exemplo, filmes com
+horário de início e de fim), escolha o maior número possível de intervalos
+sem sobreposição.
+
+Três escolhas gulosas parecem razoáveis: o intervalo mais curto, o que
+começa primeiro, ou o que termina primeiro. Só a última é correta. O
+intervalo que começa primeiro pode ser enorme e bloquear todos os outros;
+o mais curto pode cruzar dois intervalos que, juntos, seriam melhores.
+
+\begin{ideia}
+  Ordene pelo fim e escolha sempre o intervalo que termina primeiro entre
+  os compatíveis com os já escolhidos: ele deixa o máximo de tempo livre
+  para os demais.
+\end{ideia}
+
+A \cref{fig:paradigmas:intervalos} mostra a escolha num exemplo.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=7mm, y=5.5mm]
+    \draw[fill=white, destaque] (1, 0) rectangle (3, -0.7);
+    \node[font=\small] at (2.0, -0.35) {B};
+    \draw[fill=white] (2, -1) rectangle (5, -1.7);
+    \node[font=\small] at (3.5, -1.35) {C};
+    \draw[fill=white] (0, -2) rectangle (6, -2.7);
+    \node[font=\small] at (3.0, -2.35) {A};
+    \draw[fill=white, destaque] (4, -3) rectangle (7, -3.7);
+    \node[font=\small] at (5.5, -3.35) {D};
+    \draw[fill=white] (6, -4) rectangle (10, -4.7);
+    \node[font=\small] at (8.0, -4.35) {E};
+    \draw[fill=white, destaque] (8, -5) rectangle (11, -5.7);
+    \node[font=\small] at (9.5, -5.35) {F};
+    \draw[->, black!60] (-0.3, -6.1) -- (11.8, -6.1) node[right, rotulo] {tempo};
+    \foreach \t in {0,...,11}
+      \draw[black!60] (\t, -6) -- (\t, -6.2) node[below, rotulo] {\t};
+  \end{tikzpicture}
+  \caption{Intervalos em ordem de fim. O guloso escolhe os destacados,
+    $B$, $D$ e $F$. Começar por $A$, o que começa primeiro, bloquearia
+    $B$, $C$ e $D$ e deixaria só mais um intervalo.}
+  \label{fig:paradigmas:intervalos}
+\end{figure}
+
+\begin{teorema}
+  Escolher sempre o intervalo compatível que termina primeiro produz um
+  conjunto de tamanho máximo.
+\end{teorema}
+\begin{proof}
+  Seja $g_1$ o intervalo que termina primeiro e $O$ uma solução ótima
+  qualquer. Seja $o_1$ o intervalo de $O$ que termina primeiro. Como
+  $\mathit{fim}(g_1) \le \mathit{fim}(o_1)$, trocar $o_1$ por $g_1$ em $O$
+  não cria sobreposições: todo outro intervalo de $O$ começa depois do fim
+  de $o_1$, logo depois do fim de $g_1$. Obtemos uma solução ótima que
+  contém $g_1$. Removendo $g_1$ e os intervalos incompatíveis com ele, o
+  mesmo argumento se aplica ao problema restante, por indução.
+\end{proof}
+
+Esse é o \termo{argumento de troca}\indexardef{argumento de troca}, a
+forma mais comum de provar um algoritmo guloso: pegue uma solução ótima
+qualquer, mostre que ela pode ser transformada, sem piorar, para fazer a
+mesma escolha que o guloso, e repita.
+
+\subsection{Troco com moedas}
+\indexardef{troco}
+
+\paragraph{Problema.} Dadas moedas de valores $c_1 > c_2 > \cdots > c_k = 1$
+(em quantidade ilimitada), pague o valor $v$ com o menor número de moedas.
+
+O guloso usa sempre a maior moeda possível. Para o sistema de moedas
+brasileiro ($100, 50, 25, 10, 5, 1$ centavos), ele está correto. Mas
+\textbf{não} em geral: com moedas $\{4, 3, 1\}$ e $v = 6$, o guloso escolhe
+$4 + 1 + 1$ (três moedas), enquanto $3 + 3$ usa duas. Para um conjunto
+qualquer de moedas, a solução correta é uma programação dinâmica
+(\cref{sec:dp:classicos}).
+
+\subsection{Tarefas e prazos}
+
+\paragraph{Problema.} (CSES \emph{Tasks and Deadlines}) Há $n$ tarefas; a
+tarefa $i$ dura $d_i$ e tem prazo $p_i$. Todas devem ser feitas, uma de
+cada vez, a partir do instante $0$. Terminar a tarefa $i$ no instante $f_i$
+rende $p_i - f_i$ (que pode ser negativo). Maximize o total.
+
+O total é $\sum p_i - \sum f_i$, e $\sum p_i$ não depende da ordem: o
+problema é minimizar a soma dos instantes de término. Se duas tarefas
+consecutivas estão com a mais longa primeiro, trocá-las diminui o término
+da primeira posição e mantém o da segunda, então a soma diminui (argumento
+de troca). Logo a ordem ótima é por \emph{duração crescente}; os prazos não
+influenciam a ordem.
+
+\codigo[label=cod:gulosos]{gulosos.cpp}{Escalonamento de intervalos, troco e tarefas com prazos}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\subsection{A mediana e a soma de distâncias}
+\label{sec:paradigmas:mediana}
+\indexardef{mediana!soma de distancias@soma de distâncias}
+
+\paragraph{Problema.} Há $n$ pessoas nos pontos $a_1, \ldots, a_n$ de uma
+reta. Em que ponto $x$ elas devem se encontrar para que a soma das
+distâncias $\sum \abs{x - a_i}$ seja a menor possível?
+
+\begin{ideia}
+  O melhor ponto é a \emph{mediana}, e não a média: andar com $x$ na
+  direção em que está a maioria das pessoas sempre compensa.
+\end{ideia}
+
+Com $e$ pontos à esquerda de $x$ e $d$ à direita, mover $x$ um pouco para
+a direita soma o passo $e$ vezes e o desconta $d$ vezes: melhora enquanto
+$d > e$. O equilíbrio ocorre quando metade dos pontos está de cada lado.
+
+\begin{teorema}
+  Com $a_1 \le \cdots \le a_n$, a soma $\sum \abs{x - a_i}$ é mínima em
+  qualquer mediana: em $a_{(n+1)/2}$, se $n$ é ímpar, e em qualquer ponto
+  de $[a_{n/2},\, a_{n/2+1}]$, se $n$ é par.
+\end{teorema}
+\begin{proof}
+  Junte os pontos em pares: o primeiro com o último, o segundo com o
+  penúltimo e assim por diante. Para um par $(a_i, a_j)$, com $a_i \le
+  a_j$, vale $\abs{x - a_i} + \abs{x - a_j} \ge a_j - a_i$, com igualdade
+  se e só se $x$ está entre os dois. A mediana está entre os dois pontos
+  de \emph{todos} os pares e, se $n$ é ímpar, coincide com o ponto do meio,
+  que ficou sem par. Todos os termos são mínimos ao mesmo tempo.
+\end{proof}
+
+A mesma prova dá o valor da soma: os maiores menos os menores. Com o vetor
+ordenado e somas de prefixo, o custo de juntar um intervalo $a[l..r)$ sai
+em $\bigO{1}$. Se a pessoa $i$ tem peso $w_i > 0$ (como $w_i$ pessoas no
+mesmo ponto), a resposta é a \termo{mediana ponderada}: o primeiro ponto
+em que o peso acumulado chega à metade do total.
+\indexardef{mediana!ponderada}
+
+\codigo[label=cod:mediana]{mediana.cpp}{Mediana, mediana ponderada e custo de juntar um intervalo}
+
+\complexidade{\bigO{n} \text{ em média (sem pesos), } \bigO{n \log n} \text{ (com pesos)}}{\bigO{n}}
+
+\begin{exemplo}[$a = (1, 2, 9, 10, 30)$]
+  A mediana é $9$, com soma $8 + 7 + 0 + 1 + 21 = 37$, que é
+  $(10 + 30) - (1 + 2)$. A média, $10{,}4$, é puxada pelo $30$ e custa
+  mais: $39{,}2$.
+\end{exemplo}
+
+\paragraph{Reconhecendo a mediana disfarçada.}
+\begin{itemize}
+  \item \textbf{Igualar todos os valores}, somando ou subtraindo $1$ por
+    operação: o alvo é a mediana (CSES \emph{Stick Lengths}).
+  \item \textbf{Juntar as peças em posições consecutivas.} Se a $i$-ésima
+    peça deve terminar em $x + i$, o custo $\abs{x + i - a_i}$ é
+    $\abs{x - (a_i - i)}$: a resposta é a mediana dos valores $a_i - i$.
+  \item \textbf{Distância de Manhattan no plano.} A soma se separa em $x$ e
+    $y$: use a mediana de cada coordenada.
+\end{itemize}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item A mediana minimiza a soma das distâncias. Para a soma dos
+      \emph{quadrados}, o melhor ponto é a média; para a \emph{maior}
+      distância, o ponto médio entre o menor e o maior valor.
+    \item No plano com a distância euclidiana, a mediana de cada
+      coordenada não serve: não há fórmula, e usa-se uma busca numérica
+      (\cref{sec:fundamentos:busca-ternaria}).
+  \end{itemize}
+\end{cuidado}
+
+\begin{dica}
+  Antes de programar um guloso, tente refutá-lo com contraexemplos
+  pequenos, ou compare-o com uma força bruta via \emph{stress testing}
+  (\cref{sec:apendice:stress}). Gulosos errados costumam falhar em casos
+  com 3 ou 4 elementos. Os testes do \cref{cod:gulosos} fazem exatamente
+  isso, comparando com todas as escolhas possíveis.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Divisão e conquista}
+\label{sec:paradigmas:divisao-conquista}
+\indexardef{divisao e conquista@divisão e conquista}
+
+A \termo{divisão e conquista} resolve um problema em três etapas:
+\begin{enumerate}
+  \item \textbf{dividir} a entrada em partes menores (geralmente duas
+    metades);
+  \item \textbf{conquistar}: resolver cada parte recursivamente;
+  \item \textbf{combinar} as respostas das partes na resposta do todo.
+\end{enumerate}
+Ao contrário da programação dinâmica, os subproblemas são
+\emph{independentes}: nenhum é resolvido duas vezes.
+
+\subsection{Recorrências e o teorema mestre}
+\indexardef{teorema mestre}\indexardef{recorrencia@recorrência}
+
+O tempo de um algoritmo de divisão e conquista é descrito por uma
+\termo{recorrência}. Se o problema de tamanho $n$ é dividido em $a$
+subproblemas de tamanho $n/b$, e dividir e combinar custam $f(n)$, então
+$T(n) = a \, T(n/b) + f(n)$.
+
+\begin{teorema}[Teorema mestre, forma simplificada]
+  Sejam $a \ge 1$, $b > 1$ e $T(n) = a\,T(n/b) + \bigO{n^d}$ com $d \ge 0$.
+  Então
+  \[
+    T(n) =
+    \begin{cases}
+      \bigO{n^d}          & \text{se } d > \log_b a, \\
+      \bigO{n^d \log n}   & \text{se } d = \log_b a, \\
+      \bigO{n^{\log_b a}} & \text{se } d < \log_b a.
+    \end{cases}
+  \]
+\end{teorema}
+
+A intuição vem da \emph{árvore de recursão}: o nível $k$ tem $a^k$
+subproblemas de tamanho $n/b^k$, com custo total $a^k (n/b^k)^d =
+n^d (a/b^d)^k$. Se $a/b^d < 1$, os custos decrescem e o primeiro nível
+domina; se $a/b^d = 1$, todos os $\log_b n$ níveis custam $n^d$; se
+$a/b^d > 1$, as folhas dominam.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[arvore, level distance=10mm, every node/.style={noarvore},
+      level 1/.style={sibling distance=40mm},
+      level 2/.style={sibling distance=20mm},
+      level 3/.style={sibling distance=10mm}]
+    \node {$n$}
+      child { node {$n/2$}
+        child { node {$n/4$} child { node {$\cdot$} } child { node {$\cdot$} } }
+        child { node {$n/4$} child { node {$\cdot$} } child { node {$\cdot$} } } }
+      child { node {$n/2$}
+        child { node {$n/4$} child { node {$\cdot$} } child { node {$\cdot$} } }
+        child { node {$n/4$} child { node {$\cdot$} } child { node {$\cdot$} } } };
+    \begin{scope}[every node/.style={rotulo, anchor=west}]
+      \node at (4.6, 0) {custo $1 \cdot n = n$};
+      \node at (4.6, -1) {custo $2 \cdot n/2 = n$};
+      \node at (4.6, -2) {custo $4 \cdot n/4 = n$};
+      \node at (4.6, -3) {\ldots\ até tamanho 1: $n$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Árvore de recursão de $T(n) = 2T(n/2) + n$, a recorrência do
+    \emph{merge sort}. Cada nível custa $n$ no total, e há
+    $\log_2 n + 1$ níveis: $\bigO{n \log n}$.}
+  \label{fig:paradigmas:recursao}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Recorrência} & \textbf{Exemplo} & \textbf{Solução} \\
+  \midrule
+  $T(n) = T(n/2) + \bigO{1}$ & busca binária, exponenciação rápida & $\bigO{\log n}$ \\
+  $T(n) = 2T(n/2) + \bigO{1}$ & percorrer uma árvore balanceada & $\bigO{n}$ \\
+  $T(n) = 2T(n/2) + \bigO{n}$ & merge sort & $\bigO{n \log n}$ \\
+  $T(n) = 2T(n/2) + \bigO{n \log n}$ & (fora do teorema simplificado) & $\bigO{n \log^2 n}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Merge sort e contagem de inversões}
+\indexardef{merge sort}\indexardef{inversoes@inversões!contagem}
+
+O \termo{merge sort} ordena dividindo o vetor ao meio, ordenando cada
+metade recursivamente e \emph{intercalando} as duas metades ordenadas:
+compara os menores elementos restantes de cada metade e move o menor para
+o resultado. A intercalação é linear, então
+$T(n) = 2T(n/2) + \bigO{n} = \bigO{n \log n}$ pelo teorema mestre.
+
+\paragraph{Contando inversões.} Uma \termo{inversão} é um par $i < j$ com
+$a[i] > a[j]$; o número de inversões mede quão desordenado está o vetor
+(e é o número de trocas de vizinhos necessárias para ordená-lo). Pela força
+bruta, contá-las custa $\bigO{n^2}$. Com o merge sort, as inversões são de
+três tipos: dentro da metade esquerda, dentro da direita (contadas
+recursivamente) e entre as metades. As últimas são contadas durante a
+intercalação: quando um elemento $a[j]$ da direita é movido antes dos
+elementos restantes $a[i..m)$ da esquerda, ele é menor que todos eles e
+forma $m - i$ inversões.
+
+\codigo[label=cod:merge-sort]{merge-sort.cpp}{Merge sort com contagem de inversões}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\begin{exemplo}[Intercalando {$[2, 5, 7]$} e {$[1, 3, 8]$}]
+  O $1$ (direita) sai antes de $2, 5, 7$: $+3$ inversões. Sai o $2$. O $3$
+  sai antes de $5, 7$: $+2$. Saem $5$ e $7$, e por fim o $8$: $+0$. Total
+  entre as metades: $5$ inversões, e o resultado é $[1, 2, 3, 5, 7, 8]$.
+\end{exemplo}
+
+\begin{cuidado}
+  O número de inversões pode chegar a $n(n-1)/2 \approx 2 \cdot 10^{10}$
+  para $n = 2 \cdot 10^5$: use \cpp|long long|. A comparação
+  \cpp|a[i] <= a[j]| (e não \cpp|<|) é necessária para que elementos
+  iguais não sejam contados como inversões.
+\end{cuidado}
+
+\subsection{Exponenciação rápida}
+\indexardef{exponenciacao rapida@exponenciação rápida}\indexardef{binary exponentiation|see{exponenciação rápida}}
+
+\paragraph{Problema.} Calcular $a^e \bmod m$ para $e$ até $10^{18}$.
+Multiplicar $a$ por si mesmo $e$ vezes é inviável.
+
+\begin{ideia}
+  $a^e = \left(a^{e/2}\right)^2$ se $e$ é par, e
+  $a^e = a \cdot \left(a^{\floor{e/2}}\right)^2$ se $e$ é ímpar. Cada passo
+  divide o expoente por 2.
+\end{ideia}
+
+A recorrência é $T(e) = T(e/2) + \bigO{1}$, ou seja, $\bigO{\log e}$
+multiplicações. A versão iterativa usa a representação binária de $e$: por
+exemplo, $a^{13} = a^{8} \cdot a^{4} \cdot a^{1}$, pois $13 = 1101_2$. A
+variável \cpp|a| passa por $a^1, a^2, a^4, a^8, \ldots$ (elevando ao
+quadrado a cada passo), e é multiplicada na resposta quando o bit
+correspondente de $e$ está ligado.
+
+\codigo[label=cod:exponenciacao]{exponenciacao.cpp}{Exponenciação rápida modular}
+
+\complexidade{\bigO{\log e}}{\bigO{1} \text{ (iterativa)}, \bigO{\log e} \text{ (recursiva)}}
+
+A mesma ideia vale para qualquer operação associativa: multiplicação de
+matrizes (\cref{sec:algebra:matrizes}), composição de permutações, etc. A
+exponenciação modular é a base da aritmética modular
+(\cref{sec:tn:modular}).
+
+\begin{cuidado}
+  Reduza $a$ módulo $m$ \emph{antes} de começar: com $a$ até $10^{18}$, o
+  primeiro produto \cpp|r * a| estouraria. E \cpp|1 % m| (e não \cpp|1|) é
+  a resposta correta para $e = 0$ quando $m = 1$.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:paradigmas:problemas}
+
+\begin{problemas}
+  \problema{Fatorial}{https://judge.beecrowd.com/pt/problems/view/1936}{beecrowd 1936 (SBC 2015)}
+  \problema{Creating Strings}{https://cses.fi/problemset/task/1622}{CSES}
+  \problema{Apple Division}{https://cses.fi/problemset/task/1623}{CSES}
+  \problema{Chessboard and Queens}{https://cses.fi/problemset/task/1624}{CSES}
+  \problema{Movie Festival}{https://cses.fi/problemset/task/1629}{CSES}
+  \problema{Missing Coin Sum}{https://cses.fi/problemset/task/2183}{CSES}
+  \problema{Exponentiation}{https://cses.fi/problemset/task/1095}{CSES}
+  \problema{Movie Festival II}{https://cses.fi/problemset/task/1632}{CSES}
+  \problema{Meet in the Middle}{https://cses.fi/problemset/task/1628}{CSES}
+\end{problemas}

@@ -1,0 +1,155 @@
+\dadoseditorial{
+  titulo   = {Frequency Query on Tree},
+  url      = {https://atcoder.jp/contests/abc477/tasks/abc477_g},
+  pontos   = 625,
+  nivel    = 4,
+  tecnicas = {algoritmo de Mo em árvores, Euler tour, LCA, contagem de
+              frequências},
+}
+
+\begin{enunciado}
+É dada uma árvore de $N$ vértices, com um inteiro $x_i$ escrito em cada
+vértice $i$. Responda a $Q$ consultas $s, t, a, b$: quantos inteiros
+diferentes aparecem pelo menos $a$ e no máximo $b$ vezes nos vértices do
+caminho entre $s$ e $t$, contando as pontas?
+
+\textbf{Limites:} $2 \le N \le 2 \cdot 10^5$;
+$1 \le Q \le 2 \cdot 10^5$; $1 \le x_i \le N$; $1 \le s < t \le N$;
+$1 \le a \le b \le N$. O tempo limite é de $3$ segundos.
+\end{enunciado}
+
+\begin{dicas}
+\item Resolva primeiro num vetor, com trechos em vez de caminhos. Se você
+  conhece as frequências de um trecho, quanto custa passar para o trecho
+  com um elemento a mais ou a menos?
+\item Quando a frequência de um valor passa de $f$ para $f + 1$, para quais
+  $k$ muda a quantidade de valores com frequência \emph{pelo menos} $k$?
+\item Escreva cada vértice duas vezes numa lista, ao entrar nele e ao sair
+  dele numa DFS. Num trecho dessa lista, quem aparece exatamente uma vez?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Passo 1: responder em tempo constante.} Suponha conhecido o conjunto
+de vértices do caminho. Mantemos $\mathit{freq}_y$, a frequência do valor
+$y$, e $P_k$, a quantidade de valores com frequência \emph{pelo menos} $k$.
+A resposta da consulta é
+\[ P_a - P_{b+1}. \]
+E $P$ é barato de manter. Se a frequência de $y$ sobe de $f$ para $f + 1$, o
+valor $y$ já contava em $P_1, \ldots, P_f$ e passa a contar também em
+$P_{f+1}$. Só essa posição muda. Na descida de $f$ para $f - 1$, só $P_f$
+muda. Incluir ou retirar um vértice custa $\bigO{1}$.
+
+\textbf{Passo 2: num vetor, o algoritmo de Mo.} Todas as consultas são
+conhecidas, então escolhemos a ordem. Num vetor de tamanho $n$, dividimos as
+posições em blocos de tamanho $n / \sqrt{Q}$. Ordenamos as consultas pelo
+bloco da ponta esquerda e, dentro do bloco, pela ponta direita. Passamos de
+uma consulta à seguinte movendo as pontas de um em um. A ponta esquerda anda
+no máximo da ordem de um bloco por consulta, e a direita, no máximo $n$ por
+bloco. O total é $\bigO{n \sqrt{Q}}$.
+
+\textbf{Passo 3: do caminho para o trecho.} Fazemos uma DFS e anotamos cada
+vértice $v$ na entrada, na posição $\mathit{ent}_v$, e na saída, na posição
+$\mathit{sai}_v$. É uma lista de tamanho $2N$. Sejam $s$ e $t$ as pontas,
+com $\mathit{ent}_s < \mathit{ent}_t$, e $w$ o menor ancestral comum (LCA)
+delas.
+\begin{itemize}
+  \item \emph{Se $w = s$}, usamos o trecho de $\mathit{ent}_s$ a
+    $\mathit{ent}_t$. Os vértices do caminho foram abertos e ainda não
+    foram fechados: aparecem uma vez. Um ramo que sai do caminho e já
+    terminou foi aberto e fechado: aparece duas vezes.
+  \item \emph{Se $w \ne s$}, usamos o trecho de $\mathit{sai}_s$ a
+    $\mathit{ent}_t$. Os vértices de $s$ até logo abaixo de $w$ aparecem só
+    na saída, e os que ficam abaixo de $w$ até $t$, só na entrada. Os
+    ramos entre eles aparecem duas vezes. O próprio $w$ não aparece, e o
+    incluímos à parte.
+\end{itemize}
+Portanto, o caminho é formado pelos vértices que aparecem \emph{exatamente
+uma vez} no trecho, mais $w$ no segundo caso.
+
+\textbf{Passo 4: juntar tudo.} Cada vértice tem um estado, ativo ou não.
+Quando uma ponta do trecho passa por uma posição da lista, para incluir ou
+para retirar, \emph{invertemos} o estado do vértice que está nela. Quem
+aparece duas vezes é invertido duas vezes e volta a ficar inativo. Para
+responder, ligamos $w$ se for preciso, calculamos $P_a - P_{b+1}$ e
+desligamos $w$.
+
+\textbf{Por que ideias mais simples falham.} Andar pelo caminho em cada
+consulta custa até $N$ passos, ou $4 \cdot 10^{10}$ no total. Outra
+tentativa é guardar quantos valores têm frequência \emph{exatamente} $k$ e
+somar de $a$ a $b$. A atualização continua barata, mas a soma pode ter $N$
+parcelas. Uma árvore de Fenwick sobre as frequências resolveria a soma, e
+poria um fator $\log N$ em cada movimento de ponta, que são da ordem
+de $10^8$. Contar ``pelo menos $k$'' evita os dois problemas.
+
+\begin{exemplo}[um caminho com o LCA à parte]
+Nesta árvore, com raiz $1$, a DFS produz a lista à direita:
+\begin{center}
+\begin{tikzpicture}[grafo, baseline=(2.center)]
+  \node[vertice] (1) at (0, 0) {1};
+  \node[vertice] (2) at (-0.9, -1.2) {2};
+  \node[vertice] (3) at (0.9, -1.2) {3};
+  \node[vertice] (4) at (-1.6, -2.4) {4};
+  \node[vertice] (5) at (-0.2, -2.4) {5};
+  \draw[aresta] (1) -- (2);
+  \draw[aresta] (1) -- (3);
+  \draw[aresta] (2) -- (4);
+  \draw[aresta] (2) -- (5);
+\end{tikzpicture}
+\qquad
+\begin{tikzpicture}[baseline=(s0.center)]
+  \foreach \v [count=\i from 0] in {1, 2, 4, 4, 5, 5, 2, 3, 3, 1} {
+    \pgfmathtruncatemacro{\dentro}{\i >= 3 && \i <= 7}
+    \ifnum\dentro=1
+      \node[celula, destaque] (s\i) at (0.8*\i, 0) {\v};
+    \else
+      \node[celula] (s\i) at (0.8*\i, 0) {\v};
+    \fi
+    \node[indice, below=0pt of s\i] {\i};
+  }
+\end{tikzpicture}
+\end{center}
+Para o caminho entre $4$ e $3$, o LCA é $1$, e o trecho vai de
+$\mathit{sai}_4 = 3$ a $\mathit{ent}_3 = 7$: são os vértices
+$4, 5, 5, 2, 3$. O $5$ aparece duas vezes e sai. Sobram $4$, $2$ e $3$ e,
+com o LCA, temos o caminho $4, 2, 1, 3$.
+\end{exemplo}
+
+\begin{exemplo}[as frequências no primeiro exemplo do enunciado]
+A árvore é o caminho $1, 2, 3, 4, 5$, com os valores $1, 2, 3, 1, 2$. Na
+consulta $s = 1$, $t = 5$, os valores $1$ e $2$ têm frequência $2$, e o $3$
+tem frequência $1$. Logo, $P_1 = 3$, $P_2 = 2$ e $P_3 = 0$. Com $a = 1$ e
+$b = 2$, a resposta é $P_1 - P_3 = 3$.
+
+Na consulta $s = 1$, $t = 4$, os valores são $1, 2, 3, 1$, com $P_1 = 3$,
+$P_2 = 1$ e $P_3 = P_4 = 0$. Com $a = 2$ e $b = 3$, a resposta é
+$P_2 - P_4 = 1$.
+\end{exemplo}
+
+\complexidade{\bigO{N \sqrt{Q} + (N + Q) \log N}}{\bigO{N \log N + Q}}
+A memória $N \log N$ é da tabela usada para calcular o LCA.
+
+\codigoeditorial
+
+O código não faz a DFS com recursão, porque a árvore pode ter
+$2 \cdot 10^5$ níveis. Ele calcula os tamanhos das subárvores e dá a cada
+filho um bloco de $2 \cdot \mathit{tam}$ posições dentro do bloco do pai. O
+resultado é a mesma lista que a DFS produziria.
+
+\begin{erroscomuns}
+  \item Esquecer o LCA no segundo caso ou incluí-lo também no primeiro, em
+    que ele já está no trecho.
+  \item Deixar o LCA ligado depois de responder. A consulta seguinte
+    começaria com um vértice a mais.
+  \item Reservar só $N + 1$ posições para $P$. Com $b = N$, a consulta lê
+    $P_{N+1}$.
+  \item Atualizar $P$ na posição errada: na subida, muda a posição da
+    frequência \emph{nova}; na descida, a da \emph{antiga}.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:arvores:mo}, com a versão que conta valores
+distintos. A base está na \apostila{sec:ed:sqrt} e na
+\apostila{sec:arvores:lca}.}
+\testes{os 2 exemplos oficiais, $20000$ árvores aleatórias com
+$N \le 12$ contra a contagem direta no caminho e 6 casos com
+$N = Q = 2 \cdot 10^5$ e resposta conhecida. Em outras 3 entradas desse
+tamanho, o tempo local ficou em até $1{,}0$~s. Sem envio ao juiz.}

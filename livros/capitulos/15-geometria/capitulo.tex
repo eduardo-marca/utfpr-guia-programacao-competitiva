@@ -1,0 +1,1210 @@
+% =====================================================================
+%  Capítulo: Geometria Computacional
+%  Códigos:  capitulos/15-geometria/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Geometria Computacional}
+\label{cap:geometria}
+\diretoriocapitulo{15-geometria}
+
+Geometria computacional tem fama de ser traiçoeira em maratonas: as
+ideias costumam ser simples, mas os casos especiais (pontos colineares,
+segmentos que se tocam nas pontas, polígonos degenerados) e os erros de
+precisão derrubam muitas soluções. A receita para evitar isso é ter um
+pequeno conjunto de primitivas \emph{testadas} e montar tudo a partir
+delas, de preferência com contas exatas em inteiros.
+
+Este capítulo trata apenas do plano. Começamos pela precisão numérica,
+definimos o \emph{struct} de ponto com os produtos escalar e vetorial e o
+teste de orientação, e construímos sobre eles retas e segmentos,
+polígonos (área, pontos inteiros, ponto em polígono) e o fecho convexo.
+As seções seguintes tratam de algoritmos mais avançados: rotating
+calipers, soma de Minkowski, par de pontos mais próximo, varreduras (interseção de
+segmentos, ordenação angular, união de retângulos), círculos (com o
+círculo mínimo envolvente) e interseção de semiplanos.
+
+\textbf{Pré-requisitos:} vetores no plano (nível de ensino médio),
+ordenação (\cref{sec:fundamentos:ordenacao}) e \cpp|__int128|
+(\cref{sec:cpp:tipos}) para coordenadas grandes.
+
+% ---------------------------------------------------------------------
+\section{Precisão numérica}
+\label{sec:geometria:precisao}
+
+\indexardef{precisao numerica@precisão numérica}\indexardef{EPS}
+
+\paragraph{Prefira inteiros.} Se as coordenadas da entrada são
+inteiras, quase todas as perguntas básicas (orientação, interseção de
+segmentos, área, ponto em polígono) podem ser respondidas só com somas e
+multiplicações, sem nenhum erro. Cuidado apenas com o tamanho: com
+coordenadas até $10^9$, um produto vetorial tem até $\approx 4 \cdot
+10^{18}$ e ainda cabe em \cpp|long long|; com coordenadas até $10^{18}$,
+use \cpp|__int128|.
+
+\paragraph{Ponto flutuante.} Quando a resposta não é inteira
+(interseção de retas, distâncias, rotações), use \cpp|long double|, que
+tem 64 bits de mantissa (cerca de 19 dígitos) contra 53 do
+\cpp|double|. Cada operação pode introduzir um erro relativo da ordem de
+$10^{-19}$, e esses erros se acumulam. Por isso, nunca compare dois
+números reais com \cpp|==|: use uma tolerância $\varepsilon$,
+\[
+  a = b \iff |a - b| \le \varepsilon, \qquad
+  a < b \iff a < b - \varepsilon.
+\]
+A função \cpp|sgn| do \cref{cod:ponto} devolve o sinal de um número
+considerando $\varepsilon$: é ela que decide se três pontos são
+colineares.
+
+\begin{dica}
+  \begin{itemize}
+    \item Escolha $\varepsilon$ de acordo com a escala: com coordenadas
+      até $10^4$ e \cpp|long double|, $10^{-9}$ é razoável. Com
+      coordenadas grandes, os produtos são grandes e o erro absoluto
+      também; considere normalizar ou usar tolerância relativa.
+    \item Evite operações que perdem precisão: \cpp|sqrt|, \cpp|acos|,
+      divisões. Compare distâncias pelos seus quadrados (inteiros!) e
+      ângulos pelo produto vetorial.
+    \item Imprima com precisão suficiente:
+      \cpp|cout << fixed << setprecision(10)|. Cuidado com $-0{,}000000$:
+      some $\varepsilon$ ou trate o zero antes de imprimir.
+    \item Constante $\pi$: \cpp|acosl(-1)|.
+  \end{itemize}
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Pontos e vetores}
+\label{sec:geometria:vetores}
+
+\indexardef{ponto (geometria)}\indexardef{vetor (geometria)}
+
+Um ponto $P = (x, y)$ e o vetor que vai da origem até ele são
+representados pelo mesmo \emph{struct}. O vetor de $A$ até $B$ é
+$B - A$. O \cref{cod:ponto} é um \emph{template}: \cpp|Pt<ll>| para
+contas exatas com coordenadas inteiras e \cpp|Pt<ld>| para ponto
+flutuante.
+
+\subsection{Produto escalar e produto vetorial}
+\indexardef{produto escalar}\indexardef{produto vetorial}
+
+Para $u = (u_x, u_y)$ e $v = (v_x, v_y)$, com $\theta$ o ângulo de $u$
+até $v$ (no sentido anti-horário):
+\begin{align*}
+  u \cdot v    &= u_x v_x + u_y v_y = |u|\,|v| \cos\theta, \\
+  u \times v   &= u_x v_y - u_y v_x = |u|\,|v| \sin\theta.
+\end{align*}
+
+\begin{itemize}
+  \item O \termo{produto escalar} \cpp|dot| é positivo se o ângulo é
+    agudo, zero se os vetores são perpendiculares e negativo se é obtuso.
+    $u \cdot u = |u|^2$, e a projeção de $v$ na direção de $u$ tem
+    comprimento $u \cdot v / |u|$.
+  \item O \termo{produto vetorial} \cpp|cross| (na verdade, a componente
+    $z$ do produto vetorial em 3D) é positivo se $v$ está à
+    \emph{esquerda} de $u$ (giro anti-horário), negativo se está à
+    direita e zero se são paralelos. Em módulo, é a área do
+    paralelogramo formado por $u$ e $v$, o dobro da área do triângulo.
+\end{itemize}
+
+\subsection{Orientação}
+\indexardef{orientacao (ccw)@orientação (ccw)}\indexardef{ccw|see{orientação (ccw)}}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \node[ponto, label=below:$A$] (A) at (0, 0) {};
+    \node[ponto, label=below:$B$] (B) at (3, 0.6) {};
+    \draw[vetor] (A) -- (B);
+    \draw[auxiliar] (B) -- (4.6, 0.92);
+    \draw[auxiliar] (A) -- (-0.8, -0.16);
+    \node[ponto, label=above:{$C_1$ (\texttt{ccw} $= 1$)}] at (1.6, 1.6) {};
+    \node[ponto, label=below:{$C_2$ (\texttt{ccw} $= -1$)}] at (2.2, -1.0) {};
+    \node[ponto, label=above:{$C_3$ (\texttt{ccw} $= 0$)}] at (4.2, 0.84) {};
+  \end{tikzpicture}
+  \caption{Orientação de $C$ em relação à reta orientada $A \to B$.}
+  \label{fig:geometria:ccw}
+\end{figure}
+
+A primitiva mais importante é
+$\mathrm{ccw}(A, B, C) = \operatorname{sgn}\big((B - A) \times (C - A)\big)$:
+$+1$ se $C$ está à esquerda da reta orientada $A \to B$ (os três pontos
+estão em sentido anti-horário, \emph{counterclockwise}), $-1$ se está à
+direita e $0$ se os três são colineares (\cref{fig:geometria:ccw}).
+Quase todos os algoritmos deste capítulo são sequências de testes
+\cpp|ccw|.
+
+\codigo[label=cod:ponto]{ponto.cpp}{Ponto/vetor, produtos escalar e vetorial, orientação}
+
+\paragraph{Ângulos, rotação e distâncias.}
+\indexar{rotacao@rotação}
+\begin{itemize}
+  \item A distância entre $A$ e $B$ é $|B - A|$ (\cpp|(b - a).len()|);
+    para comparar distâncias, use \cpp|norm2|, que é exato.
+  \item Rotacionar $p$ por $\theta$ no sentido anti-horário:
+    $(x \cos\theta - y \sin\theta,\ x \sin\theta + y \cos\theta)$. A
+    rotação de $90^\circ$ é exata: $(x, y) \mapsto (-y, x)$ (\cpp|perp|).
+  \item O ângulo orientado de $u$ até $v$ é
+    $\operatorname{atan2}(u \times v,\ u \cdot v)$, que é mais preciso
+    que $\arccos$ do produto escalar normalizado.
+  \item O ângulo polar de um ponto é \cpp|atan2l(y, x)|, em
+    $(-\pi, \pi]$.
+\end{itemize}
+
+\begin{cuidado}
+  Para \emph{ordenar} pontos por ângulo com coordenadas inteiras, não
+  use \cpp|atan2|: pontos com ângulos muito próximos podem ficar na
+  ordem errada. Separe os pontos em dois semiplanos (acima ou abaixo do
+  eixo $x$) e, dentro de cada um, compare com o produto vetorial.
+\end{cuidado}
+
+\subsection{Distância de Manhattan e a rotação de 45 graus}
+\label{sec:geometria:manhattan}
+\indexardef{Manhattan (distancia)@Manhattan (distância)}\indexardef{Chebyshev (distancia)@Chebyshev (distância)}\indexardef{rotacao@rotação!de 45 graus}
+
+Na \termo{distância de Manhattan}, $\abs{\Delta x} + \abs{\Delta y}$, os
+pontos a distância até $D$ de um centro formam um \emph{losango}, que é
+ruim para prefixos, varreduras e segment trees. Na \termo{distância de
+Chebyshev}, $\max(\abs{\Delta x}, \abs{\Delta y})$, eles formam um
+\emph{quadrado} alinhado aos eixos.
+
+\begin{ideia}
+  Troque $(x, y)$ por $(u, v) = (x + y,\ x - y)$: Manhattan em $(x, y)$ é
+  Chebyshev em $(u, v)$, e o losango vira um quadrado de lado $2D$.
+\end{ideia}
+
+A identidade por trás disso é
+$\abs{a} + \abs{b} = \max(\abs{a + b}, \abs{a - b})$: o lado direito
+escolhe os sinais que fazem as duas parcelas somarem. Com
+$a = \Delta x$ e $b = \Delta y$, os termos são $\abs{\Delta u}$ e
+$\abs{\Delta v}$. A transformação é uma rotação de $45^\circ$ com um
+espelhamento e um aumento de $\sqrt 2$, e a volta é
+$x = (u + v)/2$, $y = (u - v)/2$.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.55]
+    \begin{scope}
+      \eixos{-2.8}{3.0}{-2.8}{3.0}
+      \draw[thick, fill=black!12] (2, 0) -- (0, 2) -- (-2, 0) -- (0, -2) -- cycle;
+      \node[ponto] at (0, 0) {};
+      \node[ponto, label={[rotulo]right:$(1, 1)$}] at (1, 1) {};
+      \node[rotulo] at (0, -3.4) {Manhattan: $\abs{x} + \abs{y} \le 2$};
+    \end{scope}
+    \draw[vetor] (3.9, 0) -- node[above, rotulo] {$(x + y,\ x - y)$} (7.4, 0);
+    \begin{scope}[xshift=11.2cm]
+      \draw[thick, fill=black!12] (-2, -2) rectangle (2, 2);
+      \draw[->, >={Stealth[length=1.8mm]}, black!60] (-2.8, 0) -- (3.0, 0) node[right, rotulo] {$u$};
+      \draw[->, >={Stealth[length=1.8mm]}, black!60] (0, -2.8) -- (0, 3.0) node[above, rotulo] {$v$};
+      \node[ponto] at (0, 0) {};
+      \node[ponto, label={[rotulo]above right:$(2, 0)$}] at (2, 0) {};
+      \node[rotulo] at (0, -3.4) {Chebyshev: $\max(\abs{u}, \abs{v}) \le 2$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{O losango de Manhattan vira um quadrado alinhado aos eixos. O
+    ponto $(1, 1)$, na borda, vai para $(2, 0)$, também na borda.}
+  \label{fig:geometria:manhattan}
+\end{figure}
+
+\codigo[label=cod:manhattan]{manhattan.cpp}{Rotação de 45 graus: par mais distante e centro em Manhattan}
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\paragraph{O que fica fácil.}
+\begin{itemize}
+  \item \textbf{Par mais distante:} o maior entre $\max u - \min u$ e
+    $\max v - \min v$. É $\bigO{n}$, sem fecho convexo (CSES
+    \emph{Maximum Manhattan Distances}).
+  \item \textbf{Contar pontos a distância até $D$:} é a contagem num
+    retângulo em $(u, v)$, com soma de prefixo em duas dimensões ou
+    varredura com Fenwick tree.
+  \item \textbf{Interseção de losangos:} vira interseção de retângulos, uma
+    conta em cada coordenada. É o que dá o ponto que minimiza a
+    \emph{maior} distância (\cpp|centro_manhattan|). Para a \emph{soma}
+    das distâncias, não é preciso girar: use a mediana
+    (\cref{sec:paradigmas:mediana}).
+\end{itemize}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item $u$ e $v$ têm sempre a mesma paridade. Um ponto inteiro
+      $(u, v)$ de paridades diferentes não corresponde a nenhum $(x, y)$
+      inteiro; ao escolher um ponto no plano girado, confira isso.
+    \item $u$ e $v$ podem ser negativos e têm o dobro da amplitude: ajuste
+      o deslocamento e o tamanho das matrizes.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Retas e segmentos}
+\label{sec:geometria:retas-segmentos}
+
+\indexardef{reta}\indexardef{segmento}
+
+Representamos uma reta por dois pontos distintos $A$ e $B$, ou seja,
+pelos pontos $A + t(B - A)$, com $t$ real. O segmento $[A, B]$ é a parte
+com $0 \le t \le 1$.
+
+\paragraph{Ponto em segmento.} $P$ está em $[A, B]$ se é colinear com
+$A$ e $B$ ($\mathrm{ccw}(A, B, P) = 0$) e está entre eles: os vetores
+$A - P$ e $B - P$ apontam em sentidos opostos (ou um é nulo), isto é,
+$(A - P) \cdot (B - P) \le 0$.
+
+\paragraph{Interseção de segmentos.}
+\indexardef{intersecao de segmentos@interseção de segmentos}
+Os segmentos $[A, B]$ e $[C, D]$ se cruzam ``propriamente'' (num ponto
+interior aos dois) se $C$ e $D$ estão em lados opostos da reta $AB$
+\emph{e} $A$ e $B$ estão em lados opostos da reta $CD$:
+$\mathrm{ccw}(A, B, C) \cdot \mathrm{ccw}(A, B, D) < 0$ e
+$\mathrm{ccw}(C, D, A) \cdot \mathrm{ccw}(C, D, B) < 0$. Fora isso, eles
+só se intersectam se uma das quatro pontas estiver no outro segmento.
+Esse segundo teste cobre os casos degenerados: toque em pontas, segmentos
+colineares sobrepostos e segmentos de tamanho zero. Com coordenadas
+inteiras, tudo é exato.
+
+\paragraph{Interseção de retas.}
+\indexar{intersecao de retas@interseção de retas}
+Para as retas $AB$ e $CD$, procuramos $t$ com $A + t(B - A)$ na reta
+$CD$, isto é, $\big(A + t(B - A) - C\big) \times (D - C) = 0$. Isolando,
+\[
+  t = \frac{(C - A) \times (D - C)}{(B - A) \times (D - C)}.
+\]
+O denominador é zero se e somente se as retas são paralelas (verifique
+antes). O ponto de interseção em geral não tem coordenadas inteiras.
+
+\paragraph{Projeção e distâncias.}
+\indexar{projecao@projeção}
+A projeção de $P$ na reta $AB$ é $A + v \frac{(P - A) \cdot v}{v \cdot v}$
+com $v = B - A$. A distância de $P$ à reta é a altura do triângulo
+$ABP$: $|(B - A) \times (P - A)| / |B - A|$. Para a distância a um
+\emph{segmento}, limite o parâmetro da projeção a $[0, 1]$: se a
+projeção cai fora do segmento, o ponto mais próximo é uma das pontas.
+
+\codigo[label=cod:segmentos]{segmentos.cpp}{Retas e segmentos}
+
+\complexidade{\bigO{1} \text{ por operação}}{\bigO{1}}
+
+A primeira linha, \cpp|#include "ponto.cpp"|, indica a dependência: na
+prova, digite antes o \cref{cod:ponto} e omita o \cpp|#include|. O
+mesmo vale para os códigos seguintes.
+
+\begin{exemplo}[Line Segment Intersection, CSES]
+  Responda se dois segmentos com coordenadas inteiras até $10^9$ se
+  intersectam. Com \cpp|Pt<ll>| e \cpp|intersectam|, a resposta é exata:
+  os produtos vetoriais chegam a $8 \cdot 10^{18}$, ainda dentro de
+  \cpp|long long|.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Representações e conversões}
+\label{sec:geometria:representacoes}
+\indexardef{representacoes (geometria)@representações (geometria)}
+
+O mesmo objeto geométrico pode ser escrito de várias formas, e cada
+operação fica simples numa delas: testar de que lado um ponto está é
+fácil com dois pontos ou com a equação geral; resolver um sistema de
+duas retas é fácil com a equação geral; desenhar ou percorrer uma reta é
+fácil com a forma paramétrica. Saber \emph{chegar} a cada forma e
+\emph{converter} entre elas evita decorar uma fórmula para cada
+combinação: todas as conversões abaixo são só álgebra a partir de uma
+definição.
+
+\subsection{Pontos e ângulos}
+\indexardef{coordenadas polares}
+
+\paragraph{Cartesianas e polares.} Um ponto (ou vetor) pode ser dado
+por $(x, y)$ ou por sua distância à origem $r$ e seu ângulo $\theta$
+com o eixo $x$, as \termo{coordenadas polares}. Da definição de seno e
+cosseno,
+\[
+  (r, \theta) \mapsto (r\cos\theta,\ r\sin\theta), \qquad
+  (x, y) \mapsto \left(\sqrt{x^2 + y^2},\ \operatorname{atan2}(y, x)\right).
+\]
+A volta usa \cpp|atan2(y, x)| e nunca \cpp|atan(y / x)|: este divide
+por zero quando $x = 0$ e não distingue $(1, 1)$ de $(-1, -1)$, que têm
+a mesma razão $y/x$ (\cref{sec:geometria:trigonometria}).
+
+\paragraph{Graus, radianos e inclinação.} Em C++ os ângulos são sempre
+em radianos: $\theta_{\text{rad}} = \theta_{\text{graus}} \cdot \pi /
+180$. Uma direção pode ser dada por um vetor $v$, por um ângulo
+$\theta = \operatorname{atan2}(v_y, v_x)$ ou por uma inclinação
+$m = \tan\theta = v_y / v_x$. O vetor é a forma mais segura: a
+inclinação não existe para retas verticais e o ângulo traz erro de
+arredondamento. De um ângulo, volte ao vetor com
+$(\cos\theta, \sin\theta)$.
+
+\subsection{Formas da reta}
+\indexardef{reta!formas da}\indexardef{equacao da reta@equação da reta}
+
+A \cref{fig:geometria:formas-reta} mostra uma mesma reta em todas as
+formas usuais. Cada uma é uma maneira de dizer ``os pontos $X$ que
+satisfazem\ldots'':
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.9]
+    \eixos{-2.3}{5.6}{-1}{3.4}
+    \draw[semithick] (-2, 3) -- (5, -0.5);
+    \node[ponto, label={[rotulo]above:$A$}] (A) at (-1, 2.5) {};
+    \node[ponto, label={[rotulo]above right:$B$}] (B) at (3, 0.5) {};
+    \draw[vetor] (A) -- (1, 1.5) node[midway, below left, rotulo] {$v$};
+    \node[ponto, label={[rotulo]below left:$P_0$}] (P) at (0.8, 1.6) {};
+    \draw[auxiliar] (0, 0) -- (P) node[midway, below right, rotulo] {$d$};
+    \draw[vetor] (P) -- (1.3, 2.6) node[right, rotulo] {$n = (a, b)$};
+    \node[ponto, label={[rotulo]below:$p$}] at (4, 0) {};
+    \node[ponto, label={[rotulo]left:$q$}] at (0, 2) {};
+  \end{tikzpicture}
+  \caption{A reta $x + 2y = 4$: passa por $A = (-1, \frac{5}{2})$ e
+    $B = (3, \frac{1}{2})$, tem direção $v = B - A = (4, -2)$, normal
+    $n = (1, 2)$, corta os eixos em $p = 4$ e $q = 2$ e está a distância
+    $d = 4/\sqrt{5}$ da origem, com $P_0$ o ponto mais próximo dela.}
+  \label{fig:geometria:formas-reta}
+\end{figure}
+
+\begin{description}
+  \item[Dois pontos $A \ne B$.] $X$ está na reta se e somente se
+    $(B - A) \times (X - A) = 0$. É a forma do \cref{cod:segmentos}:
+    exata com inteiros e boa para testes de orientação.
+  \item[Paramétrica (ponto e direção).] $X = A + t\,v$, com $t$ real e
+    $v \ne 0$. Com $v = B - A$, $t = 0$ dá $A$ e $t = 1$ dá $B$; restringir
+    $t$ a $[0, 1]$ dá o segmento e $t \ge 0$, a semirreta. É a forma de
+    percorrer a reta e de parametrizar interseções.
+  \item[Geral.] $ax + by = c$, com $(a, b) \ne (0, 0)$. O vetor
+    $n = (a, b)$ é \emph{normal} (perpendicular) à reta, e $(b, -a)$ é
+    uma direção. Multiplicar $a$, $b$ e $c$ pela mesma constante não
+    muda a reta. Muitos textos escrevem $ax + by + c = 0$: é a mesma coisa
+    com o sinal de $c$ trocado.
+  \item[Reduzida.] $y = mx + k$: $m$ é a inclinação e $k$, o ponto em que
+    a reta corta o eixo $y$. Não representa retas verticais e, com
+    inclinações grandes, perde precisão. Evite-a em código.
+  \item[Segmentária.] $\frac{x}{p} + \frac{y}{q} = 1$: corta os eixos em
+    $(p, 0)$ e $(0, q)$. Útil quando o enunciado dá os interceptos; não
+    representa retas pela origem nem paralelas a um eixo.
+  \item[Normal (de Hesse).] $x\cos\varphi + y\sin\varphi = d$, com
+    $d \ge 0$: a reta é perpendicular ao vetor unitário de ângulo
+    $\varphi$ e está a distância $d$ da origem. É a forma geral com
+    $a^2 + b^2 = 1$, e nela $ax_0 + by_0 - c$ é a \emph{distância com
+    sinal} do ponto $(x_0, y_0)$ à reta.
+\end{description}
+
+\paragraph{Como chegar à forma geral.} Partindo de dois pontos, a
+condição $(B - A) \times (X - A) = 0$ com $v = B - A$ se expande em
+\[
+  v_x (y - A_y) - v_y (x - A_x) = 0
+  \iff \underbrace{(-v_y)}_{a}\,x + \underbrace{v_x}_{b}\,y
+       = \underbrace{v_x A_y - v_y A_x}_{c = v \times A}.
+\]
+Para o exemplo da figura, $v = (4, -2)$ dá $2x + 4y = 8$, ou seja,
+$x + 2y = 4$. As outras conversões saem do mesmo jeito:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{De} & \textbf{Para} & \textbf{Como} \\
+  \midrule
+  dois pontos $A$, $B$ & paramétrica & $X = A + t(B - A)$ \\
+  paramétrica $A + tv$ & geral & $a = -v_y$, $b = v_x$, $c = v \times A$ \\
+  geral & paramétrica & $P_0 = \frac{c}{a^2 + b^2}(a, b)$, \ $v = (b, -a)$ \\
+  geral & reduzida & $m = -a/b$, \ $k = c/b$ \ (só se $b \ne 0$) \\
+  reduzida & geral & $a = m$, \ $b = -1$, \ $c = -k$ \\
+  segmentária & geral & $a = q$, \ $b = p$, \ $c = pq$ \\
+  geral & normal & divida $a$, $b$ e $c$ por $\sqrt{a^2 + b^2}$ (e troque
+    todos os sinais se $c < 0$) \\
+  ângulo $\theta$ e ponto $A$ & paramétrica & $v = (\cos\theta, \sin\theta)$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+No exemplo, a reduzida é $y = -\frac{x}{2} + 2$, a segmentária
+$\frac{x}{4} + \frac{y}{2} = 1$ e a normal
+$\frac{x + 2y}{\sqrt 5} = \frac{4}{\sqrt 5}$, com $d = 4/\sqrt5$, e
+$P_0 = \frac{4}{5}(1, 2) = (0{,}8;\ 1{,}6)$.
+
+\paragraph{Operações na forma geral.}
+\indexar{intersecao de retas@interseção de retas}\indexardef{mediatriz}
+\begin{itemize}
+  \item \textbf{Lado de um ponto:} o sinal de $ax_0 + by_0 - c$. Com a
+    reta construída de $A$ para $B$ como acima, é positivo à esquerda de
+    $A \to B$, igual ao \cpp|ccw| (\cref{sec:geometria:vetores}).
+  \item \textbf{Distância:} $\frac{|ax_0 + by_0 - c|}{\sqrt{a^2 + b^2}}$.
+  \item \textbf{Interseção:} o sistema $a_1 x + b_1 y = c_1$,
+    $a_2 x + b_2 y = c_2$ pela regra de Cramer:
+    \[
+      x = \frac{c_1 b_2 - c_2 b_1}{\Delta}, \quad
+      y = \frac{a_1 c_2 - a_2 c_1}{\Delta}, \quad
+      \Delta = a_1 b_2 - a_2 b_1.
+    \]
+    $\Delta = 0$ se e somente se as retas são paralelas (ou iguais).
+  \item \textbf{Paralela por $P$:} mesmos $a$ e $b$, com
+    $c = aP_x + bP_y$. \textbf{Perpendicular por $P$:} a reta por $P$ com
+    direção $(a, b)$.
+  \item \textbf{Mediatriz de $PQ$:} os pontos equidistantes de $P$ e $Q$.
+    De $|X - P|^2 = |X - Q|^2$, os termos $|X|^2$ se cancelam e sobra a
+    reta $2(Q - P) \cdot X = |Q|^2 - |P|^2$, exata com inteiros. Duas
+    mediatrizes de um triângulo se cruzam no circuncentro.
+\end{itemize}
+
+\paragraph{Forma canônica.}
+\indexardef{reta!forma canonica@forma canônica}
+Para \emph{contar retas distintas} (por exemplo, quantas retas passam
+por pelo menos dois de $n$ pontos inteiros, ou qual reta contém mais
+pontos), cada reta precisa de uma chave única. Com coordenadas
+inteiras, $a$, $b$ e $c$ são inteiros: divida-os pelo
+$\mdc(|a|, |b|, |c|)$ e fixe o sinal (o primeiro de $a$, $b$ não nulo
+positivo). Duas retas são iguais se e somente se suas formas canônicas
+são iguais, e elas podem ir num \cpp|set| ou num \cpp|map|. Nunca use a
+inclinação em \cpp|double| como chave.
+
+\codigo[label=cod:formas]{formas.cpp}{Formas da reta, conversões e círculo pela equação geral}
+
+\complexidade{\bigO{1} \text{ por operação}}{\bigO{1}}
+
+\subsection{Formas do círculo}
+
+\begin{description}
+  \item[Centro e raio.] $|X - C| = r$, ou
+    $(x - x_c)^2 + (y - y_c)^2 = r^2$: a forma do \cref{cod:circulos}.
+  \item[Equação geral.] $x^2 + y^2 + Dx + Ey + F = 0$. Completando
+    quadrados,
+    $\left(x + \frac{D}{2}\right)^2 + \left(y + \frac{E}{2}\right)^2 =
+    \frac{D^2 + E^2}{4} - F$: o centro é $\left(-\frac{D}{2},
+    -\frac{E}{2}\right)$ e $r^2 = \frac{D^2 + E^2}{4} - F$, que precisa ser
+    positivo. Na volta, $D = -2x_c$, $E = -2y_c$ e
+    $F = x_c^2 + y_c^2 - r^2$. Subtrair as equações gerais de dois
+    círculos elimina $x^2 + y^2$ e dá a reta que contém os pontos de
+    interseção (o \emph{eixo radical}).
+  \item[Três pontos.] Não colineares, determinam um único círculo, o
+    circuncírculo: o centro é o encontro de duas mediatrizes
+    (\cref{cod:circulos}).
+  \item[Diâmetro $PQ$.] Centro $\frac{P + Q}{2}$ e raio
+    $\frac{|P - Q|}{2}$.
+  \item[Paramétrica.] $X = C + r(\cos t, \sin t)$, com $t \in [0, 2\pi)$:
+    o ponto do círculo no ângulo $t$, usado para percorrer o círculo ou
+    para achar o ângulo de um ponto do círculo com
+    $t = \operatorname{atan2}(X_y - C_y,\ X_x - C_x)$.
+\end{description}
+
+% ---------------------------------------------------------------------
+\section{Ângulos e trigonometria sem erros de sinal}
+\label{sec:geometria:trigonometria}
+\indexardef{angulo@ângulo!calculo seguro@cálculo seguro}\indexardef{trigonometria}
+
+As funções trigonométricas inversas devolvem um único ângulo, num
+intervalo fixo, e a fórmula ``certa'' no papel pode dar o ângulo errado,
+o sinal errado ou \texttt{nan} no computador. As regras abaixo evitam
+esses problemas; a \cref{tab:formulas-trigonometria}, no
+\cref{cap:apendice-tabelas}, tem as identidades.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Função} & \textbf{Devolve} & \textbf{Perde} \\
+  \midrule
+  \cpp|asin(x)|, $x \in [-1, 1]$ & $[-\pi/2, \pi/2]$ & $\theta$ e $\pi - \theta$ têm o mesmo seno \\
+  \cpp|acos(x)|, $x \in [-1, 1]$ & $[0, \pi]$ & o sinal: $\theta$ e $-\theta$ têm o mesmo cosseno \\
+  \cpp|atan(x)| & $(-\pi/2, \pi/2)$ & o quadrante: $\theta$ e $\theta + \pi$ \\
+  \cpp|atan2(y, x)| & $(-\pi, \pi]$ & nada: usa os sinais de $x$ e de $y$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}
+  \item \textbf{Direção de um vetor: \cpp|atan2(y, x)|.} Ela olha os
+    sinais de $x$ e $y$ separadamente e acerta o quadrante;
+    \cpp|atan(y / x)| devolve $\frac{\pi}{4}$ para $(-1, -1)$, cujo
+    ângulo é $-\frac{3\pi}{4}$, e divide por zero em $x = 0$.
+  \item \textbf{Ângulo entre dois vetores: \cpp|atan2(cross, dot)|.} Como
+    $u \times v = |u||v|\sin\theta$ e $u \cdot v = |u||v|\cos\theta$, o
+    \cpp|atan2| dos dois dá o ângulo \emph{orientado} de $u$ até $v$, em
+    $(-\pi, \pi]$ (\cpp|angulo| do \cref{cod:ponto}). Sem sinal, use
+    $|u \times v|$. Com \cpp|acos| do produto escalar normalizado, além de
+    perder o sentido do giro, o resultado é impreciso perto de $0$ e de
+    $\pi$: para $\theta = 10^{-10}$, o cosseno é
+    $1 - 5 \cdot 10^{-21}$, que arredonda para 1, e o \cpp|acos| devolve
+    exatamente 0.
+  \item \textbf{Limite o argumento ao domínio.} Arredondamentos geram
+    $1{,}0000000000000002$ no lugar de 1, e \cpp|acos|, \cpp|asin| e
+    \cpp|sqrt| devolvem \texttt{nan}, que contamina todas as contas
+    seguintes. Use \cpp|acos(min(1, max(-1, x)))| e \cpp|sqrt(max(0, x))|.
+  \item \textbf{Ângulos pelos lados: lei dos cossenos.} O ângulo oposto
+    ao lado $c$ de um triângulo é
+    \[ \arccos\frac{a^2 + b^2 - c^2}{2ab}, \]
+    sem ambiguidade em $[0, \pi]$.
+    Pela lei dos senos, $\arcsin\frac{c \sin A}{a}$ não distingue um
+    ângulo agudo do seu suplementar obtuso: só use \cpp|asin| se souber
+    que o ângulo é agudo. Se as coordenadas dos vértices são conhecidas,
+    prefira a regra 2.
+  \item \textbf{Normalize ângulos explicitamente.} \cpp|fmod(t, 2*PI)|
+    tem o sinal de \cpp|t| e pode ser negativo; some $2\pi$ nesse caso.
+    A diferença entre dois ângulos deve ser levada a $(-\pi, \pi]$ antes
+    de ser comparada (``girar $350^\circ$'' é ``girar $-10^\circ$'').
+  \item \textbf{Áreas e orientação vêm do produto vetorial}, não de
+    $\frac{1}{2}ab\sin C$ com um ângulo calculado nem da fórmula de
+    Heron: o sinal do produto vetorial já diz o sentido, e não há
+    \cpp|sqrt| nem funções trigonométricas no caminho.
+  \item \textbf{Não ordene nem compare por ângulos calculados} quando as
+    coordenadas são inteiras: use o produto vetorial
+    (\cref{cod:angular}).
+\end{enumerate}
+
+\codigo[label=cod:trig]{trig.cpp}{Trigonometria segura: domínio, normalização, ângulos e polares}
+
+\complexidade{\bigO{1} \text{ por operação}}{\bigO{1}}
+
+\begin{exemplo}[Ângulo interno de um polígono]
+  Num polígono simples em sentido anti-horário, o ângulo interno no
+  vértice $P_i$ é o ângulo de $P_{i+1} - P_i$ até $P_{i-1} - P_i$,
+  girando no sentido anti-horário: \cpp|angulo_ccw(nxt - p, ant - p)|,
+  em $[0, 2\pi)$. Com \cpp|acos|, um ângulo reflexo ($> \pi$), que
+  aparece em polígonos não convexos, viraria o seu replemento
+  $2\pi - \theta$ sem nenhum aviso.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Polígonos}
+\label{sec:geometria:poligonos}
+
+\indexardef{poligono@polígono}
+
+Um polígono é dado pela lista dos seus vértices $P_0, P_1, \ldots,
+P_{n-1}$ em ordem (horária ou anti-horária), com a aresta $P_{n-1} P_0$
+fechando o contorno. Supomos que é \termo{simples}: as arestas só se
+tocam nas pontas consecutivas.
+
+\paragraph{Área: fórmula do laço.}
+\indexardef{formula do laco@fórmula do laço}\indexardef{area de poligono@área de polígono}
+Somando os produtos vetoriais dos vértices consecutivos,
+\[
+  2A = \sum_{i=0}^{n-1} P_i \times P_{i+1} \qquad (P_n = P_0),
+\]
+obtemos o dobro da área \emph{com sinal}: positiva se os vértices estão
+em sentido anti-horário e negativa se horário. A ideia é somar as áreas
+com sinal dos triângulos $O P_i P_{i+1}$, com $O$ a origem: as partes
+fora do polígono aparecem uma vez com cada sinal e se cancelam. Com
+coordenadas inteiras, $2A$ é inteiro: trabalhe com ele e divida por 2 só
+na hora de imprimir.
+
+\paragraph{Teorema de Pick.}
+\indexardef{teorema de Pick}
+Num polígono simples com vértices inteiros, com $I$ pontos inteiros no
+interior e $B$ na borda,
+\[
+  A = I + \frac{B}{2} - 1.
+\]
+Uma aresta de $(x_1, y_1)$ a $(x_2, y_2)$ contém
+$\mdc(|x_2 - x_1|, |y_2 - y_1|)$ pontos inteiros, sem contar uma das
+pontas; somando todas as arestas, obtemos $B$, e então
+$I = (2A - B + 2) / 2$ (CSES \emph{Polygon Lattice Points}).
+
+\paragraph{Ponto em polígono.}
+\indexardef{ponto em poligono@ponto em polígono}
+Trace uma semirreta horizontal a partir de $Q$ para a direita: $Q$ está
+dentro se e somente se ela cruza a borda um número ímpar de vezes. Para
+contar os cruzamentos sem ambiguidade quando a semirreta passa por um
+vértice, cada aresta é tratada como semiaberta em $y$ (inclui a ponta de
+baixo e exclui a de cima). A aresta de $a$ (embaixo) a $b$ (em cima) é
+cruzada se $a_y \le Q_y < b_y$ e $Q$ está à esquerda dela
+($\mathrm{ccw}(a, b, Q) > 0$). Antes, testamos se $Q$ está na própria
+aresta. O custo é $\bigO{n}$ por consulta.
+
+\paragraph{Ponto em polígono convexo em $\bigO{\log n}$.}
+\indexar{ponto em poligono@ponto em polígono!convexo}
+Se o polígono é convexo e anti-horário, os triângulos
+$P_0 P_i P_{i+1}$ formam um ``leque'' que o cobre. Com busca binária no
+ângulo (o maior $i$ com $\mathrm{ccw}(P_0, P_i, Q) \ge 0$),
+encontramos o único triângulo que pode conter $Q$ e fazemos um último
+teste de orientação. É o que se usa com muitas consultas (CF
+\emph{Polygons}, 166B).
+
+\paragraph{Centroide.}
+\indexardef{centroide de poligono@centroide de polígono}
+O centro de massa de uma placa com a forma do polígono é a média dos
+centroides dos triângulos $O P_i P_{i+1}$, ponderada pelas áreas com
+sinal:
+$C = \frac{1}{6A} \sum (P_i + P_{i+1}) (P_i \times P_{i+1})$.
+
+\codigo[label=cod:poligono]{poligono.cpp}{Área, Pick, ponto em polígono e centroide}
+
+\complexidade{\bigO{n} \text{ (convexo: } \bigO{\log n} \text{ por consulta)}}{\bigO{1}}
+
+\begin{exemplo}[Triângulo $(0,0)$, $(4,0)$, $(0,3)$]
+  Os produtos vetoriais dos vértices consecutivos são
+  $(0,0) \times (4,0) = 0$, $(4,0) \times (0,3) = 12$ e
+  $(0,3) \times (0,0) = 0$, então $2A = 12$ e $A = 6$. Na borda: $\mdc(4, 0) + \mdc(4, 3) +
+  \mdc(0, 3) = 4 + 1 + 3 = 8$. Pelo teorema de Pick,
+  $I = (12 - 8 + 2)/2 = 3$: os pontos $(1,1)$, $(2,1)$ e $(1,2)$.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Fecho convexo}
+\label{sec:geometria:fecho-convexo}
+
+\indexardef{fecho convexo}\indexardef{convex hull|see{fecho convexo}}\indexardef{Andrew (monotone chain)}
+
+O \termo{fecho convexo} de um conjunto de pontos é o menor polígono
+convexo que contém todos eles; imagine um elástico solto em volta de
+pregos. Ele aparece diretamente (CSES \emph{Convex Hull}) e como passo
+de outros algoritmos: o par de pontos mais distante, por exemplo, está
+sempre entre os vértices do fecho.
+
+\begin{ideia}
+  Ordene os pontos por $x$ (e por $y$ em caso de empate). Percorrendo-os
+  da esquerda para a direita, a parte de baixo do fecho só ``vira para a
+  esquerda'': sempre que o último ponto adicionado formar uma curva para
+  a direita (ou uma reta) com o novo ponto, ele não pertence ao fecho e
+  é removido. A parte de cima é feita da mesma forma, da direita para a
+  esquerda.
+\end{ideia}
+
+O \termo{algoritmo de Andrew} (\emph{monotone chain}) mantém os pontos
+numa pilha. Para cada ponto $p$, em ordem, desempilha enquanto
+$\mathrm{ccw}(h_{k-2}, h_{k-1}, p) \le 0$ e então empilha $p$. Depois
+da parte de baixo, repete o processo percorrendo os pontos de trás para
+a frente, sem desempilhar o que já é da parte de baixo. O primeiro ponto
+aparece no início e no fim, e a cópia final é descartada.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.8]
+    \coordinate (a) at (0, 1); \coordinate (b) at (1, 0);
+    \coordinate (c) at (3, 1); \coordinate (p) at (5, 0);
+    \draw[thick] (a) -- (b) -- (c);
+    \draw[auxiliar] (c) -- (p);
+    \draw[caminho] (b) -- (p);
+    \foreach \q/\n/\d in {a/h_0/above, b/h_1/below, c/h_2/above, p/p/below}
+      \node[ponto, label={[rotulo]\d:$\n$}] at (\q) {};
+    \node[ponto, black!50] at (2, 2.2) {};
+    \node[ponto, black!50] at (4, 1.8) {};
+    \node[ponto, black!50] at (6, 1.4) {};
+  \end{tikzpicture}
+  \caption{Um passo da parte de baixo do fecho: ao chegar em $p$, a curva
+    $h_1 \to h_2 \to p$ vira para a direita, então $h_2$ sai da pilha.
+    Como $h_0 \to h_1 \to p$ vira para a esquerda, $h_1$ fica, e $p$
+    entra (traço grosso).}
+  \label{fig:geometria:fecho}
+\end{figure}
+
+\codigo[label=cod:fecho]{fecho.cpp}{Fecho convexo (Andrew)}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\paragraph{Correção.} Cada ponto removido está dentro do triângulo
+formado por dois pontos do fecho parcial e um ponto mais à direita, ou
+sobre um segmento entre eles; portanto, não é vértice do fecho. Os
+pontos que ficam formam sempre uma cadeia que só vira para a esquerda,
+e cada ponto entra e sai da pilha no máximo uma vez: depois da
+ordenação, o algoritmo é linear.
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Com \cpp|<= 0|, pontos colineares nas arestas são descartados.
+      Se o problema pede \emph{todos} os pontos sobre a borda (como o
+      CSES \emph{Convex Hull}), não basta trocar para \cpp|< 0|: quando
+      todos os pontos são colineares, a cadeia de cima repete os da de
+      baixo. Uma solução segura é calcular o fecho sem colineares e
+      depois acrescentar os pontos de entrada que estão em cada aresta
+      (\cpp|no_segmento|, \cref{cod:segmentos}).
+    \item Pontos repetidos são removidos antes (\cpp|unique|), e com
+      menos de 3 pontos distintos o resultado tem 1 ou 2 pontos.
+    \item Com coordenadas inteiras, use \cpp|Pt<ll>|: o algoritmo inteiro
+      fica exato.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Rotating calipers}
+\label{sec:geometria:calipers}
+
+\indexardef{rotating calipers}\indexardef{diametro de pontos@diâmetro de pontos}
+
+\paragraph{Problema.} Dados $n$ pontos, qual o maior par de distâncias
+entre eles? Testar todos os pares custa $\bigO{n^2}$.
+
+\begin{ideia}
+  O par mais distante está no fecho convexo e é \emph{antípoda}: existem
+  duas retas paralelas, uma por cada ponto, com todo o polígono entre
+  elas. Girando um ``paquímetro'' (\emph{calipers}) em volta do fecho,
+  cada aresta tem um vértice mais distante, e esse vértice só avança
+  conforme a aresta avança.
+\end{ideia}
+
+Para a aresta $h_i h_{i+1}$, o vértice mais distante da reta da aresta é
+o que maximiza a área (o produto vetorial) do triângulo
+$h_i h_{i+1} h_j$. Ao passar para a aresta seguinte, o ponto mais
+distante nunca volta: um ponteiro $j$ avança no total $\bigO{n}$ vezes,
+como em dois ponteiros (\cref{sec:fundamentos:dois-ponteiros}). Para cada
+aresta, comparamos $h_j$ com as duas pontas da aresta.
+
+A mesma varredura dá a \termoindice[largura minima]{largura mínima} (a menor distância
+entre duas retas paralelas que contêm os pontos entre elas): uma das
+retas sempre contém uma aresta do fecho, e a largura naquela direção é a
+altura do vértice mais distante.
+
+\codigo[label=cod:calipers]{calipers.cpp}{Rotating calipers: diâmetro e largura mínima}
+
+\complexidade{\bigO{n \log n} \text{ (o fecho)}, \bigO{n} \text{ a varredura}}{\bigO{n}}
+
+\begin{dica}
+  Para o par mais distante em \emph{Manhattan}, não é preciso fecho
+  convexo: bastam o máximo e o mínimo de $x + y$ e de $x - y$
+  (\cref{sec:geometria:manhattan}).
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Soma de Minkowski}
+\label{sec:geometria:minkowski}
+\indexardef{Minkowski (soma)}\indexardef{soma de Minkowski|see{Minkowski (soma)}}
+
+\paragraph{Problema.} Um robô com a forma de um polígono convexo anda, sem
+girar, entre obstáculos convexos. Em que posições ele bate? E qual é a
+distância entre dois polígonos convexos? As duas perguntas comparam
+\emph{todos} os pontos de um polígono com \emph{todos} os do outro.
+
+\begin{definicao}
+  A \termo{soma de Minkowski} de dois conjuntos $P$ e $Q$ do plano é
+  $P + Q = \{a + b : a \in P,\ b \in Q\}$.
+\end{definicao}
+
+Some a cada ponto de $P$ uma cópia inteira de $Q$: a soma é a região
+varrida quando $Q$ desliza com a sua origem percorrendo $P$. Se os dois são
+polígonos convexos, a soma também é.
+
+\begin{ideia}
+  As arestas de $P + Q$ são as arestas de $P$ e as de $Q$, juntas e em ordem
+  de ângulo. Como as de cada polígono já estão nessa ordem, basta
+  \emph{intercalar} as duas listas, como no merge sort.
+\end{ideia}
+
+\paragraph{Por que funciona.} O ponto de $P + Q$ mais distante numa direção
+$d$ é a soma do mais distante de $P$ com o mais distante de $Q$ em $d$,
+porque $(a + b) \cdot d = a \cdot d + b \cdot d$ e as duas parcelas se
+maximizam separadamente. Gire $d$ uma volta completa: o extremo de $P$ muda
+só quando $d$ passa pela normal de uma aresta de $P$, e nesse momento a soma
+anda exatamente essa aresta. O mesmo vale para $Q$. Se duas arestas são
+paralelas e de mesmo sentido, a soma anda as duas de uma vez, e elas formam
+uma única aresta mais comprida.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.8]
+    \draw[thick, fill=black!12] (0, 0) -- (2, 0) -- (0, 2) -- cycle;
+    \node[rotulo] at (0.65, 0.6) {$P$};
+    \node at (2.7, 0.8) {$+$};
+    \draw[thick, fill=black!12] (3.4, 0.3) rectangle (4.4, 1.3);
+    \node[rotulo] at (3.9, 0.8) {$Q$};
+    \node at (5.2, 0.8) {$=$};
+    \begin{scope}[xshift=6cm]
+      \draw[very thick, fill=black!12] (0, 0) -- (3, 0) -- (3, 1) -- (1, 3) -- (0, 3) -- cycle;
+      \draw[auxiliar] (2, 0) -- (2, 1) -- (3, 1);
+      \draw[auxiliar] (0, 2) -- (1, 2) -- (1, 3);
+      \draw[auxiliar] (2, 0) -- (0, 2);
+      \node[rotulo, below] at (1.5, 0) {$2 + 1$};
+      \node[rotulo] at (1.3, 1.6) {$P + Q$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Triângulo $(0,0)$, $(2,0)$, $(0,2)$ mais quadrado de lado 1. São
+    $3 + 4$ arestas, e dois pares são paralelos e de mesmo sentido (o de
+    baixo e o da esquerda): a soma tem 5 lados. Tracejado: $P$ e as cópias
+    de $Q$ em dois dos seus vértices.}
+  \label{fig:geometria:minkowski}
+\end{figure}
+
+\paragraph{Algoritmo.} Comece os dois polígonos no vértice mais baixo (o
+mais à esquerda, se houver empate): a soma desses dois é o mais baixo de
+$P + Q$. Depois compare as arestas atuais com o produto vetorial. Se for
+positivo, a de $P$ vem antes; se for negativo, a de $Q$; se for zero,
+avance nas duas.
+
+\codigo[label=cod:minkowski]{minkowski.cpp}{Soma de Minkowski e distância entre polígonos convexos}
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\paragraph{Diferença: colisão e distância.}
+Seja $-Q$ o polígono $Q$ refletido na origem. Os pontos de $P + (-Q)$ são as
+diferenças $a - b$, então:
+\begin{itemize}
+  \item $P$ e $Q$ têm um ponto em comum se e somente se a origem está em
+    $P + (-Q)$;
+  \item a distância entre $P$ e $Q$ é a distância da origem a $P + (-Q)$;
+  \item se $Q$ é transladado por um vetor $t$, ele toca $P$ se e somente se
+    $t \in P + (-Q)$. Com o ponto em polígono convexo
+    (\cref{sec:geometria:poligonos}), cada translação é testada em
+    $\bigO{\log (n + m)}$.
+\end{itemize}
+
+\begin{exemplo}[Ponto médio de dois polígonos]
+  Dado um ponto $C$, existem $a \in P$ e $b \in Q$ com $C$ no meio do
+  segmento $ab$? A condição é $2C = a + b$, isto é, $2C \in P + Q$: uma
+  soma feita uma vez e uma consulta logarítmica por ponto. Multiplicar por
+  2, em vez de dividir a soma, mantém tudo em inteiros. Essa é a base do
+  problema G da Final Brasileira de 2022.
+\end{exemplo}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Os dois polígonos precisam ser convexos e estar em ordem
+      anti-horária. Na dúvida, passe-os antes pelo fecho convexo
+      (\cref{cod:fecho}). Para polígonos não convexos, a soma é bem mais
+      complicada; divida-os em partes convexas.
+    \item As coordenadas da soma chegam ao dobro das originais, e os
+      produtos vetoriais, a quatro vezes: confira o estouro.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Par de pontos mais próximo}
+\label{sec:geometria:par-mais-proximo}
+
+\indexardef{par de pontos mais proximo@par de pontos mais próximo}
+
+\paragraph{Problema.} Dados $n$ pontos, qual a menor distância entre
+dois deles (CSES \emph{Minimum Euclidean Distance}, com $n = 2 \cdot
+10^5$)?
+
+\begin{ideia}
+  Varra os pontos em ordem de $x$, mantendo a menor distância $d$ já
+  encontrada. Ao chegar a um ponto $p$, só importam os pontos com
+  $x \ge p.x - d$ (a \emph{faixa}) e, entre eles, os com $y$ em
+  $[p.y - d, p.y + d]$.
+\end{ideia}
+
+Os pontos da faixa ficam num \cpp|set| ordenado por $y$. Quando o $x$ de
+um ponto fica a mais de $d$ do atual, ele sai do conjunto (cada ponto
+entra e sai uma vez). Para $p$, percorremos o conjunto de $p.y - d$ até
+$p.y + d$.
+
+\begin{lema}
+  Nesse retângulo $d \times 2d$ há no máximo 8 pontos do conjunto.
+\end{lema}
+
+\begin{proof}
+  Divida o retângulo em 8 quadrados $\frac d2 \times \frac d2$. Dois
+  pontos no mesmo quadrado estariam a distância no máximo
+  $\frac{d}{\sqrt 2} < d$, mas todos os pontos já processados estão a
+  distância pelo menos $d$ uns dos outros.
+\end{proof}
+
+Então cada ponto examina $\bigO{1}$ candidatos, e o total é
+$\bigO{n \log n}$. Com coordenadas inteiras, tudo é feito com a
+distância ao quadrado; o $d$ usado para a faixa é arredondado para cima.
+
+\codigo[label=cod:par-proximo]{par-proximo.cpp}{Par de pontos mais próximo}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\begin{nota}
+  Há também uma solução por divisão e conquista
+  (\cref{sec:paradigmas:divisao-conquista}): separe pela mediana de $x$,
+  resolva cada metade e combine olhando só a faixa central, ordenada por
+  $y$. A complexidade é a mesma, e a varredura é mais curta de escrever.
+\end{nota}
+
+% ---------------------------------------------------------------------
+\section{Algoritmos de varredura (sweep line)}
+\label{sec:geometria:varredura}
+
+\indexardef{varredura}\indexardef{sweep line|see{varredura}}
+
+A técnica de \termo{varredura} (\emph{sweep line}) move uma reta
+imaginária pelo plano (em geral, da esquerda para a direita) e processa
+\emph{eventos} nos pontos onde algo muda: um segmento começa, termina,
+um ponto aparece. Entre eventos, uma estrutura de dados mantém o
+``estado'' da reta, por exemplo os objetos que ela corta, em ordem.
+
+\paragraph{Ordenação de eventos.} Ordene os eventos pela coordenada da
+varredura e, em empates, decida com cuidado o que vem antes. Por
+exemplo, para contar o máximo de intervalos fechados que se sobrepõem,
+um início em $x$ deve vir antes de um fim em $x$ (os dois intervalos se
+tocam em $x$); com intervalos abertos, o contrário.
+
+\subsection{Existe interseção entre segmentos?}
+\indexardef{Shamos-Hoey}
+
+\paragraph{Problema.} Dados $n$ segmentos, algum par se intersecta?
+
+A varredura de \termo{Shamos-Hoey} mantém os segmentos que a reta corta,
+ordenados pela altura em que são cortados. Enquanto não há interseção,
+essa ordem não muda entre eventos.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.8]
+    \draw[thick] (0, 2.6) -- (5, 3.2) node[right, rotulo] {$A$};
+    \draw[thick] (1, 1.8) -- (6, 0.4) node[right, rotulo] {$B$};
+    \draw[thick] (2, 0) -- (6.5, 1.6) node[right, rotulo] {$C$};
+    \draw[auxiliar] (3, -0.5) -- (3, 3.7) node[above, rotulo] {reta de varredura};
+    \draw[vetor] (3.1, -0.3) -- (3.9, -0.3);
+    \node[ponto, label={[rotulo]above left:1}] at (3, 2.96) {};
+    \node[ponto, label={[rotulo]above left:2}] at (3, 1.24) {};
+    \node[ponto, label={[rotulo]above left:3}] at (3, 0.3556) {};
+  \end{tikzpicture}
+  \caption{Estado da varredura: a reta corta $A$, $B$ e $C$, nessa ordem
+    de cima para baixo. $B$ e $C$, que se cruzam mais à direita, já são
+    vizinhos; o par foi testado quando $C$ entrou.}
+  \label{fig:geometria:varredura}
+\end{figure}
+
+\begin{teorema}
+  Se há interseções, então no momento imediatamente anterior à mais à
+  esquerda delas, os dois segmentos envolvidos são \emph{vizinhos} na
+  ordem da varredura.
+\end{teorema}
+
+Basta, então, testar pares que se tornam vizinhos: ao inserir um
+segmento, teste-o com o de cima e o de baixo; ao remover, teste o de
+cima com o de baixo. São $\bigO{n}$ testes e $\bigO{n \log n}$ no total.
+A comparação de alturas é exata com coordenadas inteiras: a altura do
+segmento em $x_0$ é uma fração, e comparamos frações multiplicando em
+cruz com \cpp|__int128|.
+
+\codigo[label=cod:intersecao-segmentos]{intersecao-segmentos.cpp}{Existe par de segmentos que se intersectam? (Shamos-Hoey)}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\begin{cuidado}
+  Esse algoritmo só diz \emph{se} há interseção (e um par). Listar
+  \emph{todas} as $k$ interseções é outra varredura (Bentley-Ottmann),
+  bem mais delicada. Com segmentos só horizontais e verticais, contar as
+  interseções é simples: varra em $x$ e use uma Fenwick sobre $y$ com os
+  horizontais ativos (CSES \emph{Intersection Points}).
+\end{cuidado}
+
+\subsection{Ordenação angular}
+\indexardef{ordenacao angular@ordenação angular}
+
+Ordenar vetores pelo ângulo é a base da varredura \emph{angular}
+(girando uma semirreta em torno de um ponto). \cpp|atan2| funciona, mas
+erra com coordenadas grandes e vetores quase paralelos. A forma exata:
+divida o plano em duas metades (ângulo em $[0, \pi)$ e em
+$[\pi, 2\pi)$); dentro da mesma metade, $a$ vem antes de $b$ se e
+somente se $a \times b > 0$.
+
+\codigo[label=cod:angular]{angular.cpp}{Ordenação angular exata}
+
+\complexidade{\bigO{n \log n}}{\bigO{1}}
+
+\begin{exemplo}[Nearest vectors, CF 598C]
+  Qual par de vetores forma o menor ângulo? Ordene angularmente: o par
+  ótimo é vizinho na ordem (incluindo o último com o primeiro). Para
+  comparar dois ângulos sem erro, compare cossenos e senos com
+  \cpp|long double| ou frações exatas.
+\end{exemplo}
+
+\subsection{Área da união de retângulos}
+\indexardef{uniao de retangulos@união de retângulos}
+
+\paragraph{Problema.} Dados $n$ retângulos com lados paralelos aos eixos,
+calcular a área da sua união (Area of Rectangles, CSES). Somar as áreas
+conta várias vezes as regiões sobrepostas, e a inclusão-exclusão tem
+$2^n$ termos.
+
+\begin{ideia}
+  Varra uma reta vertical da esquerda para a direita. Entre dois eventos
+  consecutivos (lados verticais de retângulos), o conjunto de retângulos
+  que a reta corta não muda, e a área varrida é o comprimento
+  \emph{coberto} da reta vezes a distância percorrida. Basta manter
+  esse comprimento sob inserções e remoções de intervalos de $y$.
+\end{ideia}
+
+Com os $y$ comprimidos, cada intervalo elementar $[y_i, y_{i+1}]$ é uma
+folha de uma segment tree. Cada nó guarda $\mathit{cnt}$, o número de
+retângulos que cobrem o nó \emph{inteiro} (sem propagar para os
+filhos), e $\mathit{cob}$, o comprimento coberto dentro dele: se
+$\mathit{cnt} > 0$, é o tamanho todo do nó; senão, a soma dos filhos.
+Como cada retângulo é removido exatamente nos mesmos nós em que foi
+inserido, nunca é preciso empurrar marcas, ao contrário da lazy
+propagation. O comprimento coberto total é $\mathit{cob}$ da raiz.
+
+\codigo[label=cod:uniao-retangulos]{uniao-retangulos.cpp}{Área da união de retângulos}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\begin{dica}
+  A mesma varredura calcula o \emph{perímetro} da união (some a
+  variação do comprimento coberto a cada evento, nas duas direções) e,
+  trocando a área pela contagem de pontos inteiros, quantos pontos da
+  grade estão cobertos.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Círculos}
+\label{sec:geometria:circulos}
+
+\indexardef{circulo@círculo}
+
+Um círculo é dado pelo centro $c$ e raio $r$. Aqui, as contas envolvem
+raízes quadradas, então usamos \cpp|Pt<ld>| e a tolerância
+\cpp|EPS| (\cref{sec:geometria:precisao}).
+
+\paragraph{Círculo e reta.} Projete o centro na reta, obtendo $p$ a
+distância $h$ do centro. Se $h > r$, não há interseção; se $h = r$, a
+reta é tangente em $p$; senão, os pontos são $p \pm w$, em que $w$ tem a
+direção da reta e comprimento $\sqrt{r^2 - h^2}$.
+
+\paragraph{Dois círculos.} Com centros a distância $d$, há interseção se
+e somente se $|r_1 - r_2| \le d \le r_1 + r_2$. Os pontos estão na corda
+perpendicular à reta dos centros, a distância
+$a = \frac{r_1^2 - r_2^2 + d^2}{2d}$ do primeiro centro (subtraindo as
+equações dos dois círculos), e a meia corda mede
+$\sqrt{r_1^2 - a^2}$.
+
+\paragraph{Tangentes por um ponto.} De um ponto $p$ fora do círculo
+saem duas tangentes. O ponto de tangência $t$ satisfaz
+$(t - c) \perp (p - t)$; pelo teorema de Pitágoras, $|p - t|^2 =
+|p - c|^2 - r^2$. Logo os pontos de tangência são a interseção do
+círculo com o círculo de centro $p$ e raio $\sqrt{|p - c|^2 - r^2}$.
+
+\paragraph{Circuncírculo.} O círculo que passa por três pontos não
+colineares tem centro no encontro das mediatrizes; resolvendo o sistema
+$2\,u \cdot o = |u|^2$, $2\,v \cdot o = |v|^2$ (com $u = b - a$,
+$v = c - a$ e $o$ o centro relativo a $a$), obtemos a fórmula do código.
+
+\codigo[label=cod:circulos]{circulos.cpp}{Círculos: interseções, tangentes e circuncírculo}
+
+\complexidade{\bigO{1} \text{ por operação}}{\bigO{1}}
+
+\begin{exemplo}[Área da interseção de dois círculos]
+  Se os círculos se cruzam, a região comum é a união de dois segmentos
+  circulares, um de cada lado da corda. Um segmento circular com ângulo
+  central $\theta$ tem área $\frac{r^2}{2}(\theta - \sin\theta)$, e
+  $\theta$ sai da lei dos cossenos: $\cos\frac{\theta_1}{2} = a / r_1$
+  (CF \emph{Area of Two Circles' Intersection}; use \cpp|long double| e
+  \cpp|acosl|).
+\end{exemplo}
+
+\begin{cuidado}
+  Antes de \cpp|sqrtl| ou \cpp|acosl|, limite o argumento ao domínio
+  (\cpp|max(0, x)|, \cpp|min(1, max(-1, x))|): um $-10^{-18}$ vindo de
+  arredondamento dá \texttt{nan} e estraga toda a resposta.
+\end{cuidado}
+
+\subsection{Círculo mínimo envolvente}
+\indexardef{circulo minimo envolvente@círculo mínimo envolvente}\indexardef{Welzl (algoritmo)}
+
+\paragraph{Problema.} Encontrar o menor círculo que contém $n$ pontos
+dados (por exemplo, onde pôr uma antena que alcance todas as casas com
+o menor raio).
+
+\begin{lema}
+  O círculo mínimo é único e é determinado por no máximo três pontos
+  na sua borda: ou dois pontos diametralmente opostos, ou três pontos
+  (o circuncírculo deles).
+\end{lema}
+
+\begin{ideia}
+  Insira os pontos em ordem aleatória, mantendo o círculo mínimo dos
+  já inseridos. Se o novo ponto $p_i$ já está dentro, nada muda. Se
+  não, ele está \emph{na borda} do novo círculo mínimo, e recalculamos
+  o círculo dos pontos anteriores com essa restrição, pela mesma ideia
+  com um ponto fixo a menos (até três pontos fixos, que determinam o
+  círculo).
+\end{ideia}
+
+O código tem três laços encaixados: o de $i$ com $p_i$ na borda, o de
+$j$ com $p_i$ e $p_j$ na borda e o de $k$, em que os três estão na
+borda. Parece $\bigO{n^3}$, mas, com a ordem aleatória, a chance de
+$p_i$ estar fora do círculo dos $i - 1$ primeiros é no máximo $3/i$ (o
+círculo de $\{p_1, \ldots, p_i\}$ é determinado por até 3 dos $i$
+pontos, e $p_i$ precisa ser um deles). Assim, o laço de dentro é
+executado com probabilidade $\bigO{1/i}$ e custa $\bigO{i}$: o tempo
+esperado é $\bigO{n}$. É uma versão iterativa do algoritmo de Welzl.
+
+\codigo[label=cod:circulo-minimo]{circulo-minimo.cpp}{Círculo mínimo envolvente (Welzl)}
+
+\complexidade{\bigO{n} \text{ esperado}}{\bigO{n}}
+
+\begin{cuidado}
+  A ordem aleatória é essencial: com entradas feitas para atacar a
+  ordem dada, o algoritmo pode virar $\bigO{n^3}$. O código embaralha
+  os pontos com um gerador fixo; numa competição com \emph{hacks}, use
+  uma semente baseada no relógio (\cref{sec:adicionais:aleatorizacao}).
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Interseção de semiplanos}
+\label{sec:geometria:semiplanos}
+
+\indexardef{intersecao de semiplanos@interseção de semiplanos}\indexardef{semiplano}
+
+\paragraph{Problema.} Um \termo{semiplano} é uma das metades em que
+uma reta divide o plano. Dados $n$ semiplanos, encontrar a região
+comum a todos, que é um polígono convexo (possivelmente vazio ou
+ilimitado). Aplicações: o \emph{núcleo} de um polígono (os pontos que
+enxergam todo o polígono, a interseção dos semiplanos à esquerda de
+cada aresta), regiões viáveis de programação linear em 2D e testes do
+tipo ``existe um ponto que satisfaz todas estas desigualdades?''.
+
+\begin{ideia}
+  Represente cada semiplano pela reta orientada que o limita (a região
+  é a esquerda dela) e ordene-os pelo ângulo da direção. Percorrendo
+  nessa ordem, a borda da resposta é visitada no sentido anti-horário,
+  como no fecho convexo (\cref{sec:geometria:fecho-convexo}): mantenha
+  as bordas úteis num \emph{deque} e, antes de inserir uma nova,
+  retire do fim (e do início) as bordas cujo vértice ficou fora do
+  novo semiplano.
+\end{ideia}
+
+O deque é necessário porque a borda é cíclica: um semiplano novo pode
+tornar inúteis tanto as bordas recentes (fim) quanto as primeiras
+(início). Ao final, repetimos a limpeza tratando o início como
+continuação do fim. Os vértices da resposta são as interseções de
+bordas vizinhas no deque. Cada semiplano entra e sai do deque no
+máximo uma vez, então, depois da ordenação, tudo é $\bigO{n}$.
+
+Casos especiais tratados no código:
+\begin{itemize}
+  \item \textbf{Semiplanos paralelos com a mesma direção:} só o mais
+    restritivo interessa; os outros são descartados antes da varredura.
+  \item \textbf{Paralelos de sentidos opostos vizinhos no deque:} só
+    acontece quando a interseção é vazia (com a caixa limitante, há
+    sempre uma borda da caixa entre eles, a menos que tenha sido
+    retirada porque a faixa entre os dois é vazia).
+  \item \textbf{Região ilimitada:} o algoritmo supõe uma região
+    limitada. Acrescente as quatro bordas de uma caixa grande (maior
+    que qualquer coordenada relevante); se a resposta encostar na caixa,
+    a região original era ilimitada.
+\end{itemize}
+
+\codigo[label=cod:semiplanos]{semiplanos.cpp}{Interseção de semiplanos}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item O código descarta vértices que caem exatamente na borda de
+      outro semiplano; por isso interseções de área zero (um ponto ou
+      um segmento) são devolvidas como vazias. Se o problema
+      considerar ``encostar'' como interseção, aumente um pouco cada
+      semiplano (desloque as retas de $\varepsilon$) ou trate o caso
+      à parte.
+    \item As contas usam \cpp|long double| e a tolerância \cpp|EPS|
+      (\cref{sec:geometria:precisao}); com coordenadas grandes, ajuste
+      \cpp|EPS| à escala dos produtos vetoriais.
+  \end{itemize}
+\end{cuidado}
+
+\begin{exemplo}[Núcleo de um polígono]
+  Para um polígono simples em ordem anti-horária com vértices
+  $p_0, \ldots, p_{n-1}$, o núcleo é a interseção dos semiplanos
+  \cpp|Semiplano(p[i], p[(i+1) % n])|. Ele é não vazio se e só se
+  existe um ponto de onde se vê o polígono inteiro (um ``polígono
+  estrelado'').
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:geometria:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook}, \cite{halim-cp4-2} e \cite{cp-algorithms}. A biblioteca KACTL~\cite{kactl} tem implementações compactas de geometria para consulta.
+
+\begin{problemas}
+  \problema{Point Location Test}{https://cses.fi/problemset/task/2189}{CSES}
+  \problema{Line Segment Intersection}{https://cses.fi/problemset/task/2190}{CSES}
+  \problema{Polygon Area}{https://cses.fi/problemset/task/2191}{CSES}
+  \problema{Point in Polygon}{https://cses.fi/problemset/task/2192}{CSES}
+  \problema{Polygon Lattice Points}{https://cses.fi/problemset/task/2193}{CSES}
+  \problema{Convex Hull}{https://cses.fi/problemset/task/2195}{CSES}
+  \problema{Minimum Euclidean Distance}{https://cses.fi/problemset/task/2194}{CSES}
+  \problema{Intersection Points}{https://cses.fi/problemset/task/1740}{CSES}
+  \problema{Florestas em Risco}{https://judge.beecrowd.com/pt/problems/view/2967}{beecrowd 2967 (SBC 2019)}
+\end{problemas}

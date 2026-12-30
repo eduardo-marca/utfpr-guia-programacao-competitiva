@@ -1,0 +1,36 @@
+\dadosproblema{
+  titulo   = {Way Too Long Words},
+  fonte    = {Codeforces 71A},
+  url      = {https://codeforces.com/problemset/problem/71/A},
+  nivel    = 1,
+  tecnicas = {strings; formato de saída},
+  teoria   = {sec:introducao:lendo-problema},
+}
+\begin{enunciado}
+São dadas $n$ palavras de letras minúsculas. Cada palavra com
+\emph{mais de} $10$ letras deve ser abreviada: primeira letra, número de
+letras entre a primeira e a última, última letra. As outras são
+impressas como estão, uma por linha.
+Limites: $n \le 100$; palavras com $1$ a $100$ letras.
+\end{enunciado}
+\begin{dicas}
+\item Releia a condição: uma palavra de exatamente $10$ letras é
+  abreviada?
+\item Quantas letras ficam ``no meio'' de uma palavra de tamanho $L$?
+\end{dicas}
+\begin{solucao}
+Uma palavra de tamanho $L > 10$ vira a primeira letra, o número $L - 2$
+e a última letra; com $L \le 10$, nada muda. Exemplos:
+\texttt{internacionalizacao} ($19$ letras) vira \texttt{i17o},
+\texttt{paralelepipedo} ($14$) vira \texttt{p12o}, e
+\texttt{abcdefghij} ($10$) fica como está.
+
+Os erros comuns aqui são de leitura do enunciado: usar $\ge 10$ no
+lugar de $> 10$, imprimir $L$ em vez de $L - 2$, ou separar as palavras
+por espaço quando o enunciado pede uma por linha. Os exemplos do juiz
+nem sempre cobrem a palavra de exatamente $10$ letras: teste-a você.
+
+\complexidade{\bigO{\text{tamanho da entrada}}}{\bigO{\text{maior palavra}}}
+
+\codigo{cf-71a.cpp}{Way Too Long Words}
+\end{solucao}

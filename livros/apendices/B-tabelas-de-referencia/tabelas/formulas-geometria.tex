@@ -1,0 +1,30 @@
+% Tabela compartilhada: Apêndice B e caderno de consulta.
+% Triângulos, polígonos, círculos e sólidos.
+{\renewcommand{\arraystretch}{1.45}%
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Elemento} & \textbf{Fórmulas} \\
+  \midrule
+  triângulo ($a, b, c$ opostos a $A, B, C$) & $S = \frac{bh}{2} = \frac{ab \sin C}{2} = \frac{|(B - A) \times (C - A)|}{2}$ \\
+  Heron ($s = \frac{a + b + c}{2}$) & $S = \sqrt{s(s - a)(s - b)(s - c)}$ \ (menos preciso) \\
+  lei dos senos & $\frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C} = 2R$ \\
+  lei dos cossenos & $c^2 = a^2 + b^2 - 2ab\cos C$ \\
+  raios circunscrito e inscrito & $R = \frac{abc}{4S}$, \quad $r = \frac{S}{s}$ \\
+  mediana e bissetriz (de $A$) & $m_a = \frac{1}{2}\sqrt{2b^2 + 2c^2 - a^2}$; \ a bissetriz divide $a$ na razão $c : b$ \\
+  baricentro e incentro & $\frac{A + B + C}{3}$, \quad $\frac{aA + bB + cC}{a + b + c}$ \\
+  \midrule
+  polígono $P_0 \ldots P_{n-1}$ (\emph{shoelace}) & $S = \frac{1}{2}\left|\sum_i P_i \times P_{i+1}\right|$ (índices módulo $n$) \\
+  Pick (vértices inteiros) & $S = I + \frac{B}{2} - 1$, \ $B = \sum_i \mdc(|\Delta x_i|, |\Delta y_i|)$ \\
+  soma dos ângulos internos & $(n - 2)\pi$ \\
+  regular: lado $\ell$, circunraio $R$ & $S = \frac{n \ell^2}{4 \tan(\pi/n)} = \frac{n R^2 \sin(2\pi/n)}{2}$ \\
+  \midrule
+  círculo de raio $r$, ângulo central $\theta$ & $2\pi r$, \ $\pi r^2$; \ arco $r\theta$, \ setor $\frac{r^2 \theta}{2}$ \\
+  corda e segmento circular & corda $2r\sin\frac{\theta}{2}$, \ segmento $\frac{r^2(\theta - \sin\theta)}{2}$ \\
+  $x^2 + y^2 + Dx + Ey + F = 0$ & centro $\left(-\frac{D}{2}, -\frac{E}{2}\right)$, \ $r^2 = \frac{D^2 + E^2}{4} - F$ \\
+  \midrule
+  esfera; calota de altura $h$ & $4\pi r^2$, \ $\frac{4}{3}\pi r^3$; \ calota: $2\pi r h$, \ $\frac{\pi h^2 (3r - h)}{3}$ \\
+  cilindro; cone; pirâmide & $\pi r^2 h$; \ $\frac{\pi r^2 h}{3}$ (lateral $\pi r \sqrt{r^2 + h^2}$); \ $\frac{S_{\text{base}}\, h}{3}$ \\
+  tetraedro $ABCD$ & $V = \frac{|(B - A) \cdot ((C - A) \times (D - A))|}{6}$ \\
+  distância na esfera (latitude $\varphi$, longitude $\lambda$) & $2R \arcsin\sqrt{\sin^2\frac{\Delta\varphi}{2} + \cos\varphi_1 \cos\varphi_2 \sin^2\frac{\Delta\lambda}{2}}$ \\
+  \bottomrule
+\end{tabular}}

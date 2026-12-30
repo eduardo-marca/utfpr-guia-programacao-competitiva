@@ -1,0 +1,123 @@
+\dadoseditorial{
+  titulo   = {Diameter Endpoint Colors},
+  url      = {https://atcoder.jp/contests/abc482/tasks/abc482_e},
+  pontos   = 475,
+  nivel    = 3,
+  tecnicas = {diâmetro e centro de árvore, BFS, contagem pelo complemento},
+}
+
+\begin{enunciado}
+É dada uma árvore com $N$ vértices, em que o vértice $v$ tem a cor $C_v$.
+Conte os pares $u < v$ de vértices da mesma cor cuja distância é igual ao
+diâmetro da árvore, isto é, à maior distância entre dois vértices.
+
+\textbf{Limites:} $2 \le N \le 2 \cdot 10^5$; $1 \le C_v \le N$.
+\end{enunciado}
+
+\begin{dicas}
+\item Uma árvore pode ter muitos diâmetros. O que todos eles têm em comum?
+\item Suponha que o meio de todos os diâmetros é um vértice $c$. A que
+  distância de $c$ ficam as pontas? Quando duas dessas pontas formam um
+  diâmetro?
+\item Contar pares em ramos \emph{diferentes} é incômodo. E contar os pares
+  no mesmo ramo?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: todos os diâmetros têm o mesmo meio.} Se dois
+diâmetros tivessem meios diferentes, daria para ligar uma metade de um a
+uma metade do outro, passando pelo trecho entre os meios, e o caminho seria
+mais longo que o diâmetro. Esse ponto comum é o \emph{centro} da árvore.
+
+\textbf{Um truque para o centro ser sempre um vértice.} Quando o diâmetro
+tem um número ímpar de arestas, o centro cai no meio de uma aresta. Para
+não tratar dois casos, colocamos um vértice novo no meio de \emph{cada}
+aresta. Todas as distâncias dobram, o diâmetro passa a ser $2D$ e o centro
+$c$ é sempre um vértice, a distância $D$ das pontas. Os vértices novos têm
+dois vizinhos, então nunca são pontas de um diâmetro.
+
+\textbf{Observação 2: quem forma par com quem.} Chame de \emph{pontas} os
+vértices a distância $D$ de $c$, e de \emph{ramo} cada uma das partes em
+que a árvore se divide sem o $c$. Nenhum vértice está mais longe que $D$.
+\begin{itemize}
+  \item Duas pontas em ramos diferentes se ligam passando por $c$. A
+    distância é $D + D = 2D$, e elas formam um diâmetro.
+  \item Duas pontas no mesmo ramo se encontram antes de $c$, e a distância
+    é menor que $2D$.
+  \item Um par com alguém que não é ponta tem distância menor que $2D$.
+\end{itemize}
+
+Resta contar pares de pontas com a mesma cor e em ramos diferentes. Pelo
+complemento:
+\[ \#(\text{mesma cor}) - \#(\text{mesma cor e mesmo ramo}). \]
+As duas parcelas são o mesmo problema: contar pares iguais numa lista. Na
+primeira, a lista tem as cores das pontas. Na segunda, tem os pares (cor,
+ramo). Depois de ordenar, os iguais ficam juntos.
+
+\textbf{Como achar o centro.} Uma BFS de qualquer vértice acaba numa ponta
+$a$ de um diâmetro. Outra BFS, a partir de $a$, acaba na outra ponta.
+Subimos metade do caminho pelos pais e chegamos a $c$. Uma terceira BFS, a
+partir de $c$, dá as distâncias e o ramo de cada vértice.
+
+\textbf{Por que a ideia ingênua falha.} Calcular a distância de todos os
+pares é $\bigO{N^2}$, e numa estrela há quase $2 \cdot 10^{10}$ pares que
+servem. Eles precisam ser contados em grupo.
+
+\begin{exemplo}[segundo exemplo do enunciado]
+As cores estão ao lado dos vértices, e os vértices novos são os pontos
+pretos.
+
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \node[vertice, destaque] (8) at (0, 0) {8};
+  \node[vertice] (5) at (-3, -1.2) {5};
+  \node[vertice] (1) at (0, -1.4) {1};
+  \node[vertice] (2) at (3, -1.2) {2};
+  \node[vertice] (6) at (-3, -2.7) {6};
+  \node[vertice] (4) at (0, -2.9) {4};
+  \node[vertice] (3) at (2.2, -2.7) {3};
+  \node[vertice] (7) at (3.8, -2.7) {7};
+  \foreach \a/\b in {8/5, 8/1, 8/2, 5/6, 1/4, 2/3, 2/7} {
+    \draw[aresta] (\a) -- (\b);
+    \fill ($(\a)!0.5!(\b)$) circle (2.2pt);
+  }
+  \node[rotulo, below=0.5mm of 6] {cor 5};
+  \node[rotulo, below=0.5mm of 4] {cor 2};
+  \node[rotulo, below=0.5mm of 3] {cor 5};
+  \node[rotulo, below=0.5mm of 7] {cor 2};
+\end{tikzpicture}
+\end{center}
+
+O diâmetro original é $D = 4$, e o centro é o vértice $8$. As pontas são
+$6$, $4$, $3$ e $7$, em três ramos. Há dois pares da mesma cor, $(3, 6)$ e
+$(4, 7)$. Nenhum deles está num ramo só, e a resposta é $2 - 0 = 2$. As
+pontas $3$ e $7$ estão no mesmo ramo: se tivessem a mesma cor, o par
+entraria na primeira parcela e sairia na segunda.
+
+No primeiro exemplo, o diâmetro é $3$, e o centro é o vértice novo entre
+$2$ e $4$.
+\end{exemplo}
+
+\complexidade{\bigO{N \log N}}{\bigO{N}}
+
+\codigoeditorial
+
+Em \cpp|main|, a variável \cpp|raio| é a distância do centro às pontas na
+árvore dobrada, ou seja, o próprio $D$. Só pontas têm a cor consultada, e
+elas são sempre vértices originais.
+
+\begin{erroscomuns}
+  \item Contar só os pares com uma ponta fixa. Uma árvore pode ter muitos
+    diâmetros, sem ponta em comum.
+  \item Tratar todo par de pontas como um diâmetro, sem descontar os que
+    estão no mesmo ramo.
+  \item Guardar a resposta em \cpp|int|. Numa estrela de uma cor só, ela é
+    $19999700001$.
+  \item Usar uma DFS recursiva: num caminho, a árvore dobrada tem
+    profundidade de quase $4 \cdot 10^5$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:arvores:propriedades}, com diâmetro e centro.}
+\testes{os 3 exemplos oficiais, 5000 árvores aleatórias com $N \le 12$
+contra as distâncias entre todos os pares e casos com $N = 2 \cdot 10^5$
+(estrela e caminho). Sem envio ao juiz.}

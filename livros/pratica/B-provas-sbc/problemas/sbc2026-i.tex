@@ -1,0 +1,44 @@
+\dadosproblema{
+  titulo   = {I. Porquinho-da-Índia},
+  fonte    = {Maratona SBC 2026, primeira fase, problema I},
+  url      = {https://codeforces.com/gym/106679/problem/I},
+  nivel    = 3,
+  tecnicas = {propagação em grafo; varredura},
+  teoria   = {sec:grafos:bfs,sec:adicionais:offline},
+}
+\begin{enunciado}
+Uma festa tem $N$ convites, cada um para um amigo $k_i$ (de $1$ a $F$) e
+seu grupo de $p_i$ pessoas. A resposta de cada um é \texttt{A} $a$ $t$ (vem
+no minuto $a$ e fica $t$ minutos), \texttt{D} (não vem) ou \texttt{T} $x$
+(vem se e somente se o amigo $x$ vier, no mesmo horário dele). Quem depende
+de alguém que recusou, de um não convidado ou de um ciclo não vem. As
+cadeiras de quem sai servem a quem chega no mesmo minuto. Quantas cadeiras
+são necessárias? Limites: $F, a, t \le 10^9$; $N, p_i \le 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Seguir as dependências a partir de cada amigo obriga a tratar ciclos e
+    recusas. E se você partir de quem com certeza vem?
+  \item Com os horários conhecidos, cada grupo gera uma chegada e uma saída.
+    Em que ordem processá-las quando o minuto é o mesmo?
+\end{dicas}
+\begin{solucao}
+\paragraph{Resolva de trás para a frente.} Seguir as dependências a partir
+de cada amigo obriga a tratar ciclos, recusas e não convidados, e sem
+memorização é quadrático numa cadeia longa. Inverta as arestas: guarde,
+para cada amigo, \emph{quem depende dele}, e faça uma BFS a partir dos que
+aceitaram, copiando o horário. Quem não for alcançado não vem, e os três
+casos especiais desaparecem.
+
+\paragraph{Varredura.} Cada grupo presente gera dois eventos, $(a, +p)$ e
+$(a + t, -p)$. Ordenados por minuto, a maior soma parcial é a resposta. No
+empate, as saídas vêm antes, e a ordem natural dos pares já faz isso,
+porque $-p < +p$.
+
+\paragraph{Limites.} Como $F$ vai a $10^9$, um \cpp|map| leva o amigo ao
+seu convite. A soma de pessoas chega a $10^{10}$ e o minuto de saída, a $2
+\cdot 10^9$: \cpp|long long| nos dois.
+
+\complexidade{\bigO{N \log N}}{\bigO{N}}
+
+\codigo{sbc2026-i.cpp}{I. Porquinho-da-Índia (2026)}
+\end{solucao}

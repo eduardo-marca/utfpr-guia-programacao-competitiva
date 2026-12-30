@@ -1,0 +1,650 @@
+% =====================================================================
+%  Capítulo: Matrizes e Polinômios
+%  Códigos:  capitulos/12-matrizes-e-polinomios/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Matrizes e Polinômios}
+\label{cap:algebra}
+\diretoriocapitulo{12-matrizes-e-polinomios}
+
+Este capítulo reúne ferramentas de álgebra linear e de polinômios que
+aparecem em maratonas. Matrizes transformam recorrências lineares e
+contagens de caminhos em potências, calculadas em tempo logarítmico no
+expoente. A eliminação gaussiana resolve sistemas lineares e calcula
+determinantes e inversas, em reais ou módulo um primo; com o
+determinante, o teorema de Kirchhoff conta árvores geradoras. No corpo
+com dois elementos, a eliminação vira a \emph{base XOR}, útil em
+problemas sobre XOR de subconjuntos. Na parte de polinômios, a
+interpolação de Lagrange avalia um polinômio a partir de alguns dos seus
+valores, e a transformada rápida de Fourier multiplica polinômios em
+$\bigO{n \log n}$. A mesma ideia, com um bit de cada vez, resolve as
+convoluções em que os índices se combinam por XOR, AND ou OR.
+
+\textbf{Pré-requisitos:} exponenciação rápida
+(\cref{sec:paradigmas:divisao-conquista}), aritmética modular e
+inverso (\cref{sec:tn:modular}) e manipulação de bits
+(\cref{sec:fundamentos:bits}).
+
+% ---------------------------------------------------------------------
+\section{Matrizes e exponenciação de matrizes}
+\label{sec:algebra:matrizes}
+
+\indexardef{exponenciacao de matrizes@exponenciação de matrizes}\indexardef{recorrencia linear@recorrência linear}
+
+\paragraph{Problema.} Calcular o $n$-ésimo número de Fibonacci módulo
+$10^9 + 7$ com $n$ até $10^{18}$ (CSES \emph{Fibonacci Numbers}). Iterar
+a recorrência $n$ vezes é impossível.
+
+\begin{ideia}
+  Um passo da recorrência é uma transformação \emph{linear} do vetor de
+  estado. Escreva-a como uma matriz $T$; $n$ passos são $T^n$, e a
+  potência sai com exponenciação rápida em $\bigO{\log n}$ produtos de
+  matrizes.
+\end{ideia}
+
+Para Fibonacci, o estado é $(F_{i}, F_{i-1})$:
+\[
+  \begin{pmatrix} F_{i+1} \\ F_{i} \end{pmatrix} =
+  \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}
+  \begin{pmatrix} F_{i} \\ F_{i-1} \end{pmatrix}
+  \quad\Longrightarrow\quad
+  \begin{pmatrix} F_{n+1} \\ F_{n} \end{pmatrix} =
+  \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}^{n}
+  \begin{pmatrix} 1 \\ 0 \end{pmatrix}.
+\]
+Em geral, para $f(n) = c_1 f(n-1) + \cdots + c_k f(n-k)$, a
+\termo{matriz companheira} $k \times k$ tem os coeficientes na primeira
+linha e uns na subdiagonal (que ``empurram'' o estado). O produto de
+matrizes $k \times k$ custa $\bigO{k^3}$, então o total é
+$\bigO{k^3 \log n}$.
+
+O produto é \emph{associativo}, e é isso que permite a exponenciação
+rápida (\cref{sec:paradigmas:divisao-conquista}): $T^{2m} =
+(T^m)^2$. Ele \emph{não} é comutativo: a ordem dos fatores importa.
+
+\paragraph{Contagem de caminhos.}
+\indexar{exponenciacao de matrizes@exponenciação de matrizes!caminhos de tamanho k}
+Se $A$ é a matriz de adjacência de um grafo, $(A^k)[u][v]$ é o número de
+passeios de $u$ a $v$ com exatamente $k$ arestas (CSES \emph{Graph
+Paths I}): por indução, um passeio de tamanho $k$ é um passeio de
+tamanho $k - 1$ até algum $w$ seguido da aresta $w \to v$, que é
+exatamente a definição do produto. Trocando $(+, \times)$ por
+$(\min, +)$, a mesma potência dá o \emph{menor peso} de um passeio com
+exatamente $k$ arestas (CSES \emph{Graph Paths II}); a associatividade
+continua valendo.
+
+\codigo[label=cod:matriz]{matriz.cpp}{Matrizes: produto, potência, recorrência linear e produto (min, +)}
+
+\complexidade{\bigO{k^3 \log n}}{\bigO{k^2}}
+
+\begin{exemplo}[Throwing Dice, CSES]
+  O número de formas de obter soma $n$ lançando dados é
+  $f(n) = f(n-1) + \cdots + f(n-6)$, com $f(0) = 1$ e $f(i) = 0$ para
+  $i < 0$. Com os valores iniciais $f(0..5)$ calculados à mão (ou pela
+  própria DP), \cpp|recorrencia({1,1,1,1,1,1}, f0, n)| responde para
+  $n$ até $10^{18}$.
+\end{exemplo}
+
+\begin{dica}
+  \begin{itemize}
+    \item Termos constantes ($f(n) = f(n-1) + 5$) entram como uma
+      coordenada extra do estado que vale sempre 1.
+    \item Com muitas consultas de $T^{n}$ para o mesmo $T$, pré-calcule
+      $T^{2^j}$ e multiplique o \emph{vetor} (em vez da matriz) por elas:
+      $\bigO{k^2 \log n}$ por consulta.
+    \item O laço na ordem $i$-$l$-$j$ acessa a memória em sequência e é
+      várias vezes mais rápido que a ordem $i$-$j$-$l$.
+  \end{itemize}
+\end{dica}
+
+\subsection{Recorrências pelo polinômio característico}
+\label{sec:algebra:recorrencia}
+\indexardef{recorrencia linear@recorrência linear!polinômio característico}\indexardef{polinomio caracteristico@polinômio característico}
+
+\paragraph{Problema.} Para $f(n) = c_1 f(n-1) + \cdots + c_k f(n-k)$, a
+matriz companheira custa $\bigO{k^3 \log n}$. Com $k = 1000$, isso é inviável.
+Mas a matriz é quase toda de zeros, e dá para aproveitar.
+
+\begin{ideia}
+  Trate $f(i)$ como se fosse a potência $x^i$. A recorrência vira a regra
+  $x^k = c_1 x^{k-1} + \cdots + c_k$, que baixa o grau de qualquer
+  polinômio. Calcule $x^n$ com exponenciação rápida, reduzindo sempre, até
+  sobrar $r_0 + r_1 x + \cdots + r_{k-1} x^{k-1}$. Então
+  $f(n) = r_0 f(0) + \cdots + r_{k-1} f(k-1)$.
+\end{ideia}
+
+\paragraph{Por que funciona.} Troque, num polinômio, cada $x^i$ por $f(i)$.
+Usar a regra em $x^{i}$, com $i \ge k$, não muda o valor obtido, porque
+$f(i) = c_1 f(i-1) + \cdots + c_k f(i-k)$ é a própria recorrência. O
+polinômio $x^n$ tem valor $f(n)$, e o seu resto reduzido também. A regra é o
+mesmo que tomar o resto da divisão por
+$x^k - c_1 x^{k-1} - \cdots - c_k$, o \termo{polinômio característico}.
+
+\paragraph{Passos.} Leia os bits de $n$ do mais alto ao mais baixo: eleve o
+resto atual ao quadrado e, se o bit for 1, multiplique por $x$. O quadrado
+tem grau até $2k - 2$, e reduzi-lo, do maior grau para o menor, custa
+$\bigO{k^2}$, assim como multiplicar.
+
+\codigo[label=cod:recorrencia]{recorrencia.cpp}{Recorrência linear pelo polinômio característico}
+
+\complexidade{\bigO{k^2 \log n}}{\bigO{k}}
+
+\begin{exemplo}[Fibonacci]
+  A regra é $x^2 = x + 1$. Então $x^4 = (x + 1)^2 = x^2 + 2x + 1 = 3x + 2$ e
+  $x^5 = 3x^2 + 2x = 5x + 3$. Logo $f(5) = 5 f(1) + 3 f(0) = 5$.
+\end{exemplo}
+
+\begin{dica}
+  \begin{itemize}
+    \item O código só soma e multiplica: não há divisão nem inverso. Por
+      isso funciona com módulo que não é primo, como $10^9$, e com
+      coeficientes que não são números. No K da primeira fase de 2022
+      (\emph{Kalel, o Sapo Saltador}), eles são polinômios na energia gasta.
+    \item Também não há subtração, então vale trocar $(+, \times)$ por
+      $(\max, +)$: o mesmo código dá
+      $f(n) = \max_j \big(f(n - j) + c_j\big)$ para $n$ enorme.
+    \item Para $k$ da ordem de $10^5$, a multiplicação e a redução são
+      feitas com NTT (\cref{sec:algebra:ntt}), em $\bigO{k \log k \log n}$.
+  \end{itemize}
+\end{dica}
+
+\begin{cuidado}
+  Com $k = 1$, o polinômio reduzido é só uma constante, e multiplicar por
+  $x$ é multiplicar por $c_1$. É um bom teste para a sua implementação. Se
+  a matriz não é a de uma recorrência, como na contagem de passeios num
+  grafo, continue com a potência de matrizes.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Eliminação gaussiana}
+\label{sec:algebra:gauss}
+
+\indexardef{eliminacao gaussiana@eliminação gaussiana}
+
+\paragraph{Problema.} Resolver um sistema de $n$ equações lineares em
+$m$ incógnitas, $A x = b$: decidir se há solução, se ela é única e
+encontrá-la.
+
+\begin{ideia}
+  Operações elementares nas linhas (trocar duas linhas, multiplicar uma
+  por constante não nula, somar a uma linha um múltiplo de outra) não
+  mudam o conjunto de soluções. Use-as para zerar, em cada coluna,
+  tudo menos um \emph{pivô}.
+\end{ideia}
+
+Trabalhamos com a \emph{matriz aumentada} $[A \mid b]$. Para cada
+coluna, escolhemos uma linha ainda não usada com valor não nulo nela
+(o pivô), trocamos essa linha para cima e subtraímos múltiplos dela de
+todas as outras linhas, zerando a coluna. Ao fim (forma escalonada
+reduzida):
+
+\begin{itemize}
+  \item uma linha $0 = c$ com $c \ne 0$ significa que \textbf{não há
+    solução};
+  \item se toda coluna tem pivô, a solução é \textbf{única} e é lida
+    diretamente;
+  \item colunas sem pivô são \textbf{variáveis livres}: há infinitas
+    soluções (ou $p^{\text{livres}}$ delas, módulo um primo $p$).
+\end{itemize}
+
+O número de pivôs é o \termoindice{posto} da matriz.
+
+\paragraph{Em reais.} Para reduzir erros de arredondamento, escolha
+como pivô o elemento de \emph{maior valor absoluto} da coluna
+(pivoteamento parcial) e compare com uma tolerância, nunca com zero
+exato.
+
+\codigo[label=cod:gauss]{gauss.cpp}{Eliminação gaussiana em reais}
+
+\complexidade{\bigO{n m \min(n, m)}}{\bigO{n m}}
+
+\paragraph{Módulo primo.} Com $p$ primo, todo valor não nulo tem
+inverso, e a eliminação funciona \emph{exatamente}, sem erros de
+arredondamento (CSES \emph{System of Linear Equations}). O mesmo
+escalonamento dá:
+
+\begin{itemize}
+  \item o \termoindice{determinante}: o produto dos pivôs, trocando o
+    sinal a cada troca de linhas (zero se faltar pivô);
+  \item a \termoindice{matriz inversa}: escalone $[A \mid I]$; se $A$ tem
+    posto completo, o lado direito vira $A^{-1}$.
+\end{itemize}
+
+\codigo[label=cod:gauss-mod]{gauss-mod.cpp}{Eliminação gaussiana módulo primo: posto, determinante, sistema e inversa}
+
+\complexidade{\bigO{n^3}}{\bigO{n^2}}
+
+\begin{cuidado}
+  Em reais, um sistema ``quase singular'' pode dar respostas
+  absurdas. Se as entradas são inteiras e a resposta é exata (por
+  exemplo, ``o sistema tem solução?''), prefira trabalhar módulo um
+  primo grande: a resposta está errada só se o primo dividir algum
+  determinante envolvido, o que é muito improvável com um primo
+  aleatório.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Contagem de árvores geradoras (Kirchhoff)}
+\label{sec:algebra:kirchhoff}
+
+\indexardef{Kirchhoff (teorema)}\index{teorema da matriz-arvore@teorema da matriz-árvore|see{Kirchhoff (teorema)}}\indexar{arvore geradora@árvore geradora!contagem}\indexardef{matriz laplaciana}
+
+\paragraph{Problema.} Quantas árvores geradoras tem um grafo? Por
+exemplo, de quantas formas podemos escolher estradas de uma rede de
+modo que todas as cidades fiquem ligadas sem nenhum ciclo (SPOJ
+\emph{HIGH})? Enumerar subconjuntos de arestas é exponencial.
+
+\begin{ideia}
+  A resposta é um determinante. Monte a \termo{matriz laplaciana} do
+  grafo, apague uma linha e a coluna correspondente e calcule o
+  determinante com a eliminação gaussiana módulo primo
+  (\cref{cod:gauss-mod}).
+\end{ideia}
+
+\begin{definicao}
+  A matriz laplaciana de um multigrafo não dirigido com $n$ vértices é
+  $L = D - A$: $L_{ii}$ é o grau de $i$ (sem contar laços) e, para
+  $i \ne j$, $L_{ij}$ é menos o número de arestas entre $i$ e $j$.
+\end{definicao}
+
+\begin{teorema}[Kirchhoff, da matriz-árvore]
+  O número de árvores geradoras de um multigrafo é igual ao
+  determinante de $L$ sem a linha $i$ e a coluna $i$, para qualquer
+  $i$.
+\end{teorema}
+
+\begin{proof}[Ideia da prova]
+  Oriente cada aresta de forma arbitrária e seja $B$ a matriz de
+  incidência $n \times m$ (na coluna da aresta $u \to v$, $+1$ na linha
+  $u$ e $-1$ na linha $v$). Então $L = B B^{\mathsf T}$. Apagando a
+  linha $i$ de $B$ (matriz $B'$), a fórmula de Cauchy-Binet dá
+  $\det(B' B'^{\mathsf T}) = \sum_S \det(B'_S)^2$, somando sobre os
+  conjuntos $S$ de $n - 1$ arestas. Por indução nas folhas, $\det(B'_S)
+  = \pm 1$ se $S$ forma uma árvore geradora e $0$ caso contrário (um
+  ciclo dá colunas linearmente dependentes; um conjunto desconexo tem
+  uma componente sem o vértice $i$, cujas linhas somam zero).
+\end{proof}
+
+\begin{exemplo}[Ciclo com 4 vértices]
+  No ciclo $0 - 1 - 2 - 3 - 0$, todo vértice tem grau 2. Apagando a
+  linha e a coluna de 3,
+  \[
+    \det \begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2
+    \end{pmatrix} = 2 \cdot 3 - (-1)(-2) = 4,
+  \]
+  e de fato há 4 árvores geradoras: basta retirar qualquer uma das
+  quatro arestas. No grafo completo $K_n$, o mesmo cálculo dá a
+  \emph{fórmula de Cayley}, $n^{n-2}$
+  (\cref{sec:combinatoria:sequencias}).
+\end{exemplo}
+
+\codigo[label=cod:kirchhoff]{kirchhoff.cpp}{Teorema de Kirchhoff: árvores geradoras e arborescências}
+
+\complexidade{\bigO{n^3}}{\bigO{n^2}}
+
+\paragraph{Variações.}
+\begin{itemize}
+  \item \textbf{Pesos:} usando em $L$ a soma dos pesos em vez do número
+    de arestas, o determinante é a soma, sobre as árvores geradoras, do
+    \emph{produto} dos pesos das suas arestas.
+  \item \textbf{Grafos dirigidos:} com $L_{vv}$ igual ao grau de
+    \emph{entrada} de $v$ e $L_{uv}$ igual a menos o número de arcos
+    $u \to v$, apagar a linha e a coluna de $r$ conta as arborescências
+    com raiz $r$, isto é, as árvores geradoras em que todo arco aponta
+    para longe de $r$ (função \cpp|arborescencias|).
+\end{itemize}
+
+\begin{cuidado}
+  O número de árvores cresce muito rápido ($K_{12}$ já tem
+  $12^{10} \approx 6 \cdot 10^{10}$). Se o problema pede o valor exato e
+  ele cabe em 64 bits, calcule o determinante módulo dois primos de
+  cerca de $10^9$ e combine com o teorema chinês do resto
+  (\cref{sec:tn:crt}), ou, para $n$ pequeno, use a eliminação em
+  \cpp|long double| (\cref{cod:gauss}) e arredonde.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Base XOR (eliminação em GF(2))}
+\label{sec:algebra:base-xor}
+
+\indexardef{base XOR}\indexardef{GF(2)}
+
+\paragraph{Problema.} Dado um conjunto de números, qual o maior valor
+de XOR de um subconjunto? E quantos valores distintos podem ser
+obtidos como XOR de subconjuntos?
+
+\begin{ideia}
+  Veja cada número de $B$ bits como um vetor de $B$ coordenadas em
+  $\{0, 1\}$, com o XOR como soma. Os XORs de subconjuntos são o
+  \emph{espaço gerado} pelos vetores, e uma eliminação gaussiana em
+  GF(2) encontra uma base desse espaço.
+\end{ideia}
+
+A base guarda no máximo um vetor para cada posição de bit mais alto:
+$base[i]$ é um vetor cujo bit mais alto é $i$. Para inserir $x$,
+percorremos os bits de cima para baixo; se o bit $i$ está ligado e já
+existe $base[i]$, fazemos $x \gets x \oplus base[i]$ (eliminamos o bit
+$i$); se não existe, $x$ vira $base[i]$. Se $x$ chega a 0, ele já era
+gerado pelos anteriores.
+
+\begin{itemize}
+  \item Com uma base de tamanho $r$ (o \emph{posto}), são exatamente
+    $2^r$ valores de XOR distintos, e cada um é obtido por $2^{n - r}$
+    subconjuntos dos $n$ números.
+  \item O \textbf{máximo XOR}: começando de 0, para $i$ do maior para o
+    menor, aplique $base[i]$ se isso aumentar o valor. Como $base[i]$
+    controla o bit $i$ sem afetar os mais altos que ele, a escolha
+    gulosa é ótima.
+  \item $x$ é gerado se a redução de $x$ pela base chega a 0.
+\end{itemize}
+
+\codigo[label=cod:base-xor]{base-xor.cpp}{Base XOR (eliminação em GF(2))}
+
+\complexidade{\bigO{B} \text{ por operação}}{\bigO{B}}
+
+\begin{exemplo}[Ciclos e XOR]
+  Num grafo com pesos nas arestas, o XOR de um caminho de $u$ a $v$ é o
+  XOR de um caminho fixo (por exemplo, o da árvore da DFS) combinado com
+  XORs de ciclos. Inserindo na base o XOR de cada ciclo fundamental
+  (uma aresta fora da árvore mais o caminho na árvore), o menor XOR de um
+  caminho $1$--$n$ é o valor do caminho da árvore reduzido pela base de
+  forma gulosa para \emph{diminuir} (CF \emph{Shortest Path
+  Problem?}).
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Interpolação de Lagrange}
+\label{sec:algebra:lagrange}
+
+\indexardef{interpolacao de Lagrange@interpolação de Lagrange}\index{Lagrange|see{interpolação de Lagrange}}\indexardef{soma de potencias@soma de potências}
+
+\paragraph{Problema.} Calcule $1^k + 2^k + \cdots + n^k$ módulo
+$10^9 + 7$, com $n \le 10^9$ e $k \le 10^6$ (CF \emph{The Sum of the
+k-th Powers}). Somar termo a termo custa $\bigO{n \log k}$.
+
+\begin{ideia}
+  Um polinômio de grau $d$ fica determinado por $d + 1$ pontos. Se
+  sabemos que a resposta é um polinômio em $n$, calculamos alguns
+  valores pequenos (por força bruta ou DP) e \emph{avaliamos} o
+  polinômio no $n$ pedido sem descobrir os seus coeficientes.
+\end{ideia}
+
+Dados $n$ pontos $(x_i, y_i)$ com os $x_i$ distintos, o único
+polinômio de grau menor que $n$ que passa por eles é
+\[
+  P(X) = \sum_{i=0}^{n-1} y_i \prod_{j \ne i} \frac{X - x_j}{x_i - x_j}.
+\]
+
+\begin{lema}
+  O polinômio acima passa pelos $n$ pontos e é o único de grau menor
+  que $n$ com essa propriedade.
+\end{lema}
+
+\begin{proof}
+  O produto que multiplica $y_i$ vale 1 em $X = x_i$ e 0 em qualquer
+  outro $x_j$, então $P(x_i) = y_i$. Se dois polinômios de grau menor
+  que $n$ passam pelos mesmos $n$ pontos, a diferença tem grau menor
+  que $n$ e $n$ raízes, logo é nula. Tudo vale módulo um primo, pois lá
+  todo valor não nulo tem inverso.
+\end{proof}
+
+Avaliar a fórmula custa $\bigO{n^2}$. Quando os pontos são
+$0, 1, \ldots, n - 1$, ela fica linear: o numerador de $y_i$ é o
+produto de um prefixo e de um sufixo de $(X - 0), (X - 1), \ldots$, e o
+denominador é $\prod_{j \ne i}(i - j) = i!\,(n - 1 - i)!\,(-1)^{n-1-i}$,
+com os inversos dos fatoriais calculados de uma vez.
+
+\codigo[label=cod:lagrange]{lagrange.cpp}{Interpolação de Lagrange}
+
+\complexidade{\bigO{n^2} \text{ (geral)}, \bigO{n} \text{ (pontos consecutivos)}}{\bigO{n}}
+
+\begin{exemplo}[Soma das potências]
+  $S(n) = 1^k + \cdots + n^k$ é um polinômio de grau $k + 1$ em $n$:
+  a diferença $S(n) - S(n-1) = n^k$ tem grau $k$, e cada ``integração''
+  discreta sobe o grau em um. Calcule $S(0), S(1), \ldots, S(k + 1)$
+  (são $k + 2$ pontos, com $\bigO{k \log k}$ potências) e chame
+  \cpp|lagrange_consec| em $X = n$. Para $k = 1$, os pontos $(0, 0)$,
+  $(1, 1)$ e $(2, 3)$ dão $S(n) = n(n+1)/2$.
+\end{exemplo}
+
+\begin{dica}
+  Desconfie de polinômios escondidos: o número de pontos inteiros num
+  triângulo que cresce, uma DP cujo parâmetro grande só entra como
+  ``quantidade de cópias'', somas de binomiais com $n$ fixo. Calcule
+  os primeiros valores, confira o grau pelas diferenças finitas (as
+  diferenças de ordem $d + 1$ são todas zero) e interpole.
+\end{dica}
+
+\begin{cuidado}
+  É preciso ter $n \le p$ e os $x_i$ distintos \emph{módulo} $p$. O
+  ponto $X$ pode ser enorme: só $X \bmod p$ importa. Se o problema pedir
+  os \emph{coeficientes} do polinômio, resolva o sistema de Vandermonde
+  com a eliminação gaussiana (\cref{cod:gauss-mod}), em $\bigO{n^3}$.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Transformada rápida de Fourier (FFT)}
+\label{sec:algebra:fft}
+
+\indexardef{FFT}\indexardef{transformada rapida de Fourier@transformada rápida de Fourier|see{FFT}}\indexardef{convolucao@convolução}
+
+\paragraph{Problema.} Multiplicar dois polinômios de grau $n$, isto é,
+calcular a \termo{convolução}
+\[
+  c_k = \sum_{i + j = k} a_i b_j \qquad (0 \le k \le 2n).
+\]
+O algoritmo ingênuo custa $\bigO{n^2}$. Convoluções aparecem em
+contagens: se $a_i$ e $b_j$ contam objetos de ``tamanho'' $i$ e $j$,
+então $c_k$ conta os pares de tamanho total $k$ (Apples and Bananas,
+CSES: quantos pares de pesos somam cada valor).
+
+\begin{ideia}
+  Um polinômio de grau $< n$ também é determinado pelos seus valores em
+  $n$ pontos, e nessa representação a multiplicação é ponto a ponto:
+  $\bigO{n}$. Escolhendo como pontos as \emph{raízes $n$-ésimas da
+  unidade}, passar de coeficientes para valores (e voltar) custa só
+  $\bigO{n \log n}$, por divisão e conquista.
+\end{ideia}
+
+\paragraph{A transformada.} Seja $n$ uma potência de 2 e
+$\omega = e^{2\pi i/n}$ (os complexos $\omega^0, \ldots, \omega^{n-1}$
+são as $n$ raízes de $x^n = 1$). A \emph{transformada discreta de
+Fourier} de $a$ é o vetor dos valores $A(\omega^k)$. Separando os
+coeficientes de índice par e ímpar,
+\[
+  A(x) = A_0(x^2) + x\,A_1(x^2),
+\]
+e os quadrados das $n$ raízes são as $n/2$ raízes de ordem $n/2$, cada
+uma repetida duas vezes ($\omega^{k + n/2} = -\omega^k$). Então
+\[
+  A(\omega^k) = A_0(\omega^{2k}) + \omega^k A_1(\omega^{2k}), \qquad
+  A(\omega^{k+n/2}) = A_0(\omega^{2k}) - \omega^k A_1(\omega^{2k}),
+\]
+e duas transformadas de tamanho $n/2$ dão a de tamanho $n$ com $n$
+operações (as \emph{borboletas}): $T(n) = 2T(n/2) + \bigO{n} =
+\bigO{n \log n}$, como no merge sort.
+
+\paragraph{A inversa.} Voltar dos valores para os coeficientes é a mesma
+transformada usando $\omega^{-1}$ no lugar de $\omega$ e dividindo
+tudo por $n$ (a matriz da transformada, com entradas $\omega^{jk}$, tem
+inversa $\frac1n \omega^{-jk}$).
+
+\paragraph{Versão iterativa.} Em vez da recursão, o código primeiro
+reordena o vetor pela \emph{inversão dos bits} dos índices (a ordem
+em que as folhas da recursão aparecem) e depois combina blocos de
+tamanho $2, 4, 8, \ldots$, no próprio vetor. As raízes são calculadas
+diretamente com \cpp|cosl| e \cpp|sinl|, e não por multiplicações
+sucessivas, o que acumularia erro.
+
+\codigo[label=cod:fft]{fft.cpp}{FFT com complexos e multiplicação de polinômios}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item A FFT com \cpp|double| tem erro de arredondamento: o
+      resultado é exato (com \cpp|llround|) enquanto os coeficientes
+      ficam abaixo de $10^{15}$, aproximadamente. Para produtos
+      maiores ou módulo um primo, use a NTT.
+    \item O tamanho é a menor potência de 2 $\ge$ \cpp|sz(a) + sz(b) - 1|:
+      menor que isso, a convolução ``dá a volta'' (é cíclica).
+  \end{itemize}
+\end{cuidado}
+
+\paragraph{Aplicações.}
+\begin{itemize}
+  \item \textbf{Somas de pares:} com $a_x$ = número de elementos iguais
+    a $x$, o quadrado do polinômio conta, para cada $s$, os pares com
+    soma $s$.
+  \item \textbf{Correlação e casamento de padrões:} invertendo um dos
+    vetores, a convolução calcula $\sum_i a_{i+k} b_i$ para todo
+    deslocamento $k$ ao mesmo tempo (é o que pede Signal Processing,
+    CSES). Para contar posições em que um
+    padrão casa com um texto, faça uma convolução por letra (com
+    indicadores ``o texto tem a letra $\sigma$'' e ``o padrão tem
+    $\sigma$'') e some; com curingas (\texttt{?}), use
+    $\sum_i p_i t_{i+k} (p_i - t_{i+k})^2$, que se escreve com três
+    convoluções e é zero exatamente nos casamentos.
+  \item \textbf{Inteiros grandes:} um número é um polinômio em $x = 10$;
+    multiplique e propague os ``vai um''.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Transformada numérica (NTT)}
+\label{sec:algebra:ntt}
+
+\indexardef{NTT}\indexardef{transformada numerica@transformada numérica|see{NTT}}
+
+A FFT só usa duas propriedades de $\omega$: $\omega^n = 1$ e
+$\omega^{n/2} = -1$. Módulo um primo $p$, se $n$ divide $p - 1$, existe
+um elemento com essas propriedades: $g^{(p-1)/n}$, em que $g$ é uma raiz
+primitiva módulo $p$ (\cref{sec:tn:log-discreto}). Trocando os complexos
+por inteiros módulo $p$, obtemos a \termo{transformada numérica}: a mesma
+FFT, sem erro de arredondamento, que calcula a convolução módulo $p$.
+
+Para tamanhos até $2^{k}$, o primo precisa ter a forma $c \cdot 2^k + 1$.
+O mais usado é $998244353 = 119 \cdot 2^{23} + 1$, com raiz primitiva
+$3$, que aceita resultados com até $2^{23} \approx 8 \cdot 10^6$
+coeficientes; por isso tantos problemas pedem a resposta módulo
+$998244353$.
+
+\codigo[label=cod:ntt]{ntt.cpp}{NTT e multiplicação módulo 998244353}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\paragraph{Módulo qualquer.}
+\indexar{NTT!módulo qualquer}
+Se o problema pede o produto módulo $10^9 + 7$ (que não tem a forma
+$c \cdot 2^k + 1$ útil), calculamos a convolução \emph{exata} e
+reduzimos no fim. Com coeficientes menores que $m \approx 10^9$ e
+$n \le 10^6$, cada coeficiente exato é menor que $n m^2 \approx 10^{24}$.
+Fazendo a NTT com três primos diferentes, cujo produto passa de
+$7 \cdot 10^{25}$, o teorema chinês do resto
+(\cref{sec:tn:crt}) reconstrói o valor exato; a forma de Garner\indexardef{Garner (algoritmo)} faz
+isso sem números maiores que $10^{18}$, e reduz módulo $m$ ao mesmo
+tempo.
+
+\codigo[label=cod:multiplica-mod]{multiplica-mod.cpp}{Multiplicação de polinômios com módulo qualquer (três NTTs)}
+
+\complexidade{\bigO{n \log n} \text{ (9 NTTs)}}{\bigO{n}}
+
+\begin{dica}
+  Ordem de preferência na prova: NTT se o módulo for 998244353 (ou
+  outro primo NTT); FFT com \cpp|double| se não houver módulo e o
+  resultado for menor que $10^{15}$; três NTTs com CRT nos demais
+  casos.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Convoluções XOR, AND e OR}
+\label{sec:algebra:convolucao-bits}
+\indexardef{convolucao@convolução!XOR, AND e OR}\indexardef{Walsh-Hadamard (transformada)}\indexardef{FWHT|see{Walsh-Hadamard (transformada)}}
+
+\paragraph{Problema.} De quantas formas se escolhe um número de cada uma de
+duas listas de modo que o XOR deles seja $k$, para \emph{todo} $k$? Se $a_i$ e
+$b_j$ contam as ocorrências de cada valor, queremos
+\[ c_k = \sum_{i \oplus j = k} a_i b_j. \]
+É o produto de polinômios com $\oplus$ no lugar da soma dos índices. Testar
+todos os pares custa $\bigO{n^2}$, em que $n$ é uma potência de $2$.
+
+\begin{ideia}
+  Como na FFT, procure uma transformada $T$ com
+  $T(c) = T(a) \cdot T(b)$, ponto a ponto. Aqui os bits são independentes:
+  basta achar $T$ para \emph{um} bit ($n = 2$) e aplicá-la a um bit de cada
+  vez.
+\end{ideia}
+
+\paragraph{Um bit, com XOR.} Temos $c_0 = a_0 b_0 + a_1 b_1$ e
+$c_1 = a_0 b_1 + a_1 b_0$. Então
+\[ c_0 + c_1 = (a_0 + a_1)(b_0 + b_1), \qquad
+   c_0 - c_1 = (a_0 - a_1)(b_0 - b_1). \]
+A transformada é $(u, v) \mapsto (u + v, u - v)$. Aplicada duas vezes, ela
+multiplica tudo por $2$: a volta é a própria ida, com divisão por $n$ no fim.
+É a \termo{transformada de Walsh-Hadamard}.
+
+\paragraph{Um bit, com OR e com AND.} Com OR, $c_0 = a_0 b_0$ e
+$c_0 + c_1 = (a_0 + a_1)(b_0 + b_1)$, e a transformada é
+$(u, v) \mapsto (u, u + v)$. Com vários bits, é a soma sobre submáscaras
+(\cref{sec:dp:sos}). Com AND os papéis se invertem, e ela é a soma sobre
+supermáscaras. A volta troca a soma por subtração.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+  \toprule
+  \textbf{Operação} & \textbf{Ida} & \textbf{Volta} & \textbf{O que calcula} \\
+  \midrule
+  XOR & $(u + v,\ u - v)$ & a ida, e divide por $n$ & $\sum_i (-1)^{|i \& m|} a_i$ \\
+  OR  & $(u,\ u + v)$ & $(u,\ v - u)$ & soma das submáscaras \\
+  AND & $(u + v,\ v)$ & $(u - v,\ v)$ & soma das supermáscaras \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Na última coluna, $m$ é a posição e $|i \& m|$ é o número de bits comuns.
+
+\codigo[label=cod:convolucao-bits]{convolucao-bits.cpp}{Convoluções XOR, AND e OR}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\begin{exemplo}[$a = (1, 2, 0, 1)$ com ele mesmo, por XOR]
+  O primeiro bit leva $a$ a $(3, -1, 1, -1)$, e o segundo, a
+  $(4, -2, 2, 0)$. Ponto a ponto, os quadrados são $(16, 4, 4, 0)$. A mesma
+  transformada dá $(24, 16, 16, 8)$ e, dividindo por $4$, $c = (6, 4, 4, 2)$.
+  Confira: $c_0 = 1 + 4 + 0 + 1 = 6$.
+\end{exemplo}
+
+\begin{dica}
+  \begin{itemize}
+    \item \textbf{Muitas convoluções seguidas:} transforme uma vez, eleve cada
+      posição à potência $k$ e volte. Isso conta sequências de $k$ números com
+      cada XOR, como as posições de Nim (\cref{cap:jogos}) com $k$ pilhas.
+    \item Uma soma de potências também é feita ponto a ponto, porque a
+      transformada é linear.
+    \item Sem módulo, a volta do XOR divide por $n$ exatamente: guarde em
+      \cpp|ll| e confira se os valores, multiplicados por $n$, cabem.
+  \end{itemize}
+\end{dica}
+
+\begin{cuidado}
+  Complete os vetores com zeros até uma potência de $2$ maior que o maior
+  \emph{índice}. Aqui o resultado nunca passa desse tamanho, ao contrário do
+  produto de polinômios, que precisa do dobro.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:algebra:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook}, \cite{halim-cp4-2} e o
+capítulo de matrizes de \cite{clrs}.
+
+\begin{problemas}
+  \problema{Fibonacci Numbers}{https://cses.fi/problemset/task/1722}{CSES}
+  \problema{Throwing Dice}{https://cses.fi/problemset/task/1096}{CSES}
+  \problema{Graph Paths I}{https://cses.fi/problemset/task/1723}{CSES}
+  \problema{System of Linear Equations}{https://cses.fi/problemset/task/3154}{CSES}
+  \problema{Highways}{https://www.spoj.com/problems/HIGH/}{SPOJ HIGH}
+  \problema{Square Subsets}{https://codeforces.com/problemset/problem/895/C}{Codeforces 895C}
+  \problema{Apples and Bananas}{https://cses.fi/problemset/task/2111}{CSES}
+  \problema{Keep Calm e Venda Balões}{https://judge.beecrowd.com/pt/problems/view/2970}{beecrowd 2970 (SBC 2019)}
+  \problema{Signal Processing}{https://cses.fi/problemset/task/2113}{CSES}
+\end{problemas}

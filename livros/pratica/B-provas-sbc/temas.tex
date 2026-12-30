@@ -1,0 +1,179 @@
+% =====================================================================
+%  Prática — Apêndice de provas: "O que cai na Maratona"
+%  ESTE ARQUIVO TAMBÉM VIRA UMA PÁGINA DO SITE (scripts/importar.py): só
+%  tabelas e conclusões, nada das soluções comentadas.
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\section{O que cai na Maratona}
+\label{sec:pratica:provas:temas}
+
+Esta seção junta oito provas, de 2023 a 2026: quatro primeiras fases ($52$
+problemas) e quatro Finais ($50$). Cada letra é um problema, na linha do capítulo da
+apostila com a teoria da \emph{nossa} solução. Um problema que mistura dois
+assuntos aparece em duas linhas, e por isso os totais somam mais que $102$. A
+última coluna conta só os problemas de \nivel{1} a \nivel{3}, os que a maioria
+das equipes tem chance de resolver.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{3.1cm}*{4}{>{\raggedright\arraybackslash}p{0.95cm}}*{4}{>{\raggedright\arraybackslash}p{0.95cm}}rr@{}}
+  \toprule
+  & & \multicolumn{4}{c}{\textbf{Primeira fase}} & \multicolumn{4}{c}{\textbf{Final}} & & \\
+  \cmidrule(r){3-6}\cmidrule(r){7-10}
+  & \textbf{Capítulo} & 2023 & 2024 & 2025 & 2026 & 2023 & 2024 & 2025 & 2026 & \textbf{Total} & \textbf{Até \nivel{3}} \\
+  \midrule
+  1 & Introdução & A F & A & A & C & -- & -- & -- & -- & 5 & 5 \\
+  2 & C++ e STL & H & -- & J L & -- & D & A & -- & G & 6 & 5 \\
+  3 & Técnicas fundamentais & E I L & L & C G M & A H L & -- & -- & H & -- & 11 & 9 \\
+  4 & Paradigmas & -- & H L & G & -- & E & F K & -- & E M & 8 & 5 \\
+  5 & Estruturas de dados & -- & G J & -- & G H & E & C H & C E L & B H & 12 & 4 \\
+  6 & Programação dinâmica & C H & F K & D H K & B J & A K L & C E & B I & K L & 18 & 9 \\
+  7 & Grafos & C D M & B J & D & I J L M & M & B H & A & -- & 14 & 8 \\
+  8 & Árvores & -- & G & E & N & J & G & -- & -- & 5 & 3 \\
+  9 & Fluxo & -- & -- & -- & E & -- & D & G & -- & 3 & 1 \\
+  10 & Teoria dos números & -- & H I & B F & -- & F I & -- & B D F & -- & 9 & 7 \\
+  11 & Combinatória & K & C & F K & B D K & -- & I L & -- & C & 10 & 5 \\
+  12 & Matrizes e polinômios & K & D & -- & -- & -- & -- & -- & -- & 2 & 0 \\
+  13 & Jogos & -- & -- & -- & -- & B & -- & -- & -- & 1 & 1 \\
+  14 & Strings & -- & C & B & G & -- & -- & J & -- & 4 & 1 \\
+  15 & Geometria & G J & -- & -- & -- & G H & J & L & I & 7 & 4 \\
+  16 & Tópicos adicionais & B & E & I & F I & C & -- & C E I K & A D F J & 14 & 12 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{O que a tabela diz.}
+\begin{itemize}
+  \item \textbf{Os fundamentos decidem a abertura.} Dos $41$ problemas de
+    \nivel{1} e \nivel{2}, $25$ só pedem os
+    \cref{cap:introducao,cap:cpp,cap:fundamentos,cap:paradigmas,cap:adicionais}:
+    leitura, STL, prefixos, busca binária, gulosos e observação.
+  \item \textbf{Programação dinâmica é o assunto mais frequente}, com $18$
+    problemas, e aparece em todas as provas. Nove deles
+    vão até \nivel{3}, tantos quanto nas técnicas fundamentais.
+  \item \textbf{Grafos caíram mais na primeira fase:} $10$ dos $14$, com
+    Dijkstra em três e trilha euleriana em dois. A trilha euleriana voltou
+    na Final de 2025.
+  \item \textbf{Estruturas de dados pesam mais na Final}, com $8$ problemas
+    em $50$, contra $4$ em $52$ na primeira fase.
+  \item \textbf{Binomiais modulares} aparecem em quatro das oito provas. É a
+    fórmula que mais compensa ter pronta.
+  \item \textbf{Fluxo, matrizes, strings e geometria} somam $16$ problemas,
+    e $10$ deles são de \nivel{4}. Basta uma pessoa da equipe em cada um.
+    A geometria aparece mais na Final: $5$ dos seus $7$ problemas.
+  \item \textbf{Jogos apareceram uma vez}, na Final de 2023, e sem Nim nem
+    Grundy: bastava uma estratégia de resposta. Saibam o básico, Nim incluído, e
+    deixem o resto para depois.
+\end{itemize}
+
+\begin{cuidado}
+  São só oito provas, e a classificação é nossa: outra solução levaria a outro
+  capítulo. Usem a tabela para escolher por onde \emph{começar}, e não para
+  riscar assuntos. Um tema ausente até aqui pode cair na próxima.
+\end{cuidado}
+
+\subsection{As provas de 2022 confirmam?}
+\label{sec:pratica:provas:2022}
+
+Para testar as conclusões, classificamos também as duas provas de 2022, que
+têm $27$ problemas e não entraram na conta acima. Os cadernos estão em
+\url{https://scorelatam.naquadah.com.br/subbr-2022/maratona.pdf} e
+\url{https://scorelatam.naquadah.com.br/latam-2022/contest.pdf}. Aqui
+\textbf{não programamos as soluções}: a técnica vem da leitura dos enunciados
+e, na Final, também do editorial. Por isso não damos nível, e sim a
+porcentagem das equipes brasileiras que resolveram cada problema ($540$ na
+primeira fase e $60$ na Final).
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clrl>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  & \textbf{Primeira fase de 2022} & \textbf{Brasil} & \textbf{Cap.} & \textbf{Técnica} \\
+  \midrule
+  \textbf{I} & Interceptando Informações & 98\% & 1 & leitura \\
+  \textbf{A} & Achando os Monótonos\dots & 89\% & 1 & laço; blocos iguais \\
+  \textbf{J} & Jogando 23 & 43\% & 1 & simulação; casos \\
+  \textbf{E} & Estourando Balões & 26\% & 2 & \texttt{map}; guloso \\
+  \textbf{D} & Deslocando Partículas & 21\% & 3 & representação binária \\
+  \textbf{F} & Forca Multidimensional & 17\% & 2 & \texttt{map} de palavras \\
+  \textbf{N} & Números Virados & 8\% & 3 & janela deslizante; dois conjuntos \\
+  \textbf{H} & Habilitando a Movimentação & 7\% & 7 & componentes fortemente conexas \\
+  \textbf{C} & Cortes a Laser & 4\% & 7 & \emph{flood fill} na grade \\
+  \textbf{L} & Listando Caminhos Tediosos & 2\% & 8 & \emph{small to large} \\
+  \textbf{B} & Brincando com Pedras & 1\% & 6, 13 & Nim; DP em dígitos binários \\
+  \textbf{G} & Geometria Triangular & 1\% & 6 & DP em árvores \\
+  \textbf{M} & Maratona de Amarelinha & 1\% & 10, 16 & Möbius; busca binária paralela \\
+  \textbf{K} & Kalel, o Sapo Saltador & 0\% & 12 & recorrência linear; polinômios \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clrl>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  & \textbf{Final de 2022} & \textbf{Brasil} & \textbf{Cap.} & \textbf{Técnica} \\
+  \midrule
+  \textbf{D} & Daily Trips & 100\% & 1 & simulação \\
+  \textbf{I} & Italian Calzone \& Pasta Corner & 72\% & 7 & BFS a partir de cada célula \\
+  \textbf{E} & Empty Squares & 55\% & 16 & casos pequenos; observação \\
+  \textbf{M} & Maze in Bolt & 52\% & 7 & BFS em estados \\
+  \textbf{A} & Asking for Money & 28\% & 7 & BFS a partir de cada vértice \\
+  \textbf{C} & City Folding & 25\% & 16 & inverter o processo \\
+  \textbf{H} & Horse Race & 13\% & 4 & guloso \\
+  \textbf{K} & Kind Baker & 12\% & 16 & construção; bits \\
+  \textbf{B} & Board Game & 10\% & 6, 16 & Li Chao tree; busca binária paralela \\
+  \textbf{L} & Lazy Printing & 10\% & 14 & guloso; períodos \\
+  \textbf{F} & Favorite Tree & 5\% & 6, 9 & DP em árvores; emparelhamento \\
+  \textbf{G} & Gravitational Wave Detector & 3\% & 15 & soma de Minkowski \\
+  \textbf{J} & Joining a Marathon & 0\% & 5 & eventos no tempo; \emph{segment tree} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+A próxima tabela compara a fração dos problemas que usa cada capítulo. Em $27$
+problemas, um só já vale quase quatro pontos percentuais: diferenças
+pequenas não querem dizer nada.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rlllrrr@{}}
+  \toprule
+  & \textbf{Capítulo} & \textbf{1ª fase} & \textbf{Final} & \textbf{Total} & \textbf{2022} & \textbf{2023--2026} \\
+  \midrule
+  1 & Introdução & A I J & D & 4 & 15\% & 5\% \\
+  2 & C++ e STL & E F & -- & 2 & 7\% & 6\% \\
+  3 & Técnicas fundamentais & D N & -- & 2 & 7\% & 11\% \\
+  4 & Paradigmas & -- & H & 1 & 4\% & 8\% \\
+  5 & Estruturas de dados & -- & J & 1 & 4\% & 12\% \\
+  6 & Programação dinâmica & B G & B F & 4 & 15\% & 18\% \\
+  7 & Grafos & C H & A I M & 5 & 19\% & 14\% \\
+  8 & Árvores & L & -- & 1 & 4\% & 5\% \\
+  9 & Fluxo & -- & F & 1 & 4\% & 3\% \\
+  10 & Teoria dos números & M & -- & 1 & 4\% & 9\% \\
+  11 & Combinatória & -- & -- & 0 & 0\% & 10\% \\
+  12 & Matrizes e polinômios & K & -- & 1 & 4\% & 2\% \\
+  13 & Jogos & B & -- & 1 & 4\% & 1\% \\
+  14 & Strings & -- & L & 1 & 4\% & 4\% \\
+  15 & Geometria & -- & G & 1 & 4\% & 7\% \\
+  16 & Tópicos adicionais & M & B C E K & 5 & 19\% & 14\% \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Confirmam:} os fundamentos abrem a prova. Dos $11$ problemas
+    que pelo menos $20\%$ das equipes resolveram, $8$ só pedem os
+    \cref{cap:introducao,cap:cpp,cap:fundamentos,cap:paradigmas,cap:adicionais}.
+    Os outros três se resolvem com BFS.
+  \item \textbf{Confirmam:} programação dinâmica aparece nas dez provas, e
+    fluxo, matrizes, strings e geometria, juntos, ocupam uma fração parecida:
+    $15\%$ em 2022 e $16\%$ depois. Em 2022, no máximo $10\%$ das equipes
+    resolveram cada um desses quatro.
+  \item \textbf{Não confirmam:} grafos não são assunto só da primeira fase.
+    Em 2022 a Final teve três e a primeira fase, dois. Treinem para as duas.
+  \item \textbf{Ficam em dúvida:} combinatória não apareceu em 2022, e
+    estruturas de dados, só uma vez. Com tão poucos problemas, isso pode ser
+    acaso. Valem as provas recentes, em que as duas são frequentes.
+\end{itemize}

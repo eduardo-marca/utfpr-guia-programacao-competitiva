@@ -1,0 +1,773 @@
+% =====================================================================
+%  Capítulo: Fluxo em Redes e Emparelhamento
+%  Códigos:  capitulos/09-fluxo-e-emparelhamento/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Fluxo em Redes e Emparelhamento}
+\label{cap:fluxo}
+\diretoriocapitulo{09-fluxo-e-emparelhamento}
+
+Problemas de fluxo perguntam quanto ``material'' (dados, água,
+pessoas) pode ir de uma origem a um destino respeitando as capacidades
+das conexões. O interesse em maratonas vai muito além disso: muitos
+problemas que não parecem de grafos, como designar tarefas a pessoas,
+escolher projetos com pré-requisitos ou cortar uma rede com custo
+mínimo, viram fluxo máximo ou corte mínimo após uma modelagem
+adequada. Na prova, a parte difícil costuma ser a modelagem; o algoritmo
+(Dinic) é sempre o mesmo e cabe no caderno.
+
+Começamos pelos conceitos (grafo residual, caminhos aumentantes e o
+teorema do fluxo máximo e corte mínimo), passamos por Edmonds-Karp e
+Dinic e chegamos ao corte mínimo e ao emparelhamento bipartido, com o
+teorema de König e o de Hall. Fluxo de custo mínimo, o algoritmo húngaro e fluxo com
+demandas fecham o capítulo.
+
+\textbf{Pré-requisitos:} BFS e DFS (\cref{sec:grafos:bfs,sec:grafos:dfs}).
+
+% ---------------------------------------------------------------------
+\section{Conceitos de fluxo}
+\label{sec:fluxo:conceitos}
+
+\indexardef{fluxo maximo@fluxo máximo}\indexardef{rede de fluxo}
+
+\begin{definicao}
+  Uma \termo{rede} é um grafo dirigido com uma \termo{fonte} $s$, um
+  \termo{sorvedouro} $t$ e uma capacidade $c(u, v) \ge 0$ em cada
+  aresta. Um \termo{fluxo} atribui $f(u, v)$ a cada aresta com
+  \begin{itemize}
+    \item $0 \le f(u, v) \le c(u, v)$ (capacidade);
+    \item em todo vértice $v \ne s, t$, o que entra é igual ao que sai
+      (conservação).
+  \end{itemize}
+  O \emph{valor} do fluxo é o total que sai de $s$ (igual ao que chega
+  em $t$). O problema do \termo{fluxo máximo} pede o maior valor
+  possível.
+\end{definicao}
+
+\paragraph{Grafo residual.}
+\indexardef{grafo residual}
+Aumentar o fluxo ``gulosamente'' por caminhos com folga pode travar
+numa solução ruim. A correção é permitir \emph{desfazer} fluxo: para
+cada aresta $(u, v)$ com fluxo $f$, o \termo{grafo residual} tem
+\begin{itemize}
+  \item a aresta $(u, v)$ com capacidade residual $c(u, v) - f(u, v)$
+    (o que ainda cabe);
+  \item a aresta reversa $(v, u)$ com capacidade residual $f(u, v)$
+    (o que pode ser devolvido).
+\end{itemize}
+Um \termo{caminho aumentante} é um caminho de $s$ a $t$ no residual
+usando só arestas com capacidade residual positiva. Enviar $\delta$
+(o menor residual do caminho, o \emph{gargalo}) por ele aumenta o valor
+do fluxo em $\delta$.
+
+Na implementação, cada aresta é guardada junto com a reversa, em
+posições $i$ e $i \oplus 1$ de um vetor; enviar $\delta$ por $i$ diminui
+\cpp|cap[i]| e aumenta \cpp|cap[i ^ 1]|.
+
+\paragraph{Cortes.}
+\indexardef{corte minimo@corte mínimo}
+Um \termo{corte} $(S, T)$ separa os vértices em dois lados, com
+$s \in S$ e $t \in T$. Sua capacidade é a soma das capacidades das
+arestas que vão de $S$ para $T$. Todo fluxo precisa atravessar o corte,
+então o valor de qualquer fluxo é no máximo a capacidade de qualquer
+corte.
+
+\begin{teorema}[Fluxo máximo e corte mínimo]
+  Para um fluxo $f$, são equivalentes:
+  \begin{enumerate}
+    \item $f$ é máximo;
+    \item não há caminho aumentante no residual;
+    \item existe um corte com capacidade igual ao valor de $f$.
+  \end{enumerate}
+  Em particular, o fluxo máximo é igual à capacidade do corte mínimo.
+\end{teorema}
+
+\begin{proof}
+  (1 $\Rightarrow$ 2) Um caminho aumentante aumentaria $f$.
+  (2 $\Rightarrow$ 3) Seja $S$ o conjunto dos vértices alcançáveis de
+  $s$ no residual; $t \notin S$. Toda aresta de $S$ para $T$ está
+  saturada (senão seu destino estaria em $S$) e toda aresta de $T$ para
+  $S$ tem fluxo zero (senão a reversa a colocaria em $S$). Então o fluxo
+  que atravessa o corte é exatamente a sua capacidade.
+  (3 $\Rightarrow$ 1) Nenhum fluxo passa da capacidade desse corte.
+\end{proof}
+
+A prova também diz como \emph{encontrar} o corte mínimo: depois do
+fluxo máximo, $S$ é o conjunto alcançável de $s$ no residual.
+
+A \cref{fig:fluxo:corte} mostra um fluxo máximo, o residual e o corte
+que ele revela.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice, destaque] (s) at (0, 0) {$s$};
+    \node[vertice, destaque] (a) at (2, 1) {$a$};
+    \node[vertice] (b) at (2, -1) {$b$};
+    \node[vertice] (t) at (4, 0) {$t$};
+    \draw[arco] (s) -- node[peso] {3/4} (a);
+    \draw[arco, caminho] (s) -- node[peso] {2/2} (b);
+    \draw[arco, caminho] (a) -- node[peso] {1/1} (b);
+    \draw[arco, caminho] (a) -- node[peso] {2/2} (t);
+    \draw[arco] (b) -- node[peso] {3/4} (t);
+    \node[rotulo] at (2, -1.8) {fluxo / capacidade};
+    \begin{scope}[shift={(6.2, 0)}]
+    \node[vertice, destaque] (s) at (0, 0) {$s$};
+    \node[vertice, destaque] (a) at (2, 1) {$a$};
+    \node[vertice] (b) at (2, -1) {$b$};
+    \node[vertice] (t) at (4, 0) {$t$};
+    \draw[arco] (s) to[bend left=14] node[peso] {1} (a);
+    \draw[arco, dashed] (a) to[bend left=14] node[peso] {3} (s);
+    \draw[arco, dashed] (b) -- node[peso] {2} (s);
+    \draw[arco, dashed] (b) -- node[peso] {1} (a);
+    \draw[arco, dashed] (t) -- node[peso] {2} (a);
+    \draw[arco] (b) to[bend left=14] node[peso] {1} (t);
+    \draw[arco, dashed] (t) to[bend left=14] node[peso] {3} (b);
+    \node[rotulo] at (2, -1.8) {grafo residual};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{À esquerda, um fluxo máximo de valor 5. À direita, o residual
+    (tracejadas: arestas reversas). De $s$ só se alcança $a$, então
+    $S = \{s, a\}$ (destacados), e o corte mínimo são as três arestas
+    grossas: $2 + 1 + 2 = 5$.}
+  \label{fig:fluxo:corte}
+\end{figure}
+
+\begin{dica}
+  \textbf{Integralidade:} se todas as capacidades são inteiras, os
+  algoritmos de caminhos aumentantes encontram um fluxo máximo
+  \emph{inteiro}. É isso que permite modelar escolhas (``usa ou não
+  usa'') com capacidades 1.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Ford-Fulkerson e Edmonds-Karp}
+\label{sec:fluxo:edmonds-karp}
+
+\indexardef{Ford-Fulkerson}\indexardef{Edmonds-Karp}
+
+O método de \termo{Ford-Fulkerson} é a ideia da seção anterior
+transformada em algoritmo: enquanto houver caminho aumentante, envie o
+gargalo por ele. Com capacidades inteiras, cada iteração aumenta o fluxo
+em pelo menos 1, então são no máximo $F$ iterações ($F$ = fluxo
+máximo), em $\bigO{E \cdot F}$. Quando $F$ é pequeno (por exemplo,
+fluxos unitários com poucos caminhos), isso basta.
+
+O método não diz \emph{qual} caminho usar, e uma escolha ruim pode ser
+lenta. O algoritmo de \termo{Edmonds-Karp} escolhe sempre o caminho com
+\emph{menos arestas}, encontrado por BFS. Pode-se provar que a distância
+de $s$ a cada vértice no residual nunca diminui e que cada aresta vira
+gargalo $\bigO{V}$ vezes, o que limita o número de iterações a
+$\bigO{VE}$, independentemente das capacidades.
+
+\codigo[label=cod:edmonds-karp]{edmonds-karp.cpp}{Fluxo máximo com Edmonds-Karp}
+
+\complexidade{\bigO{V E^2}}{\bigO{V + E}}
+
+\begin{exemplo}[Download Speed, CSES]
+  Velocidade máxima de download do servidor 1 ao computador $n$, com
+  as conexões e suas velocidades: exatamente um fluxo máximo de $1$ a
+  $n$. Arestas paralelas não atrapalham: cada uma é uma aresta separada.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Algoritmo de Dinic}
+\label{sec:fluxo:dinic}
+
+\indexardef{Dinic}
+
+O algoritmo de \termo{Dinic} é o mais usado em maratonas: é rápido na
+prática, curto e tem boas garantias em grafos unitários. Ele trabalha em
+\emph{fases}:
+
+\begin{enumerate}
+  \item Uma BFS no residual calcula o \termo{nível} de cada vértice (a
+    distância a $s$). O \emph{grafo de níveis} contém só as arestas que
+    vão de um nível para o seguinte.
+  \item Uma DFS encontra caminhos de $s$ a $t$ no grafo de níveis e
+    envia fluxo por eles, até não haver mais nenhum: um \termo{fluxo
+    bloqueante}. O ponteiro \cpp|ptr[u]| lembra qual aresta de $u$
+    testar em seguida; uma aresta que não leva a $t$ é descartada para o
+    resto da fase.
+  \item Se $t$ ainda é alcançável, comece outra fase.
+\end{enumerate}
+
+\begin{proposicao}
+  A cada fase, a distância de $s$ a $t$ no residual aumenta
+  estritamente; logo há no máximo $V - 1$ fases. Com os ponteiros, cada
+  fase custa $\bigO{VE}$, então o total é $\bigO{V^2 E}$.
+\end{proposicao}
+
+O fluxo bloqueante satura, de cada caminho mínimo, pelo menos uma
+aresta; as arestas reversas criadas vão de um nível para o anterior e
+não criam caminhos mais curtos. Por isso, depois da fase, todo caminho
+aumentante é mais longo.
+
+\codigo[label=cod:dinic]{dinic.cpp}{Fluxo máximo com Dinic, fluxo em cada aresta e corte mínimo}
+
+\complexidade{\bigO{V^2 E}; \bigO{E \sqrt V} \text{ com capacidades unitárias}}{\bigO{V + E}}
+
+\begin{dica}
+  \begin{itemize}
+    \item Na prática, Dinic é muito mais rápido que o limite: redes com
+      $10^4$ vértices e $10^5$ arestas costumam passar sem problemas.
+    \item \cpp|add| devolve o identificador da aresta, e \cpp|fluxo_em(id)|
+      diz quanto fluxo passou por ela no fim, útil para reconstruir a
+      solução.
+    \item Para uma aresta \emph{não dirigida} de capacidade $c$, crie
+      duas arestas dirigidas, uma em cada sentido, ambas com
+      capacidade $c$.
+  \end{itemize}
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Corte mínimo e aplicações}
+\label{sec:fluxo:corte-minimo}
+
+\indexar{corte minimo@corte mínimo!aplicações}
+
+\paragraph{Recuperando o corte.} Depois do fluxo máximo, os vértices
+alcançáveis de $s$ no residual formam o lado $S$ do corte mínimo
+(função \cpp|lado_s| do \cref{cod:dinic}). As arestas originais de $S$
+para fora de $S$ são as arestas do corte.
+
+\begin{exemplo}[Police Chase, CSES]
+  Fechar o menor número de ruas (não dirigidas) para que não haja
+  caminho de 1 a $n$: é o corte mínimo com capacidades 1, e as ruas
+  fechadas são as arestas que cruzam o corte.
+\end{exemplo}
+
+\subsection{Caminhos disjuntos}
+\indexardef{caminhos disjuntos}\indexardef{Menger (teorema)}
+
+\begin{teorema}[Menger]
+  O número máximo de caminhos de $s$ a $t$ sem arestas em comum é
+  igual ao menor número de arestas cuja remoção separa $s$ de $t$.
+\end{teorema}
+
+É o teorema do corte mínimo com capacidades 1. Pela integralidade, o
+fluxo máximo é formado por arestas com fluxo 0 ou 1, e os caminhos
+saem seguindo, a partir de $s$, arestas com fluxo 1 ainda não usadas
+(CSES \emph{Distinct Routes}).
+
+\paragraph{Caminhos disjuntos em vértices.}
+\indexardef{divisao de vertices@divisão de vértices}
+Se os caminhos não podem compartilhar \emph{vértices}, use a
+\termo{divisão de vértices}: troque cada vértice $v$ por $v_{in}$ e
+$v_{out}$, ligados por uma aresta $v_{in} \to v_{out}$ de capacidade 1;
+toda aresta $(u, v)$ vira $u_{out} \to v_{in}$. A mesma técnica impõe
+uma capacidade em qualquer vértice.
+
+\subsection{Seleção de projetos}
+\indexardef{selecao de projetos@seleção de projetos}\indexardef{fechamento de peso maximo@fechamento de peso máximo|see{seleção de projetos}}
+
+\paragraph{Problema.} Cada projeto tem um lucro (positivo) ou um custo
+(lucro negativo), e há requisitos ``escolher $a$ obriga a escolher
+$b$''. Qual o maior lucro total?
+
+\begin{ideia}
+  Comece supondo que todos os projetos lucrativos são feitos e pague as
+  ``perdas'' com um corte mínimo: cortar $s \to a$ significa desistir de
+  $a$; cortar $b \to t$ significa fazer $b$ e pagar seu custo.
+\end{ideia}
+
+Crie $s \to a$ com capacidade $\text{lucro}(a)$ para cada projeto
+lucrativo, $b \to t$ com capacidade $-\text{lucro}(b)$ para cada
+projeto com custo, e uma aresta $a \to b$ de capacidade infinita para
+cada requisito. No corte $(S, T)$, $S \setminus \{s\}$ são os projetos
+escolhidos: uma aresta infinita de $S$ para $T$ violaria um requisito,
+então o corte mínimo nunca a usa. O lucro máximo é a soma dos lucros
+positivos menos o corte mínimo.
+
+\codigo[label=cod:fluxo-aplicacoes]{fluxo-aplicacoes.cpp}{Caminhos disjuntos e seleção de projetos}
+
+\complexidade{\text{a de um fluxo máximo (Dinic)}}{\bigO{V + E}}
+
+% ---------------------------------------------------------------------
+\section{Emparelhamento bipartido}
+\label{sec:fluxo:emparelhamento}
+
+\indexardef{emparelhamento bipartido}\indexardef{matching|see{emparelhamento}}
+
+\paragraph{Problema.} Há $n_L$ meninos e $n_R$ meninas, e uma lista de
+pares que aceitam dançar juntos. Quantos pares podem dançar ao mesmo
+tempo, sem ninguém em dois pares (CSES \emph{School Dance})?
+
+\begin{definicao}
+  Num grafo, um \termo{emparelhamento} é um conjunto de arestas sem
+  vértices em comum. Num grafo \termo{bipartido} (vértices divididos em
+  esquerda e direita, arestas só entre os lados), o emparelhamento
+  máximo é um fluxo máximo: $s$ liga-se a cada vértice da esquerda e
+  cada vértice da direita a $t$, tudo com capacidade 1.
+\end{definicao}
+
+Dinic resolve isso em $\bigO{E \sqrt V}$, mas há algoritmos específicos,
+mais curtos e com constante menor. Ambos usam
+\termoindice{caminhos aumentantes} \emph{alternantes}: começam num
+vértice livre da esquerda, alternam arestas fora e dentro do
+emparelhamento e terminam num vértice livre da direita. Trocar o papel
+das arestas do caminho aumenta o emparelhamento em 1.
+
+\begin{teorema}[Berge]
+  Um emparelhamento é máximo se e somente se não há caminho aumentante.
+\end{teorema}
+
+\subsection{Algoritmo de Kuhn}
+\indexardef{Kuhn}
+
+Para cada vértice $u$ da esquerda, uma DFS tenta emparelhá-lo: para cada
+vizinho $v$ ainda não visitado nesta busca, se $v$ está livre, ou se o
+par atual de $v$ consegue ser realocado (recursivamente), $u$ fica com
+$v$. São $n_L$ buscas de $\bigO{E}$.
+
+\codigo[label=cod:kuhn]{kuhn.cpp}{Emparelhamento bipartido (Kuhn)}
+
+\complexidade{\bigO{V E}}{\bigO{V + E}}
+
+\subsection{Hopcroft-Karp}
+\indexardef{Hopcroft-Karp}
+
+É o Dinic especializado: em cada fase, uma BFS a partir de todos os
+livres da esquerda calcula as camadas, e DFSs encontram um conjunto
+maximal de caminhos aumentantes mínimos e disjuntos. São
+$\bigO{\sqrt V}$ fases, cada uma em $\bigO{E}$.
+
+\codigo[label=cod:hopcroft-karp]{hopcroft-karp.cpp}{Emparelhamento bipartido (Hopcroft-Karp)}
+
+\complexidade{\bigO{E \sqrt V}}{\bigO{V + E}}
+
+\begin{dica}
+  Kuhn costuma bastar para $V \le$ alguns milhares e é o mais rápido de
+  digitar. Embaralhar a ordem dos vértices ou começar com um
+  emparelhamento guloso deixa Kuhn bem mais rápido na prática. Para
+  $V \approx 10^5$, use Hopcroft-Karp ou Dinic.
+\end{dica}
+
+\subsection{Teorema de König, coberturas e conjuntos independentes}
+\indexardef{Konig (teorema)@König (teorema)}\indexardef{cobertura por vertices@cobertura por vértices}\indexardef{conjunto independente!em grafo bipartido}
+
+Uma \termo{cobertura por vértices} é um conjunto de vértices que toca
+toda aresta. Cada aresta de um emparelhamento precisa de um vértice
+próprio na cobertura, então $|\text{cobertura}| \ge
+|\text{emparelhamento}|$ em qualquer grafo.
+
+\begin{teorema}[König]
+  Num grafo bipartido, a cobertura mínima por vértices tem o mesmo
+  tamanho que o emparelhamento máximo.
+\end{teorema}
+
+\paragraph{Construção.} Depois do emparelhamento máximo, marque os
+vértices alcançáveis a partir dos livres da esquerda por caminhos
+alternantes (da esquerda para a direita por arestas livres, da direita
+para a esquerda pela aresta do emparelhamento). A cobertura é: esquerda
+\emph{não} marcada $\cup$ direita marcada. Todo vértice da direita
+marcado está emparelhado (senão haveria caminho aumentante), e cada
+aresta do emparelhamento contribui com exatamente um vértice; toda
+aresta é coberta, pois uma aresta de um $u$ marcado leva a um $v$
+marcado.
+
+O complemento de uma cobertura é um \termo{conjunto independente}
+(nenhuma aresta entre seus vértices). Logo, num bipartido, o conjunto
+independente máximo tem $V - |\text{emparelhamento máximo}|$ vértices.
+
+\subsection{Teorema de Hall}
+\label{sec:fluxo:hall}
+\indexardef{Hall (teorema)}
+
+\paragraph{Problema.} Há $n$ pessoas e vários presentes, e cada pessoa
+aceita alguns deles. Dá para agradar a todas, um presente para cada? O
+emparelhamento máximo responde a um caso dado. O teorema de Hall diz
+\emph{por que} a resposta é não, e isso permite resolver sem
+emparelhamento problemas com muita estrutura.
+
+Para um conjunto $S$ de vértices da esquerda, seja $N(S)$ o conjunto dos
+vértices da direita ligados a alguém de $S$.
+
+\begin{teorema}[Hall]
+  Existe um emparelhamento que usa todos os vértices da esquerda se e
+  somente se $\abs{N(S)} \ge \abs{S}$ para todo $S$. Em geral, o
+  emparelhamento máximo deixa de fora exatamente
+  $\max_S \big(\abs{S} - \abs{N(S)}\big)$ vértices da esquerda (o conjunto
+  $S$ vazio conta, com valor $0$).
+\end{teorema}
+\begin{proof}
+  Os vértices de $S$ só podem ser emparelhados com $N(S)$, então pelo menos
+  $\abs{S} - \abs{N(S)}$ ficam de fora. Falta um $S$ que atinja a
+  igualdade. Sejam $L$ a esquerda e $C$ uma cobertura mínima por vértices,
+  que tem o tamanho do emparelhamento máximo (König). Tome $S = L \setminus
+  C$. Toda aresta que sai de $S$ precisa ser coberta pelo outro lado, logo
+  $N(S) \subseteq C$. Então $\abs{C} \ge (\abs{L} - \abs{S}) +
+  \abs{N(S)}$, isto é, o número de vértices de fora, $\abs{L} - \abs{C}$, é
+  no máximo $\abs{S} - \abs{N(S)}$.
+\end{proof}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \foreach \i in {1, 2, 3} \node[vertice, destaque] (p\i) at (0, -0.9*\i) {\i};
+    \node[vertice] (p4) at (0, -3.6) {4};
+    \foreach \n [count=\i] in {a, b} \node[vertice, destaque] (q\i) at (3, -0.9*\i) {$\n$};
+    \foreach \n [count=\i from 3] in {c, d} \node[vertice] (q\i) at (3, -0.9*\i) {$\n$};
+    \foreach \i in {1, 2, 3} \draw[aresta] (p\i) -- (q1) (p\i) -- (q2);
+    \draw[aresta] (p4) -- (q3) (p4) -- (q4);
+    \node[rotulo, left=4pt of p2] {$S$};
+    \node[rotulo, right=4pt of q1] {$N(S)$};
+  \end{tikzpicture}
+  \caption{Três pessoas só aceitam os presentes $a$ e $b$. Com
+    $S = \{1, 2, 3\}$, $\abs{S} - \abs{N(S)} = 3 - 2 = 1$: alguém fica de
+    fora, ainda que haja quatro presentes. O emparelhamento máximo tem 3
+    arestas.}
+  \label{fig:fluxo:hall}
+\end{figure}
+
+\paragraph{Como usar.} Há $2^n$ conjuntos $S$, mas a estrutura do problema
+costuma reduzir os que importam:
+\begin{itemize}
+  \item \textbf{Poucos tipos.} Se os presentes são de $T \le 20$ tipos,
+    basta olhar conjuntos $M$ de \emph{tipos}: as pessoas que só aceitam
+    tipos de $M$ não podem ser mais que os presentes de $M$. A contagem
+    para todos os $M$ é uma soma sobre subconjuntos (\cref{sec:dp:sos}).
+  \item \textbf{Intervalos.} Se cada pessoa aceita um intervalo de posições,
+    basta testar intervalos: para todo $[l, r]$, as pessoas com intervalo
+    contido em $[l, r]$ são no máximo os presentes que estão lá.
+  \item \textbf{Grafos regulares.} Se todo vértice tem o mesmo grau
+    $k \ge 1$, de $S$ saem $k \abs{S}$ arestas, e $N(S)$ recebe no máximo
+    $k \abs{N(S)}$. Logo $\abs{N(S)} \ge \abs{S}$: sempre há emparelhamento
+    perfeito, sem calcular nada.
+\end{itemize}
+
+\codigo[label=cod:hall]{hall.cpp}{Teorema de Hall: por máscaras e com poucos tipos}
+
+\complexidade{\bigO{2^n}; \text{ com } T \text{ tipos, } \bigO{2^T T + \text{pessoas}}}{\bigO{2^n} \text{ ou } \bigO{2^T}}
+
+\begin{exemplo}[Escolha gulosa com teste de Hall]
+  Queremos a menor sequência, em ordem lexicográfica, que dá a cada posição
+  uma letra permitida, com quantidades fixas de cada letra (Codeforces
+  \emph{Allowed Letters}, 1009G). Para cada posição, experimente as letras
+  da menor para a maior e fique com a primeira que ainda permite completar
+  o resto. Cada teste ``dá para completar?'' é a condição de Hall com
+  $T = 6$ tipos, só $2^6 = 64$ conjuntos. Refazer o emparelhamento a cada
+  tentativa seria bem mais trabalhoso.
+\end{exemplo}
+
+\subsection{Cobertura de DAG por caminhos}
+\indexardef{cobertura por caminhos}
+
+Num DAG, quantos caminhos \emph{disjuntos em vértices} são necessários
+para cobrir todos os vértices? Crie um bipartido com uma cópia de saída
+$u_{out}$ e uma de entrada $v_{in}$ de cada vértice, e uma aresta
+$u_{out} \to v_{in}$ para cada aresta $u \to v$. Cada aresta emparelhada
+``cola'' dois vértices num mesmo caminho e diminui em 1 o número de
+caminhos, então a resposta é $n - |\text{emparelhamento máximo}|$. Se os
+caminhos podem compartilhar vértices, faça antes o fecho transitivo
+($u \to v$ sempre que $v$ é alcançável de $u$); pelo teorema de
+\termoindice{Dilworth}, isso dá também a maior \emph{anticadeia}
+(conjunto de vértices dois a dois incomparáveis) de uma ordem parcial.
+
+\codigo[label=cod:konig]{konig.cpp}{Cobertura mínima por vértices (König) e cobertura de DAG por caminhos}
+
+\complexidade{\bigO{E \sqrt V}}{\bigO{V + E}}
+
+% ---------------------------------------------------------------------
+\section{Fluxo de custo mínimo}
+\label{sec:fluxo:custo-minimo}
+
+\indexardef{fluxo de custo minimo@fluxo de custo mínimo}\indexardef{min-cost max-flow|see{fluxo de custo mínimo}}\indexardef{MCMF|see{fluxo de custo mínimo}}
+
+\paragraph{Problema.} Cada aresta tem, além da capacidade, um
+\emph{custo por unidade} de fluxo. Queremos enviar $F$ unidades de $s$
+a $t$ (ou o máximo possível) com o menor custo total. Exemplo:
+Distinct Routes II (CSES) pede $k$ caminhos disjuntos em arestas com o
+menor número total de arestas: capacidade 1 e custo 1 em cada aresta,
+e $F = k$.
+
+\begin{ideia}
+  Repita o algoritmo de Ford-Fulkerson, mas aumente sempre pelo caminho
+  de \emph{menor custo} no grafo residual. A aresta reversa de uma
+  aresta de custo $c$ tem custo $-c$: desfazer fluxo devolve o que foi
+  pago.
+\end{ideia}
+
+\begin{teorema}
+  Se cada aumento usa um caminho de custo mínimo no residual, então,
+  depois de enviar $f$ unidades, o fluxo tem o menor custo entre todos
+  os fluxos de valor $f$.
+\end{teorema}
+\begin{proof}[Ideia da prova]
+  Um fluxo de valor $f$ tem custo mínimo se e somente se o seu grafo
+  residual não tem ciclo de custo negativo (um ciclo assim poderia ser
+  ``girado'' sem mudar o valor, baixando o custo). Por indução: se não
+  havia ciclo negativo e aumentamos por um caminho mínimo, um ciclo
+  negativo novo teria de usar arestas reversas do caminho, e combiná-lo
+  com o caminho daria um caminho de $s$ a $t$ mais barato que o
+  escolhido, contradição.
+\end{proof}
+
+Por causa das arestas reversas, o residual tem custos negativos, e o
+caminho mínimo precisaria de Bellman-Ford (\cref{cod:bellman-ford}),
+em $\bigO{VE}$ por aumento. Os \termo{potenciais de Johnson}
+\indexar{potenciais de Johnson} evitam isso: com
+$\pi(v)$ igual à distância de $s$ a $v$ na rodada anterior, o
+\emph{custo reduzido} $c(u, v) + \pi(u) - \pi(v)$ de toda aresta do
+residual é $\ge 0$ (desigualdade triangular), e Dijkstra
+(\cref{cod:dijkstra}) volta a funcionar. Os custos reduzidos mudam o
+custo de todo caminho de $s$ a $t$ pela mesma constante
+$\pi(s) - \pi(t)$, então o caminho mínimo é o mesmo. Um Bellman-Ford
+inicial calcula os primeiros potenciais quando há custos negativos.
+
+\codigo[label=cod:mcmf]{mcmf.cpp}{Fluxo de custo mínimo (Dijkstra com potenciais)}
+
+\complexidade{\bigO{VE + F \cdot E \log V}}{\bigO{V + E}}
+
+O limite $F$ vem do número de aumentos, que é no máximo o valor do
+fluxo (cada aumento envia pelo menos uma unidade). Em problemas de
+maratona, $F$ costuma ser pequeno (número de pessoas, de caminhos) e o
+algoritmo é rápido na prática.
+
+\begin{dica}
+  \begin{itemize}
+    \item \textbf{Fluxo de valor exato $k$:} \cpp|fluxo(s, t, k)| e
+      confira se o fluxo devolvido é $k$.
+    \item \textbf{Custo mínimo, com qualquer valor de fluxo:} pare
+      assim que o caminho mais barato tiver custo $\ge 0$ (isto é,
+      $\pi(t) - \pi(s) \ge 0$ depois de atualizar os potenciais). Os
+      custos dos caminhos sucessivos nunca diminuem.
+    \item \textbf{Lucro máximo:} use custos negativos (\emph{custo}
+      $= -$\emph{lucro}).
+  \end{itemize}
+\end{dica}
+
+\begin{cuidado}
+  O algoritmo supõe que a rede inicial não tem ciclos de custo
+  negativo. Se tiver (ciclos com lucro), é preciso saturá-los antes
+  (cancelamento de ciclos), o que raramente aparece em maratonas.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Algoritmo húngaro}
+\label{sec:fluxo:hungaro}
+
+\indexardef{hungaro (algoritmo)@húngaro (algoritmo)}\indexardef{designacao (problema)@designação (problema)}
+
+\paragraph{Problema.} Há $n$ trabalhadores e $m \ge n$ tarefas; o
+trabalhador $i$ cobra $a_{ij}$ pela tarefa $j$. Dar uma tarefa
+diferente a cada trabalhador com o menor custo total (Task Assignment,
+CSES). É um emparelhamento perfeito de custo mínimo num bipartido
+completo. Com $n \le 20$, a DP em máscaras (\cref{cod:tsp}) resolve;
+com fluxo de custo mínimo, custa $\bigO{n \cdot n^2 \log n}$. O
+algoritmo húngaro resolve em $\bigO{n^2 m}$, com um código curto.
+
+\begin{ideia}
+  Mantenha \emph{potenciais} $u_i$ (linhas) e $v_j$ (colunas) com
+  $u_i + v_j \le a_{ij}$ para todo par. Uma aresta é \emph{justa} se
+  $u_i + v_j = a_{ij}$. Se existe um emparelhamento perfeito só com
+  arestas justas, ele é ótimo: o seu custo é $\sum u_i + \sum v_j$, e
+  todo emparelhamento perfeito custa pelo menos isso (com $m > n$, as
+  colunas que sobram têm $v_j \le 0$, o que mantém o argumento). O algoritmo
+  insere os trabalhadores um a um, procurando um caminho aumentante
+  por arestas justas e ajustando os potenciais quando ele não existe.
+\end{ideia}
+
+Ao inserir o trabalhador $i$, o algoritmo faz uma espécie de Dijkstra
+sobre as colunas, com distâncias dadas pelos custos reduzidos
+$a_{ij} - u_i - v_j \ge 0$. A cada passo, a menor distância $\delta$
+entre as colunas não visitadas é subtraída dos potenciais: as colunas
+visitadas e suas linhas mudam de forma que as arestas já justas
+continuam justas e pelo menos uma aresta nova fica justa. Quando o
+caminho chega a uma coluna livre, invertemos o caminho alternante e o
+emparelhamento cresce em um. Cada inserção custa $\bigO{nm}$ e, ao fim,
+o custo ótimo é $-v_0$ (o potencial da coluna fictícia usada como ponto
+de partida acumula as mudanças).
+
+\codigo[label=cod:hungaro]{hungaro.cpp}{Algoritmo húngaro}
+
+\complexidade{\bigO{n^2 m}}{\bigO{nm}}
+
+\begin{dica}
+  Para maximizar, troque o sinal dos custos. Se houver menos tarefas
+  que trabalhadores, transponha a matriz. Se alguns pares forem
+  proibidos, use um custo grande (mas que não estoure ao ser somado
+  $n$ vezes) e confira, no fim, se algum par proibido foi usado.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Modelagem com fluxo}
+\label{sec:fluxo:modelagem}
+
+\indexar{fluxo maximo@fluxo máximo!modelagem}
+
+Algumas construções aparecem em quase todo problema de fluxo:
+
+\begin{itemize}
+  \item \textbf{Várias fontes ou sorvedouros:} crie uma superfonte
+    ligada a todas as fontes (e um supersorvedouro), com capacidade igual
+    à oferta (ou demanda) de cada uma.
+  \item \textbf{Capacidade em vértices:} divisão de vértices
+    (\cref{sec:fluxo:corte-minimo}).
+  \item \textbf{Arestas não dirigidas:} duas arestas dirigidas com a
+    mesma capacidade.
+  \item \textbf{Designação com limites:} trabalhador $i$ faz até $a_i$
+    tarefas e cada tarefa precisa de $b_j$ trabalhadores: $s \to i$ com
+    capacidade $a_i$, $j \to t$ com $b_j$ e $i \to j$ com 1 quando $i$
+    pode fazer $j$. Todas as tarefas são atendidas se e somente se o
+    fluxo é $\sum b_j$.
+  \item \textbf{Busca binária na resposta:} ``qual o menor tempo $T$
+    tal que\ldots?'' vira uma sequência de testes de fluxo, cada um com
+    a rede montada para $T$ (\cref{sec:fundamentos:busca-binaria}).
+  \item \textbf{Tempo:} quando algo acontece em instantes
+    $0, 1, \ldots, T$, crie uma cópia de cada vértice por instante (rede
+    expandida no tempo).
+\end{itemize}
+
+\begin{cuidado}
+  Antes de modelar, estime o tamanho da rede: divisão de vértices dobra
+  $V$, e a rede expandida no tempo multiplica $V$ e $E$ por $T$.
+\end{cuidado}
+
+\subsection{Fluxo com demandas}
+\indexardef{fluxo com demandas}\indexardef{limites inferiores (fluxo)}\indexardef{circulacao@circulação}
+
+\paragraph{Problema.} Cada aresta $u \to v$ exige um fluxo entre
+$\ell$ e $h$ (um \emph{limite inferior}, além da capacidade). Existe um
+fluxo viável? Qual o maior (ou o menor) fluxo de $s$ a $t$ que respeita
+os limites? Sem fonte e sorvedouro (conservação em \emph{todos} os
+vértices), o problema é o da \termo{circulação} viável.
+
+\begin{ideia}
+  Envie à força $\ell$ unidades em cada aresta e fique só com a folga
+  $h - \ell$ como capacidade. Isso deixa os vértices
+  desequilibrados: $v$ recebeu $\ell$ a mais e $u$ enviou $\ell$ a
+  mais. Corrija os desequilíbrios com uma nova fonte $S'$ que dá a cada
+  vértice o que ele precisa enviar e um novo sorvedouro $T'$ que recebe
+  o que cada vértice tem sobrando. Há solução se e somente se o fluxo
+  máximo de $S'$ a $T'$ satura todas as arestas de $S'$.
+\end{ideia}
+
+Seja $\mathit{exc}(v)$ a soma dos $\ell$ que entram em $v$ menos a dos
+que saem. Para $\mathit{exc}(v) > 0$, criamos $S' \to v$ com capacidade
+$\mathit{exc}(v)$; para $\mathit{exc}(v) < 0$, $v \to T'$ com
+$-\mathit{exc}(v)$. Um fluxo de $S'$ a $T'$ que satura essas arestas,
+somado aos $\ell$ forçados, conserva o fluxo em todo vértice: é uma
+circulação viável, e vice-versa.
+
+Com fonte e sorvedouro, acrescente uma aresta $t \to s$ de capacidade
+infinita: o fluxo que volta por ela é o fluxo de $s$ a $t$, e o
+problema vira uma circulação. Para obter o \emph{maior} fluxo, retire a
+aresta $t \to s$ e aumente com um fluxo máximo de $s$ a $t$ no residual;
+para o \emph{menor}, devolva o que der com um fluxo máximo de $t$ a
+$s$.
+
+\codigo[label=cod:demandas]{demandas.cpp}{Fluxo com demandas (limites inferiores)}
+
+\complexidade{\text{a de um fluxo máximo (Dinic)}}{\bigO{V + E}}
+
+\begin{exemplo}[Cada linha e coluna com quantidade mínima]
+  Numa grade, cada célula livre pode receber um objeto; cada linha $i$
+  precisa ter entre $p_i$ e $q_i$ objetos e cada coluna $j$, entre
+  $r_j$ e $s_j$. Arestas $s \to \text{linha}_i$ com limites $[p_i,
+  q_i]$, $\text{linha}_i \to \text{coluna}_j$ com $[0, 1]$ para cada
+  célula livre e $\text{coluna}_j \to t$ com $[r_j, s_j]$: um fluxo
+  viável é uma distribuição válida, e o menor fluxo usa o menor número
+  de objetos.
+\end{exemplo}
+
+\subsection{O problema do carteiro chinês}
+\label{sec:fluxo:carteiro}
+\indexardef{carteiro chines@carteiro chinês}
+
+\paragraph{Problema.} Um carteiro sai do correio, precisa passar por
+\emph{todas as ruas} pelo menos uma vez e volta ao correio. Qual é o menor
+percurso? Se o grafo tem um circuito euleriano (\cref{sec:grafos:euler}), a
+resposta é a soma dos pesos. Senão, algumas ruas serão repetidas.
+
+\begin{ideia}
+  Repetir uma rua é acrescentar uma \emph{cópia} da aresta. O percurso
+  existe exatamente quando o grafo com as cópias é euleriano: escolha as
+  cópias mais baratas que consertam os graus.
+\end{ideia}
+
+\paragraph{Grafo dirigido: fluxo de custo mínimo.} Num circuito euleriano
+dirigido, cada vértice tem tantas chegadas quanto saídas. Seja
+$\mathit{sobra}[v]$ o número de chegadas menos o de saídas. Quem tem sobra
+positiva precisa sair mais vezes; quem tem negativa, chegar mais vezes. Uma
+cópia de $u \to v$ leva uma unidade de sobra de $u$ para $v$ e custa o peso
+da aresta. É um transporte:
+\begin{itemize}
+  \item da fonte a cada $v$ com sobra positiva, capacidade
+    $\mathit{sobra}[v]$ e custo $0$;
+  \item de cada $v$ com sobra negativa ao sumidouro, capacidade
+    $-\mathit{sobra}[v]$ e custo $0$;
+  \item cada aresta do grafo, com capacidade grande e o seu peso como custo.
+\end{itemize}
+A resposta é a soma dos pesos mais o custo mínimo do fluxo que escoa todas
+as sobras. O percurso existe se e somente se os vértices que têm aresta
+formam uma só componente fortemente conexa. Por exemplo, com duas arestas
+$0 \to 1$ de peso $1$ e uma $1 \to 0$ de peso $5$, o vértice $1$ tem sobra
+$1$: a volta é repetida, e o total é $7 + 5 = 12$.
+
+\paragraph{Grafo não dirigido: emparelhamento dos ímpares.} Agora a condição
+é que todo grau seja par. Os vértices de grau ímpar são sempre em número
+par, e as cópias formam caminhos que os ligam \emph{dois a dois}. Calcule as
+distâncias entre eles e ache o emparelhamento perfeito de menor custo. O
+grafo não é bipartido, então o húngaro não serve; com até uns 20 ímpares,
+uma DP em máscaras resolve (\cref{sec:dp:bitmask}): o menor ímpar ainda sem
+par escolhe o seu parceiro.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice, destaque] (0) at (0, 1.8) {0};
+    \node[vertice] (1) at (2.8, 1.8) {1};
+    \node[vertice, destaque] (2) at (2.8, 0) {2};
+    \node[vertice] (3) at (0, 0) {3};
+    \draw[aresta] (0) -- node[peso] {3} (1);
+    \draw[aresta] (1) -- node[peso] {3} (2);
+    \draw[aresta, caminho] (2) -- node[peso] {4} (3);
+    \draw[aresta, caminho] (3) -- node[peso] {1} (0);
+    \draw[aresta] (0) -- node[peso] {6} (2);
+  \end{tikzpicture}
+  \caption{Os vértices 0 e 2 têm grau ímpar. O menor caminho entre eles
+    passa por 3 e custa $5$ (traço grosso), menos que a diagonal. Repetindo
+    essas duas arestas, o percurso custa $17 + 5 = 22$.}
+  \label{fig:fluxo:carteiro}
+\end{figure}
+
+\codigo[label=cod:carteiro]{carteiro.cpp}{Carteiro chinês: grafo dirigido e não dirigido}
+
+\complexidade{\bigO{m \cdot m \log n} \text{ (dirigido)}, \bigO{n^3 + 2^k k} \text{ (não dirigido, } k \text{ ímpares)}}{\bigO{n + m}; \bigO{n^2 + 2^k}}
+
+\begin{dica}
+  \begin{itemize}
+    \item Para o percurso em si, acrescente as cópias ao grafo e rode o
+      algoritmo de Hierholzer (\cref{cod:euler}).
+    \item \textbf{Sem voltar ao início} (dirigido, começando em $s$ e
+      terminando onde quiser): conte uma chegada extra em $s$ e deixe uma
+      unidade de qualquer vértice ir de graça ao sumidouro. É o ABC 486 G,
+      em que não é preciso conexidade forte, só que $s$ alcance tudo.
+  \end{itemize}
+\end{dica}
+
+\begin{cuidado}
+  Com ruas de mão única \emph{e} de mão dupla no mesmo grafo, o problema é
+  NP-difícil. Se isso aparecer, procure uma restrição do enunciado que o
+  simplifique.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:fluxo:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook}, \cite{halim-cp4-2} e
+os capítulos de fluxo de \cite{clrs} e \cite{kleinberg-tardos}; este
+último traz muitos exemplos de modelagem.
+
+\begin{problemas}
+  \problema{Download Speed}{https://cses.fi/problemset/task/1694}{CSES}
+  \problema{Police Chase}{https://cses.fi/problemset/task/1695}{CSES}
+  \problema{School Dance}{https://cses.fi/problemset/task/1696}{CSES}
+  \problema{Distinct Routes}{https://cses.fi/problemset/task/1711}{CSES}
+  \problema{Petya and Graph}{https://codeforces.com/problemset/problem/1082/G}{Codeforces 1082G}
+  \problema{Task Assignment}{https://cses.fi/problemset/task/2129}{CSES}
+  \problema{Build String}{https://codeforces.com/problemset/problem/237/E}{Codeforces 237E}
+  \problema{Gasolina}{https://judge.beecrowd.com/pt/problems/view/2882}{beecrowd 2882 (SBC 2018)}
+\end{problemas}

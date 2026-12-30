@@ -1,0 +1,77 @@
+\dadoseditorial{
+  titulo   = {Blank Bingo},
+  url      = {https://atcoder.jp/contests/abc482/tasks/abc482_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {matrizes, busca completa},
+}
+
+\begin{enunciado}
+Uma cartela $5 \times 5$ tem algumas células marcadas (\texttt{o}) e outras
+não (\texttt{.}). Há bingo quando as $5$ células de alguma linha, coluna ou
+diagonal estão todas marcadas. Qual é o menor número de células que ainda
+precisam ser marcadas para haver bingo?
+
+\textbf{Limites:} a cartela tem sempre $5$ linhas de $5$ caracteres.
+\end{enunciado}
+
+\begin{dicas}
+\item Se já estivesse decidido qual linha, coluna ou diagonal completar,
+  qual seria o custo?
+\item Quantas opções existem ao todo?
+\end{dicas}
+
+\bloco{Solução}
+Para completar uma reta escolhida, precisamos marcar exatamente as células
+dela que estão vazias, e marcar qualquer outra célula é desperdício. O
+custo de cada reta é o \textbf{número de pontos} que ela contém.
+
+São só $5$ linhas, $5$ colunas e $2$ diagonais. Calculamos o custo das $12$
+retas e ficamos com o menor.
+
+Em vez de escrever um laço para cada tipo de reta, o código passa uma vez
+por célula. Cada célula vazia $(i, j)$, com índices a partir de $0$, soma
+$1$ na linha $i$ e na coluna $j$. Ela também soma na diagonal principal
+quando $i = j$ e na outra diagonal quando $i + j = 4$. A célula do meio
+está nas duas.
+
+\begin{exemplo}[terceiro exemplo do enunciado]
+As células vazias contadas por linha e por coluna aparecem nas bordas:
+
+\begin{center}
+\begin{tikzpicture}
+  \foreach \l [count=\i from 0] in {{o,.,.,o,.},{.,o,.,.,.},{.,.,o,.,o},
+                                    {.,.,o,.,.},{o,.,.,.,o}}
+    \foreach \x [count=\j from 0] in \l {
+      \pgfmathtruncatemacro{\cinza}{\i==\j ? 20 : 0}
+      \node[celula, minimum size=6.5mm, fill=black!\cinza]
+        at (0.65*\j, -0.65*\i) {\texttt{\x}};}
+  \foreach \v [count=\i from 0] in {3,4,3,4,3}
+    \node[rotulo] at (3.35, -0.65*\i) {\v};
+  \foreach \v [count=\j from 0] in {3,4,3,4,3}
+    \node[rotulo] at (0.65*\j, -3.3) {\v};
+\end{tikzpicture}
+\end{center}
+
+Toda linha e toda coluna precisa de pelo menos $3$ marcas. A diagonal
+principal, em cinza, só tem uma célula vazia, a quarta. A resposta é $1$.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+Para uma cartela $n \times n$, a mesma ideia custaria $\bigO{n^2}$.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Esquecer as diagonais. O exemplo 3 só dá $1$ por causa de uma delas.
+  \item Errar a segunda diagonal: com índices a partir de $0$, a soma
+    $i + j$ é $4$; a partir de $1$, é $6$.
+  \item Somar o que falta em retas diferentes. Basta completar uma.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:paradigmas:busca-completa}: quando há poucas
+opções, basta testar todas.}
+\testes{os 3 exemplos oficiais e 3000 cartelas aleatórias, contra uma busca
+que marca conjuntos de células cada vez maiores até haver bingo. Sem envio
+ao juiz.}

@@ -1,0 +1,130 @@
+% =====================================================================
+%  Prática — Capítulo: Programação Dinâmica (piloto do livro)
+%  Problemas: pratica/06-programacao-dinamica/problemas/<id>.tex
+%  Soluções:  pratica/06-programacao-dinamica/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:dp}{Programação Dinâmica}
+\diretoriopratica{06-programacao-dinamica}
+
+Este capítulo pratica o \apostila{cap:dp}. Em DP, o código quase sempre
+é curto; o difícil é enxergar que o problema é uma DP e escolher o
+\emph{estado}. Por isso o capítulo começa com os sinais que costumam
+denunciar uma DP e com uma receita para montar o estado. Depois vêm
+três problemas resolvidos em detalhe, exercícios com dicas, dois
+exercícios de papel e uma lista de problemas por nível.
+
+% ---------------------------------------------------------------------
+\section{Como reconhecer uma DP}
+\label{sec:pratica:dp:reconhecer}
+
+Uma DP aparece quando a resposta é construída por uma sequência de
+decisões e, para decidir o resto, basta um \emph{resumo pequeno} do que
+já foi decidido. Alguns sinais no enunciado:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  ``de quantas formas'', resposta módulo $10^9 + 7$
+    & DP de contagem (ou combinatória, \apostila*{cap:combinatoria})
+    & \apostila*{sec:dp:fundamentos} \\
+  máximo ou mínimo, e um guloso simples tem contraexemplo
+    & DP de otimização
+    & \apostila*{sec:dp:fundamentos} \\
+  escolher itens com limite de peso, soma ou custo pequeno
+    & mochila sobre o valor ($n \cdot W \lesssim 10^8$)
+    & \apostila*{sec:dp:mochila} \\
+  subsequências, duas strings, transformar uma na outra
+    & LIS, LCS, edição
+    & \apostila*{sec:dp:classicos} \\
+  $n \le 500$; juntar ou cortar pedaços vizinhos
+    & DP em intervalos, $\bigO{n^3}$
+    & \apostila*{sec:dp:intervalos} \\
+  $n \le 20$; visitar ou escolher subconjuntos
+    & DP com máscaras, $\bigO{2^n n^2}$
+    & \apostila*{sec:dp:bitmask} \\
+  contar números até $10^{18}$ com uma propriedade dos dígitos
+    & DP em dígitos
+    & \apostila*{sec:dp:digitos} \\
+  a entrada é uma árvore
+    & DP em árvores (estado por vértice)
+    & \apostila*{sec:dp:arvores} \\
+  a DP certa é $\bigO{n^2}$, mas $n \approx 10^5$
+    & otimizações (CHT, D\&C, Knuth)
+    & \apostila*{sec:dp:otimizacoes} \\
+  valor enorme no estado; custos $\abs{x - a}$ ou $\max(0, x - a)$
+    & slope trick
+    & \apostila*{sec:dp:slope-trick} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Receita para montar a DP.}
+\begin{enumerate}
+  \item \textbf{Estado em palavras.} Escreva uma frase do tipo
+    ``$dp[i][v]$ = número de formas de preencher as $i$ primeiras
+    posições com a última valendo $v$''. Se não sai uma frase clara, o
+    estado ainda não está certo.
+  \item \textbf{O que o passado precisa contar ao futuro?} O estado
+    guarda exatamente isso, e nada mais. Se a próxima decisão depende
+    do último valor, ele entra no estado; se depende de \emph{todo} o
+    passado, procure outra forma de olhar o problema.
+  \item \textbf{Transição pela última decisão.} Como o estado foi
+    alcançado? Cada possibilidade é um termo da soma (contagem) ou do
+    máximo (otimização).
+  \item \textbf{Base e ordem.} Os casos sem decisão nenhuma, e uma
+    ordem em que cada estado é calculado depois dos que ele usa.
+  \item \textbf{Conta de complexidade.} Número de estados vezes o custo
+    da transição, comparado com os limites (cerca de $10^8$ operações
+    simples por segundo).
+\end{enumerate}
+
+Antes de programar, confira a ideia num caso pequeno à mão. E, se
+pensou num guloso, procure um contraexemplo com três ou quatro
+elementos (\apostila{sec:paradigmas:gulosos}): é o jeito mais rápido de
+descobrir que o problema pede uma DP.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:dp:resolvidos}
+
+\resolvido{cses-1746}
+\resolvido{cses-1093}
+\resolvido{cses-1140}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:dp:exercicios}
+
+\exercicio{cses-1637}
+\exercicio{cf-455a}
+\exercicio{cses-1744}
+\exercicio{cses-2413}
+\exercicio{abc217-h}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:dp:papel}
+
+Sem computador: faça as contas à mão. São rápidos e mostram se a ideia
+da DP ficou clara.
+
+\exercicio{papel-troco-guloso}
+\exercicio{papel-estados}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:dp:lista}
+
+Os problemas do \apostila{cap:dp} que não foram usados acima, por
+nível. Para os juízes sem \emph{rating} (CSES, AtCoder, beecrowd), o
+nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

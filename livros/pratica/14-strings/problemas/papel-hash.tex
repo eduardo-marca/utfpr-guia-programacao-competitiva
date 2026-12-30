@@ -1,0 +1,38 @@
+\dadosproblema{
+  titulo   = {Quando o hash colide},
+  nivel    = 2,
+  tecnicas = {paradoxo do aniversário; escolha do módulo},
+  teoria   = {sec:strings:hashing},
+}
+\begin{enunciado}
+Suponha que o hash de uma string se comporte como um número aleatório
+módulo $M$.
+\begin{enumerate}[label=(\alph*)]
+  \item Um programa calcula o hash de $10^6$ strings distintas módulo
+    $M = 10^9 + 7$ e conta quantos valores distintos aparecem. Quantos
+    pares de strings colidem, em média?
+  \item E com $M = 2^{61} - 1$?
+  \item Outro programa só compara $10^5$ pares de substrings, uma
+    comparação de cada vez, com $M = 10^9 + 7$. Qual é a chance de
+    algum erro?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Cada par colide com probabilidade $1/M$. Quantos pares há?
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item Há $\binom{10^6}{2} \approx 5 \cdot 10^{11}$ pares, e cada um
+    colide com probabilidade $1/M$: cerca de $500$ colisões esperadas.
+    A resposta quase certamente sai errada. É o paradoxo do aniversário:
+    as colisões aparecem com cerca de $\sqrt{M}$ elementos, e não com
+    $M$.
+  \item $5 \cdot 10^{11} / 2{,}3 \cdot 10^{18} \approx 2 \cdot
+    10^{-7}$: seguro. Por isso a apostila usa $2^{61} - 1$
+    (\apostila{cod:hashing}).
+  \item Cerca de $10^5/10^9 = 10^{-4}$ por teste. Aceitável num teste,
+    mas um problema com muitos casos e um juiz com testes contra hashes
+    conhecidos pedem um módulo maior (ou dois módulos) e uma base
+    aleatória.
+\end{enumerate}
+\end{solucao}

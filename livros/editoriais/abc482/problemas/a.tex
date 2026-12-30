@@ -1,0 +1,44 @@
+\dadoseditorial{
+  titulo   = {Nigiri},
+  url      = {https://atcoder.jp/contests/abc482/tasks/abc482_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {strings, paridade},
+}
+
+\begin{enunciado}
+É dada uma string $S$ formada só pelos caracteres \texttt{o} e
+\texttt{.} (ponto). Imprima \texttt{odd} se a quantidade de \texttt{o} for
+ímpar e \texttt{even} se for par.
+
+\textbf{Limites:} $1 \le \abs{S} \le 10$.
+\end{enunciado}
+
+\begin{dicas}
+\item Separe a tarefa em duas: contar e depois decidir.
+\item Qual é o resto da divisão de um número ímpar por $2$? E o do zero?
+\end{dicas}
+
+\bloco{Solução}
+Percorremos a string contando os caracteres iguais a \texttt{o}. Se a
+contagem deixa resto $1$ na divisão por $2$, ela é ímpar; senão, é par.
+Em C++, a função \cpp|count| conta em uma linha.
+
+\begin{exemplo}[primeiro e terceiro exemplos do enunciado]
+Em \texttt{oo.o.o} há $4$ letras \texttt{o}; em \texttt{.} há $0$. Os dois são pares: \texttt{even}.
+\end{exemplo}
+
+\complexidade{\bigO{\abs{S}}}{\bigO{\abs{S}}}
+
+\enlargethispage{1\baselineskip} % evita uma linha solta na outra página
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Trocar as palavras: \texttt{odd} é ímpar e \texttt{even} é par.
+  \item Tratar o zero como um caso especial. Ele é par como os outros.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:algoritmos}, que apresenta as funções da
+biblioteca padrão, como \cpp|count|.}
+\testes{os 3 exemplos oficiais e todas as $2046$ strings possíveis. Sem
+envio ao juiz.}

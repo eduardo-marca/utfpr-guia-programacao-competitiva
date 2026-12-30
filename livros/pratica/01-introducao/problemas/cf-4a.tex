@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {Watermelon},
+  fonte    = {Codeforces 4A},
+  url      = {https://codeforces.com/problemset/problem/4/A},
+  nivel    = 1,
+  tecnicas = {paridade; caso de borda},
+  teoria   = {sec:introducao:depuracao},
+}
+\begin{enunciado}
+Uma melancia pesa $w$ quilos (inteiro). Dá para cortá-la em duas partes,
+cada uma com um número \emph{par} e positivo de quilos? Responda
+\texttt{YES} ou \texttt{NO}.
+Limite: $1 \le w \le 100$.
+\end{enunciado}
+\begin{dicas}
+\item Se as duas partes são pares, o que se pode dizer da soma delas?
+\item ``$w$ é par'' basta? Teste os menores valores de $w$.
+\end{dicas}
+\begin{solucao}
+A soma de dois pares é par, então $w$ ímpar dá \texttt{NO}. Se $w$ é par
+e $w \ge 4$, a divisão $2 + (w - 2)$ funciona. Sobra o caso de borda
+$w = 2$: a única divisão em partes positivas é $1 + 1$, ímpares. A
+resposta é \texttt{YES} exatamente quando $w$ é par e $w > 2$.
+
+Este é o problema clássico para lembrar de testar os menores valores:
+a solução ``$w$ é par'' passa no exemplo e erra só em $w = 2$. Com
+$w \le 100$, dá até para testar todas as divisões, e o teste faz isso
+para todo $w$.
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigo{cf-4a.cpp}{Watermelon}
+\end{solucao}

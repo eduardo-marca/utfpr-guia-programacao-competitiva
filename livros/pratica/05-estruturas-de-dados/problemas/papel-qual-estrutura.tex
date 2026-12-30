@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {Qual estrutura?},
+  nivel    = 2,
+  tecnicas = {escolha da estrutura de dados},
+  teoria   = {sec:ed:segtree},
+}
+\begin{enunciado}
+Para cada situação, escolha a estrutura mais simples que resolve no
+tempo, e diga a complexidade. Em todas, $n, q \le 2 \cdot 10^5$, salvo
+indicação.
+\begin{enumerate}[label=(\alph*)]
+  \item Vetor fixo com $n = 10^6$; $q = 10^6$ consultas de mínimo em
+    intervalo. Quanta memória a estrutura usa?
+  \item Vetor fixo; consultas de soma em intervalo.
+  \item Atribuição em uma posição; soma em intervalo.
+  \item Atribuição em uma posição; mínimo em intervalo.
+  \item Somar $v$ em todo um intervalo; soma em intervalo.
+  \item Arestas chegam uma a uma; a cada uma, dizer quantas componentes
+    conexas o grafo tem.
+  \item Vetor fixo; quantos valores distintos há em cada intervalo.
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Sem atualização, pense primeiro em pré-processar (prefixos,
+  \emph{sparse table}).
+\item Operação inversível (soma, XOR) com atualização pontual: Fenwick.
+  Mínimo e máximo não têm inversa.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Sparse table} (\apostila{sec:ed:sparse-table}):
+    $\bigO{n \log n}$ de pré-processamento e $\bigO{1}$ por consulta. São
+    $20$ níveis de $10^6$ \cpp|int|s, cerca de $80$\,MB: confira o
+    limite de memória; com \cpp|long long|, o dobro.
+  \item Somas de prefixo, $\bigO{1}$ por consulta: nenhuma estrutura.
+  \item Fenwick (\apostila{sec:ed:fenwick}): atribuir $x$ na posição
+    $i$ é somar $x - a_i$. $\bigO{\log n}$ por operação.
+  \item Segment tree (\apostila{sec:ed:segtree}): o mínimo não se
+    ``desfaz'' por subtração, então a Fenwick não serve.
+  \item Segment tree com \emph{lazy propagation}
+    (\apostila{sec:ed:segtree-lazy}), ou a Fenwick com duas árvores
+    (\apostila{cod:fenwick-intervalo}), que é mais curta.
+  \item DSU (\apostila{sec:ed:dsu}): começa com $n$ componentes, e cada
+    \cpp|unir| que dá certo tira uma.
+  \item Offline, ordenando as consultas pelo fim e com uma Fenwick que
+    marca a última ocorrência de cada valor (como no problema
+    Distinct Values Queries deste capítulo), ou o algoritmo de Mo
+    (\apostila{sec:ed:sqrt}). Online, uma segment tree persistente.
+\end{enumerate}
+A segment tree resolve quase todos os itens, mas não é sempre a melhor
+escolha: é mais longa de digitar, e nos itens (a), (b) e (c) existe
+algo mais curto ou mais rápido.
+\end{solucao}

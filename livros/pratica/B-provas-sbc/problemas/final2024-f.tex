@@ -1,0 +1,39 @@
+\dadosproblema{
+  titulo   = {F. Finding Privacy},
+  fonte    = {Final Brasileira 2024, problema F},
+  url      = {https://codeforces.com/gym/105505/problem/F},
+  nivel    = 2,
+  tecnicas = {contagem de espaços; construção},
+  teoria   = {sec:paradigmas:gulosos},
+}
+\begin{enunciado}
+Há $N$ lugares em fila, todos livres. Uma pessoa só ocupa um lugar livre
+que não tenha vizinho ocupado. Mostre uma ocupação com exatamente $K$
+pessoas em que mais ninguém consiga entrar, ou imprima \texttt{*}.
+Limites: $1 \le K \le N \le 10^6$.
+\end{enunciado}
+\begin{dicas}
+  \item Entre duas pessoas seguidas, quantos lugares livres pode haver no fim?
+    E nas pontas da fila?
+  \item Com $K$ pessoas, qual é o menor $N$ possível? E o maior? Todos os
+    valores entre eles servem?
+\end{dicas}
+\begin{solucao}
+\paragraph{Olhe para os vãos.} Entre duas pessoas seguidas há pelo menos
+$1$ lugar livre. Com $3$, alguém caberia no do meio, então são $1$ ou $2$.
+Nas pontas da fila, pelo mesmo motivo, sobram $0$ ou $1$.
+
+\paragraph{Quais $N$ servem.} São $K - 1$ vãos internos e duas pontas. O
+menor tamanho é $K + (K - 1) = 2K - 1$. Cada um dos $K + 1$ espaços aceita
+mais um lugar, e o maior é $3K$. Tudo entre os dois também serve: basta
+distribuir os $N - (2K - 1)$ lugares extras, no máximo um por espaço.
+
+\paragraph{Confira com um caso pequeno.} Com $K = 1$, servem $N = 1$, $2$ e
+$3$. Para $N = 5$ a resposta é \texttt{*}, como no primeiro exemplo da
+prova. Foram $1369$ envios para $323$ aceitos: o erro comum é esquecer que
+as pontas têm uma regra diferente dos vãos do meio.
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigo{final2024-f.cpp}{F. Finding Privacy (Final 2024)}
+\end{solucao}

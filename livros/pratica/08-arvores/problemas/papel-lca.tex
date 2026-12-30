@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {Binary lifting à mão},
+  nivel    = 1,
+  tecnicas = {ancestrais $2^j$; LCA; distância},
+  teoria   = {sec:arvores:lca},
+}
+\begin{enunciado}
+Na mesma árvore do exercício anterior (raiz $1$; arestas $1$--$2$,
+$1$--$3$, $2$--$4$, $2$--$5$, $3$--$6$, $6$--$7$, $6$--$8$):
+\begin{enumerate}[label=(\alph*)]
+  \item calcule $\mathrm{up}[0][7]$, $\mathrm{up}[1][7]$ e
+    $\mathrm{up}[2][7]$, com a raiz como pai de si mesma;
+  \item calcule $\mathrm{lca}(4, 5)$, $\mathrm{lca}(4, 8)$,
+    $\mathrm{lca}(7, 8)$ e $\mathrm{lca}(3, 7)$;
+  \item calcule as distâncias entre $4$ e $8$ e entre $7$ e $8$.
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item $\mathrm{up}[j][v] = \mathrm{up}[j-1][\mathrm{up}[j-1][v]]$.
+\item $\mathrm{dist}(a, b) = \mathrm{prof}[a] + \mathrm{prof}[b] - 2
+  \cdot \mathrm{prof}[\mathrm{lca}(a, b)]$.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $\mathrm{up}[0][7] = 6$; $\mathrm{up}[1][7] =
+    \mathrm{up}[0][6] = 3$; $\mathrm{up}[2][7] = \mathrm{up}[1][3] =
+    1$ (subir $4$ passa da raiz, que é pai de si mesma).
+  \item $2$, $1$, $6$ e $3$ ($3$ é ancestral de $7$).
+  \item As profundidades são $\mathrm{prof}[4] = 2$, $\mathrm{prof}[8]
+    = 3$ e $\mathrm{prof}[7] = 3$. Então $\mathrm{dist}(4, 8) = 2 + 3 -
+    0 = 5$ e $\mathrm{dist}(7, 8) = 3 + 3 - 2 \cdot 2 = 2$.
+\end{enumerate}
+\end{solucao}

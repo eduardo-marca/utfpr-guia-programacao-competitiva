@@ -1,0 +1,319 @@
+% =====================================================================
+%  conteudo.tex — o que entra no caderno de consulta, e em que ordem
+%
+%  \secaocaderno{Tema}
+%  \codigocaderno{capitulos/NN-nome/codigos/arquivo.cpp}{Título}
+%  \resumocaderno{arquivo}{Título}   (arquivo em caderno/resumos/)
+%
+%  Esta lista gera os DOIS cadernos, na mesma ordem da apostila:
+%
+%  - caderno.pdf (make caderno): só o ESSENCIAL para a prova, no máximo
+%    25 páginas (fases internacionais da Maratona; "make caderno" mostra
+%    o total e avisa se passar). Entram \codigocaderno, \resumocaderno
+%    e \secaocaderno.
+%  - caderno-completo.pdf (make caderno-completo): TODAS as
+%    implementações da apostila, sem limite de páginas. Entra tudo acima
+%    e também \codigocompleto, \resumocompleto e \secaocompleto, que
+%    têm os mesmos argumentos mas só aparecem no completo.
+%
+%  Toda implementação nova entra aqui: com \codigocaderno se for
+%  essencial, senão com \codigocompleto. "make codigos" lista as que
+%  ainda faltam.
+% =====================================================================
+\begin{multicols*}{2}
+
+{\large\bfseries\color{corprincipal}\tituloapostila\ --- \nomecaderno\par}
+{\small\color{cornota}Versão \versaoapostila\ --- \today\par}
+\vspace{0.3em}
+{\small\tableofcontents}
+
+% ---------------------------------------------------------------------
+\secaocaderno{Ambiente de prova}
+\codigocaderno{apendices/A-ambiente-de-prova/codigos/template.cpp}{Template}
+\resumocaderno{compilacao}{Compilação e checklist}
+\codigocaderno[cadernoshell]{apendices/A-ambiente-de-prova/codigos/testar.sh}{Testar exemplos (testar.sh)}
+\codigocaderno[cadernomake]{apendices/A-ambiente-de-prova/codigos/Makefile}{Makefile}
+\codigocaderno{apendices/A-ambiente-de-prova/codigos/gerador.cpp}{Gerador aleatório}
+\codigocaderno[cadernoshell]{apendices/A-ambiente-de-prova/codigos/stress.sh}{Stress test (stress.sh)}
+\codigocaderno[cadernotexto]{apendices/A-ambiente-de-prova/codigos/vimrc}{.vimrc}
+\codigocaderno{capitulos/01-introducao/codigos/debug.cpp}{Macro de depuração}
+\codigocompleto{capitulos/01-introducao/codigos/soma-ate-eof.cpp}{Leitura até o fim da entrada}
+\codigocompleto{capitulos/01-introducao/codigos/linhas.cpp}{Leitura de linhas com espaços}
+\codigocompleto{capitulos/01-introducao/codigos/precisao.cpp}{Saída com casas decimais fixas}
+\codigocompleto{capitulos/01-introducao/codigos/casos-de-teste.cpp}{Padrão para vários casos de teste}
+
+% ---------------------------------------------------------------------
+\secaocaderno{Referência rápida}
+\resumocaderno{limites}{Limites de complexidade e de tipos}
+\resumocaderno{numeros}{Números úteis}
+\resumocaderno{formulas-somas}{Somas e contagens}
+\resumocaderno{formulas-algebra}{Álgebra, arredondamento e distâncias}
+
+% ---------------------------------------------------------------------
+\secaocaderno{C++ e STL}
+\codigocompleto{capitulos/02-cpp-e-stl/codigos/recursos.cpp}{Recursos de C++ moderno}
+\codigocaderno{capitulos/02-cpp-e-stl/codigos/int128.cpp}{Leitura e escrita de \_\_int128}
+\codigocaderno{capitulos/02-cpp-e-stl/codigos/divisao.cpp}{Divisão com negativos}
+\codigocompleto{capitulos/02-cpp-e-stl/codigos/sequenciais.cpp}{Contêineres sequenciais}
+\codigocompleto{capitulos/02-cpp-e-stl/codigos/adaptadores.cpp}{Pilha, fila e fila de prioridade}
+\codigocompleto{capitulos/02-cpp-e-stl/codigos/associativos.cpp}{Conjuntos e mapas}
+\codigocaderno{capitulos/02-cpp-e-stl/codigos/hash-seguro.cpp}{Hash seguro (anti-hash)}
+\codigocompleto{capitulos/02-cpp-e-stl/codigos/algoritmos.cpp}{Algoritmos da STL}
+\codigocompleto{capitulos/02-cpp-e-stl/codigos/bits-stl.cpp}{\texttt{bitset} e funções de bits}
+\codigocaderno{capitulos/02-cpp-e-stl/codigos/ordered-set.cpp}{ordered\_set (PBDS)}
+
+% ---------------------------------------------------------------------
+\secaocaderno{Técnicas fundamentais}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/soma-maxima.cpp}{Soma máxima de subvetor}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/insertion-sort.cpp}{Ordenação por inserção}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/counting-sort.cpp}{Ordenação por contagem}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/compressao.cpp}{Compressão de coordenadas}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/prefixos.cpp}{Prefixos 1D/2D e diferenças}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/dois-ponteiros.cpp}{Dois ponteiros}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/janela.cpp}{Janela deslizante}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/k-maiores.cpp}{Soma dos k maiores e mediana da janela}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/busca-binaria.cpp}{Busca binária}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/busca-ternaria.cpp}{Busca ternária}
+\codigocaderno{capitulos/03-tecnicas-fundamentais/codigos/bits.cpp}{Máscaras e submáscaras}
+\codigocompleto{capitulos/03-tecnicas-fundamentais/codigos/gray.cpp}{Código de Gray}
+
+% ---------------------------------------------------------------------
+\secaocaderno{Paradigmas}
+\codigocompleto{capitulos/04-paradigmas/codigos/subconjuntos.cpp}{Subconjuntos e permutações}
+\codigocompleto{capitulos/04-paradigmas/codigos/n-rainhas.cpp}{N rainhas por backtracking}
+\codigocompleto{capitulos/04-paradigmas/codigos/sudoku.cpp}{Resolvedor de sudoku}
+\codigocompleto{capitulos/04-paradigmas/codigos/meet-in-the-middle.cpp}{Meet in the middle}
+\codigocompleto{capitulos/04-paradigmas/codigos/gulosos.cpp}{Gulosos clássicos}
+\codigocompleto{capitulos/04-paradigmas/codigos/mediana.cpp}{Mediana e soma de distâncias}
+\codigocompleto{capitulos/04-paradigmas/codigos/merge-sort.cpp}{Merge sort e inversões}
+\codigocompleto{capitulos/04-paradigmas/codigos/exponenciacao.cpp}{Exponenciação rápida}
+
+% ---------------------------------------------------------------------
+\secaocaderno{Estruturas de dados}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/monotonica.cpp}{Pilha e fila monotônicas}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/dsu.cpp}{Union-Find (DSU)}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/dsu-paridade.cpp}{DSU com paridade}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/dsu-rollback.cpp}{DSU com rollback}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/conectividade-offline.cpp}{Conectividade dinâmica offline}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/sparse-table.cpp}{Sparse table}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/fenwick.cpp}{Fenwick (BIT)}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/fenwick-intervalo.cpp}{Fenwick: intervalo + intervalo}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/fenwick-2d.cpp}{Fenwick 2D}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/segtree.cpp}{Segment tree recursiva}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/segtree-iterativa.cpp}{Segment tree iterativa}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/segtree-descida.cpp}{Segment tree: descida}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/segtree-lazy.cpp}{Segment tree com lazy (soma e atribuição)}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/segtree-generica.cpp}{Segment tree genérica com lazy}
+\resumocompleto{segtree-receitas}{Receitas de segment tree}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/segtree-subvetor.cpp}{Nó: maior soma de subvetor}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/segtree-parenteses.cpp}{Nó: parênteses balanceados}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/segtree-hash.cpp}{Nó: hash com trocas (palíndromos)}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/segtree-afim.cpp}{Nó e marca: afim com soma}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/segtree-minimo-contagem.cpp}{Nó e marca: mínimo e contagem}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/segtree-dinamica.cpp}{Segment tree dinâmica}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/segtree-persistente.cpp}{Segment tree persistente}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/segtree-merge.cpp}{Merge de segment trees}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/merge-sort-tree.cpp}{Merge sort tree}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/segtree-beats.cpp}{Segment tree beats}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/sqrt.cpp}{Decomposição em raiz quadrada}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/blocos-operacoes.cpp}{Blocos de raiz sobre as operações}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/mo.cpp}{Algoritmo de Mo}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/mo-atualizacoes.cpp}{Algoritmo de Mo com atualizações}
+\codigocompleto{capitulos/05-estruturas-de-dados/codigos/treap.cpp}{Treap (multiconjunto)}
+\codigocaderno{capitulos/05-estruturas-de-dados/codigos/treap-implicita.cpp}{Treap implícita}
+
+\secaocaderno{Programação dinâmica}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/dados.cpp}{Memorização e tabulação}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/troco.cpp}{Troco}
+\codigocaderno{capitulos/06-programacao-dinamica/codigos/lis.cpp}{LIS}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/lcs.cpp}{LCS}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/edicao.cpp}{Distância de edição}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/dois-caminhos.cpp}{Dois caminhos simultâneos na grade}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/mochila.cpp}{Mochila e soma de subconjuntos}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/cadeia-matrizes.cpp}{Multiplicação de cadeias de matrizes}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/jogo-pontas.cpp}{Jogo nas pontas (DP em intervalos)}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/tsp.cpp}{Bitmask: caixeiro-viajante e designação}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/perfil.cpp}{DP sobre perfis (broken profile)}
+\codigocaderno{capitulos/06-programacao-dinamica/codigos/digitos.cpp}{DP em dígitos}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/digitos-soma.cpp}{DP em dígitos: soma}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/digitos-mod.cpp}{DP em dígitos iterativa (string)}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/digitos-kesimo.cpp}{DP em dígitos: k-ésimo número}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/bits-contagem.cpp}{Bits: contagem em [0, n]}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/bits-pares.cpp}{Bits: pares com a \& b = 0}
+\codigocaderno{capitulos/06-programacao-dinamica/codigos/dp-arvore.cpp}{DP em árvores}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/probabilidade.cpp}{DP com probabilidade e esperança}
+\codigocaderno{capitulos/06-programacao-dinamica/codigos/sos.cpp}{SOS DP}
+\codigocaderno{capitulos/06-programacao-dinamica/codigos/cht.cpp}{Convex Hull Trick (monotônico)}
+\codigocaderno{capitulos/06-programacao-dinamica/codigos/li-chao.cpp}{Li Chao tree}
+\codigocaderno{capitulos/06-programacao-dinamica/codigos/dc-opt.cpp}{Otimização por divisão e conquista}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/knuth.cpp}{Otimização de Knuth}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/aliens.cpp}{Truque de Aliens}
+\codigocompleto{capitulos/06-programacao-dinamica/codigos/slope-trick.cpp}{Slope trick}
+
+\secaocaderno{Grafos}
+\codigocompleto{capitulos/07-grafos/codigos/bfs.cpp}{BFS}
+\codigocompleto{capitulos/07-grafos/codigos/bfs-grid.cpp}{BFS em grade com vetores de direção}
+\codigocompleto{capitulos/07-grafos/codigos/flood-fill.cpp}{Flood fill e regiões cercadas}
+\codigocompleto{capitulos/07-grafos/codigos/bfs01.cpp}{BFS 0-1}
+\codigocompleto{capitulos/07-grafos/codigos/dfs.cpp}{DFS: componentes, bipartição, ciclos}
+\codigocompleto{capitulos/07-grafos/codigos/topologica.cpp}{Ordenação topológica e DP em DAG}
+\codigocompleto{capitulos/07-grafos/codigos/reducao-transitiva.cpp}{Redução transitiva de um DAG}
+\codigocaderno{capitulos/07-grafos/codigos/dijkstra.cpp}{Dijkstra}
+\codigocompleto{capitulos/07-grafos/codigos/dijkstra-variacoes.cpp}{Dijkstra: k menores e camadas}
+\codigocompleto{capitulos/07-grafos/codigos/dijkstra-dois-rotulos.cpp}{Dijkstra com dois rótulos}
+\codigocompleto{capitulos/07-grafos/codigos/bellman-ford.cpp}{Bellman-Ford}
+\codigocompleto{capitulos/07-grafos/codigos/floyd-warshall.cpp}{Floyd-Warshall}
+\codigocaderno{capitulos/07-grafos/codigos/kruskal.cpp}{Kruskal}
+\codigocompleto{capitulos/07-grafos/codigos/prim.cpp}{Prim}
+\codigocaderno{capitulos/07-grafos/codigos/scc.cpp}{SCC (Tarjan e Kosaraju)}
+\codigocompleto{capitulos/07-grafos/codigos/conexidade-forte.cpp}{Tornar fortemente conexo}
+\codigocaderno{capitulos/07-grafos/codigos/pontes.cpp}{Pontes, articulações e blocos}
+\codigocompleto{capitulos/07-grafos/codigos/block-cut.cpp}{Block-cut tree e 2-aresta-conexas}
+\codigocaderno{capitulos/07-grafos/codigos/2sat.cpp}{2-SAT}
+\codigocaderno{capitulos/07-grafos/codigos/euler.cpp}{Caminho euleriano (Hierholzer)}
+\codigocaderno{capitulos/07-grafos/codigos/funcional.cpp}{Grafos funcionais e binary lifting}
+
+\secaocaderno{Árvores}
+\codigocompleto{capitulos/08-arvores/codigos/arvore.cpp}{Árvore: raiz, diâmetro e centro}
+\codigocaderno{capitulos/08-arvores/codigos/euler-tour.cpp}{Euler tour}
+\codigocaderno{capitulos/08-arvores/codigos/lca.cpp}{LCA (binary lifting)}
+\codigocompleto{capitulos/08-arvores/codigos/lca-rmq.cpp}{LCA com Euler tour e sparse table}
+\codigocompleto{capitulos/08-arvores/codigos/lca-peso.cpp}{Binary lifting com maior aresta}
+\codigocompleto{capitulos/08-arvores/codigos/segunda-agm.cpp}{Segunda melhor árvore geradora mínima}
+\codigocompleto{capitulos/08-arvores/codigos/reconstrucao-kruskal.cpp}{Árvore de reconstrução de Kruskal}
+\codigocompleto{capitulos/08-arvores/codigos/arvore-virtual.cpp}{Árvore virtual}
+\codigocompleto{capitulos/08-arvores/codigos/isolar-importantes.cpp}{Árvore virtual: Kingdom and its Cities}
+\codigocompleto{capitulos/08-arvores/codigos/mo-arvore.cpp}{Mo em árvores (caminhos)}
+\codigocompleto{capitulos/08-arvores/codigos/rerooting.cpp}{Rerooting}
+\codigocompleto{capitulos/08-arvores/codigos/small-to-large.cpp}{Small to large}
+\codigocaderno{capitulos/08-arvores/codigos/hld.cpp}{Heavy-light (HLD)}
+\codigocompleto{capitulos/08-arvores/codigos/caminhos-k.cpp}{Centroides: caminhos com k arestas}
+\codigocaderno{capitulos/08-arvores/codigos/centroide.cpp}{Árvore de centroides}
+\codigocompleto{capitulos/08-arvores/codigos/subarvore-isomorfa.cpp}{Subárvore isomorfa}
+\codigocompleto{capitulos/08-arvores/codigos/isomorfismo.cpp}{Isomorfismo de árvores (hash e exato)}
+
+\secaocaderno{Fluxo e emparelhamento}
+\codigocompleto{capitulos/09-fluxo-e-emparelhamento/codigos/edmonds-karp.cpp}{Fluxo máximo com Edmonds-Karp}
+\codigocaderno{capitulos/09-fluxo-e-emparelhamento/codigos/dinic.cpp}{Dinic (fluxo máximo e corte mínimo)}
+\codigocompleto{capitulos/09-fluxo-e-emparelhamento/codigos/fluxo-aplicacoes.cpp}{Caminhos disjuntos e seleção de projetos}
+\codigocaderno{capitulos/09-fluxo-e-emparelhamento/codigos/kuhn.cpp}{Emparelhamento bipartido (Kuhn)}
+\codigocompleto{capitulos/09-fluxo-e-emparelhamento/codigos/hopcroft-karp.cpp}{Emparelhamento bipartido (Hopcroft-Karp)}
+\codigocompleto{capitulos/09-fluxo-e-emparelhamento/codigos/konig.cpp}{König e cobertura de DAG por caminhos}
+\codigocompleto{capitulos/09-fluxo-e-emparelhamento/codigos/hall.cpp}{Teorema de Hall}
+\codigocaderno{capitulos/09-fluxo-e-emparelhamento/codigos/mcmf.cpp}{Fluxo de custo mínimo}
+\codigocaderno{capitulos/09-fluxo-e-emparelhamento/codigos/hungaro.cpp}{Algoritmo húngaro}
+\codigocompleto{capitulos/09-fluxo-e-emparelhamento/codigos/demandas.cpp}{Fluxo com demandas}
+\codigocompleto{capitulos/09-fluxo-e-emparelhamento/codigos/carteiro.cpp}{Carteiro chinês}
+
+\secaocaderno{Teoria dos números}
+\codigocompleto{capitulos/10-teoria-dos-numeros/codigos/mdc.cpp}{MDC e MMC}
+\codigocaderno{capitulos/10-teoria-dos-numeros/codigos/euclides-estendido.cpp}{Euclides estendido e diofantina}
+\codigocaderno{capitulos/10-teoria-dos-numeros/codigos/inverso.cpp}{Inverso modular}
+\codigocaderno{capitulos/10-teoria-dos-numeros/codigos/mint.cpp}{Inteiro modular (Mint)}
+\codigocaderno{capitulos/10-teoria-dos-numeros/codigos/crivo.cpp}{Crivo e crivo linear (spf)}
+\codigocompleto{capitulos/10-teoria-dos-numeros/codigos/crivo-segmentado.cpp}{Crivo segmentado}
+\codigocaderno{capitulos/10-teoria-dos-numeros/codigos/fatoracao.cpp}{Fatoração e divisores}
+\codigocaderno{capitulos/10-teoria-dos-numeros/codigos/phi.cpp}{Phi de Euler e expoentes grandes}
+\codigocaderno{capitulos/10-teoria-dos-numeros/codigos/crt.cpp}{Teorema chinês do resto}
+\codigocaderno{capitulos/10-teoria-dos-numeros/codigos/miller-rabin.cpp}{Miller-Rabin (64 bits)}
+\codigocaderno{capitulos/10-teoria-dos-numeros/codigos/pollard.cpp}{Rho de Pollard}
+\codigocompleto{capitulos/10-teoria-dos-numeros/codigos/log-discreto.cpp}{Logaritmo discreto (BSGS)}
+\codigocompleto{capitulos/10-teoria-dos-numeros/codigos/raiz-primitiva.cpp}{Ordem, raiz primitiva e raiz k-ésima}
+\codigocaderno{capitulos/10-teoria-dos-numeros/codigos/mobius.cpp}{Möbius e blocos de n/i}
+\codigocompleto{capitulos/10-teoria-dos-numeros/codigos/soma-pisos.cpp}{Soma de pisos (floor sum)}
+
+\secaocaderno{Combinatória}
+\codigocompleto{capitulos/11-combinatoria-e-probabilidade/codigos/pascal.cpp}{Pascal e binomial exato}
+\codigocaderno{capitulos/11-combinatoria-e-probabilidade/codigos/binomial.cpp}{Binomiais, stars and bars, grade}
+\codigocaderno{capitulos/11-combinatoria-e-probabilidade/codigos/lucas.cpp}{Teorema de Lucas}
+\codigocompleto{capitulos/11-combinatoria-e-probabilidade/codigos/inclusao-exclusao.cpp}{Inclusão-exclusão}
+\codigocaderno{capitulos/11-combinatoria-e-probabilidade/codigos/sequencias.cpp}{Catalan, Stirling e Bell}
+\codigocompleto{capitulos/11-combinatoria-e-probabilidade/codigos/prufer.cpp}{Código de Prüfer}
+\codigocompleto{capitulos/11-combinatoria-e-probabilidade/codigos/burnside.cpp}{Burnside: colares e pulseiras}
+\codigocompleto{capitulos/11-combinatoria-e-probabilidade/codigos/esperanca.cpp}{Valor esperado}
+
+\secaocaderno{Matrizes e polinômios}
+\codigocaderno{capitulos/12-matrizes-e-polinomios/codigos/matriz.cpp}{Exponenciação de matrizes}
+\codigocompleto{capitulos/12-matrizes-e-polinomios/codigos/recorrencia.cpp}{Recorrência linear em k² log n}
+\codigocompleto{capitulos/12-matrizes-e-polinomios/codigos/gauss.cpp}{Eliminação gaussiana em reais}
+\codigocaderno{capitulos/12-matrizes-e-polinomios/codigos/gauss-mod.cpp}{Gauss módulo primo}
+\codigocompleto{capitulos/12-matrizes-e-polinomios/codigos/kirchhoff.cpp}{Kirchhoff: árvores geradoras}
+\codigocaderno{capitulos/12-matrizes-e-polinomios/codigos/base-xor.cpp}{Base XOR}
+\codigocompleto{capitulos/12-matrizes-e-polinomios/codigos/lagrange.cpp}{Interpolação de Lagrange}
+\codigocaderno{capitulos/12-matrizes-e-polinomios/codigos/fft.cpp}{FFT}
+\codigocaderno{capitulos/12-matrizes-e-polinomios/codigos/ntt.cpp}{NTT (998244353)}
+\codigocompleto{capitulos/12-matrizes-e-polinomios/codigos/multiplica-mod.cpp}{Convolução com módulo qualquer}
+\codigocompleto{capitulos/12-matrizes-e-polinomios/codigos/convolucao-bits.cpp}{Convoluções XOR, AND e OR}
+
+\secaocaderno{Teoria dos jogos}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/posicoes.cpp}{Posições P e N de um jogo de subtração}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/nim.cpp}{Nim}
+\codigocaderno{capitulos/13-teoria-dos-jogos/codigos/grundy.cpp}{mex e números de Grundy}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/nim-variacoes.cpp}{Misère Nim, Staircase Nim e Nim de Moore}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/retirar-dividir.cpp}{Jogos octais (Kayles) e Nim de Lasker}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/wythoff.cpp}{Jogo de Wythoff}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/fibonacci-nim.cpp}{Fibonacci Nim}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/euclides-jogo.cpp}{Jogo de Euclides}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/chomp.cpp}{Chomp (força bruta)}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/hackenbush.cpp}{Green Hackenbush}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/mock-turtles.cpp}{Mock Turtles}
+\resumocompleto{jogos}{Resultados de jogos clássicos}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/hackenbush-rb.cpp}{Red-Blue Hackenbush}
+\codigocompleto{capitulos/13-teoria-dos-jogos/codigos/minimax.cpp}{Minimax com poda alfa-beta (jogo da velha)}
+\codigocaderno{capitulos/13-teoria-dos-jogos/codigos/retroanalise.cpp}{Retroanálise (jogos com ciclos)}
+
+\secaocaderno{Strings}
+\codigocaderno{capitulos/14-strings/codigos/hashing.cpp}{Hashing de strings}
+\codigocaderno{capitulos/14-strings/codigos/kmp.cpp}{Função de prefixo e KMP}
+\codigocompleto{capitulos/14-strings/codigos/kmp-automato.cpp}{Autômato KMP}
+\codigocompleto{capitulos/14-strings/codigos/subconjuntos-automato.cpp}{Construção de subconjuntos (NFA para DFA)}
+\codigocaderno{capitulos/14-strings/codigos/z.cpp}{Função Z}
+\codigocompleto{capitulos/14-strings/codigos/trie.cpp}{Trie de strings e trie binária para XOR}
+\codigocaderno{capitulos/14-strings/codigos/aho-corasick.cpp}{Aho-Corasick}
+\codigocaderno{capitulos/14-strings/codigos/suffix-array.cpp}{Suffix array e LCP}
+\codigocaderno{capitulos/14-strings/codigos/suffix-automaton.cpp}{Autômato de sufixos}
+\codigocaderno{capitulos/14-strings/codigos/manacher.cpp}{Manacher}
+\codigocompleto{capitulos/14-strings/codigos/eertree.cpp}{Árvore de palíndromos (eertree)}
+\codigocompleto{capitulos/14-strings/codigos/lyndon.cpp}{Lyndon (Duval) e rotação mínima}
+
+\secaocaderno{Geometria}
+\resumocaderno{formulas-geometria}{Fórmulas de geometria}
+\resumocaderno{formulas-trigonometria}{Trigonometria}
+\codigocaderno{capitulos/15-geometria/codigos/ponto.cpp}{Ponto, produtos, orientação}
+\codigocompleto{capitulos/15-geometria/codigos/manhattan.cpp}{Manhattan: rotação de 45 graus}
+\codigocaderno{capitulos/15-geometria/codigos/segmentos.cpp}{Retas e segmentos}
+\codigocompleto{capitulos/15-geometria/codigos/formas.cpp}{Formas da reta e conversões}
+\codigocompleto{capitulos/15-geometria/codigos/trig.cpp}{Trigonometria segura}
+\codigocaderno{capitulos/15-geometria/codigos/poligono.cpp}{Polígonos: área, Pick, ponto dentro}
+\codigocaderno{capitulos/15-geometria/codigos/fecho.cpp}{Fecho convexo (Andrew)}
+\codigocaderno{capitulos/15-geometria/codigos/calipers.cpp}{Rotating calipers}
+\codigocompleto{capitulos/15-geometria/codigos/minkowski.cpp}{Soma de Minkowski e distância entre convexos}
+\codigocaderno{capitulos/15-geometria/codigos/par-proximo.cpp}{Par de pontos mais próximo}
+\codigocompleto{capitulos/15-geometria/codigos/intersecao-segmentos.cpp}{Interseção de segmentos (Shamos-Hoey)}
+\codigocompleto{capitulos/15-geometria/codigos/angular.cpp}{Ordenação angular exata}
+\codigocompleto{capitulos/15-geometria/codigos/uniao-retangulos.cpp}{Área da união de retângulos}
+\codigocaderno{capitulos/15-geometria/codigos/circulos.cpp}{Círculos}
+\codigocaderno{capitulos/15-geometria/codigos/circulo-minimo.cpp}{Círculo mínimo (Welzl)}
+\codigocompleto{capitulos/15-geometria/codigos/semiplanos.cpp}{Interseção de semiplanos}
+
+\secaocompleto{Tópicos adicionais}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/adivinha.cpp}{Interativo: busca binária}
+\codigocompleto[cadernoshell]{capitulos/16-topicos-adicionais/codigos/interagir.sh}{Testar interativos (interagir.sh)}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/distintos-offline.cpp}{Distintos em intervalos (offline)}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/busca-paralela.cpp}{Busca binária paralela}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/cdq.cpp}{CDQ: dominância 3D}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/aleatorio.cpp}{Gerador aleatório e quickselect}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/hash-multiconjunto.cpp}{Hash aleatório de multiconjuntos}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/xor-hash.cpp}{XOR hashing (paridades e cortes)}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/freivalds.cpp}{Freivalds}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/bitset.cpp}{Bitset: somas e alcançabilidade}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/josephus.cpp}{Josephus}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/paridade.cpp}{Paridade de permutação e 15-puzzle}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/simulacao-ciclo.cpp}{Simulação com detecção de ciclo}
+\codigocompleto{capitulos/16-topicos-adicionais/codigos/rapido.cpp}{Leitura rápida (fread)}
+
+% Armadilhas: por último, onde cabem no fim da última página do compacto
+% (o resumo de compilação, no início, aponta para cá).
+\resumocaderno{armadilhas}{Armadilhas comuns (antes de enviar)}
+
+\end{multicols*}

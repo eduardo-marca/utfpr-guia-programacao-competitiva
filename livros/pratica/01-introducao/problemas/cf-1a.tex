@@ -1,0 +1,46 @@
+\dadosproblema{
+  titulo   = {Theatre Square},
+  fonte    = {Codeforces 1A},
+  url      = {https://codeforces.com/problemset/problem/1/A},
+  nivel    = 1,
+  tecnicas = {divisão arredondada para cima; overflow},
+  teoria   = {sec:introducao:lendo-problema},
+}
+\begin{enunciado}
+Uma praça retangular de $n \times m$ metros será coberta com ladrilhos
+quadrados de $a \times a$ metros. Os ladrilhos não podem ser quebrados,
+ficam alinhados com os lados da praça e podem passar da borda. Qual é o
+menor número de ladrilhos?
+Limites: $1 \le n, m, a \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Pense numa dimensão de cada vez: quantos ladrilhos cobrem um lado
+  de $n$ metros?
+\item São $\lceil n/a \rceil$ ladrilhos na largura e $\lceil m/a \rceil$
+  na altura. Como calcular o teto só com inteiros? E qual é o maior
+  resultado possível?
+\end{dicas}
+\begin{solucao}
+\paragraph{Ideia.} Um lado de $n$ metros precisa de $\lceil n/a \rceil$
+ladrilhos, e as duas direções são independentes: a resposta é
+$\lceil n/a \rceil \cdot \lceil m/a \rceil$. Para $7 \times 10$ com
+$a = 3$: $3 \cdot 4 = 12$.
+
+\paragraph{Teto com inteiros.} Para $n, a > 0$,
+$\lceil n/a \rceil = \lfloor (n + a - 1)/a \rfloor$, que em C++ é
+\cpp|(n + a - 1) / a|. Prefira essa forma a \cpp|ceil(1.0 * n / a)|:
+com os limites deste problema o \cpp|double| ainda dá conta, mas acima
+de $2^{53} \approx 9 \cdot 10^{15}$ ele não representa todos os inteiros,
+e a versão com ponto flutuante pode errar por um. A versão inteira
+nunca erra.
+
+\paragraph{Overflow.} Com $a = 1$ e $n = m = 10^9$, a resposta é
+$10^{18}$: o produto precisa de \cpp|long long|, e as variáveis também
+(o produto de dois \cpp|int| estoura antes de ser convertido). Este é,
+literalmente, o problema número 1 do Codeforces, e o \cpp|int| é o erro
+mais comum nele.
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigo{cf-1a.cpp}{Theatre Square}
+\end{solucao}

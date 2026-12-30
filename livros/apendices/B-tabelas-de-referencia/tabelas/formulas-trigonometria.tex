@@ -1,0 +1,35 @@
+% Tabela compartilhada: Apêndice B e caderno de consulta.
+% Identidades trigonométricas e valores notáveis.
+{\renewcommand{\arraystretch}{1.45}%
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Identidade} & \textbf{Fórmula} \\
+  \midrule
+  fundamental & $\sin^2 x + \cos^2 x = 1$, \quad $1 + \tan^2 x = \sec^2 x$ \\
+  soma e diferença & $\sin(a \pm b) = \sin a \cos b \pm \cos a \sin b$ \\
+                   & $\cos(a \pm b) = \cos a \cos b \mp \sin a \sin b$ \\
+                   & $\tan(a \pm b) = \frac{\tan a \pm \tan b}{1 \mp \tan a \tan b}$ \\
+  arco duplo & $\sin 2a = 2 \sin a \cos a$, \ $\cos 2a = \cos^2 a - \sin^2 a = 1 - 2\sin^2 a$ \\
+  arco metade & $\sin^2 \frac{a}{2} = \frac{1 - \cos a}{2}$, \quad $\cos^2 \frac{a}{2} = \frac{1 + \cos a}{2}$ \\
+  produto em soma & $2\sin a \sin b = \cos(a - b) - \cos(a + b)$ \\
+                  & $2\cos a \cos b = \cos(a - b) + \cos(a + b)$, \ $2\sin a \cos b = \sin(a - b) + \sin(a + b)$ \\
+  simetrias & $\sin(-x) = -\sin x$, \ $\cos(-x) = \cos x$, \ $\sin(\pi - x) = \sin x$, \ $\cos(\pi - x) = -\cos x$ \\
+  & $\sin(\frac{\pi}{2} - x) = \cos x$, \ $\sin(x + \pi) = -\sin x$, \ $\cos(x + \pi) = -\cos x$ \\
+  combinação & $a\sin x + b\cos x = \sqrt{a^2 + b^2}\,\sin(x + \varphi)$, \ $\varphi = \operatorname{atan2}(b, a)$ \\
+  \midrule
+  graus e radianos & $\theta_{\text{rad}} = \theta_{\text{graus}} \cdot \frac{\pi}{180}$; \ \cpp|const ld PI = acosl(-1);| \\
+  imagens (C++) & \cpp|asin| $\in [-\frac{\pi}{2}, \frac{\pi}{2}]$, \cpp|acos| $\in [0, \pi]$, \cpp|atan| $\in (-\frac{\pi}{2}, \frac{\pi}{2})$, \cpp|atan2| $\in (-\pi, \pi]$ \\
+  \bottomrule
+\end{tabular}}
+
+\smallskip
+{\renewcommand{\arraystretch}{1.45}%
+\begin{tabular}{@{}l*{5}{c}@{}}
+  \toprule
+  $x$ & $0$ & $\frac{\pi}{6}$ ($30^\circ$) & $\frac{\pi}{4}$ ($45^\circ$) & $\frac{\pi}{3}$ ($60^\circ$) & $\frac{\pi}{2}$ ($90^\circ$) \\
+  \midrule
+  $\sin x$ & $0$ & $\frac{1}{2}$ & $\frac{\sqrt{2}}{2}$ & $\frac{\sqrt{3}}{2}$ & $1$ \\
+  $\cos x$ & $1$ & $\frac{\sqrt{3}}{2}$ & $\frac{\sqrt{2}}{2}$ & $\frac{1}{2}$ & $0$ \\
+  $\tan x$ & $0$ & $\frac{\sqrt{3}}{3}$ & $1$ & $\sqrt{3}$ & --- \\
+  \bottomrule
+\end{tabular}}

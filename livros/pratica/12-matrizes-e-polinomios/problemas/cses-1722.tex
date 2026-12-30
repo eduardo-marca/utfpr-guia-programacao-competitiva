@@ -1,0 +1,40 @@
+\dadosproblema{
+  titulo   = {Fibonacci Numbers},
+  fonte    = {CSES 1722},
+  url      = {https://cses.fi/problemset/task/1722},
+  nivel    = 1,
+  tecnicas = {exponenciação de matrizes},
+  teoria   = {sec:algebra:matrizes},
+}
+\begin{enunciado}
+Calcule o $n$-ésimo número de Fibonacci ($F_0 = 0$, $F_1 = 1$, $F_n =
+F_{n-1} + F_{n-2}$) módulo $10^9 + 7$.
+Limites: $0 \le n \le 10^{18}$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Um passo é uma multiplicação.} O par $(F_{n+1}, F_n)$ sai do
+par anterior por uma conta linear:
+\[
+  \begin{pmatrix} F_{n+1} \\ F_n \end{pmatrix} =
+  \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}
+  \begin{pmatrix} F_n \\ F_{n-1} \end{pmatrix},
+  \quad\text{e então}\quad
+  \begin{pmatrix} F_{n+1} \\ F_n \end{pmatrix} = M^n
+  \begin{pmatrix} 1 \\ 0 \end{pmatrix}.
+\]
+Com $n$ até $10^{18}$, iterar é impossível, mas $M^n$ sai com
+exponenciação rápida: cerca de $60$ quadrados e $60$ produtos de
+matrizes $2 \times 2$ (\apostila{cod:matriz}). A resposta é a entrada
+$(1, 0)$ de $M^n$, porque
+$M^n = \bigl(\begin{smallmatrix} F_{n+1} & F_n \\ F_n & F_{n-1}
+\end{smallmatrix}\bigr)$.
+
+\paragraph{Detalhes.} $M^0$ é a identidade, e a resposta para $n = 0$ é
+$0$, sem caso especial. Os produtos dentro da multiplicação são de dois
+números menores que $10^9 + 7$: cabem em \cpp|ll|, mas é preciso tirar
+o módulo depois de cada produto. Para $n = 10$, a resposta é $55$.
+
+\complexidade{\bigO{\log n}}{\bigO{1}}
+
+\codigo{cses-1722.cpp}{Fibonacci Numbers}
+\end{solucao}

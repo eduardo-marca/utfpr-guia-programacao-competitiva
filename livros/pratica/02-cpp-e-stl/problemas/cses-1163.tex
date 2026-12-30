@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {Traffic Lights},
+  fonte    = {CSES 1163},
+  url      = {https://cses.fi/problemset/task/1163},
+  nivel    = 2,
+  tecnicas = {set para vizinhos; multiset para o máximo},
+  teoria   = {sec:cpp:associativos},
+}
+\begin{enunciado}
+Uma rua vai da posição $0$ à posição $x$. Semáforos são instalados um
+de cada vez, em posições distintas entre $0$ e $x$. Depois de cada
+instalação, imprima o comprimento do maior trecho da rua sem semáforo
+(entre dois semáforos vizinhos, ou entre um semáforo e uma ponta).
+Limites: $x \le 10^9$; $n \le 2 \cdot 10^5$ semáforos.
+\end{enunciado}
+\begin{solucao}
+\paragraph{O que muda a cada semáforo.} Um semáforo novo em $p$ cai
+dentro de um trecho $[a, b]$, entre os vizinhos $a < p < b$. Esse
+trecho some e no lugar dele aparecem $[a, p]$ e $[p, b]$; todos os
+outros trechos continuam iguais. Então precisamos de duas coisas:
+\begin{itemize}
+  \item achar os vizinhos $a$ e $b$ de $p$: um \cpp|set| com as posições
+    (incluindo $0$ e $x$) e \cpp|upper_bound(p)|, que dá $b$; o
+    anterior é $a$;
+  \item manter os comprimentos dos trechos e saber o maior: um
+    \cpp|multiset| (comprimentos se repetem), em que o maior é
+    \cpp|*rbegin()|. Remova uma cópia de $b - a$ e insira $p - a$ e
+    $b - p$.
+\end{itemize}
+Recalcular todos os trechos a cada semáforo custaria $\bigO{n^2}$.
+
+\paragraph{Exemplo.} Com $x = 10$ e semáforos em $4, 7, 2, 5$: depois do
+$4$, os trechos são $4$ e $6$ (maior $6$); depois do $7$, $4, 3, 3$
+(maior $4$); depois do $2$, $2, 2, 3, 3$ (maior $3$); depois do $5$,
+$2, 2, 1, 2, 3$ (maior $3$).
+
+\paragraph{Outra forma.} Ao contrário, de trás para frente: com todos
+os semáforos instalados, os trechos são fáceis de calcular; removendo
+os semáforos na ordem inversa, trechos só se \emph{juntam}, e o maior
+só cresce. Basta um \cpp|set| e uma variável. Pensar ``offline'', na
+ordem inversa, é uma técnica que volta mais adiante na apostila.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cses-1163.cpp}{Traffic Lights}
+
+\begin{dica}
+  Um \cpp|multiset| funciona como uma fila de prioridade que também
+  aceita remover um elemento qualquer. Sempre que precisar do maior (ou
+  do menor) de um conjunto em que elementos \emph{saem}, ele é a
+  primeira opção.
+\end{dica}
+\end{solucao}

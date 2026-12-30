@@ -1,7 +1,7 @@
 """Provas da Maratona comentadas: da apostila para docs/editoriais/.
 
-Quem chama é importar_apostila.py; não rode sozinho. A origem é o apêndice de
-provas do livro de exercícios, pratica/B-provas-sbc/:
+Quem chama é importar.py; não rode sozinho. A origem é o apêndice de
+provas do livro de exercícios, livros/pratica/B-provas-sbc/:
 
 - cada prova vira uma pasta: docs/editoriais/sbcAAAA/ (primeira fase) ou
   docs/editoriais/finalAAAA/, com a ordem de ataque no index.md;
@@ -10,7 +10,7 @@ provas do livro de exercícios, pratica/B-provas-sbc/:
   cabeçalho do template e, no lugar do #include, a estrutura da apostila;
 - docs/data/provas-comentadas.yml recebe a lista, usada por editoriais.py.
 
-Tudo isso é regravado a cada importação: corrija o texto na apostila.
+Nada disso vai para o Git: corrija o texto em livros/.
 """
 
 import re
@@ -160,8 +160,9 @@ class Importador:
         return prova
 
 
-def importa(apostila, capitulos, refs):
-    """Importa as provas. Devolve (número de problemas, avisos)."""
+def importa(capitulos, refs):
+    """Converte as provas; devolve (figuras, avisos)."""
+    apostila = ap.LIVROS
     origem = apostila / "pratica" / "B-provas-sbc" / "capitulo.tex"
     imp = Importador(apostila, capitulos, refs)
     tex = ap.sem_comentarios(origem.read_text(encoding="utf-8"))
@@ -177,4 +178,5 @@ def importa(apostila, capitulos, refs):
     provas.sort(key=lambda p: (-p["ano"], p["fase"] == "Final"))
     DADOS.write_text("# Gerado por scripts/importar_provas.py; não edite à mão.\n"
                      + yaml.safe_dump(provas, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
-    return sum("sem_editorial" not in p for c in provas for p in c["problemas"]), imp.conv.avisos
+    print(f"{sum('sem_editorial' not in p for c in provas for p in c['problemas'])} problemas das provas da Maratona")
+    return imp.conv.figuras, imp.conv.avisos

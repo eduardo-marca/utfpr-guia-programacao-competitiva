@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {Trouble Sort},
+  fonte    = {Codeforces 1365B},
+  url      = {https://codeforces.com/problemset/problem/1365/B},
+  nivel    = 1,
+  tecnicas = {observação; ad hoc},
+  teoria   = {sec:adicionais:ad-hoc},
+}
+\begin{enunciado}
+Cada elemento de um vetor tem um valor e um tipo, $0$ ou $1$. Só se
+pode trocar de posição dois elementos de tipos diferentes. Dá para
+deixar o vetor em ordem não decrescente de valor? Há até $100$ casos.
+Limites: $n \le 500$.
+\end{enunciado}
+\begin{dicas}
+\item Se todos têm o mesmo tipo, nenhuma troca é possível.
+\item Com um elemento de cada tipo, dá para trocar dois elementos
+  quaisquer usando um terceiro como ``auxiliar''?
+\end{dicas}
+\begin{solucao}
+Se todos os elementos têm o mesmo tipo, nada se mexe: a resposta é sim
+só se o vetor já está ordenado. Se há os dois tipos, qualquer
+permutação é possível: para trocar dois elementos $x$ e $y$ do mesmo
+tipo, use um $z$ do outro tipo, trocando $x$ com $z$, depois $z$ (agora
+na posição de $x$) com $y$, e por fim $x$ (na posição antiga de $z$)
+com $z$; o efeito é trocar $x$ e $y$ e deixar $z$ no lugar. Com todas
+as trocas, dá para ordenar. A resposta é ``sim'' se o vetor está
+ordenado ou se existem os dois tipos.
+
+\complexidade{\bigO{n} \text{ por caso}}{\bigO{n}}
+
+\codigo{cf-1365b.cpp}{Trouble Sort}
+\end{solucao}

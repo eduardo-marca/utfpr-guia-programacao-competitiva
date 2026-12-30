@@ -1,0 +1,45 @@
+\dadoseditorial{
+  titulo   = {Advent Calendar},
+  url      = {https://atcoder.jp/contests/abc489/tasks/abc489_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {aritmética},
+}
+
+\begin{enunciado}
+Um calendário do Advento tem uma porta para cada dia de 1 a 24 de
+dezembro. A partir do dia 1, toda manhã é aberta a porta daquele dia.
+Quantas portas ainda estão fechadas na noite do dia $D$?
+
+\textbf{Limites:} $1 \le D \le 24$.
+\end{enunciado}
+
+\begin{dicas}
+\item Quantas portas já foram abertas na noite do dia 1? E na do dia 2?
+\item A porta do próprio dia $D$ está aberta ou fechada à noite?
+\end{dicas}
+
+\bloco{Solução}
+A porta do dia é aberta de manhã, então na noite do dia $D$ já estão
+abertas as portas $1, 2, \ldots, D$. São $D$ portas abertas de um total de
+$24$, e restam $24 - D$ fechadas.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $D = 20$, continuam fechadas as portas $21$, $22$, $23$ e $24$. São
+$24 - 20 = 4$.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\enlargethispage{2\baselineskip} % evita uma linha solta na outra página
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Contar a porta do dia $D$ como fechada e responder $25 - D$. O
+    caso $D = 24$ mostra o erro: a resposta certa é $0$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:introducao:lendo-problema}, sobre a leitura do
+enunciado.}
+\testes{os 3 exemplos oficiais e os 24 valores possíveis de $D$, contra a
+simulação das portas. Sem envio ao juiz.}

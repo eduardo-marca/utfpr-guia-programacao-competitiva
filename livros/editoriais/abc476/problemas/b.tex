@@ -1,0 +1,66 @@
+\dadoseditorial{
+  titulo   = {Wild Card},
+  url      = {https://atcoder.jp/contests/abc476/tasks/abc476_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {strings, varredura},
+}
+
+\begin{enunciado}
+São dadas duas strings de tamanho $N$. $S$ só tem letras minúsculas, e $T$
+tem letras minúsculas e asteriscos. Cada \texttt{*} pode ser trocado por
+uma letra minúscula qualquer, e asteriscos diferentes podem receber letras
+diferentes. Imprima \texttt{Yes} se é possível transformar $T$ em $S$, e
+\texttt{No} caso contrário.
+
+\textbf{Limites:} $1 \le N \le 100$.
+\end{enunciado}
+
+\begin{dicas}
+\item A letra escolhida para um asterisco influencia as outras posições?
+\item Em uma posição $i$, quais são as combinações de $S_i$ e $T_i$ que
+  tornam a transformação impossível?
+\end{dicas}
+
+\bloco{Solução}
+As duas strings têm o mesmo tamanho e cada \texttt{*} vira exatamente uma
+letra. Logo, a posição $i$ de $T$ sempre corresponde à posição $i$ de $S$,
+e as posições são independentes:
+\begin{itemize}
+  \item se $T_i$ é \texttt{*}, trocamos por $S_i$, e a posição está
+    resolvida;
+  \item se $T_i$ é uma letra, ela não muda, e precisamos de $T_i = S_i$.
+\end{itemize}
+A resposta é \texttt{No} se e só se existe uma posição em que $T_i$ é uma
+letra diferente de $S_i$.
+
+\textbf{Por que a ideia ingênua falha.} Testar todas as letras em cada
+asterisco dá até $26^{100}$ combinações. Não é preciso testar nada: a
+letra certa para a posição $i$ já é conhecida, é $S_i$.
+
+\begin{exemplo}[os dois primeiros exemplos do enunciado]
+Com \texttt{chokudai} e \texttt{**o*u*ai}, as letras fixas são o
+\texttt{o} da posição $3$, o \texttt{u} da $5$, o \texttt{a} da $7$ e o
+\texttt{i} da $8$. Todas coincidem com as de $S$: \texttt{Yes}.
+
+Com \texttt{snuke} e \texttt{snake}, a posição $3$ tem \texttt{u} em $S$ e
+\texttt{a} em $T$: \texttt{No}.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Imprimir a resposta dentro do laço. Uma posição que combina não
+    basta: é preciso olhar todas antes de dizer \texttt{Yes}.
+  \item Tratar \texttt{*} como nos nomes de arquivo, em que ele vale por um
+    trecho de qualquer tamanho. Aqui ele vale por exatamente uma letra.
+  \item Trocar as strings na leitura. $S$ vem primeiro, e os asteriscos
+    estão em $T$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:strings:fundamentos}.}
+\testes{os 3 exemplos oficiais, todos os pares com $N \le 4$ e letras de
+\texttt{a} a \texttt{c} contra a troca de cada asterisco por todas as
+letras, e 3 casos com $N = 100$. Sem envio ao juiz.}

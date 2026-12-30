@@ -1,69 +1,6 @@
 # Fundamentos
 
 <!-- apostila:inicio -->
-
-**Problema.** (CSES *Dice Combinations*) De quantas formas é possível obter a soma $n$ lançando um dado várias vezes, se a ordem dos lançamentos importa? Para $n = 3$ há 4 formas: $1{+}1{+}1$, $1{+}2$, $2{+}1$ e $3$.
-
-Uma busca completa gera todas as sequências, mas o número delas cresce exponencialmente com $n$. Observe porém que, depois do primeiro lançamento $d$, o que resta é exatamente o *mesmo problema* para a soma $n - d$. Seja $f(s)$ o número de formas de obter a soma $s$. Então
-
-$$
-f(0) = 1, \qquad f(s) = \sum_{d=1}^{\min(6, s)} f(s - d).
-$$
-
-A recursão direta recalcula os mesmos valores um número exponencial de vezes: $f(n-2)$ é chamado a partir de $f(n-1)$ e de $f(n)$, e assim por diante. Guardar cada $f(s)$ na primeira vez em que é calculado torna o custo linear.
-
-!!! ideia "Ideia principal"
-
-    Uma DP é uma recursão em que os mesmos subproblemas se repetem. Defina o **estado** (que informação descreve um subproblema), a **transição** (como a resposta de um estado depende de estados menores) e os **casos base**; depois, calcule cada estado uma única vez.
-
-!!! definicao "Definição 6.1 (Estado, transição e complexidade)"
-
-    O **estado** é o conjunto de parâmetros de um subproblema; a **transição** é a fórmula que relaciona estados. O custo de uma DP é (número de estados) $\times$ (custo de cada transição): em *Dice Combinations*, $n + 1$ estados com 6 termos cada, $\bigO{6n}$.
-
-Uma DP só funciona se os subproblemas formam uma ordem sem ciclos (cada estado depende apenas de estados “menores”) e se a resposta de um subproblema não depende de *como* chegamos a ele. Em problemas de otimização, essa segunda condição é chamada de **subestrutura ótima**: a solução ótima é formada por soluções ótimas de subproblemas.
-
-## Memorização e tabulação
-
-Há duas formas de implementar:
-
--   **De cima para baixo** (*top-down*), ou **memorização**: escreva a recursão normalmente e guarde cada resposta num vetor (`memo`), consultado antes de calcular. Só os estados realmente necessários são visitados, e a ordem de cálculo sai de graça.
-
--   **De baixo para cima** (*bottom-up*), ou **tabulação**: preencha a tabela num laço, em uma ordem em que as dependências de cada estado já estejam prontas. Não há recursão (sem risco de estourar a pilha) e a constante é menor.
-
-<a id="cod-dados" class="ancora"></a>
-
-```cpp title="Código 6.1 · Dice Combinations: memorização e tabulação"
---8<-- "06-programacao-dinamica/dados.cpp"
-```
-
-<div class="complexidade" markdown>
-
-**Tempo:** $\bigO{6n}$
-
-**Memória:** $\bigO{n}$
-
-</div>
-
-!!! dica "Dica"
-
-    Para inventar a DP, comece pela recursão de busca completa ([Seção 4.1](../04-paradigmas/busca-completa.md)) e pergunte: quais parâmetros a chamada recursiva realmente precisa? Esses parâmetros são o estado. Se o número de estados possíveis é pequeno, memorize.
-
-## Reconstrução da solução
-
-Muitas vezes queremos não só o valor ótimo, mas também *qual* solução o atinge. Basta guardar, para cada estado, qual transição deu o melhor valor (ou recalculá-la ao final) e percorrer essas escolhas a partir do estado final, como em Códigos [6.2](classicos.md#cod-troco), [6.3](classicos.md#cod-lis) e [6.4](classicos.md#cod-lcs).
-
-## Economia de memória
-
-Se cada linha da tabela depende só da anterior, basta guardar duas linhas (ou até uma só, percorrida na ordem certa, como na mochila do [Código 6.7](mochila.md#cod-mochila)). Isso reduz a memória de $\bigO{n \cdot W}$ para $\bigO{W}$, o que pode ser a diferença entre **AC** e **MLE**. A reconstrução, porém, precisa da tabela inteira (ou de técnicas mais elaboradas).
-
-!!! cuidado "Cuidado"
-
-    -   Inicialize a memorização com um valor *impossível* (`-1` para contagens), não com $0$, que pode ser uma resposta válida.
-
-    -   Em contagens, aplique o módulo a cada soma, não só no fim.
-
-    -   Recursões com profundidade da ordem de $10^6$ podem estourar a pilha ([Seção 2.1](../02-cpp-e-stl/recursos.md)): prefira a tabulação.
-
 <!-- apostila:fim -->
 
 ## Exemplos e detalhes

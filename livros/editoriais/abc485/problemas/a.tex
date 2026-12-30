@@ -1,0 +1,54 @@
+\dadoseditorial{
+  titulo   = {Same Side},
+  url      = {https://atcoder.jp/contests/abc485/tasks/abc485_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {condicionais},
+}
+
+\begin{enunciado}
+Numa estrada reta, a casa de Takahashi fica na coordenada $0$, o
+supermercado na coordenada $A$ e a estação na coordenada $B$. Imprima
+\texttt{Yes} se o supermercado e a estação ficam na mesma direção para quem
+sai da casa, e \texttt{No} caso contrário.
+
+\textbf{Limites:} $-100 \le A, B \le 100$; $A \ne 0$; $B \ne 0$;
+$A \ne B$; valores inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item O que o sinal de uma coordenada diz sobre a direção?
+\item A distância até a casa faz diferença?
+\end{dicas}
+
+\bloco{Solução}
+Coordenadas positivas ficam a leste da casa, e negativas, a oeste. Os dois
+lugares estão na mesma direção exatamente quando $A$ e $B$ têm o mesmo
+sinal. Como nenhum dos dois é $0$, basta comparar as respostas de
+``$A > 0$?'' e ``$B > 0$?''.
+
+Outra forma é olhar o produto: $A \cdot B > 0$ se e só se os sinais são
+iguais.
+
+\begin{exemplo}[os três exemplos do enunciado]
+Com $A = 40$ e $B = -20$, os sinais são diferentes: \texttt{No}.
+
+Com $A = -3$ e $B = -5$, os dois são negativos: \texttt{Yes}.
+
+Com $A = 9$ e $B = 19$, os dois são positivos: \texttt{Yes}.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Testar só o caso em que os dois são positivos e esquecer que dois
+    negativos também ficam do mesmo lado.
+  \item Imprimir \texttt{YES} ou \texttt{yes}. A saída pedida é
+    \texttt{Yes}, só com a primeira letra maiúscula.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:recursos}.}
+\testes{os 3 exemplos oficiais e todas as entradas válidas, contra uma
+conta com distâncias. Sem envio ao juiz.}

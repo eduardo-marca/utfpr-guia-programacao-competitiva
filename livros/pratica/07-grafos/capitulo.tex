@@ -1,0 +1,117 @@
+% =====================================================================
+%  Prática — Capítulo: Grafos
+%  Problemas: pratica/07-grafos/problemas/<id>.tex
+%  Soluções:  pratica/07-grafos/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:grafos}{Grafos}
+\diretoriopratica{07-grafos}
+
+Este capítulo pratica o \apostila{cap:grafos}. Em quase todo problema de
+grafos, o algoritmo já está pronto na apostila; o trabalho é
+\emph{modelar}: decidir o que é vértice, o que é aresta e quanto ela
+custa. Às vezes o vértice é uma célula da grade; às vezes é um par
+(cidade, cupom usado). O capítulo começa com um roteiro de modelagem;
+depois vêm três problemas resolvidos, cinco exercícios com dicas, dois
+exercícios de papel e a lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Como modelar}
+\label{sec:pratica:grafos:roteiro}
+
+Primeiro, o que é o grafo: vértices, arestas (dirigidas ou não) e
+pesos. Depois, o que se pergunta. A tabela liga a pergunta à
+ferramenta:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  menor número de passos; grade; várias origens ao mesmo tempo
+    & BFS (de várias origens)
+    & \apostila*{sec:grafos:bfs} \\
+  regiões de uma grade; o que está cercado
+    & flood fill
+    & \apostila*{sec:grafos:flood-fill} \\
+  componentes, ciclos, ``dividir em dois grupos''
+    & DFS; bipartição
+    & \apostila*{sec:grafos:dfs} \\
+  dependências, ``antes de''; contar ou otimizar caminhos sem ciclos
+    & ordenação topológica e DP no DAG
+    & \apostila*{sec:grafos:topologica} \\
+  menor custo com pesos não negativos
+    & Dijkstra
+    & \apostila*{sec:grafos:menor-caminho} \\
+  pesos negativos; ``pode ficar tão bom quanto se queira''
+    & Bellman-Ford
+    & \apostila*{sec:grafos:menor-caminho} \\
+  ligar tudo com custo mínimo
+    & Kruskal
+    & \apostila*{sec:grafos:agm} \\
+  ``ir e voltar'' em grafo dirigido; grupos que se alcançam
+    & componentes fortemente conexas
+    & \apostila*{sec:grafos:scc} \\
+  ``a estrada (ou cidade) sem a qual\ldots''
+    & pontes e articulações
+    & \apostila*{sec:grafos:pontes} \\
+  condições ``$a$ ou $b$'' sobre variáveis booleanas
+    & 2-SAT
+    & \apostila*{sec:grafos:2sat} \\
+  usar todas as arestas uma vez
+    & caminho euleriano
+    & \apostila*{sec:grafos:euler} \\
+  cada vértice tem exatamente um sucessor
+    & grafo funcional
+    & \apostila*{sec:grafos:funcionais} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Grafo de estados.} Quando a resposta depende de algo além do
+lugar (um cupom usado, a paridade dos passos, um conjunto de chaves),
+o vértice passa a ser o par (lugar, estado). O grafo cresce pelo número
+de estados, e o mesmo algoritmo resolve. É o que acontece no Flight
+Discount.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:grafos:resolvidos}
+
+\resolvido{cses-1194}
+\resolvido{cses-1195}
+\resolvido{cses-1673}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:grafos:exercicios}
+
+\exercicio{cses-1668}
+\exercicio{cses-1669}
+\exercicio{cses-1202}
+\exercicio{cses-2076}
+\exercicio{cses-1685}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:grafos:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-pesos-negativos}
+\exercicio{papel-qual-algoritmo}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:grafos:lista}
+
+Os problemas do \apostila{cap:grafos} que não foram usados acima, por
+nível. Para os juízes sem \emph{rating} (CSES, AtCoder, beecrowd), o
+nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

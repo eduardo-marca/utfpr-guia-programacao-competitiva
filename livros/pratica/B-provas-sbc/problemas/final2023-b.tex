@@ -1,0 +1,48 @@
+\dadosproblema{
+  titulo   = {B. Blackboard Game},
+  fonte    = {Final Brasileira 2023, problema B},
+  url      = {https://codeforces.com/gym/104736/problem/B},
+  nivel    = 2,
+  tecnicas = {casos pequenos; estratégia de resposta},
+  teoria   = {sec:jogos:estrategias},
+}
+\begin{enunciado}
+Há $3N$ números. Em cada rodada, Carlinhos marca um de vermelho, e depois
+Equalizer marca um de azul e apaga outro. No fim, Carlinhos vence se a soma dos
+vermelhos é diferente da soma dos azuis. Quem vence com jogo perfeito? Limite:
+$N \le 1000$.
+\end{enunciado}
+\begin{dicas}
+  \item Resolva à mão o caso $N = 1$. Com que três números Equalizer vence?
+  \item Pense em uma estratégia de resposta: o que Equalizer pode fazer com as
+    cópias do valor que Carlinhos acabou de marcar?
+  \item Escreva uma força bruta para $N$ pequeno e olhe quantas vezes cada
+    valor aparece nos quadros em que Equalizer vence.
+\end{dicas}
+\begin{solucao}
+\paragraph{Quando Equalizer vence.} Se cada valor aparece um número de vezes
+múltiplo de $3$, ele responde sempre com o mesmo valor: marca uma cópia e apaga
+outra. As somas ficam iguais em todas as rodadas, e a propriedade se mantém.
+
+\paragraph{E nos outros casos?} Com três números, Equalizer só vence se os
+três são iguais: contra $a, b, b$ com $a \ne b$, Carlinhos escolhe $a$. Em
+geral, a resposta é que Carlinhos vence sempre que algum valor foge da regra.
+Uma força bruta com $N$ pequeno sugere isso em minutos. O teste resolve o
+jogo inteiro para todos os quadros com valores em $\{0, 1, 2, 4\}$ e
+$N \le 4$, e a regra vale em todos.
+
+\begin{nota}
+  Aqui conferimos a regra, mas não a provamos para todo $N$. Na prova, é uma
+  aposta razoável: uma condição simples, que a força bruta confirma em todos
+  os casos pequenos.
+\end{nota}
+
+\begin{cuidado}
+  Um valor que aparece $3$ vezes e outro que aparece $4$ não se compensam: a
+  condição é sobre \emph{cada} valor.
+\end{cuidado}
+
+\complexidade{\bigO{N \log N}}{\bigO{N}}
+
+\codigo{final2023-b.cpp}{B. Blackboard Game (Final 2023)}
+\end{solucao}

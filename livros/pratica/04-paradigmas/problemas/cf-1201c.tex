@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {Maximum Median},
+  fonte    = {Codeforces 1201C},
+  url      = {https://codeforces.com/problemset/problem/1201/C},
+  nivel    = 2,
+  tecnicas = {guloso; busca binária na resposta},
+  teoria   = {sec:paradigmas:gulosos},
+}
+\begin{enunciado}
+Há um vetor de $n$ inteiros, com $n$ ímpar. Uma operação soma $1$ a um
+elemento qualquer. Com no máximo $k$ operações, qual é a maior mediana
+possível? (A mediana é o elemento do meio depois de ordenar.)
+Limites: $n < 2 \cdot 10^5$; $1 \le k, a_i \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Vale a pena gastar operações nos elementos menores que a mediana?
+\item Ordene. Para a mediana chegar a pelo menos $x$, quais elementos
+  precisam valer pelo menos $x$, e quanto isso custa?
+\item ``Dá para a mediana chegar a $x$?'' é monótono em $x$: busca
+  binária. (Ou suba a metade de cima por patamares.)
+\end{dicas}
+\begin{solucao}
+\paragraph{Onde gastar.} Ordene o vetor; a mediana é $a_{n/2}$ (índice
+a partir de $0$, divisão inteira). Aumentar um elemento abaixo da
+mediana nunca a aumenta. Para a mediana valer pelo menos $x$, é
+preciso (e basta) que os $\lceil n/2 \rceil$ elementos de $a_{n/2}$ em
+diante valham pelo menos $x$: depois de subir esses elementos, ao
+menos metade mais um do vetor vale $\ge x$. O custo é
+\[
+  \mathit{custo}(x) = \sum_{i \ge n/2} \max(0,\ x - a_i).
+\]
+
+\paragraph{Busca binária na resposta.} $\mathit{custo}(x)$ cresce com
+$x$, então ``$\mathit{custo}(x) \le k$'' é verdadeiro até um ponto e
+falso depois: procure o último verdadeiro
+(\apostila{sec:fundamentos:busca-binaria}). Os limites:
+$x = a_{n/2}$ custa zero, e $x = a_{n/2} + k + 1$ custa mais que $k$.
+Para não estourar, a soma pode parar assim que passar de $k$.
+
+\paragraph{Exemplo.} Para $4, 1, 6, 2, 5$ com $k = 7$: ordenado,
+$1, 2, 4, 5, 6$, e a metade de cima é $4, 5, 6$. Levar todos a $7$
+custa $3 + 2 + 1 = 6 \le 7$; a $8$ custaria $4 + 3 + 2 = 9$. Resposta:
+$7$.
+
+\paragraph{Detalhes.} A resposta chega a $2 \cdot 10^9$ (com $n = 1$),
+que não cabe em \cpp|int|. Uma alternativa sem busca binária sobe a
+metade de cima ``por patamares'': nivela $a_{n/2}$ com $a_{n/2+1}$,
+depois os dois com $a_{n/2+2}$, e assim por diante, até acabar $k$.
+
+\complexidade{\bigO{n \log n + n \log k}}{\bigO{n}}
+
+\codigo{cf-1201c.cpp}{Maximum Median}
+\end{solucao}

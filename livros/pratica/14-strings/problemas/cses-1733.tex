@@ -1,0 +1,34 @@
+\dadosproblema{
+  titulo   = {Finding Periods},
+  fonte    = {CSES 1733},
+  url      = {https://cses.fi/problemset/task/1733},
+  nivel    = 2,
+  tecnicas = {função Z},
+  teoria   = {sec:strings:z},
+}
+\begin{enunciado}
+Um \emph{período} de $s$ é um prefixo que, repetido, gera $s$ (a última
+cópia pode ficar incompleta). Imprima os tamanhos de todos os períodos
+de $s$, em ordem crescente.
+Limites: $\abs{s} \le 10^6$.
+\end{enunciado}
+\begin{dicas}
+\item $p$ é período quando $s[i] = s[i + p]$ para todo $i$ válido. O que
+  isso diz sobre o sufixo que começa em $p$?
+\item O sufixo $s[p..]$ precisa ser prefixo de $s$.
+\end{dicas}
+\begin{solucao}
+$p$ é período se e só se $s[i] = s[i + p]$ para todo $i < n - p$, isto
+é, se o sufixo $s[p..]$ é igual ao prefixo de mesmo tamanho. Com a
+função Z (\apostila{cod:z}), isso é $z[p] = n - p$, ou $p + z[p] = n$.
+O tamanho $n$ é sempre período. Para \texttt{abcabca}: $z[3] = 4$ e
+$3 + 4 = 7$; $z[6] = 1$ e $6 + 1 = 7$. Os períodos são $3, 6, 7$.
+
+A mesma resposta sai das bordas (\apostila{sec:strings:kmp}): $p$ é
+período se e só se $n - p$ é borda. Os períodos deste exemplo são $7$
+menos as bordas $4, 1, 0$.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1733.cpp}{Finding Periods}
+\end{solucao}

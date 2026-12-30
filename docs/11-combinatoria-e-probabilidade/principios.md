@@ -1,31 +1,6 @@
 # Princípios de contagem
 
 <!-- apostila:inicio -->
-
-**Princípio aditivo.** Se uma escolha pode ser feita de $a$ formas *ou* (exclusivamente) de $b$ formas, há $a + b$ formas. Em termos de conjuntos disjuntos: $|A \cup B| = |A| + |B|$.
-
-**Princípio multiplicativo.** Se uma escolha é feita em etapas, com $a$ opções na primeira *e*, para cada uma delas, $b$ opções na segunda, há $a \cdot b$ formas. Por exemplo, há $2^n$ subconjuntos de um conjunto de $n$ elementos (cada elemento entra ou não) e $26^3 \cdot 10^4$ placas com 3 letras e 4 dígitos.
-
-**Permutações, arranjos e combinações.**
-
--   **Permutações** de $n$ elementos distintos (ordenar todos): $n! = n \cdot (n-1) \cdots 1$.
-
--   **Arranjos** (sequências de $k$ elementos distintos escolhidos entre $n$, a ordem importa): $A(n, k) = n (n-1) \cdots (n-k+1) = \frac{n!}{(n-k)!}$.
-
--   **Combinações** (subconjuntos de $k$ elementos, a ordem não importa): cada subconjunto corresponde a $k!$ arranjos, então $\binom{n}{k} = \frac{A(n, k)}{k!} = \frac{n!}{k!\,(n-k)!}$.
-
--   **Permutações com repetição**: os anagramas de uma palavra com $n$ letras, em que a letra $i$ aparece $k_i$ vezes, são $\frac{n!}{k_1!\, k_2! \cdots k_r!}$ (o **multinomial**): permutar letras iguais entre si não gera anagramas novos. Por exemplo, `BANANA` tem $\frac{6!}{1!\,3!\,2!} = 60$ anagramas.
-
-Para *listar* todas as permutações (e não só contá-las), use `next_permutation` ([Seção 2.6](../02-cpp-e-stl/algoritmos.md)), que também lida com elementos repetidos.
-
-**Contagem pelo complemento.** Muitas vezes é mais fácil contar o que *não* queremos: o número de senhas de 4 dígitos com pelo menos um dígito repetido é $10^4 - A(10, 4) = 10\,000 - 5\,040 = 4\,960$.
-
-**Princípio da casa dos pombos.** Se $n + 1$ objetos são distribuídos em $n$ caixas, alguma caixa recebe pelo menos dois. É uma ferramenta de *existência*, útil para limitar respostas e provar que uma busca termina cedo. Exemplos clássicos: entre $n + 1$ prefixos $s_0, s_1, \ldots, s_n$ de um vetor, dois têm o mesmo resto módulo $n$, logo sempre existe um subvetor (não vazio) com soma divisível por $n$; e uma sequência $x_{i+1} = f(x_i) \bmod m$ repete um valor em no máximo $m + 1$ passos.
-
-!!! cuidado "Cuidado"
-
-    Antes de multiplicar, confira se as etapas são realmente independentes (o número de opções da segunda não pode depender da escolha na primeira) e se cada objeto é contado uma única vez. Conferir a fórmula contra uma força bruta para $n$ pequeno evita muitos **WA**.
-
 <!-- apostila:fim -->
 
 ## Exemplos e detalhes

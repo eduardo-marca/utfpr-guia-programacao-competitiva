@@ -1,0 +1,122 @@
+\dadoseditorial{
+  titulo   = {A/AB Insertion},
+  url      = {https://atcoder.jp/contests/abc473/tasks/abc473_f},
+  pontos   = 525,
+  nivel    = 3,
+  tecnicas = {segment tree, menor soma de prefixo, parênteses},
+}
+
+\begin{enunciado}
+É dada uma string $S$ de tamanho $N$, formada por \texttt{A} e \texttt{B}.
+Processe $Q$ consultas de dois tipos:
+\begin{itemize}
+  \item \texttt{1 i c}: troca o $i$-ésimo caractere de $S$ por $c$;
+  \item \texttt{2 l r}: seja $T$ o trecho de $S$ da posição $l$ à $r$.
+    Imprima \texttt{Yes} se $T$ pode ser construída a partir da string vazia
+    inserindo, quantas vezes quisermos e em qualquer posição, \texttt{A} ou
+    \texttt{AB}. Caso contrário, imprima \texttt{No}.
+\end{itemize}
+
+\textbf{Limites:} $1 \le N \le 5 \cdot 10^5$; $1 \le Q \le 2 \cdot 10^5$;
+$1 \le i \le N$; $1 \le l \le r \le N$; $c$ é \texttt{A} ou \texttt{B}.
+\end{enunciado}
+
+\begin{dicas}
+\item Se só existisse a inserção de \texttt{AB}, que strings famosas
+  apareceriam? Pense em \texttt{A} como \texttt{(} e em \texttt{B} como
+  \texttt{)}. O que muda quando também se pode inserir \texttt{A} sozinho?
+\item Troque \texttt{A} por $+1$ e \texttt{B} por $-1$. O que precisa valer
+  para as somas de prefixo de $T$?
+\item Se você conhece a soma e a menor soma de prefixo de duas metades,
+  consegue as duas informações do trecho inteiro?
+\end{dicas}
+
+\bloco{Solução}
+Troque cada \texttt{A} por $+1$ e cada \texttt{B} por $-1$. O \emph{saldo}
+de um prefixo é a soma dele.
+
+\textbf{Passo 1: a condição.} $T$ pode ser construída se e só se nenhum
+prefixo tem saldo negativo, ou seja, se todo prefixo tem pelo menos tantos
+\texttt{A} quanto \texttt{B}.
+\begin{itemize}
+  \item \emph{É necessário.} A string vazia satisfaz a condição, e nenhuma
+    inserção a estraga. Um \texttt{A} novo só aumenta saldos. Um \texttt{AB}
+    novo não altera os saldos dos prefixos que já existiam e cria dois: um
+    maior que o do ponto de inserção e outro igual a ele.
+  \item \emph{É suficiente.} Fazemos o caminho de volta, apagando pedaços.
+    Se $T$ tem algum \texttt{B}, o primeiro deles não está no começo, senão
+    o primeiro prefixo teria saldo $-1$. Antes dele há, então, um
+    \texttt{A}. Apagamos esse par \texttt{AB}. Os outros saldos não mudam,
+    porque o par soma $0$, e a condição continua valendo. Repetimos até
+    acabarem os \texttt{B}. Sobram só letras \texttt{A}, que apagamos uma a
+    uma. Lendo as remoções de trás para a frente, temos a construção de $T$.
+\end{itemize}
+
+\textbf{Passo 2: responder com um mínimo.} Testar todos os prefixos é o
+mesmo que testar o de menor saldo. Contando também o prefixo vazio, cujo
+saldo é $0$, a resposta é \texttt{Yes} exatamente quando o menor saldo é
+$0$.
+
+\textbf{Passo 3: juntar dois trechos.} Para cada trecho, guardamos a soma e
+o menor saldo. Se o trecho é a junção de $E$, à esquerda, com $D$, à
+direita, cada prefixo dele termina em $E$ ou é $E$ inteiro seguido de um
+prefixo de $D$:
+\[ \mathit{soma} = \mathit{soma}_E + \mathit{soma}_D, \qquad
+   \mathit{menor} = \min(\mathit{menor}_E,\;
+     \mathit{soma}_E + \mathit{menor}_D). \]
+Isso é o que uma \emph{segment tree} precisa. A folha de um \texttt{A} é
+$(1, 0)$, a de um \texttt{B} é $(-1, -1)$, e o elemento neutro é $(0, 0)$.
+A troca de um caractere recalcula os ancestrais de uma folha, e a consulta
+junta $\bigO{\log N}$ nós.
+
+\textbf{Por que as ideias ingênuas falham.} Comparar só os totais de
+\texttt{A} e \texttt{B} não basta: \texttt{BA} tem um de cada e não pode ser
+construída. Percorrer o trecho em cada consulta custa até
+$N Q = 10^{11}$. E guardar os saldos num vetor não resolve, porque a troca
+de um caractere altera todos os saldos dali em diante.
+
+\begin{exemplo}[o trecho \texttt{ABBA}]
+Cada nó mostra o par (soma, menor saldo):
+\begin{center}
+\begin{tikzpicture}[arvore, level distance=1.25cm,
+    level 1/.style={sibling distance=4.8cm},
+    level 2/.style={sibling distance=2.4cm}]
+  \node[noarvore, destaque] {$(0, -1)$}
+    child { node[noarvore] {$(0, 0)$}
+      child { node[noarvore] (f1) {$(1, 0)$} }
+      child { node[noarvore] (f2) {$(-1, -1)$} } }
+    child { node[noarvore] {$(0, -1)$}
+      child { node[noarvore] (f3) {$(-1, -1)$} }
+      child { node[noarvore] (f4) {$(1, 0)$} } };
+  \foreach \i/\c in {1/A, 2/B, 3/B, 4/A}
+    \node[rotulo, below=1pt of f\i] {\texttt{\c}};
+\end{tikzpicture}
+\end{center}
+Na raiz, $\mathit{menor} = \min(0,\; 0 + (-1)) = -1$, e a resposta é
+\texttt{No}. O culpado é o prefixo \texttt{ABB}, embora a soma total seja
+$0$. Se a terceira letra virar \texttt{A}, a metade direita passa a ser
+$(2, 0)$, a raiz vira $(2, 0)$ e a resposta passa a ser \texttt{Yes}.
+\end{exemplo}
+
+\complexidade{\bigO{N + Q \log N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Exigir também que a soma final seja $0$, como nos parênteses
+    balanceados. Aqui podem sobrar letras \texttt{A}.
+  \item Juntar os nós fora de ordem. A operação não é comutativa, e na
+    versão iterativa os nós da direita são acumulados à parte.
+  \item Usar $+\infty$ na soma do elemento neutro. O neutro é $(0, 0)$, já
+    que \cpp|menor| conta o prefixo vazio.
+  \item Esquecer a leitura rápida, com até $5 \cdot 10^5$ caracteres e
+    $2 \cdot 10^5$ consultas.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:ed:segtree} e \apostila{sec:ed:segtree-adaptar},
+que tem um nó para parênteses balanceados.}
+\testes{o exemplo oficial; todas as strings com até $10$ letras, contra o
+conjunto das que se obtêm fazendo as inserções; $5000$ casos com trocas e
+consultas contra esse mesmo conjunto; e $20$ casos com $N = Q = 3000$ contra
+uma varredura do trecho. Com $N$ e $Q$ máximos, o tempo ficou abaixo de
+$0{,}1$~s. Sem envio ao juiz.}

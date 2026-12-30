@@ -1,0 +1,46 @@
+\dadosproblema{
+  titulo   = {Distinct Routes II},
+  fonte    = {CSES 2130},
+  url      = {https://cses.fi/problemset/task/2130},
+  nivel    = 4,
+  tecnicas = {fluxo de custo mínimo},
+  teoria   = {sec:fluxo:custo-minimo},
+}
+\begin{enunciado}
+Como em Distinct Routes: $n$ salas, $m$ teletransportes dirigidos, e
+cada teletransporte pode ser usado no máximo uma vez. Agora o jogador
+quer fazer exatamente $k$ rotas de $1$ a $n$, usando o menor número
+total de teletransportes. Imprima o total e as rotas, ou $-1$ se não há
+$k$ rotas.
+Limites: $n \le 500$; $m \le 1000$; $k \le n - 1$.
+\end{enunciado}
+\begin{dicas}
+\item Sem o ``menor total'', é o Distinct Routes. O que muda com um
+  custo por aresta?
+\item Fluxo de custo mínimo com capacidade $1$ e custo $1$ em cada
+  aresta, limitado a $k$ unidades.
+\end{dicas}
+\begin{solucao}
+O total de teletransportes usados é o custo de um fluxo de valor $k$
+com custo $1$ por aresta. O fluxo de custo mínimo
+(\apostila{cod:mcmf}) envia uma unidade de cada vez pelo caminho mais
+barato no grafo residual e, parando em $k$ unidades, dá o menor custo
+para exatamente $k$. Se o fluxo máximo for menor que $k$, a resposta
+é $-1$. As rotas saem como no Distinct Routes: seguindo arestas com
+fluxo a partir de $1$. Um fluxo de custo mínimo não tem ciclos com
+fluxo (eles só somariam custo), então cada aresta com fluxo está em
+alguma rota.
+
+\paragraph{Armadilha.} Tirar as rotas mais curtas uma a uma, apagando
+as arestas usadas, pode nem achar $k$ rotas. Com as arestas $1 \to 2$,
+$2 \to 3$, $3 \to 8$, $1 \to 4$, $4 \to 5$, $5 \to 3$, $2 \to 6$,
+$6 \to 7$ e $7 \to 8$, a rota mais curta é $1, 2, 3, 8$; sem as arestas
+dela, $8$ fica inalcançável. Mas há duas rotas, $1, 2, 6, 7, 8$ e $1,
+4, 5, 3, 8$, com $8$ arestas no total. O fluxo de custo mínimo acha
+essa resposta porque pode desfazer uma escolha anterior por uma aresta
+reversa do residual.
+
+\complexidade{\bigO{nm + k m \log n}}{\bigO{n + m}}
+
+\codigo{cses-2130.cpp}{Distinct Routes II}
+\end{solucao}
