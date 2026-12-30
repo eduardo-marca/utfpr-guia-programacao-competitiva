@@ -1,0 +1,82 @@
+\dadoseditorial{
+  titulo   = {Cookies and Greedy Takahashi},
+  url      = {https://atcoder.jp/contests/abc471/tasks/abc471_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {ordenação, dois ponteiros, simulação},
+}
+
+\begin{enunciado}
+Há $N$ cookies em pontos distintos de uma reta, nas coordenadas
+$A_1, \ldots, A_N$. Uma pessoa parte da coordenada $0$ e repete: vai até o
+cookie mais próximo e o recolhe. No empate, ela escolhe o de menor
+coordenada. Qual é a distância total percorrida até recolher todos?
+
+\textbf{Limites:} $1 \le N \le 3 \cdot 10^5$; $-10^9 \le A_i \le 10^9$;
+$A_i \ne 0$; os $A_i$ são distintos e não vêm ordenados.
+\end{enunciado}
+
+\begin{dicas}
+\item O caminho está todo determinado: não há nada a otimizar. O desafio é
+  achar depressa o cookie mais próximo.
+\item Depois de alguns passos, que forma tem a região sem cookies? Quantos
+  candidatos a mais próximo existem?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{A simulação direta.} Procurar o mais próximo em toda a lista custa
+$\bigO{N}$ por passo. São $\bigO{N^2}$ no total, cerca de
+$4{,}5 \cdot 10^{10}$ comparações. É lento demais.
+
+\textbf{Só há dois candidatos.} Ordene as coordenadas. O cookie mais próximo
+é sempre o primeiro que resta à esquerda ou o primeiro que resta à direita,
+porque os outros ficam atrás de um deles. Além disso, ninguém passa por um
+cookie sem recolhê-lo: se houvesse um no caminho, ele estaria mais perto que
+o destino. Então os cookies recolhidos formam um intervalo contíguo da lista
+ordenada, e a pessoa está sempre em uma das pontas dele.
+
+\textbf{Dois ponteiros.} Guardamos \cpp|esq|, o índice do próximo cookie à
+esquerda, e \cpp|dir|, o do próximo à direita. No começo, \cpp|dir| aponta
+para a primeira coordenada positiva e \cpp|esq| para a posição anterior. A
+cada passo comparamos as duas distâncias, andamos para o lado mais próximo e
+avançamos aquele ponteiro. No empate vamos para a esquerda, onde a coordenada
+é menor. Se um lado acabou, só resta o outro.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Ordenadas, as coordenadas são $-11, -4, -1, 2$:
+\begin{center}\small
+\begin{tabular}{ccccc}
+  \toprule
+  posição & à esquerda & à direita & destino & total \\
+  \midrule
+  $0$  & $-1$ (distância $1$)  & $2$ (distância $2$) & $-1$  & 1 \\
+  $-1$ & $-4$ (distância $3$)  & $2$ (distância $3$) & $-4$  & 4 \\
+  $-4$ & $-11$ (distância $7$) & $2$ (distância $6$) & $2$   & 10 \\
+  $2$  & $-11$ (distância $13$) & ---                & $-11$ & 23 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+No segundo passo há empate, e vale a menor coordenada. A resposta é $23$.
+\end{exemplo}
+
+\complexidade{\bigO{N \log N}}{\bigO{N}}
+A ordenação domina o tempo. A simulação faz $N$ passos de custo constante.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Usar \cpp|int|. Uma única travessia de $-10^9$ a $10^9$ mede
+    $2 \cdot 10^9$, quase o limite do tipo. Com cookies só nesses dois
+    pontos, o total é $3 \cdot 10^9$ e estoura.
+  \item Tratar o empate com \cpp|<| no lugar de \cpp|<=|, o que levaria à
+    direita.
+  \item Acessar \cpp|a[esq]| ou \cpp|a[dir]| depois que um dos lados acabou.
+  \item Tentar minimizar o total. A regra do movimento é fixa, mesmo quando
+    outro caminho seria mais curto.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:dois-ponteiros} e
+\apostila{sec:fundamentos:ordenacao}.}
+\testes{os 2 exemplos oficiais, $10\,000$ casos aleatórios com $N \le 9$
+contra a busca em toda a lista e 2 casos com $N = 3 \cdot 10^5$. Sem envio ao
+juiz.}

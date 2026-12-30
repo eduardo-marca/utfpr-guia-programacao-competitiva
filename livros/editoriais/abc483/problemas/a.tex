@@ -1,0 +1,51 @@
+\dadoseditorial{
+  titulo   = {Double-Sided Printing},
+  url      = {https://atcoder.jp/contests/abc483/tasks/abc483_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {aritmética, divisão arredondada para cima},
+}
+
+\begin{enunciado}
+Um documento tem $N$ páginas e será impresso em frente e verso, com uma
+página em cada lado da folha. Quantas folhas são necessárias, no mínimo?
+
+\textbf{Limites:} $1 \le N \le 100$.
+\end{enunciado}
+
+\begin{dicas}
+\item Quantas folhas são necessárias para $4$ páginas? E para $5$?
+\item Quando $N$ é ímpar, o que acontece com a última folha?
+\end{dicas}
+
+\bloco{Solução}
+Cada folha recebe no máximo duas páginas, então $F$ folhas bastam quando
+$2F \ge N$. O menor $F$ inteiro que satisfaz isso é
+$\left\lceil N/2 \right\rceil$. Se $N$ é par, todas as folhas ficam cheias;
+se é ímpar, a última tem um lado em branco.
+
+\textbf{Arredondar para cima com inteiros.} Em C++, \cpp|n / 2| descarta a
+parte fracionária, ou seja, arredonda para baixo. Somar $1$ antes de
+dividir corrige o caso ímpar e não altera o par:
+$\left\lceil N/2 \right\rceil = \left\lfloor (N + 1)/2 \right\rfloor$. Para
+um divisor $d$ qualquer, a mesma ideia dá \cpp|(n + d - 1) / d|.
+
+\begin{exemplo}[dois exemplos do enunciado]
+Com $N = 3$, a conta é $(3 + 1)/2 = 2$: uma folha cheia e outra com um lado
+em branco. Com $N = 6$, a divisão inteira de $7$ por $2$ dá $3$, e as três
+folhas ficam cheias.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Responder \cpp|n / 2|, que perde a última página quando $N$ é ímpar.
+  \item Responder \cpp|n / 2 + 1|, que gasta uma folha a mais quando $N$ é
+    par.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:tipos}, sobre os tipos inteiros.}
+\testes{os 3 exemplos oficiais e os 100 valores possíveis de $N$, contra a
+impressão página por página. Sem envio ao juiz.}

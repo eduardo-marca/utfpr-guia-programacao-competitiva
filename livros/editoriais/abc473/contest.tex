@@ -1,0 +1,44 @@
+% =====================================================================
+%  ABC 473 — enunciados conferidos em atcoder.jp em 27/12/2026
+% =====================================================================
+\contest{abc473}{AtCoder Beginner Contest 473}
+  {https://atcoder.jp/contests/abc473}{29 de agosto de 2026, 100 minutos}
+
+\begin{center}
+\small
+\begin{tabular}{clcll}
+  \toprule
+  & \textbf{Problema} & \textbf{Pontos} & \textbf{Nível} & \textbf{Ideia central} \\
+  \midrule
+  A & Second Half Sum & 100 & \nivel{1} & somar a partir do meio \\
+  B & Old Maid & 200 & \nivel{1} & paridade da quantidade \\
+  C & Change Schools & 300 & \nivel{1} & comparar com a maior turma \\
+  D & Coefficient Stair & 400 & \nivel{2} & busca com o último valor forçado \\
+  E & K-Divisible Subarrays & 450 & \nivel{2} & cortar assim que for possível \\
+  F & A/AB Insertion & 525 & \nivel{3} & menor prefixo em \emph{segment tree} \\
+  G & Wipeout & 600 & \nivel{4} & acertos independentes e polinômios \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+O D, o E e o F usam somas acumuladas de três jeitos. No D, a busca carrega
+quanto ainda falta para a soma pedida. No E, dois prefixos com o mesmo
+resto delimitam um trecho divisível por $K$. No F, o que decide é o
+\emph{menor} prefixo do trecho.
+
+O G parece um problema de estratégia, mas a estratégia ótima é simples. O
+trabalho está em provar que ela é ótima, e essa mesma prova entrega a
+distribuição pedida.
+
+As soluções deste capítulo foram escritas sem consultar os editoriais
+oficiais, que estão em
+\url{https://atcoder.jp/contests/abc473/editorial}. Vale compará-los com
+o que está aqui.
+
+\problemaeditorial{A}
+\problemaeditorial{B}
+\problemaeditorial{C}
+\problemaeditorial{D}
+\problemaeditorial{E}
+\problemaeditorial{F}
+\problemaeditorial{G}

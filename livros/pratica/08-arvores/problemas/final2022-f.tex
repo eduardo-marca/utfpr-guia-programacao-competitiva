@@ -1,0 +1,52 @@
+\dadosproblema{
+  titulo   = {Favorite Tree},
+  fonte    = {Final Brasileira 2022, F},
+  url      = {https://codeforces.com/gym/104252/problem/F},
+  nivel    = 4,
+  tecnicas = {DP em árvore; emparelhamento bipartido},
+  teoria   = {sec:arvores:subarvore-isomorfa},
+}
+\begin{enunciado}
+São dadas duas árvores, $T_1$ e $T_2$. Diga se alguma subárvore de $T_1$ (um
+pedaço conexo dela, com quaisquer vértices) é isomorfa a $T_2$, isto é, se as
+duas ficam iguais ao renomear os vértices.
+Limites: cada árvore tem de $1$ a $100$ vértices.
+\end{enunciado}
+\begin{dicas}
+\item Enraíze $T_2$ num vértice qualquer. Se há uma cópia dela em $T_1$, onde
+  está essa raiz?
+\item Suponha que $v$, de $T_2$, foi colocado em $u$, de $T_1$. O que falta
+  verificar para os filhos de $v$?
+\item Cada filho precisa de um vizinho de $u$ só para ele, em que a sua
+  subárvore caiba. Que problema clássico é esse?
+\end{dicas}
+\begin{solucao}
+\paragraph{Estado.} Com $T_2$ enraizada em $0$, seja
+$\mathit{cabe}(u, p, v)$: a subárvore de $v$ cabe em $T_1$ com $v$ sobre $u$,
+sem usar o vizinho $p$ de $u$. Os filhos de $v$ precisam ir para vizinhos
+diferentes de $u$, todos diferentes de $p$, e o filho $c$ pode ir para $w$ se
+$\mathit{cabe}(w, u, c)$. É um emparelhamento bipartido que precisa cobrir
+todos os filhos. A resposta é sim se a raiz de $T_2$ cabe em algum $u$, com
+todos os vizinhos livres.
+
+\paragraph{Por que não um guloso.} Suponha que $v$ tem dois filhos: uma folha
+e um caminho de dois vértices. Se $u$ tem dois vizinhos livres, um que é
+folha e outro que continua, dar à folha de $T_2$ o vizinho que continua deixa
+o caminho sem lugar. O emparelhamento desfaz a escolha ruim.
+
+\paragraph{Por que não contar graus ou tamanhos.} No segundo exemplo da
+prova, $T_1$ é uma estrela de $4$ vértices, e $T_2$, um caminho de $4$. Os
+tamanhos são iguais, mas a estrela não tem caminho de $4$ vértices: a
+resposta é não.
+
+\paragraph{Custo.} São cerca de $3 \cdot 100 \cdot 100$ estados, cada um com
+um emparelhamento pequeno. O \apostila{cod:subarvore-isomorfa} memoriza as
+respostas pelo índice de $p$ na lista de $u$.
+
+\paragraph{Casos de borda.} Se $T_2$ tem um só vértice, a resposta é sim. Se
+$T_2$ é maior que $T_1$, a DP já responde não, sem teste à parte.
+
+\complexidade{\bigO{n^2 m^2} \text{ no pior caso}}{\bigO{n m}}
+
+\codigo{final2022-f.cpp}{Favorite Tree}
+\end{solucao}

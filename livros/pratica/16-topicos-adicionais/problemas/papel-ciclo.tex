@@ -1,0 +1,37 @@
+\dadosproblema{
+  titulo   = {Achar o ciclo},
+  nivel    = 2,
+  tecnicas = {grafo funcional; simulação com período},
+  teoria   = {sec:adicionais:ad-hoc},
+}
+\begin{enunciado}
+Seja $f(x) = (x^2 + 1) \bmod 13$.
+\begin{enumerate}[label=(\alph*)]
+  \item Escreva a sequência $x_0 = 0$, $x_{t+1} = f(x_t)$ até ela se
+    repetir. Qual é o período?
+  \item Quanto vale $x_t$ para $t = 10^{18}$? E para $t = 10^{18} + 1$?
+  \item Começando de $x_0 = 7$, qual é a cauda (os valores antes do
+    ciclo) e qual é o valor depois de $10^{18}$ passos?
+  \item Existe algum $x$ com $f(x) = x$?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Os valores estão em $\{0, \ldots, 12\}$: a sequência repete em no
+  máximo $13$ passos.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $0, 1, 2, 5, 0, \ldots$: período $4$, sem cauda.
+  \item $10^{18} \bmod 4 = 0$, então $x_{10^{18}} = x_0 = 0$, e o seguinte
+    é $1$.
+  \item $7 \to 11 \to 5 \to 0 \to 1 \to 2 \to 5 \to \cdots$: a cauda é
+    $7, 11$, e o ciclo $5, 0, 1, 2$ começa no passo $2$. Depois de
+    $10^{18}$ passos estamos $10^{18} - 2$ passos dentro do ciclo, com
+    $(10^{18} - 2) \bmod 4 = 2$: o valor é $1$.
+  \item Sim: $f(4) = 17 \bmod 13 = 4$ e $f(10) = 101 \bmod 13 = 10$.
+    Começando de $3$, $f(3) = 10$ e a sequência fica parada.
+\end{enumerate}
+O código da apostila faz exatamente isso: guarda em que passo cada
+estado apareceu e pula os passos restantes módulo o período
+(\apostila{cod:simulacao-ciclo}).
+\end{solucao}

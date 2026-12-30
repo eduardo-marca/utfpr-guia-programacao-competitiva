@@ -1,0 +1,63 @@
+\dadosproblema{
+  titulo   = {O que este trecho imprime?},
+  nivel    = 1,
+  tecnicas = {comportamento da STL},
+  teoria   = {sec:cpp:associativos},
+}
+\begin{enunciado}
+Sem compilar, diga o que cada trecho calcula.
+\begin{enumerate}[label=(\alph*)]
+  \item \cpp|multiset<int> ms = {3, 1, 3, 2, 3}; ms.erase(3);|
+    Quanto vale \cpp|ms.size()|?
+  \item \cpp|map<string, int> m; if (m["x"] == 0) m["y"] = 1;|
+    Quanto vale \cpp|m.size()|?
+  \item Quanto vale o \cpp|top()| de cada fila?
+\begin{codigocpp}
+priority_queue<int> a;
+priority_queue<int, vector<int>, greater<int>> b;
+for (int x : {5, 1, 8, 3}) a.push(x), b.push(x);
+\end{codigocpp}
+  \item Quanto valem \cpp|i|, \cpp|j| e \cpp|k|?
+\begin{codigocpp}
+vector<int> v = {1, 3, 3, 5, 7};
+int i = lower_bound(all(v), 3) - v.begin();
+int j = upper_bound(all(v), 3) - v.begin();
+int k = upper_bound(all(v), 4) - v.begin();
+\end{codigocpp}
+  \item Com \cpp|set<int> s = {10, 20, 30};| e
+    \cpp|auto it = s.lower_bound(25);|, quanto valem \cpp|*it| e
+    \cpp|*prev(it)|? E \cpp|s.lower_bound(31)|?
+  \item Com \cpp|int x = -7;|, quanto valem \cpp|x / 2| e \cpp|x % 2|?
+  \item Ordenando o \cpp|vector<string>| com \texttt{"9"},
+    \texttt{"10"}, \texttt{"100"}, \texttt{"2"}, qual é a ordem final?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item (a), (b): releia os cuidados com \cpp|multiset| e \cpp|map| na
+  apostila.
+\item (d): \cpp|lower_bound| é o primeiro $\ge x$; \cpp|upper_bound|, o
+  primeiro $> x$.
+\item (f), (g): divisão de negativos em C++ e comparação de strings.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $2$: \cpp|erase(3)| pelo valor apaga as três cópias, e sobram
+    $1$ e $2$.
+  \item $2$: só \emph{consultar} \cpp|m["x"]| já cria a chave
+    \texttt{"x"} com valor $0$; depois \texttt{"y"} entra. Para
+    consultar sem criar, use \cpp|count| ou \cpp|find|.
+  \item $8$ em \cpp|a| e $1$ em \cpp|b|: a \cpp|priority_queue| padrão devolve o maior; com
+    \cpp|greater|, o menor.
+  \item $i = 1$, $j = 3$ e $k = 3$. A diferença $j - i = 2$ é o número de cópias do
+    $3$; e, como não há $4$, \cpp|upper_bound| de $4$ cai no $5$, no
+    índice $3$.
+  \item $30$ e $20$; \cpp|s.lower_bound(31)| é \cpp|s.end()|, que não
+    pode ser desreferenciado.
+  \item $-3$ e $-1$: a divisão arredonda em direção a zero, e o resto
+    tem o sinal do dividendo (\apostila{sec:cpp:tipos}).
+  \item \texttt{"10"}, \texttt{"100"}, \texttt{"2"}, \texttt{"9"}: strings
+    são comparadas caractere a caractere, e \texttt{'1'} vem antes de
+    \texttt{'2'}. Para ordenar números guardados como strings, compare
+    primeiro o tamanho.
+\end{enumerate}
+\end{solucao}

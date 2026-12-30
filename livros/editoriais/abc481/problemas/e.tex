@@ -1,0 +1,131 @@
+\dadoseditorial{
+  titulo   = {Most Brilliant Starry Sky},
+  url      = {https://atcoder.jp/contests/abc481/tasks/abc481_e},
+  pontos   = 450,
+  nivel    = 2,
+  tecnicas = {geometria, ordenação angular, varredura},
+}
+
+\begin{enunciado}
+Há $N$ estrelas no plano, a $i$-ésima em $(X_i, Y_i)$. Trace uma reta que
+passe pela origem e não passe por nenhuma estrela, e escolha um dos dois
+lados dela. Qual é o maior número de estrelas que o lado escolhido pode
+ter? Responda a $T$ casos de teste.
+
+\textbf{Limites:} $1 \le T \le 2 \cdot 10^5$; $1 \le N \le 2 \cdot 10^5$,
+com soma dos $N$ de no máximo $2 \cdot 10^5$;
+$\abs{X_i}, \abs{Y_i} \le 10^9$. Nenhuma estrela está na origem, e nenhuma
+reta pela origem contém duas estrelas.
+\end{enunciado}
+
+\begin{dicas}
+\item Gire a reta em torno da origem. Em que momentos a contagem de um lado
+  muda? E de quanto ela muda?
+\item Depois de meia-volta, a reta é a mesma, com os lados trocados. Então
+  basta girar $180^\circ$.
+\item A reta encontra uma estrela em $P$ no mesmo momento em que
+  encontraria outra em $-P$. Use isso para ordenar todas num intervalo de
+  $180^\circ$.
+\end{dicas}
+
+\bloco{Solução}
+Há infinitas retas, mas a contagem só muda quando a reta passa por uma
+estrela. Entre duas passagens, todas as retas são equivalentes.
+
+\textbf{Girar a reta.} Comece com a reta quase em cima do eixo $x$, girada
+um pouquinho no sentido \emph{horário}, e escolha o lado de cima. Ele contém
+as estrelas com $y > 0$ e também as com $y = 0$ e $x > 0$, isto é, as de
+ângulo em $[0^\circ, 180^\circ)$. Agora gire a reta $180^\circ$ no sentido
+anti-horário, com o lado escolhido girando junto.
+
+Cada estrela é encontrada exatamente uma vez nesse giro:
+\begin{itemize}
+  \item se ela começou dentro do lado escolhido, passa para fora, e a
+    contagem diminui $1$;
+  \item se começou fora, passa para dentro, e a contagem aumenta $1$.
+\end{itemize}
+Como nenhuma reta pela origem tem duas estrelas, elas são encontradas uma
+de cada vez. A cada momento, um lado tem \cpp|agora| estrelas e o outro tem
+$N - {}$\cpp|agora|. A resposta é o maior valor visto entre os dois.
+
+\textbf{Em que ordem?} Uma estrela de ângulo em $[0^\circ, 180^\circ)$ é
+encontrada quando a reta chega ao ângulo dela. Uma de ângulo $\theta$ maior
+é encontrada pela outra metade da reta, no ângulo $\theta - 180^\circ$. Por
+isso trocamos $(x, y)$ por $(-x, -y)$ nas estrelas que começam fora, e
+ordenamos todas pelo ângulo.
+
+\textbf{Ordenar sem números reais.} Com todos os ângulos em
+$[0^\circ, 180^\circ)$, o ponto $a$ vem antes de $b$ exatamente quando o
+produto vetorial é positivo:
+\[ x_a\, y_b - y_a\, x_b > 0. \]
+Cada produto chega a $10^{18}$ e a diferença, a $2 \cdot 10^{18}$, o que
+cabe em \cpp|long long|.
+
+\textbf{Por que as ideias ingênuas falham.} Testar uma reta por estrela e
+contar os lados do zero custa $N^2 = 4 \cdot 10^{10}$ operações. Ordenar com
+\cpp|atan2| é arriscado: com coordenadas até $10^9$, dois ângulos podem
+diferir em cerca de $10^{-18}$, menos do que a precisão de um
+\cpp|double|.
+
+\begin{exemplo}[primeiro caso do enunciado]
+As estrelas são $(2, 1)$, $(2, -1)$, $(-1, 2)$ e $(-2, -3)$. No desenho, as
+cheias começam dentro do lado escolhido e as vazias, fora. Os quadrados são
+as posições refletidas das estrelas vazias.
+\begin{center}
+\begin{tikzpicture}[scale=0.62]
+  \fill[black!8] (-3.6, 0) rectangle (3.6, 3.5);
+  \draw[->, black!60] (-3.6, 0) -- (3.7, 0);
+  \draw[->, black!60] (0, -3.4) -- (0, 3.6);
+  \draw[auxiliar] (2, -1) -- (-2, 1);
+  \draw[auxiliar] (-2, -3) -- (2, 3);
+  \node[ponto] at (2, 1) {};
+  \node[ponto] at (-1, 2) {};
+  \node[rotulo, right] at (2.1, 1) {$(2, 1)$};
+  \node[rotulo, above] at (-1, 2.1) {$(-1, 2)$};
+  \foreach \x/\y in {2/-1, -2/-3}
+    \node[circle, draw, fill=white, line width=1pt, inner sep=1.6pt] at (\x, \y) {};
+  \foreach \x/\y in {-2/1, 2/3}
+    \node[rectangle, draw, fill=white, inner sep=2pt] at (\x, \y) {};
+  \node[rotulo, right] at (2.1, -1) {$(2, -1)$};
+  \node[rotulo, left] at (-2.1, -3) {$(-2, -3)$};
+  \node[rotulo, left] at (-2.1, 1) {$(-2, 1)$};
+  \node[rotulo, right] at (2.1, 3) {$(2, 3)$};
+\end{tikzpicture}
+\end{center}
+O lado escolhido começa com $2$ estrelas. Girando:
+\begin{center}\small
+\begin{tabular}{llcc}
+  \toprule
+  Posição na ordem & Estrela & Lado escolhido & Outro lado \\
+  \midrule
+  (início)  &                       & 2 & 2 \\
+  $(2, 1)$  & $(2, 1)$ sai          & 1 & \textbf{3} \\
+  $(2, 3)$  & $(-2, -3)$ entra      & 2 & 2 \\
+  $(-1, 2)$ & $(-1, 2)$ sai         & 1 & \textbf{3} \\
+  $(-2, 1)$ & $(2, -1)$ entra       & 2 & 2 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+O maior valor é $3$.
+\end{exemplo}
+
+\complexidade{\bigO{N \log N}}{\bigO{N}}
+O tempo vale para a soma dos $N$ de todos os casos.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Usar o produto vetorial para ordenar as estrelas sem refletir. Num
+    círculo inteiro, ele não define uma ordem: $a$ pode vir antes de $b$,
+    $b$ antes de $c$ e $c$ antes de $a$.
+  \item Olhar só para o lado escolhido e esquecer $N - {}$\cpp|agora|.
+  \item Tratar mal as estrelas no eixo $x$. A de ângulo $0^\circ$ começa
+    dentro, e a de $180^\circ$ começa fora e é refletida.
+  \item Multiplicar as coordenadas em \cpp|int|.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:geometria:varredura}, que inclui a ordenação
+angular, e \apostila{sec:geometria:vetores}, sobre o produto vetorial.}
+\testes{o exemplo oficial, 3000 casos aleatórios com $N \le 9$ contra todas
+as retas de direção inteira pequena e um caso com $N = 2 \cdot 10^5$ e
+ângulos muito próximos. Sem envio ao juiz.}

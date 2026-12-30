@@ -1,0 +1,48 @@
+\dadosproblema{
+  titulo   = {Gray Code},
+  fonte    = {CSES 2205},
+  url      = {https://cses.fi/problemset/task/2205},
+  nivel    = 2,
+  tecnicas = {construção recursiva; bits},
+  teoria   = {sec:paradigmas:busca-completa},
+}
+\begin{enunciado}
+Imprima todas as $2^n$ strings de $n$ bits numa ordem em que duas
+strings seguidas diferem em exatamente um bit. Qualquer ordem válida é
+aceita.
+Limites: $1 \le n \le 16$.
+\end{enunciado}
+\begin{dicas}
+\item Suponha que você já tem uma lista válida para $n - 1$ bits. Como
+  aproveitá-la para $n$ bits?
+\item Colocar \texttt{0} na frente de cada string da lista dá metade das
+  strings de $n$ bits. Como emendar a outra metade, que começa com
+  \texttt{1}, mudando só um bit na emenda?
+\item Percorra a lista de $n - 1$ bits \emph{de trás para frente} com
+  \texttt{1} na frente.
+\end{dicas}
+\begin{solucao}
+\paragraph{Construção refletida.} Seja $G_{n-1}$ uma lista válida para
+$n - 1$ bits. A lista para $n$ bits é: $G_{n-1}$ com \texttt{0} na
+frente, seguida de $G_{n-1}$ \emph{invertida} com \texttt{1} na frente.
+Dentro de cada metade, strings vizinhas diferem só onde diferiam em
+$G_{n-1}$: um bit. Na emenda, as duas strings são a última de $G_{n-1}$
+com \texttt{0} e a mesma string com \texttt{1}: diferem só no primeiro
+bit. E todas as $2^n$ strings aparecem uma vez. Com $G_0$ a lista com a
+string vazia, por indução, a construção vale para todo $n$. Para
+$n = 3$: \texttt{000, 001, 011, 010, 110, 111, 101, 100}.
+
+\paragraph{Fórmula.} A $i$-ésima string dessa lista (contando de $0$) é
+a representação binária de $i \oplus (i \gg 1)$; o código usa essa
+forma, e o teste confere que ela coincide com a construção recursiva
+para todo $n \le 16$. A recursão é a forma mais fácil de descobrir e de
+provar; a fórmula é a mais curta de digitar.
+
+\paragraph{Detalhes.} São $2^{16} \cdot 16 \approx 10^6$ caracteres de
+saída: monte cada linha numa string e imprima com \cpp|'\n'|, não com
+\cpp|endl|.
+
+\complexidade{\bigO{2^n n}}{\bigO{n}}
+
+\codigo{cses-2205.cpp}{Gray Code}
+\end{solucao}

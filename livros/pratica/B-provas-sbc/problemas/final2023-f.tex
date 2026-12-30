@@ -1,0 +1,41 @@
+\dadosproblema{
+  titulo   = {F. Forward and Backward},
+  fonte    = {Final Brasileira 2023, problema F},
+  url      = {https://codeforces.com/gym/104736/problem/F},
+  nivel    = 2,
+  tecnicas = {raiz quadrada; divisores},
+  teoria   = {sec:tn:fatoracao},
+}
+\begin{enunciado}
+Dado $N \le 10^{12}$, liste em ordem todas as bases de $2$ a $N$ em que $N$ é
+palíndromo, ou diga que não há.
+\end{enunciado}
+\begin{dicas}
+  \item Até que base vale a pena converter $N$ diretamente? Quantos dígitos
+    $N$ tem nas bases maiores que $\sqrt{N}$?
+  \item Escreva um palíndromo de dois dígitos iguais a $a$ na base $b$. O que
+    $a$ é de $N$?
+\end{dicas}
+\begin{solucao}
+\paragraph{Bases pequenas.} Até $\sqrt{N}$ são no máximo $10^6$ bases: converta
+$N$ em cada uma. Nas maiores delas, $N$ tem três ou quatro dígitos, e a
+conversão é barata.
+
+\paragraph{Bases grandes.} Acima de $\sqrt{N}$, $N$ tem dois dígitos. Um
+palíndromo tem a forma $a b + a = a (b + 1)$, com $a < b$. Logo $a$ é um
+divisor de $N$, e $b = \frac{N}{a} - 1$. Percorra os $a$ até $\sqrt{N}$.
+
+\paragraph{Tempo.} O limite era de $0{,}3$ segundo. Duas economias ajudam:
+pular as bases que dividem $N$, porque o último dígito seria zero, e inverter
+só a metade de baixo dos dígitos.
+
+\begin{cuidado}
+  Percorra os divisores do maior para o menor, para as bases saírem em ordem
+  crescente. E a condição $a < b$ elimina casos como $N = 2$, em que $a = 1$
+  daria a base $1$.
+\end{cuidado}
+
+\complexidade{\bigO{\sqrt{N}\, \log N}}{\bigO{\sqrt{N}}}
+
+\codigo{final2023-f.cpp}{F. Forward and Backward (Final 2023)}
+\end{solucao}

@@ -71,7 +71,7 @@ markdown_extensions:
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
 
-  # Códigos importados da apostila: --8<-- "05-estruturas-de-dados/dsu.cpp"
+  # Códigos copiados de livros/ por scripts/importar.py: --8<-- "05-estruturas-de-dados/dsu.cpp"
   - pymdownx.snippets:
       base_path: [codigos]
       check_paths: true
@@ -159,6 +159,7 @@ plugins:
         pratica/roteiros/learning-path.md: praticar/trilhas.md
 
 hooks:
+  - scripts/texto_importado.py
   - scripts/pdf_markers.py
   - scripts/posiciona_animacoes.py
   - scripts/site_hooks.py

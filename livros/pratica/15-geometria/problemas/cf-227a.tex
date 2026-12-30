@@ -1,0 +1,29 @@
+\dadosproblema{
+  titulo   = {Where do I Turn?},
+  fonte    = {Codeforces 227A},
+  url      = {https://codeforces.com/problemset/problem/227/A},
+  nivel    = 1,
+  tecnicas = {produto vetorial},
+  teoria   = {sec:geometria:vetores},
+}
+\begin{enunciado}
+O herói foi do ponto $A$ ao ponto $B$ e, de $B$, quer ir a $C$. Sabe-se
+que ou $B$ está no segmento $AC$ (ele segue em frente), ou o ângulo
+$ABC$ é reto. Diga se ele vira à esquerda (\texttt{LEFT}), à direita
+(\texttt{RIGHT}) ou segue em frente (\texttt{TOWARDS}).
+Limites: coordenadas até $10^9$ em valor absoluto.
+\end{enunciado}
+\begin{dicas}
+\item O ângulo reto não importa: só o lado em que $C$ está.
+\end{dicas}
+\begin{solucao}
+É a mesma pergunta do Point Location Test: o sinal de $(B - A) \times
+(C - B)$ (ou de $(B - A) \times (C - A)$, que tem o mesmo sinal). Com
+o eixo $y$ para cima, positivo é esquerda. Indo para o norte, de $(0,
+0)$ a $(0, 1)$, e depois para $(1, 1)$, a curva é para a direita.
+Use \cpp|ll|: as coordenadas vão a $10^9$.
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigo{cf-227a.cpp}{Where do I Turn?}
+\end{solucao}

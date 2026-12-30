@@ -1,0 +1,116 @@
+\dadoseditorial{
+  titulo   = {Typo Pairs},
+  url      = {https://atcoder.jp/contests/abc483/tasks/abc483_e},
+  pontos   = 450,
+  nivel    = 3,
+  tecnicas = {enumeração de subconjuntos, contagem dupla, ordenação},
+}
+
+\begin{enunciado}
+São dadas $N$ strings de tamanho $M$, formadas por letras minúsculas.
+Conte os pares $i < j$ em que $S_i$ e $S_j$ diferem em no máximo $2$
+posições (distância de Hamming no máximo $2$). Pode haver strings
+repetidas.
+
+\textbf{Limites:} $2 \le N \le 2 \cdot 10^5$; $2 \le M \le 6$. O tempo
+limite é de 4 segundos.
+\end{enunciado}
+
+\begin{dicas}
+\item Contar pares de strings \emph{iguais} é fácil. Como transformar
+  ``diferem em até duas posições'' em uma igualdade?
+\item Apague as mesmas duas posições de todas as strings e conte os pares
+  iguais. Faça isso para cada escolha de posições. Quantas vezes é contado
+  um par de distância $2$? E um de distância $1$? E um de distância $0$?
+\item Repita a conta apagando só uma posição, e depois nenhuma. Com os
+  três resultados, separe os pares por distância.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Apagar posições cria igualdades.} Se $S_i$ e $S_j$ diferem em até
+duas posições, existem duas posições que, apagadas das duas strings, as
+deixam iguais. E contar pares iguais é simples: ordenamos e, em cada grupo
+de $c$ strings iguais, há $c(c-1)/2$ pares. Como $M \le 6$, há no máximo
+$\binom{6}{2} = 15$ escolhas de duas posições.
+
+\textbf{O problema das repetições.} Somar os pares das $15$ escolhas conta
+alguns pares mais de uma vez. Dois textos idênticos, por exemplo, ficam
+iguais em todas elas. Mas sabemos \emph{quantas} vezes cada par aparece, e
+isso permite corrigir.
+
+\textbf{Contagem exata.} Seja $e_d$ o número de pares com distância
+exatamente $d$, e seja $g_t$ a soma dos pares iguais em todas as escolhas de
+$t$ posições apagadas. Um par de distância $d$ fica igual quando as $d$
+posições diferentes estão entre as apagadas. As outras $t - d$ apagadas
+são quaisquer das $M - d$ restantes, o que dá $\binom{M-d}{t-d}$ escolhas.
+Então
+\begin{align*}
+  g_0 &= e_0, \\
+  g_1 &= M\,e_0 + e_1, \\
+  g_2 &= \tbinom{M}{2}\,e_0 + (M-1)\,e_1 + e_2.
+\end{align*}
+Calculamos os três $g_t$ com o método de apagar e resolvemos de cima para
+baixo: a primeira linha dá $e_0$, a segunda dá $e_1$, e a terceira dá $e_2$.
+A resposta é $e_0 + e_1 + e_2$.
+
+\textbf{Implementação.} Cada máscara de $M$ bits com até $2$ bits ligados é
+uma escolha de posições apagadas. São no máximo $1 + 6 + 15 = 22$. As letras
+que sobram viram um número em base $26$, que é menor que
+$26^6 \approx 3{,}1 \cdot 10^8$ e cabe em \cpp|int|. Todas as strings têm as
+mesmas posições apagadas, então os números são iguais exatamente quando as
+strings restantes são iguais.
+
+\textbf{Por que as ideias ingênuas falham.} Comparar todos os pares custa
+cerca de $2 \cdot 10^{10}$ comparações. Gerar, para cada string, todas as
+que estão a distância até $2$ e procurá-las em uma tabela também é pesado:
+são $1 + 6 \cdot 25 + 15 \cdot 25^2 = 9526$ vizinhas por string, e quase
+$2 \cdot 10^9$ buscas.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+As strings são \texttt{abc}, \texttt{abd} e \texttt{bac}, com $M = 3$. O
+símbolo \texttt{*} marca uma posição apagada:
+\begin{center}\small
+\begin{tabular}{ccccc}
+  \toprule
+  Apagadas & \texttt{abc} & \texttt{abd} & \texttt{bac} & Pares iguais \\
+  \midrule
+  nenhuma & \texttt{abc} & \texttt{abd} & \texttt{bac} & 0 \\
+  \midrule
+  1    & \texttt{*bc} & \texttt{*bd} & \texttt{*ac} & 0 \\
+  2    & \texttt{a*c} & \texttt{a*d} & \texttt{b*c} & 0 \\
+  3    & \texttt{ab*} & \texttt{ab*} & \texttt{ba*} & 1 \\
+  \midrule
+  1, 2 & \texttt{**c} & \texttt{**d} & \texttt{**c} & 1 \\
+  1, 3 & \texttt{*b*} & \texttt{*b*} & \texttt{*a*} & 1 \\
+  2, 3 & \texttt{a**} & \texttt{a**} & \texttt{b**} & 1 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Logo, $g_0 = 0$, $g_1 = 1$ e $g_2 = 3$. Daí, $e_0 = 0$, $e_1 = 1$ e
+$e_2 = 3 - 3 \cdot 0 - 2 \cdot 1 = 1$. O par (\texttt{abc}, \texttt{abd}),
+de distância $1$, tinha sido contado duas vezes em $g_2$. A resposta é
+$0 + 1 + 1 = 2$.
+\end{exemplo}
+
+\complexidade{\bigO{M^2 \cdot N (M + \log N)}}{\bigO{N \cdot M}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Responder $g_2$ sem descontar as repetições.
+  \item Guardar os pares em \cpp|int|. Com todas as strings iguais, são
+    cerca de $2 \cdot 10^{10}$ pares, e $g_2$ é $15$ vezes isso.
+  \item Remover as strings repetidas da entrada: cada índice conta
+    separadamente.
+  \item Misturar em uma mesma lista os números de máscaras diferentes. Os
+    textos \texttt{ab*} e \texttt{*ab} dariam o mesmo número.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:paradigmas:busca-completa} (enumeração de
+subconjuntos), \apostila{sec:fundamentos:bits} e
+\apostila{sec:combinatoria:inclusao-exclusao}, que corrige repetições com o
+mesmo espírito.}
+\testes{os 2 exemplos oficiais, 3000 casos aleatórios com $N \le 21$ contra
+a comparação de todos os pares e dois casos com $N = 2 \cdot 10^5$ e
+$M = 6$: um só com strings iguais, com a resposta conferida, e um aleatório,
+só para medir o tempo. Sem envio ao juiz.}

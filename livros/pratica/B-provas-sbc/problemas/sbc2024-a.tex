@@ -1,0 +1,27 @@
+\dadosproblema{
+  titulo   = {A. Atenção à Reunião},
+  fonte    = {Maratona SBC 2024, primeira fase, problema A},
+  url      = {https://codeforces.com/gym/105327/problem/A},
+  nivel    = 1,
+  tecnicas = {conta; divisão inteira},
+  teoria   = {sec:introducao:lendo-problema},
+}
+\begin{enunciado}
+Os $n$ diretores falam em sequência, todos pelo mesmo tempo inteiro $d$,
+com $1$ minuto de intervalo entre duas falas. Qual é o maior $d$ para que
+a reunião dure no máximo $k$ minutos? Limites: $n \le 100$; $n \le k \le
+1000$.
+\end{enunciado}
+\begin{dicas}
+  \item Com $n$ falas, quantos intervalos há entre elas?
+  \item Escreva a duração total em função de $d$ e isole o $d$.
+\end{dicas}
+\begin{solucao}
+São $n$ falas e $n - 1$ intervalos: $n d + (n - 1) \le k$, então $d =
+\floor{(k - n + 1) / n}$. No exemplo, $n = 7$ e $k = 120$ dão $114 / 7$,
+ou seja, $16$. O erro comum é contar $n$ intervalos.
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigo{sbc2024-a.cpp}{A. Atenção à Reunião (2024)}
+\end{solucao}

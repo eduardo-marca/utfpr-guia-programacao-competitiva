@@ -1,0 +1,55 @@
+\dadoseditorial{
+  titulo   = {Abstract},
+  url      = {https://atcoder.jp/contests/abc488/tasks/abc488_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {conjunto (\texttt{set}), strings},
+}
+
+\begin{enunciado}
+É dada uma string $S$. Imprima uma string $T$ que tenha cada letra
+presente em $S$ exatamente uma vez e nenhuma outra letra. Qualquer ordem é
+aceita.
+
+\textbf{Limites:} $1 \le \abs{S} \le 100$; só letras minúsculas.
+\end{enunciado}
+
+\begin{dicas}
+\item O número de vezes que uma letra aparece em $S$ faz diferença?
+\item Qual contêiner da STL guarda cada elemento uma única vez?
+\end{dicas}
+
+\bloco{Solução}
+Só importa \emph{quais} letras aparecem, e não quantas vezes. Esse é o
+conceito de conjunto. Colocamos todas as letras de $S$ num
+\cpp|set<char>|, que descarta as repetidas, e imprimimos os elementos.
+
+A ordem de impressão é livre, então a ordem alfabética do \cpp|set| serve.
+Não tente reproduzir a ordem do exemplo oficial: ela é só uma das respostas
+possíveis.
+
+\begin{exemplo}
+Para $S = \texttt{mississippi}$, o conjunto passa por
+$\{\texttt{m}\}$, $\{\texttt{i}, \texttt{m}\}$,
+$\{\texttt{i}, \texttt{m}, \texttt{s}\}$ e, quando chega o primeiro
+\texttt{p}, $\{\texttt{i}, \texttt{m}, \texttt{p}, \texttt{s}\}$. O
+programa imprime \texttt{imps}. O exemplo oficial mostra \texttt{pism},
+que tem as mesmas letras.
+\end{exemplo}
+
+\complexidade{\bigO{\abs{S} \log \sigma}}{\bigO{\sigma}}
+Aqui $\sigma = 26$ é o tamanho do alfabeto.
+
+\enlargethispage{2\baselineskip} % evita uma linha solta na outra página
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Usar \cpp|unique| sem ordenar antes: ele só remove repetidos
+    \emph{vizinhos}, e \texttt{mississippi} viraria \texttt{misisipi}.
+  \item Imprimir espaços entre as letras. A resposta é uma única string.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:associativos}, sobre \texttt{set} e
+\texttt{map}.}
+\testes{um verificador que aceita qualquer ordem, nos 3 exemplos oficiais e
+em 3000 strings aleatórias. Sem envio ao juiz.}

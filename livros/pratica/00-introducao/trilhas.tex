@@ -1,0 +1,148 @@
+% =====================================================================
+%  Trilhas de treino: do iniciante à Final Brasileira
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\chapter{Trilhas de treino}
+\label{cap:pratica:trilhas}
+
+Ler a apostila inteira antes de resolver problemas não funciona: a
+teoria se perde sem prática, e a prova chega antes do fim. Esta trilha
+divide os dois livros em cinco etapas. Cada uma diz o que estudar, o que
+resolver e \textbf{quando passar para a próxima}. Comece pela primeira
+etapa cujo critério de saída você ainda não cumpre.
+
+\section*{As cinco etapas}
+
+\newcommand{\etapa}[2]{\paragraph{Etapa #1: #2.}}
+
+\etapa{1}{primeiros passos}
+Para quem sabe programar, mas nunca competiu.
+\begin{itemize}
+  \item \textbf{Estudar:} \apostila{cap:introducao,cap:cpp} e a parte de
+    template e compilação do \apostila{cap:apendice-ambiente}.
+  \item \textbf{Resolver:} os problemas resolvidos e os exercícios dos
+    \cref{cap:introducao,cap:cpp} deste livro, e o nível \nivel{1} das
+    listas deles.
+  \item \textbf{Passe adiante quando} resolver um problema \nivel{1}
+    novo em até 30 minutos, sem erro de formato nem de \emph{overflow}.
+\end{itemize}
+
+\etapa{2}{fundamentos}
+As técnicas que aparecem dentro de quase todo problema.
+\begin{itemize}
+  \item \textbf{Estudar:} \apostila{cap:fundamentos,cap:paradigmas}. O
+    \emph{meet in the middle} pode esperar.
+  \item \textbf{Resolver:} os \cref{cap:fundamentos,cap:paradigmas}
+    deste livro até o nível \nivel{2}. No fim, o simulado~1 do
+    \cref{cap:pratica:mistas}, se já tiver visto o começo de DP, grafos
+    e teoria dos números; senão, deixe-o para o meio da etapa 3.
+  \item \textbf{Passe adiante quando} olhar os limites da entrada e
+    dizer, antes de programar, qual complexidade cabe no tempo.
+\end{itemize}
+
+\etapa{3}{núcleo da primeira fase}
+O que resolve a maior parte dos problemas acessíveis de uma primeira
+fase. É a etapa mais longa: alterne os assuntos em vez de esgotar um por
+vez.
+\begin{itemize}
+  \item \textbf{Estudar:}
+    \begin{itemize}
+      \item grafos: \apostila*{sec:grafos:bfs,sec:grafos:dfs,sec:grafos:topologica,sec:grafos:menor-caminho,sec:grafos:agm};
+      \item DP: \apostila*{sec:dp:fundamentos,sec:dp:classicos,sec:dp:mochila};
+      \item estruturas: \apostila*{sec:ed:monotonica,sec:ed:dsu,sec:ed:sparse-table,sec:ed:fenwick,sec:ed:segtree};
+      \item matemática: \apostila*{sec:tn:divisibilidade,sec:tn:modular,sec:tn:crivo,sec:tn:fatoracao,sec:combinatoria:principios,sec:combinatoria:binomiais};
+      \item strings, geometria e jogos: \apostila*{sec:strings:hashing,sec:strings:kmp,sec:geometria:vetores,sec:geometria:retas-segmentos,sec:geometria:poligonos,sec:jogos:imparciais,sec:jogos:nim}.
+    \end{itemize}
+  \item \textbf{Resolver:} os níveis \nivel{1} e \nivel{2} dos capítulos
+    correspondentes, e o simulado~2 em equipe.
+  \item \textbf{Passe adiante quando} a maior parte dos problemas
+    \nivel{2} sair sem dicas em até uma hora.
+\end{itemize}
+
+\etapa{4}{disputar a vaga}
+Os tópicos intermediários, que separam as equipes no alto do placar da
+primeira fase.
+\begin{itemize}
+  \item \textbf{Estudar:}
+    \begin{itemize}
+      \item DP: \apostila*{sec:dp:intervalos,sec:dp:bitmask,sec:dp:digitos,sec:dp:arvores};
+      \item grafos e árvores: \apostila*{sec:grafos:scc,sec:grafos:pontes,sec:grafos:2sat,sec:grafos:funcionais,sec:arvores:propriedades,sec:arvores:euler-tour,sec:arvores:lca,sec:arvores:rerooting};
+      \item estruturas: \apostila*{sec:ed:segtree-lazy,sec:ed:segtree-adaptar,sec:ed:sqrt};
+      \item fluxo: \apostila*{sec:fluxo:dinic,sec:fluxo:corte-minimo,sec:fluxo:emparelhamento};
+      \item matemática e jogos: \apostila*{sec:tn:phi,sec:tn:crt,sec:combinatoria:inclusao-exclusao,sec:combinatoria:probabilidade,sec:algebra:matrizes,sec:algebra:gauss,sec:algebra:base-xor,sec:jogos:sprague-grundy};
+      \item strings e geometria: \apostila*{sec:strings:trie,sec:strings:suffix-array,sec:geometria:fecho-convexo,sec:geometria:varredura}.
+    \end{itemize}
+  \item \textbf{Resolver:} o nível \nivel{3}, o simulado~3 e uma prova
+    anterior da Maratona a cada duas semanas.
+  \item \textbf{Passe adiante quando} a equipe resolver com folga, em
+    provas anteriores, o número de problemas que classificou naquele ano.
+\end{itemize}
+
+\etapa{5}{Final Brasileira}
+Aqui a equipe se divide: cada pessoa se aprofunda em dois ou três temas,
+e todas mantêm o núcleo em dia.
+\begin{itemize}
+  \item \textbf{Estudar:} o que falta de cada capítulo, começando por:
+    \apostila*{sec:arvores:hld,sec:arvores:centroide,sec:fluxo:custo-minimo,sec:fluxo:modelagem,sec:dp:otimizacoes,sec:algebra:fft,sec:algebra:ntt,sec:strings:aho-corasick,sec:strings:suffix-automaton,sec:geometria:circulos,sec:adicionais:offline}.
+  \item \textbf{Resolver:} o nível \nivel{4} dos temas de cada um, os
+    simulados~4 e~5 e as provas anteriores da Final.
+\end{itemize}
+
+Na dúvida sobre que tema treinar primeiro, veja o que mais caiu nas últimas
+provas, na \cref{sec:pratica:provas:temas}.
+
+\section*{Uma semana de treino}
+
+Com cerca de dez horas por semana, uma divisão que funciona:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \textbf{Tempo} & \textbf{Atividade} \\
+  \midrule
+  2 h & Teoria: uma ou duas seções da apostila. Digite o código a partir
+        do papel, como na prova, e teste-o. \\
+  3 h & Problemas do assunto da semana, um nível acima do confortável. \\
+  1 h & Um problema de um assunto \emph{antigo}, sem consultar nada. \\
+  3 h & Um simulado ou uma prova anterior, em equipe quando possível
+        (cinco horas a cada duas semanas). \\
+  1 h & \emph{Upsolving} do último simulado
+        (\cref{cap:pratica:upsolving}). \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+Se faltar tempo, corte a teoria nova antes do \emph{upsolving}: é nele
+que você descobre o que não sabia.
+
+\pagebreak[3]
+\section*{Se a prova é daqui a oito semanas}
+
+Não tente a trilha inteira. Para uma equipe que já cumpriu a etapa 1:
+\nopagebreak
+
+\noindent\begin{minipage}{\linewidth}
+\centering\medskip
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \textbf{Semanas} & \textbf{Foco} \\
+  \midrule
+  1 e 2 & Etapa 2: ordenação, prefixos, dois ponteiros, busca binária na
+          resposta e gulosos. \\
+  3 e 4 & Grafos (BFS, DFS, Dijkstra, Kruskal) e DSU. \\
+  5     & DP: fundamentos, mochila e os clássicos. \\
+  6     & Matemática: MDC, módulo, crivo e binomiais. \\
+  7     & Fenwick ou \emph{segment tree}, e um simulado de cinco horas. \\
+  8     & Nada novo: um simulado, revisão do caderno de consulta e da
+          estratégia (\apostila{sec:introducao:estrategia}). \\
+  \bottomrule
+\end{tabularx}
+\end{minipage}
+
+\begin{dica}
+  Em equipe, dividam os assuntos nas semanas 3 a 6: cada pessoa estuda um
+  a fundo e explica aos outros. Todas precisam saber \emph{reconhecer}
+  todos os assuntos; só uma precisa implementar cada um sem hesitar.
+\end{dica}

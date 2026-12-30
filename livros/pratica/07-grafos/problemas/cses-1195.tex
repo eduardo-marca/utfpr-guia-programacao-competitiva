@@ -1,0 +1,49 @@
+\dadosproblema{
+  titulo   = {Flight Discount},
+  fonte    = {CSES 1195},
+  url      = {https://cses.fi/problemset/task/1195},
+  nivel    = 2,
+  tecnicas = {Dijkstra em grafo de estados},
+  teoria   = {sec:grafos:menor-caminho},
+}
+\begin{enunciado}
+Há $m$ voos de mão única entre $n$ cidades, cada um com um preço.
+Você tem um cupom que pode ser usado uma vez, em um voo, e faz esse voo
+custar a metade do preço (arredondada para baixo). Qual é o menor
+custo para ir da cidade $1$ à cidade $n$? Existe pelo menos uma rota.
+Limites: $n \le 10^5$; $m \le 2 \cdot 10^5$; preços até $10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Usar o cupom na rota mais barata não basta.} Com os voos
+$1 \to 2$ e $2 \to 3$ custando $3$ cada e o voo direto $1 \to 3$
+custando $7$, a rota mais barata sem cupom custa $6$ e, com o cupom,
+$3 + 1 = 4$. Mas o voo direto com o cupom sai por $3$. O cupom muda
+qual rota é a melhor.
+
+\paragraph{Estado = cidade + cupom.} O que falta saber, além da cidade
+em que estamos, é se o cupom já foi usado. Duplicamos o grafo: o
+vértice $v$ quer dizer ``em $v$, com o cupom'' e o vértice $v + n$,
+``em $v$, sem o cupom''. Cada voo $a \to b$ de preço $c$ vira três
+arestas:
+\begin{itemize}
+  \item $a \to b$ com peso $c$ (não usa o cupom);
+  \item $a + n \to b + n$ com peso $c$ (o cupom já foi usado);
+  \item $a \to b + n$ com peso $\floor{c / 2}$ (usa o cupom agora).
+\end{itemize}
+A resposta é a distância de $1$ até $n$ na cópia ``sem cupom'' (usar o
+cupom nunca piora, porque $\floor{c/2} \le c$). Todos os pesos são
+não negativos: Dijkstra resolve (\apostila{cod:dijkstra}), com $2n$
+vértices e $3m$ arestas. Este é o \emph{grafo em camadas} da apostila
+(\apostila{cod:dijkstra-variacoes}).
+
+\paragraph{Outra forma.} Dijkstra a partir de $1$ no grafo e a partir
+de $n$ no grafo invertido dão $d_1(v)$ e $d_n(v)$. O cupom é usado em
+algum voo $a \to b$; testando todos, a resposta é o menor
+$d_1(a) + \floor{c/2} + d_n(b)$. É igualmente rápido e fácil de
+generalizar para ``o voo do meio é especial''; o grafo de estados
+generaliza melhor para ``$k$ cupons''.
+
+\complexidade{\bigO{(n + m) \log n}}{\bigO{n + m}}
+
+\codigo{cses-1195.cpp}{Flight Discount}
+\end{solucao}

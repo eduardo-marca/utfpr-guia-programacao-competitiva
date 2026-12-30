@@ -1,0 +1,39 @@
+\dadosproblema{
+  titulo   = {Convex Hull},
+  fonte    = {CSES 2195},
+  url      = {https://cses.fi/problemset/task/2195},
+  nivel    = 2,
+  tecnicas = {fecho convexo de Andrew; pontos colineares},
+  teoria   = {sec:geometria:fecho-convexo},
+}
+\begin{enunciado}
+Dados $n$ pontos distintos, imprima os pontos do fecho convexo deles,
+\emph{incluindo} os que ficam no meio das arestas do fecho, em qualquer
+ordem.
+Limites: $n \le 2 \cdot 10^5$; coordenadas até $10^9$ em valor absoluto.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Andrew.} O algoritmo da apostila (\apostila{cod:fecho})
+ordena os pontos por $(x, y)$ e monta a parte de baixo e a de cima do
+fecho com uma pilha: ao chegar um ponto novo, ele desempilha enquanto
+os dois últimos pontos e o novo não fazem uma curva para a esquerda.
+
+\paragraph{O que muda.} A versão da apostila desempilha também quando
+os três pontos são colineares ($\mathrm{ccw} \le 0$), e por isso
+devolve só os vértices. Para manter os pontos do meio das arestas,
+desempilhamos só nas curvas para a direita ($\mathrm{ccw} < 0$).
+
+\paragraph{A armadilha.} Se todos os pontos estão numa reta, a parte de
+baixo já contém todos eles, e a de cima os repetiria na volta.
+Tratamos esse caso à parte: se a parte de baixo ficou com todos os
+pontos, ela é a resposta.
+
+\paragraph{Exemplo.} Com $(2, 1), (2, 5), (3, 3), (4, 3), (4, 4), (6,
+3)$, o fecho é o triângulo $(2, 1), (6, 3), (2, 5)$, e $(4, 4)$ está no
+meio da aresta de $(6, 3)$ a $(2, 5)$: a resposta tem $4$ pontos.
+$(3, 3)$ e $(4, 3)$ estão no interior.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cses-2195.cpp}{Convex Hull}
+\end{solucao}

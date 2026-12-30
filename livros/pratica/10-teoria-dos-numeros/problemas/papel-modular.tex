@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {Armadilhas da aritmética modular},
+  nivel    = 1,
+  tecnicas = {resto negativo; divisão modular; estouro},
+  teoria   = {sec:tn:modular},
+}
+\begin{enunciado}
+Seja $p = 10^9 + 7$. O que há de errado (se há algo) em cada item, e
+qual é o valor certo?
+\begin{enumerate}[label=(\alph*)]
+  \item Com \cpp|ll a = 3, b = 5;|, a expressão \cpp|(a - b) % p|.
+  \item Para calcular $10/4$ módulo $p$, usar \cpp|(10 / 4) % p|.
+  \item Multiplicar dois valores já reduzidos, guardados em \cpp|int|:
+    \cpp|x * y % p|.
+  \item Calcular o inverso de $6$ módulo $9$. E módulo $7$?
+  \item Calcular $\binom{10}{3}$ módulo $7$ como $10! \cdot (3!)^{-1}
+    \cdot (7!)^{-1}$ módulo $7$.
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item O resto da divisão em C++ tem o sinal do dividendo.
+\item ``Dividir'' módulo $p$ é multiplicar pelo inverso, que existe só
+  quando o MDC é $1$.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item Dá $-2$, não um valor em $[0, p)$. Use \cpp|((a - b) % p + p) % p|,
+    que dá $10^9 + 5$.
+  \item A divisão inteira dá $2$, mas ``$10/4$ módulo $p$'' é $10 \cdot
+    4^{-1} = 500000006$, o número que multiplicado por $4$ dá $10$
+    módulo $p$. Divisão inteira e modular são coisas diferentes.
+  \item Com valores até $p - 1$, o produto chega a cerca de $10^{18}$:
+    estoura o \cpp|int|. Use \cpp|1LL * x * y % p| ou guarde em
+    \cpp|long long|.
+  \item Módulo $9$ não existe, porque $\mdc(6, 9) = 3$. Módulo $7$, é
+    $6$ ($6 \cdot 6 = 36 = 5 \cdot 7 + 1$).
+  \item $10! \equiv 0 \Mod{7}$ e $7!$ não tem inverso módulo $7$: a
+    conta quebra, embora $\binom{10}{3} = 120 \equiv 1$. Fatoriais
+    módulo $p$ só funcionam para $n < p$; para $n \ge p$, use o
+    teorema de Lucas (\apostila{cod:lucas}).
+\end{enumerate}
+\end{solucao}

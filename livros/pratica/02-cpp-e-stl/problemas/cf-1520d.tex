@@ -1,0 +1,43 @@
+\dadosproblema{
+  titulo   = {Same Differences},
+  fonte    = {Codeforces 1520D},
+  url      = {https://codeforces.com/problemset/problem/1520/D},
+  nivel    = 1,
+  tecnicas = {reescrever a condição; map de contagem},
+  teoria   = {sec:cpp:associativos},
+}
+\begin{enunciado}
+Dado um vetor $a_1, \ldots, a_n$, conte os pares $i < j$ com
+$a_j - a_i = j - i$. Há vários casos de teste.
+Limites: $1 \le a_i \le n$; soma dos $n$ de todos os casos até
+$2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Testar todos os pares é $\bigO{n^2}$. A condição mistura $i$ e
+  $j$ dos dois lados; dá para separar o que depende de $i$ do que
+  depende de $j$?
+\item $a_j - a_i = j - i$ é o mesmo que $a_j - j = a_i - i$.
+\item Calcule $b_i = a_i - i$ e conte os pares de valores iguais em $b$
+  com um \cpp|map|.
+\end{dicas}
+\begin{solucao}
+Passando os termos de lado, $a_j - a_i = j - i$ vira $a_j - j = a_i -
+i$. Com $b_i = a_i - i$, contamos pares de posições com $b$ igual:
+percorrendo o vetor, cada posição forma um par com todas as anteriores
+de mesmo $b$, e um \cpp|map| guarda quantas já apareceram. Para
+$a = [2, 3, 1, 5, 6]$, $b = [1, 1, -2, 1, 1]$: o valor $1$ aparece
+quatro vezes, o que dá $\binom{4}{2} = 6$ pares.
+
+O truque de separar as variáveis (deixar de um lado só o que depende de
+$i$ e do outro só o que depende de $j$) é muito comum e transforma uma
+condição sobre pares em uma contagem de valores iguais.
+
+A resposta chega a $\binom{n}{2} \approx 2 \cdot 10^{10}$ (por exemplo,
+com $a_i = i$): use \cpp|long long|. Como $b_i$ fica entre $1 - n$ e
+$n - 1$, um vetor com deslocamento $n$ também serviria no lugar do
+\cpp|map|.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cf-1520d.cpp}{Same Differences}
+\end{solucao}

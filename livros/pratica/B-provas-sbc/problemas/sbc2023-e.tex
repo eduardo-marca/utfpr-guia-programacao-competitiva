@@ -1,0 +1,41 @@
+\dadosproblema{
+  titulo   = {E. Extraindo Pólen},
+  fonte    = {Maratona SBC 2023, primeira fase, problema E},
+  url      = {https://codeforces.com/gym/104555/problem/E},
+  nivel    = 2,
+  tecnicas = {agrupar por valor; simulação},
+  teoria   = {sec:fundamentos:complexidade},
+}
+\begin{enunciado}
+Há $n$ flores, a $i$-ésima com $f_i$ grãos de pólen. Uma por vez, cada
+abelha vai à flor com mais pólen e, se ela tem $p$ grãos, leva a soma dos
+dígitos de $p$. Quanto leva a $k$-ésima abelha? Limites: $n, f_i \le
+10^6$; $k \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+  \item São até $10^9$ abelhas, mas quantas quantidades diferentes de pólen
+    existem?
+  \item Guarde quantas flores têm cada quantidade e percorra os valores do
+    maior para o menor. O que as próximas abelhas fazem com todas as flores do
+    valor atual?
+\end{dicas}
+\begin{solucao}
+\paragraph{Uma fila de prioridade não basta.} São até $10^9$ abelhas. Mas
+flores com a mesma quantidade são iguais, e só há $10^6$ quantidades
+possíveis.
+
+\paragraph{Andar pelos valores.} Guarde \cpp|qtd[p]|, o número de flores
+com $p$ grãos, e percorra $p$ do maior para o menor. Quando chegamos em
+$p$, nenhuma flor tem mais que isso, então as próximas \cpp|qtd[p]|
+abelhas levam todas a soma dos dígitos de $p$, e essas flores passam para
+$p$ menos a soma. Como a soma é positiva, elas vão para um valor menor,
+que ainda será visitado. Se $k$ cabe em \cpp|qtd[p]|, achamos a resposta;
+senão, desconte e continue. Se o pólen acabar, a resposta é $0$.
+
+\paragraph{Cuidado.} \cpp|qtd[p]| nunca passa de $n$, porque cada flor é
+contada uma vez por valor.
+
+\complexidade{\bigO{n + F} \text{, com } F = 10^6}{\bigO{F}}
+
+\codigo{sbc2023-e.cpp}{E. Extraindo Pólen (2023)}
+\end{solucao}

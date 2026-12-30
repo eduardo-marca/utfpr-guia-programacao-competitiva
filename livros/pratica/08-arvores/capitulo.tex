@@ -1,0 +1,112 @@
+% =====================================================================
+%  Prática — Capítulo: Árvores
+%  Problemas: pratica/08-arvores/problemas/<id>.tex
+%  Soluções:  pratica/08-arvores/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:arvores}{Árvores}
+\diretoriopratica{08-arvores}
+
+Este capítulo pratica o \apostila{cap:arvores}. Quase todo problema de
+árvore se reduz a uma de poucas perguntas: algo sobre uma subárvore
+(Euler tour, DP de baixo para cima), algo sobre um caminho (LCA,
+diferenças, HLD), ou a mesma coisa para todas as raízes (rerooting). Os
+códigos daqui não usam recursão: com $2 \cdot 10^5$ vértices numa linha,
+uma DFS recursiva pode estourar a pilha. O capítulo começa com um
+roteiro; depois vêm três problemas resolvidos, sete exercícios com
+dicas, dois exercícios de papel e a lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Subárvore, caminho ou todas as raízes}
+\label{sec:pratica:arvores:roteiro}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  tamanho, altura, diâmetro, centro
+    & BFS e DP de baixo para cima
+    & \apostila*{sec:arvores:propriedades} \\
+  consultas e atualizações em subárvores
+    & Euler tour + Fenwick ou segment tree
+    & \apostila*{sec:arvores:euler-tour} \\
+  ancestral comum; distância; $k$-ésimo ancestral
+    & LCA (binary lifting)
+    & \apostila*{sec:arvores:lca} \\
+  componentes usando só arestas de peso até $W$; arestas apagadas
+    & árvore de reconstrução de Kruskal
+    & \apostila*{sec:arvores:reconstrucao-kruskal} \\
+  a mesma resposta para cada raiz
+    & rerooting
+    & \apostila*{sec:arvores:rerooting} \\
+  conjuntos (cores, valores) por subárvore
+    & small to large
+    & \apostila*{sec:arvores:small-to-large} \\
+  juntar os conjuntos dos filhos e consultar por ordem
+    & merge de segment trees
+    & \apostila*{sec:ed:segtree-merge} \\
+  árvores (ou subárvores) com a mesma forma
+    & isomorfismo por hash
+    & \apostila*{sec:arvores:isomorfismo} \\
+  achar uma árvore pequena dentro de outra
+    & DP com emparelhamento
+    & \apostila*{sec:arvores:subarvore-isomorfa} \\
+  atualizações e consultas em caminhos
+    & HLD
+    & \apostila*{sec:arvores:hld} \\
+  contar ou otimizar sobre todos os caminhos
+    & decomposição em centroides
+    & \apostila*{sec:arvores:centroide} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Caminho = duas subidas.} Um caminho $a$--$b$ é a subida de
+$a$ até $\mathrm{lca}(a, b)$ mais a de $b$ até ele. Somas no caminho
+viram somas de ``raiz até $v$'' ($S(a) + S(b) - 2S(\ell)$ mais o valor
+de $\ell$), e marcas no caminho viram diferenças em $a$, $b$, $\ell$ e
+no pai de $\ell$. Dois problemas deste capítulo usam essa ideia.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:arvores:resolvidos}
+
+\resolvido{cses-1136}
+\resolvido{cses-1138}
+\resolvido{cses-1133}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:arvores:exercicios}
+
+\exercicio{cses-1674}
+\exercicio{cses-1131}
+\exercicio{cses-1688}
+\exercicio{cses-1139}
+\exercicio{cses-1701}
+\exercicio{final2022-f}
+\exercicio{cf-1416d}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:arvores:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-euler-tour}
+\exercicio{papel-lca}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:arvores:lista}
+
+Os problemas do \apostila{cap:arvores} que não foram usados acima, por
+nível. Para os juízes sem \emph{rating}, o nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

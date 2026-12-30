@@ -1,0 +1,92 @@
+\dadoseditorial{
+  titulo   = {Invalid Vote},
+  url      = {https://atcoder.jp/contests/abc480/tasks/abc480_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {strings, simulação},
+}
+
+\begin{enunciado}
+Uma eleição tem $N$ candidatos, com nomes distintos $S_1, \ldots, S_N$, e
+$M$ votos escritos $T_1, \ldots, T_M$. Cada voto é apurado assim:
+\begin{itemize}
+  \item se algum candidato se chama exatamente $T_j$, o voto é dele;
+  \item senão, se existe \emph{exatamente um} candidato cujo nome se obtém
+    trocando $1$ letra de $T_j$ por outra, o voto é dele;
+  \item senão, o voto é anulado.
+\end{itemize}
+Imprima quantos votos cada candidato recebeu.
+
+\textbf{Limites:} $1 \le N, M \le 100$; todas as strings têm de $1$ a $10$
+letras minúsculas.
+\end{enunciado}
+
+\begin{dicas}
+\item Quando é que trocar uma letra de $T_j$ produz $S_i$? O que isso exige
+  dos tamanhos das duas strings?
+\item Para cada voto, conte em quantas posições ele difere de cada nome. O
+  que significam os valores $0$ e $1$?
+\item Só decida o voto depois de olhar todos os candidatos.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: trocar não muda o tamanho.} Não se pode inserir nem
+apagar letras. Se $S_i$ e $T_j$ têm tamanhos diferentes, o candidato $i$
+não tem relação com o voto.
+
+\textbf{Observação 2: basta contar as diferenças.} Para strings do mesmo
+tamanho, seja $d$ o número de posições em que elas diferem. Os nomes são
+iguais quando $d = 0$, e uma troca basta quando $d = 1$. Com $d \ge 2$, uma
+troca não resolve.
+
+Para cada voto, percorremos todos os candidatos e guardamos duas
+informações: quem tem $d = 0$, se alguém tiver, e quantos têm $d = 1$.
+Depois do laço, aplicamos as regras na ordem do enunciado. Como os nomes
+são distintos, no máximo um candidato tem $d = 0$.
+
+\textbf{Por que não decidir dentro do laço.} Ao achar um nome com $d = 1$,
+ainda não sabemos se mais adiante há outro, o que anularia o voto, ou o
+nome exato, que tem prioridade. Só o conjunto completo dá a resposta.
+
+São no máximo $100 \cdot 100 \cdot 10 = 10^5$ comparações de letras.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Os candidatos são \texttt{takahashi}, \texttt{aoki}, \texttt{sato},
+\texttt{kato} e \texttt{kano}.
+\begin{center}\small
+\begin{tabular}{llll}
+  \toprule
+  \textbf{Voto} & \textbf{$d = 0$} & \textbf{$d = 1$} & \textbf{Resultado} \\
+  \midrule
+  \texttt{aoki} (duas vezes) & \texttt{aoki} & --- & \texttt{aoki} \\
+  \texttt{takanashi} & --- & \texttt{takahashi} & \texttt{takahashi} \\
+  \texttt{sano} & --- & \texttt{sato}, \texttt{kano} & anulado \\
+  \texttt{atcoder} & --- & --- & anulado \\
+  \texttt{chokudai} & --- & --- & anulado \\
+  \texttt{kato} & \texttt{kato} & \texttt{sato}, \texttt{kano} & \texttt{kato} \\
+  \texttt{yato} & --- & \texttt{sato}, \texttt{kato} & anulado \\
+  \bottomrule
+\end{tabular}
+\end{center}
+O voto \texttt{kato} mostra a prioridade do nome exato: dois outros
+candidatos estão a uma letra de distância, e mesmo assim ele é válido.
+\end{exemplo}
+
+\complexidade{\bigO{N M L}}{\bigO{N L}}
+Aqui, $L$ é o maior tamanho de uma string.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Comparar strings de tamanhos diferentes. Com \texttt{a} e
+    \texttt{aa}, comparar só o começo daria $d = 0$, e percorrer até o
+    tamanho da maior acessaria posições inválidas.
+  \item Dar o voto ao primeiro candidato com $d = 1$, sem verificar se há
+    outro.
+  \item Anular o voto com nome exato porque existem outros nomes parecidos.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:strings:fundamentos}.}
+\testes{os 2 exemplos oficiais e 5000 casos aleatórios contra a definição
+ao pé da letra, que troca cada letra do voto por todas as outras. Sem envio
+ao juiz.}

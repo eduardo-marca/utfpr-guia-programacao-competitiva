@@ -1,0 +1,66 @@
+\dadoseditorial{
+  titulo   = {Standing Outliers},
+  url      = {https://atcoder.jp/contests/abc477/tasks/abc477_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {busca completa, laços aninhados},
+}
+
+\begin{enunciado}
+Há $N$ pessoas numa reta, e a pessoa $i$ está na coordenada $X_i$. Pode
+haver várias no mesmo ponto. Uma pessoa está \emph{afastada} se a distância
+dela até cada uma das outras é pelo menos $D$. Imprima quantas pessoas
+estão afastadas e, na linha seguinte, os números delas em ordem crescente.
+Se não houver nenhuma, a segunda linha fica vazia.
+
+\textbf{Limites:} $2 \le N \le 100$; $1 \le D \le 10^9$;
+$1 \le X_i \le 10^9$; valores inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Com $N \le 100$, quantos pares de pessoas existem? Dá para olhar
+  todos?
+\item Para a pessoa $i$, comece supondo que ela está afastada e procure
+  alguém que prove o contrário.
+\end{dicas}
+
+\bloco{Solução}
+Seguimos a definição. Para cada pessoa $i$, percorremos todas as outras. Se
+alguma pessoa $j \ne i$ tem $|X_i - X_j| < D$, a pessoa $i$ não está
+afastada. Se nenhuma tem, $i$ entra na lista. Como $i$ é testada em ordem
+crescente, a lista já sai ordenada.
+
+São no máximo $100 \cdot 99 = 9900$ comparações. Se $N$ fosse grande,
+bastaria ordenar as pessoas pela coordenada e comparar cada uma só com as
+duas vizinhas na ordem, que são as mais próximas dela.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $D = 3$ e $X = (1, 5, 7)$:
+\begin{itemize}
+  \item a pessoa $1$ está a distâncias $4$ e $6$ das outras: afastada;
+  \item a pessoa $2$ está a distância $2$ da pessoa $3$: não está;
+  \item a pessoa $3$, pelo mesmo motivo, também não.
+\end{itemize}
+A saída é $1$ na primeira linha e $1$ na segunda: uma pessoa, a de
+número $1$.
+\end{exemplo}
+
+\complexidade{\bigO{N^2}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Comparar a pessoa com ela mesma. A distância é $0 < D$, e ninguém
+    estaria afastado.
+  \item Pular os pares com $X_i = X_j$ em vez dos pares com $i = j$. Duas
+    pessoas no mesmo ponto não estão afastadas, como no segundo exemplo.
+  \item Usar $\le D$ no lugar de $< D$. A distância exatamente igual a $D$
+    é permitida.
+  \item Imprimir só o $0$ quando não há ninguém. O enunciado pede também
+    uma segunda linha, vazia.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:paradigmas:busca-completa}.}
+\testes{os 3 exemplos oficiais e $20000$ casos aleatórios com
+$N \le 100$, contra a solução que ordena e olha só os vizinhos. Sem envio
+ao juiz.}

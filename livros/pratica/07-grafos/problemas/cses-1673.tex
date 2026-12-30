@@ -1,0 +1,48 @@
+\dadosproblema{
+  titulo   = {High Score},
+  fonte    = {CSES 1673},
+  url      = {https://cses.fi/problemset/task/1673},
+  nivel    = 3,
+  tecnicas = {Bellman-Ford; ciclo que importa},
+  teoria   = {sec:grafos:menor-caminho},
+}
+\begin{enunciado}
+Um jogo tem $n$ salas e $m$ túneis de mão única; atravessar um túnel
+soma $x$ pontos, e $x$ pode ser negativo. Você começa na sala $1$ e
+termina na sala $n$, e pode repetir túneis. Qual é a maior pontuação
+possível? Se ela pode ser tão grande quanto se queira, imprima $-1$. A
+sala $n$ é alcançável a partir da $1$.
+Limites: $n \le 2500$; $m \le 5000$; $\abs{x} \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{De maior para menor.} Trocando o sinal de todos os pesos, a
+maior pontuação vira o menor caminho, e ``ilimitada'' vira ``há um
+ciclo negativo no caminho''. Com pesos negativos, Dijkstra não serve:
+é Bellman-Ford (\apostila{cod:bellman-ford}), em $\bigO{nm} \approx
+1{,}25 \cdot 10^7$.
+
+\paragraph{Qual ciclo importa.} Não basta existir um ciclo negativo:
+ele precisa estar num caminho de $1$ a $n$, ou seja, ser alcançável a
+partir de $1$ \emph{e} alcançar $n$. Com os túneis $1 \to 2$, $2 \to
+3$, $3 \to 2$ (o ciclo $2 \to 3 \to 2$ dá $10$ pontos por volta) e $1
+\to 4$ valendo $3$, de $2$ não se chega a $4$, e a resposta é $3$. Se o
+último túnel for $2 \to 4$, você pode dar quantas voltas quiser antes
+de sair, e a resposta é $-1$.
+
+A função da apostila já trata isso: depois das $n - 1$ rodadas
+normais, ela marca com $-\infty$ todo vértice que ainda melhora e tudo
+o que ele alcança. A sala $n$ fica com $-\infty$ exatamente quando
+algum ciclo negativo alcançável de $1$ alcança $n$. A solução só troca
+os sinais e lê \texttt{dist[n - 1]}.
+
+\begin{cuidado}
+  O erro mais comum é responder $-1$ ao ver \emph{qualquer} melhora na
+  $n$-ésima rodada. Outro: somas de até $n \cdot 10^9 \approx 2{,}5
+  \cdot 10^{12}$ (e as de um ciclo, que crescem a cada rodada) exigem
+  \cpp|long long| e um infinito que não transborde.
+\end{cuidado}
+
+\complexidade{\bigO{nm}}{\bigO{n + m}}
+
+\codigo{cses-1673.cpp}{High Score}
+\end{solucao}

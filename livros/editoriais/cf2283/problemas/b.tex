@@ -1,0 +1,102 @@
+\dadoseditorial{
+  titulo   = {Rhythmic String},
+  url      = {https://codeforces.com/contest/2283/problem/B},
+  rating   = 800,
+  nivel    = 1,
+  tecnicas = {divisibilidade, força bruta},
+}
+
+\begin{enunciado}
+O \emph{período} de uma string binária $s$ de tamanho $m$ é o menor $k$, com
+$1 \le k < m$, tal que $s_i = s_{i+k}$ para todo $i$ de $1$ a $m - k$. A
+string é \emph{rítmica} se tem um período $p$ e há exatamente um
+\texttt{1} entre os seus $p$ primeiros caracteres.
+
+É dado um vetor $a$ com $n$ inteiros. Começamos com uma string de $10^{18}$
+zeros e, para cada $a_i$, trocamos por \texttt{1} todos os caracteres em
+posições múltiplas de $a_i$. As posições começam em $1$. Calcule quantos
+elementos de $a$, no mínimo, devem ser removidos antes disso para que a
+string final seja rítmica.
+
+\textbf{Limites:} até $5000$ casos de teste; $1 \le n \le 5000$, e a soma
+dos $n$ também é no máximo $5000$; $1 \le a_i \le 10^9$; tempo limite de 2
+segundos.
+\end{enunciado}
+
+\begin{dicas}
+\item Onde fica o primeiro \texttt{1} da string? E que outra posição
+  certamente tem \texttt{1}?
+\item Mostre que o período de uma string rítmica só pode ser o menor
+  elemento mantido. O que isso exige dos outros elementos?
+\item Compare o limite de $n$ com o tempo: $n^2$ é aceitável.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Qual é o período.} Seja $m$ o menor elemento mantido. O primeiro
+\texttt{1} da string está na posição $m$. Suponha que ela seja rítmica, com
+período $p$:
+\begin{itemize}
+  \item os $p$ primeiros caracteres têm um \texttt{1}, então $p \ge m$, e
+    esse \texttt{1} é o da posição $m$;
+  \item pela repetição, os \texttt{1} estão exatamente em
+    $m, m + p, m + 2p, \dots$;
+  \item a posição $2m$ também tem \texttt{1}, então $2m = m + jp$ para algum
+    $j \ge 1$. Logo $m = jp \ge p$.
+\end{itemize}
+Portanto $p = m$, e os \texttt{1} são exatamente os múltiplos de $m$.
+
+\textbf{Condição simples.} Cada elemento mantido $x$ põe um \texttt{1} na
+posição $x$, então $x$ é múltiplo de $m$. Vale também a volta: se todos são
+múltiplos de $m$, os \texttt{1} são exatamente os múltiplos de $m$, e a
+string é rítmica. A string de $10^{18}$ caracteres some do problema:
+
+\begin{ideia}
+Mantenha o maior número possível de elementos que sejam múltiplos de um
+deles.
+\end{ideia}
+
+\textbf{Algoritmo.} Para cada $m$ do vetor, conte os múltiplos de $m$ no
+vetor. A resposta é $n$ menos a maior contagem. São $n^2 \le 2{,}5 \cdot
+10^7$ restos.
+
+\textbf{Por que a ideia ingênua falha.} É tentador fixar $m$ como o menor
+elemento do vetor \emph{original}. Só que ele próprio pode ser o elemento a
+remover, como no exemplo.
+
+\begin{exemplo}[terceiro caso do enunciado]
+Em $a = (6, 10, 20, 30)$:
+\begin{center}
+\begin{tabular}{ccc}
+  \toprule
+  $m$ & múltiplos de $m$ em $a$ & quantos ficam \\
+  \midrule
+  $6$ & $6, 30$ & $2$ \\
+  $10$ & $10, 20, 30$ & $3$ \\
+  $20$ & $20$ & $1$ \\
+  $30$ & $30$ & $1$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+O melhor é $m = 10$, e a resposta é $4 - 3 = 1$: removemos o $6$, que é
+justamente o menor.
+\end{exemplo}
+
+\complexidade{\bigO{n^2}}{\bigO{n}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Usar sempre o menor elemento do vetor como $m$.
+  \item Contar valores repetidos uma vez só. Dois elementos iguais podem
+    ficar juntos, pois um é múltiplo do outro.
+  \item Remover tudo. Sem elementos, a string só tem zeros e não é rítmica;
+    manter um elemento sempre funciona.
+  \item Trocar a ordem do resto: o teste é \cpp|x % m == 0|, com \cpp|m| no
+    papel do período.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:tn:divisibilidade} e
+\apostila{sec:paradigmas:busca-completa}.}
+\testes{o exemplo oficial; todos os vetores com $n \le 4$ e $a_i \le 6$,
+montando a string de cada subconjunto e aplicando a definição de período; um
+caso com $n = 5000$, só para o tempo. Sem envio ao juiz.}

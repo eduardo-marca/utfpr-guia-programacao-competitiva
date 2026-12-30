@@ -1,0 +1,46 @@
+\dadosproblema{
+  titulo   = {Playlist},
+  fonte    = {CSES 1141},
+  url      = {https://cses.fi/problemset/task/1141},
+  nivel    = 2,
+  tecnicas = {janela deslizante; map de última posição},
+  teoria   = {sec:cpp:associativos},
+}
+\begin{enunciado}
+Uma lista tem $n$ músicas, identificadas por números. Qual é o maior
+trecho de músicas \emph{seguidas} em que nenhuma se repete?
+Limites: $n \le 2 \cdot 10^5$; identificadores até $10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Se um trecho não tem repetições, os trechos dentro dele também
+  não têm. Que técnica isso sugere?
+\item Janela $[l, r]$: ao incluir a música $r$, se ela já está na
+  janela, até onde $l$ precisa andar?
+\item Guarde a última posição de cada música. Cuidado com posições
+  antigas, de antes de $l$.
+\end{dicas}
+\begin{solucao}
+\paragraph{Janela.} ``Sem repetição'' é uma propriedade monótona: um
+trecho sem repetição continua sem repetição se tiramos músicas das
+pontas. Por isso, para cada fim $r$, o menor início válido $l$ nunca
+diminui, e a janela deslizante resolve
+(\apostila{sec:fundamentos:janela}).
+
+\paragraph{Movendo $l$.} Um \cpp|map| guarda a última posição em que
+cada música apareceu (os identificadores vão até $10^9$, então um vetor
+não serve sem compressão). Ao ler a música $k$ na posição $r$, se a
+última aparição dela está em $u \ge l$, a janela precisa começar depois
+dela: $l = u + 1$. Se $u < l$, essa aparição já saiu da janela e não
+importa. Esquecer esse teste faz $l$ voltar para trás: em
+$1, 2, 2, 1$, o último $1$ levaria $l$ para a posição $1$, e a resposta
+sairia $3$ em vez de $2$.
+
+\paragraph{Exemplo.} Para $4, 1, 4, 2, 3, 1, 5, 2, 6$: o segundo $4$
+move $l$ para a posição $1$; o segundo $1$ move para $2$, e a janela
+$4, 2, 3, 1, 5$ tem tamanho $5$; o segundo $2$ move $l$ para $4$, e a
+janela final $3, 1, 5, 2, 6$ também tem $5$. A resposta é $5$.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cses-1141.cpp}{Playlist}
+\end{solucao}

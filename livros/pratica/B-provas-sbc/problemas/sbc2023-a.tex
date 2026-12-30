@@ -1,0 +1,27 @@
+\dadosproblema{
+  titulo   = {A. Altura Mínima},
+  fonte    = {Maratona SBC 2023, primeira fase, problema A},
+  url      = {https://codeforces.com/gym/104555/problem/A},
+  nivel    = 1,
+  tecnicas = {leitura; laço},
+  teoria   = {sec:introducao:lendo-problema},
+}
+\begin{enunciado}
+Um parque tem $n$ brinquedos, cada um com uma altura mínima $a_i$. Em
+quantos deles uma pessoa de altura $h$ pode entrar? Limites: $n \le 6$;
+$90 \le h, a_i \le 200$.
+\end{enunciado}
+\begin{dicas}
+  \item Quem tem exatamente a altura mínima pode entrar?
+  \item Basta um laço com um contador. Aproveite para testar o ambiente e o
+    envio.
+\end{dicas}
+\begin{solucao}
+Conte os $a_i \le h$. A igualdade vale: quem tem exatamente a altura
+mínima entra. É o problema para o time abrir a prova, testar o ambiente e
+o envio.
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\codigo{sbc2023-a.cpp}{A. Altura Mínima (2023)}
+\end{solucao}

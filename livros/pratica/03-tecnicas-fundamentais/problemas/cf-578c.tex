@@ -1,0 +1,68 @@
+\dadosproblema{
+  titulo   = {Weakness and Poorness},
+  fonte    = {Codeforces 578C},
+  url      = {https://codeforces.com/problemset/problem/578/C},
+  nivel    = 3,
+  tecnicas = {busca ternária em reais; função convexa; prefixos},
+  teoria   = {sec:fundamentos:busca-ternaria},
+}
+\begin{enunciado}
+São dados $n$ inteiros $a_1, \ldots, a_n$. Escolha um número real $x$ e
+considere a sequência $a_1 - x, \ldots, a_n - x$. A \emph{pobreza} de
+um subvetor é o valor absoluto da sua soma, e a \emph{fraqueza} da
+sequência é a maior pobreza entre todos os subvetores. Qual é a menor
+fraqueza possível? Erro absoluto ou relativo de até $10^{-6}$ é aceito.
+Limites: $n \le 2 \cdot 10^5$; $|a_i| \le 10^4$.
+\end{enunciado}
+\begin{dicas}
+\item Para um $x$ fixo, como calcular a fraqueza em $\bigO{n}$? Pense
+  na maior soma de subvetor e na menor.
+\item A soma de um subvetor é $p[r+1] - p[l]$. Qual é o maior valor
+  absoluto possível dessa diferença?
+\item Para cada subvetor de soma $S$ e tamanho $L$, a pobreza é
+  $|S - xL|$, uma função convexa de $x$. O que se pode dizer do máximo
+  de funções convexas?
+\end{dicas}
+\begin{solucao}
+\paragraph{Fraqueza para um $x$ fixo.} Com os prefixos $p$ de
+$a_i - x$ (incluindo $p[0] = 0$), a soma de qualquer subvetor é uma
+diferença $p[j] - p[i]$ com $i < j$. O maior valor absoluto de uma
+diferença entre dois prefixos é $\max p - \min p$: o maior menos o menor,
+em qualquer ordem, porque o valor absoluto não liga para o sinal. Então
+a fraqueza sai numa passada, em $\bigO{n}$. (Equivalente: o maior entre
+a maior soma de subvetor e o oposto da menor, com Kadane,
+\apostila{sec:fundamentos:kadane}.)
+
+\paragraph{A forma da função.} Para um subvetor de soma $S$ e tamanho
+$L$, a pobreza é $|S - xL|$, um ``V'' em função de $x$: convexa. A
+fraqueza é o máximo dessas funções, e o máximo de funções convexas é
+convexo. Uma função convexa desce e depois sobe, e só pode ficar
+constante \emph{no mínimo}; por isso a busca ternária
+(\apostila{sec:fundamentos:busca-ternaria}) funciona, mesmo sem
+unimodalidade estrita: se $f(m_1) = f(m_2)$, o mínimo está entre $m_1$ e
+$m_2$, e qualquer dos dois cortes é seguro.
+
+\paragraph{Intervalo e iterações.} Com $x < \min a_i$, todos os termos
+são positivos, e aumentar $x$ só ajuda; o simétrico vale acima de
+$\max a_i$. Então o ótimo está em $[-10^4, 10^4]$. Cada iteração guarda
+$2/3$ do intervalo; $100$ iterações reduzem $2 \cdot 10^4$ a cerca de
+$10^{-14}$. São $200$ avaliações de $\bigO{n}$: cerca de $4 \cdot 10^7$
+operações.
+
+\paragraph{Precisão.} Um erro $\delta$ em $x$ muda a fraqueza em no
+máximo $n\delta$ (cada pobreza muda no máximo $L\delta$). Por isso a
+busca vai bem além de $10^{-6}$ em $x$; e, no fim, a resposta impressa é
+a fraqueza calculada no ponto encontrado.
+
+\paragraph{Exemplo.} Para $a = [1, -3, 4, 0]$, a resposta é $3{,}5$.
+
+\complexidade{\bigO{n \log(1/\varepsilon)}}{\bigO{n}}
+
+\codigo{cf-578c.cpp}{Weakness and Poorness}
+
+\begin{cuidado}
+  Busca ternária em uma função com platôs fora do ótimo pode descartar o
+  lado errado. Antes de usá-la, justifique a forma da função: aqui, o
+  argumento ``máximo de funções convexas é convexo'' é a prova.
+\end{cuidado}
+\end{solucao}

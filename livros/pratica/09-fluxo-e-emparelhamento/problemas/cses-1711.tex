@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {Distinct Routes},
+  fonte    = {CSES 1711},
+  url      = {https://cses.fi/problemset/task/1711},
+  nivel    = 3,
+  tecnicas = {fluxo com capacidade 1; decomposição em caminhos},
+  teoria   = {sec:fluxo:corte-minimo},
+}
+\begin{enunciado}
+Um jogo tem $n$ salas e $m$ teletransportes, cada um de uma sala para
+outra (só nesse sentido). Cada dia, o jogador vai da sala $1$ à sala
+$n$, e cada teletransporte pode ser usado no máximo uma vez em todos os
+dias. Qual é o maior número de dias? Imprima as rotas.
+Limites: $n \le 500$; $m \le 1000$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Caminhos disjuntos em arestas = fluxo.} Dê capacidade $1$ a
+cada aresta. Cada rota leva uma unidade de fluxo de $1$ a $n$, e
+rotas sem arestas em comum respeitam as capacidades. No sentido
+contrário, todo fluxo inteiro de valor $k$ se decompõe em $k$ caminhos
+(e talvez alguns ciclos, que ignoramos). Então a resposta é o fluxo
+máximo (\apostila{sec:fluxo:corte-minimo}), e, pelo teorema do corte
+mínimo, é também o menor número de arestas cuja remoção separa $1$ de
+$n$.
+
+\paragraph{Recuperar as rotas.} Depois do fluxo, guarde as arestas que
+ficaram com fluxo $1$. Partindo de $1$, siga qualquer aresta com fluxo
+que ainda não foi usada, até chegar em $n$; repita $k$ vezes
+(\apostila{cod:fluxo-aplicacoes}). Como em cada vértice (fora $1$ e
+$n$) entra tanto fluxo quanto sai, a caminhada nunca fica presa. Uma
+rota pode passar duas vezes pelo mesmo vértice (por um ciclo com
+fluxo), e isso é permitido: o enunciado só proíbe repetir
+teletransportes.
+
+\paragraph{Exemplo.} Com as arestas $1 \to 2$, $1 \to 3$, $2 \to 6$,
+$3 \to 4$, $3 \to 5$, $4 \to 6$ e $5 \to 6$, são $2$ rotas, por
+exemplo $1, 2, 6$ e $1, 3, 4, 6$: só duas arestas saem de $1$.
+
+\complexidade{\bigO{m \sqrt{m}} \text{ aproximadamente}}{\bigO{n + m}}
+
+\codigo{cses-1711.cpp}{Distinct Routes}
+\end{solucao}

@@ -1,0 +1,35 @@
+\dadosproblema{
+  titulo   = {J. Jigsaw of Shadows},
+  fonte    = {Final Brasileira 2024, problema J},
+  url      = {https://codeforces.com/gym/105505/problem/J},
+  nivel    = 2,
+  tecnicas = {união de intervalos; ordenação},
+  teoria   = {sec:geometria:varredura},
+}
+\begin{enunciado}
+Há $N$ pessoas numa reta, na posição $X$ e com altura $H$. A luz vem da
+esquerda, com um ângulo de $\theta$ graus em relação ao chão. Qual é o
+comprimento total coberto pelas sombras? Limites: $10 \le \theta \le 80$;
+$N \le 10^5$; $X \le 3 \cdot 10^5$; $H \le 1000$; erro de até $10^{-4}$.
+\end{enunciado}
+\begin{dicas}
+  \item Que intervalo do chão a sombra de uma pessoa cobre?
+  \item Com os intervalos ordenados pelo início, quanto cada um acrescenta ao
+    que já está coberto? E se ele estiver inteiro dentro de outro?
+\end{dicas}
+\begin{solucao}
+A sombra de uma pessoa é o intervalo de $X$ a $X + H / \tan\theta$. A
+resposta é o comprimento da união. Ordene pelo início e guarde o ponto mais
+à direita já coberto, \cpp|fim|: cada intervalo acrescenta só a parte que
+passa de $\max(\text{fim}, X)$.
+
+\begin{cuidado}
+  A função \cpp|tan| recebe radianos. E um intervalo pode estar inteiro
+  dentro do anterior: sem o \cpp|max(0, ...)|, ele \emph{subtrairia} da
+  resposta.
+\end{cuidado}
+
+\complexidade{\bigO{N \log N}}{\bigO{N}}
+
+\codigo{final2024-j.cpp}{J. Jigsaw of Shadows (Final 2024)}
+\end{solucao}

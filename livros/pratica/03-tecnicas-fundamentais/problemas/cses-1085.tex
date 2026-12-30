@@ -1,0 +1,59 @@
+\dadosproblema{
+  titulo   = {Array Division},
+  fonte    = {CSES 1085},
+  url      = {https://cses.fi/problemset/task/1085},
+  nivel    = 2,
+  tecnicas = {busca binária na resposta; teste guloso},
+  teoria   = {sec:fundamentos:busca-binaria},
+}
+\begin{enunciado}
+Um vetor de $n$ inteiros positivos deve ser dividido em $k$ pedaços
+contíguos (cada elemento em exatamente um pedaço). Qual é o menor valor
+possível para a maior soma de um pedaço?
+Limites: $1 \le k \le n \le 2 \cdot 10^5$; $1 \le x_i \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Do ``menor máximo'' para uma pergunta de sim ou não.}
+Escolher onde cortar diretamente é difícil: há $\binom{n-1}{k-1}$
+divisões. Mas a pergunta de \emph{decisão} é fácil: ``dá para dividir de
+modo que todo pedaço tenha soma no máximo $M$?''. Ande pelo vetor
+somando; quando o próximo elemento faria o pedaço passar de $M$, feche o
+pedaço e comece outro. Se algum $x_i > M$, a resposta é não. Senão,
+$M$ serve se o número de pedaços usado for no máximo $k$: com menos
+pedaços, dá para quebrar algum em dois sem aumentar a maior soma (há
+$n \ge k$ elementos).
+
+\paragraph{Por que o teste guloso está certo.} Fechar o pedaço o mais
+tarde possível nunca atrapalha: se uma divisão válida qualquer fecha o
+primeiro pedaço antes, mover o corte para a direita só tira elementos
+do segundo pedaço, que continua com soma $\le M$. Repetindo o argumento
+pedaço a pedaço, o guloso usa o menor número de pedaços.
+
+\paragraph{Monotonia.} Se $M$ serve, qualquer $M' > M$ também serve (a
+mesma divisão funciona). O predicado é $\mathtt{F\,F\,\ldots\,F\,V\,V
+\ldots V}$, e a busca binária na resposta
+(\apostila{sec:fundamentos:busca-binaria}) acha o primeiro $M$
+verdadeiro. Os limites: $M = \max x_i$ é o menor candidato possível, e
+$M = \sum x_i$ (um pedaço só, mais cortes que não mudam o máximo) sempre
+serve.
+
+\paragraph{Exemplo.} Para $x = [4, 1, 3, 6, 2, 5]$ e $k = 3$, a soma é
+$21$, e a média por pedaço é $7$. Mas $M = 7$ não serve: o guloso faz
+$[4, 1]$, $[3]$, $[6]$, $[2, 5]$, quatro pedaços. Já $M = 8$ serve:
+$[4, 1, 3]$, $[6]$, $[2, 5]$. A resposta é $8$, e o exemplo mostra que
+``dividir pela média'' não é a resposta em geral.
+
+\complexidade{\bigO{n \log \textstyle\sum x_i}}{\bigO{n}}
+
+\codigo{cses-1085.cpp}{Array Division}
+
+\paragraph{Detalhes.} A soma chega a $2 \cdot 10^5 \cdot 10^9 = 2 \cdot
+10^{14}$: \cpp|long long| em tudo. São cerca de $\log_2(2 \cdot 10^{14})
+\approx 48$ iterações, cada uma $\bigO{n}$.
+
+\begin{dica}
+  ``Minimizar o máximo'' e ``maximizar o mínimo'' são os sinais mais
+  comuns de busca binária na resposta. O trabalho fica todo no teste de
+  decisão, que quase sempre é um guloso.
+\end{dica}
+\end{solucao}

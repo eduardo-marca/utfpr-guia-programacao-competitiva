@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {Tree Distances II},
+  fonte    = {CSES 1133},
+  url      = {https://cses.fi/problemset/task/1133},
+  nivel    = 3,
+  tecnicas = {rerooting},
+  teoria   = {sec:arvores:rerooting},
+}
+\begin{enunciado}
+Para cada vértice de uma árvore com $n$ vértices, calcule a soma das
+distâncias dele a todos os outros vértices.
+Limites: $n \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Uma raiz.} Para a raiz $0$, a soma das distâncias é uma DP
+simples: $\mathrm{baixo}[v]$, a soma das distâncias de $v$ aos
+vértices da sua subárvore, vale $\sum (\mathrm{baixo}[f] +
+\mathrm{tam}[f])$ sobre os filhos $f$, porque cada vértice da subárvore
+de $f$ fica uma aresta mais longe de $v$ do que de $f$. Repetir para
+cada raiz custa $\bigO{n^2}$.
+
+\paragraph{Trocar a raiz.} A observação do rerooting
+(\apostila{sec:arvores:rerooting}): ao passar a raiz de $p$ para um
+filho $v$, os $\mathrm{tam}[v]$ vértices da subárvore de $v$ ficam uma
+aresta mais perto, e os outros $n - \mathrm{tam}[v]$ ficam uma aresta
+mais longe. Então
+\[
+  \mathrm{res}[v] = \mathrm{res}[p] - \mathrm{tam}[v] + (n -
+  \mathrm{tam}[v]),
+\]
+calculado de cima para baixo depois da DP da raiz. São duas passadas,
+$\bigO{n}$ (\apostila{cod:rerooting}).
+
+\paragraph{Exemplo.} Na árvore $1$--$2$, $1$--$3$, $3$--$4$, $3$--$5$,
+a raiz $1$ tem soma $1 + 1 + 2 + 2 = 6$. Passando para o $3$, cuja
+subárvore tem $3$ vértices: $6 - 3 + 2 = 5$. As respostas são $6, 9, 5,
+8, 8$. A soma chega a $n^2/2 \approx 2 \cdot 10^{10}$: use \cpp|ll|.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1133.cpp}{Tree Distances II}
+\end{solucao}

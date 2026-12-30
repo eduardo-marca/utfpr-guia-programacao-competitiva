@@ -1,0 +1,236 @@
+% =====================================================================
+%  Apêndice B — Tabelas de referência rápida
+% =====================================================================
+\chapter{Tabelas de Referência}
+\label{cap:apendice-tabelas}
+\diretorioapendice{B-tabelas-de-referencia}
+
+Este apêndice reúne tabelas para consulta rápida durante a prova. As
+mesmas tabelas estão no caderno de consulta.
+
+% ---------------------------------------------------------------------
+\section{Limites de complexidade}
+\label{sec:tabelas:limites}
+\indexar{limites de complexidade}
+
+Com cerca de $10^8$ operações simples por segundo, a tabela abaixo indica a
+complexidade esperada a partir do maior valor de $n$ nas restrições (para
+um limite de tempo da ordem de 1 segundo). A explicação está na
+\cref{sec:introducao:lendo-problema} e na
+\cref{sec:fundamentos:complexidade}.
+
+\begin{table}[H]
+  \centering
+  \small
+  \input{apendices/B-tabelas-de-referencia/tabelas/limites-complexidade}
+  \caption{Complexidade aceitável em função do tamanho da entrada.}
+  \label{tab:limites}
+\end{table}
+
+\begin{itemize}
+  \item Com vários casos de teste, use a \emph{soma} dos tamanhos (quando o
+    enunciado a limita) ou multiplique pelo número de casos.
+  \item Perto do limite, a constante importa: \cpp|map|, \cpp|set|,
+    recursão profunda e operações \cpp|%| são mais lentos que laços
+    simples sobre vetores.
+  \item Memória: 256~MB comportam cerca de $6 \cdot 10^7$ \cpp|int| ou
+    $3 \cdot 10^7$ \cpp|long long|.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Limites dos tipos numéricos}
+\label{sec:tabelas:tipos}
+\indexar{tipos numericos@tipos numéricos}
+
+\begin{table}[H]
+  \centering
+  \small
+  \input{apendices/B-tabelas-de-referencia/tabelas/limites-tipos}
+  \caption{Valores máximos e precisão dos tipos numéricos (GCC, x86-64).
+    Os tipos com sinal vão de $-2^{k-1}$ a $2^{k-1}-1$.}
+  \label{tab:tipos}
+\end{table}
+
+\paragraph{Valores de ``infinito''.}
+\begin{itemize}
+  \item \cpp|const int INF = 1e9;|: a soma de dois \cpp|INF| ainda cabe em
+    \cpp|int|.
+  \item \cpp|const ll INF = 1e18;|: a soma de dois \cpp|INF| ainda cabe em
+    \cpp|long long|; o produto, não.
+  \item \cpp|memset(d, 0x3f, sizeof d)| preenche cada \cpp|int| com
+    \cpp|0x3f3f3f3f| $\approx 1{,}06 \cdot 10^9$, que funciona como
+    infinito e cuja soma com ele mesmo não estoura.
+  \item \cpp|INT_MAX|, \cpp|LLONG_MAX| e
+    \cpp|numeric_limits<T>::max()| dão os máximos exatos, mas
+    \emph{qualquer} soma com eles estoura.
+\end{itemize}
+
+Detalhes sobre overflow, divisão de negativos e precisão de ponto
+flutuante estão na \cref{sec:cpp:tipos}.
+
+% ---------------------------------------------------------------------
+\section{Números úteis}
+\label{sec:tabelas:numeros}
+\indexardef{numeros uteis@números úteis}
+
+\paragraph{Primos.} \indexar{primo!tabela de primos úteis}
+Primos para módulos, hashing e NTT (\cref{sec:algebra:ntt}); a raiz
+primitiva é a usada pela NTT e pelo logaritmo discreto.
+
+\begin{table}[H]
+  \centering
+  \small
+  \input{apendices/B-tabelas-de-referencia/tabelas/primos}
+  \caption{Primos úteis.}
+  \label{tab:primos}
+\end{table}
+
+\paragraph{Primos perto de $10^k$, quantidade de primos e divisores.}
+\indexar{divisores!número máximo}
+A \cref{tab:primos-potencias} dá o primo mais próximo de $10^k$ de cada
+lado, a quantidade $\pi(10^k)$ de primos até $10^k$ (útil para dimensionar
+o vetor de primos de um crivo) e o maior número de divisores de um
+inteiro $\le 10^k$. Este último limita, por exemplo, quantas vezes um
+laço sobre os divisores de $n$ roda: para $n \le 10^9$, no máximo
+1344 vezes, e não $\sqrt{n}$.
+
+\begin{table}[H]
+  \centering
+  \small
+  \input{apendices/B-tabelas-de-referencia/tabelas/primos-potencias}
+  \caption{Primos perto de $10^k$, $\pi(10^k)$ e o maior número de
+    divisores de um inteiro até $10^k$.}
+  \label{tab:primos-potencias}
+\end{table}
+
+\paragraph{Crescimento de sequências.} Até onde cada sequência cabe em
+cada tipo, para decidir entre calcular exatamente e calcular módulo
+um primo (\cref{cap:combinatoria}).
+
+\begin{table}[H]
+  \centering
+  \small
+  \input{apendices/B-tabelas-de-referencia/tabelas/crescimento}
+  \caption{Maior índice cujo valor cabe em \texttt{int} e em
+    \texttt{long long}, primeiros valores e potências de 2.}
+  \label{tab:crescimento}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Fórmulas matemáticas}
+\label{sec:tabelas:formulas}
+\indexardef{formulas@fórmulas}
+
+As fórmulas que mais aparecem em problemas, para consulta. As de
+contagem e de binomiais são explicadas no \cref{cap:combinatoria}, e
+as de geometria, com os cuidados de precisão, no \cref{cap:geometria}.
+
+\subsection{Somas e contagens}
+\indexardef{progressao aritmetica@progressão aritmética}%
+\indexardef{progressao geometrica@progressão geométrica}%
+\indexardef{PA|see{progressão aritmética}}%
+\indexardef{PG|see{progressão geométrica}}%
+\indexardef{formulas@fórmulas!somas}%
+\indexardef{soma dos quadrados}\indexardef{soma dos cubos}%
+\indexar{serie harmonica@série harmônica}
+As fórmulas fechadas da \cref{tab:formulas-somas} evitam laços, mas cuidado com o \emph{overflow}
+antes da divisão: em $\frac{n(n+1)(2n+1)}{6}$, o produto passa de
+$2^{63}$ para $n > 1{,}6 \cdot 10^6$. Divida um dos fatores antes de
+multiplicar ou use \cpp|__int128|; módulo um primo, multiplique pelo
+inverso do denominador.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \input{apendices/B-tabelas-de-referencia/tabelas/formulas-somas}
+  \caption{Somas, séries e contagens.}
+  \label{tab:formulas-somas}
+\end{table}
+
+\subsection{Álgebra, arredondamento e distâncias}
+\indexardef{formulas@fórmulas!álgebra}%
+\indexardef{equacao do segundo grau@equação do segundo grau}%
+\indexardef{distancia de Manhattan@distância de Manhattan}%
+\indexardef{distancia de Chebyshev@distância de Chebyshev}%
+\indexardef{formula de Euler (grafos planares)@fórmula de Euler (grafos planares)}
+A \cref{tab:formulas-algebra} inclui as conversões entre as distâncias de Manhattan e de Chebyshev
+(girar o plano em $45^\circ$), que transformam um problema numa forma
+mais fácil: o máximo de $|\Delta x| + |\Delta y|$ vira o máximo de duas
+diferenças independentes.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \input{apendices/B-tabelas-de-referencia/tabelas/formulas-algebra}
+  \caption{Álgebra, arredondamento, logaritmos e distâncias.}
+  \label{tab:formulas-algebra}
+\end{table}
+
+\subsection{Geometria}
+\indexardef{formulas@fórmulas!geometria}%
+\indexardef{lei dos senos}\indexardef{lei dos cossenos}%
+\indexardef{formula de Heron@fórmula de Heron}%
+\indexar{teorema de Pick}%
+\indexardef{shoelace (área de polígono)}%
+\indexardef{distancia na esfera@distância na esfera}
+Na \cref{tab:formulas-geometria}, o produto vetorial é a forma mais precisa de calcular áreas
+(\cref{sec:geometria:poligonos}); Heron perde precisão em triângulos
+muito finos.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \input{apendices/B-tabelas-de-referencia/tabelas/formulas-geometria}
+  \caption{Triângulos, polígonos, círculos e sólidos.}
+  \label{tab:formulas-geometria}
+\end{table}
+
+\subsection{Trigonometria}
+\indexardef{formulas@fórmulas!trigonometria}%
+\indexardef{identidades trigonometricas@identidades trigonométricas}
+A \cref{tab:formulas-trigonometria} traz as identidades e os valores notáveis. Em código, prefira \cpp|atan2| a \cpp|atan| e limite o argumento de
+\cpp|acos| e \cpp|asin| a $[-1, 1]$ antes de chamá-los.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \input{apendices/B-tabelas-de-referencia/tabelas/formulas-trigonometria}
+  \caption{Identidades trigonométricas e valores notáveis.}
+  \label{tab:formulas-trigonometria}
+\end{table}
+
+\FloatBarrier
+% ---------------------------------------------------------------------
+\section{Armadilhas comuns}
+\label{sec:tabelas:armadilhas}
+\indexardef{armadilhas comuns}\indexar{overflow}
+
+Erros que custam \veredito{WA}, \veredito{TLE} ou \veredito{RE} mesmo
+com a ideia certa. Os detalhes estão nas seções citadas: tipos e
+\emph{overflow} (\cref{cap:cpp}), ponto flutuante
+(\cref{cap:geometria}) e ambiente de prova (\cref{cap:apendice-ambiente}).
+Releia a tabela antes de enviar uma solução que falhou sem motivo
+aparente.
+
+\begin{table}[ht]
+  \centering\small\renewcommand{\arraystretch}{1.15}
+  \input{apendices/B-tabelas-de-referencia/tabelas/armadilhas}
+  \caption{Armadilhas comuns e como evitá-las.}
+  \label{tab:armadilhas}
+\end{table}
+
+\FloatBarrier
+% ---------------------------------------------------------------------
+\section{Resumo de complexidades}
+\label{sec:tabelas:resumo}
+\indexardef{complexidade!resumo}
+
+A tabela abaixo lista os principais algoritmos e estruturas da
+apostila, na ordem dos capítulos, com o tempo de execução e o número e
+a página do código. Os tempos são os do caso principal; variações,
+memória e constantes estão no texto de cada seção. Para encontrar um
+algoritmo pelo nome, use também o índice remissivo.
+
+{\small
+\input{apendices/B-tabelas-de-referencia/tabelas/resumo-complexidades}
+}

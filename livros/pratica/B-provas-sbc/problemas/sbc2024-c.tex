@@ -1,0 +1,54 @@
+\dadosproblema{
+  titulo   = {C. Casal do BipBop},
+  fonte    = {Maratona SBC 2024, primeira fase, problema C},
+  url      = {https://codeforces.com/gym/105327/problem/C},
+  nivel    = 4,
+  tecnicas = {valor esperado; autômato de sufixos},
+  teoria   = {sec:strings:suffix-automaton,sec:combinatoria:probabilidade},
+}
+\begin{enunciado}
+Uma dança é uma sequência $v_1, \ldots, v_n$ de movimentos. Cada pessoa do
+casal começa numa posição sorteada (todas com a mesma chance, de forma
+independente) e segue a sequência. Eles ficam em sincronia enquanto os
+movimentos coincidem e nenhum chega ao fim. Qual é o número esperado de
+movimentos em sincronia, como fração irredutível? Limites: $v_i \le n \le
+10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Para um par de posições iniciais, o tempo em sincronia é o tamanho de
+    quê?
+  \item Troque a ordem da soma: em quantos pares uma substring que ocorre $c$
+    vezes é contada?
+  \item Que estrutura agrupa todas as substrings distintas pelo número de
+    ocorrências?
+\end{dicas}
+\begin{solucao}
+\paragraph{O que somar.} Para as posições $i$ e $j$, o tempo em sincronia é
+o maior prefixo comum dos sufixos que começam nelas. A resposta é a soma
+sobre todos os pares ordenados, dividida por $n^2$. Para $(1, 1)$, os
+pares iguais contribuem $2 + 1$ e os outros dois $1$ cada: $5/4$.
+
+\paragraph{Conte por substring.} O maior prefixo comum de dois sufixos é o
+número de substrings que começam nos dois ao mesmo tempo. Trocando a
+ordem da soma: uma substring que ocorre $c$ vezes é contada em $c^2$ pares
+ordenados. Então o numerador é
+\[
+  \sum_{w} (\text{ocorrências de } w)^2,
+  \qquad w \text{ substring distinta.}
+\]
+
+\paragraph{Autômato de sufixos.} Cada estado reúne substrings com o mesmo
+número de ocorrências \cpp|cnt|, e são \cpp|len[v] - len[link[v]]| delas.
+Basta somar essa quantidade vezes o quadrado de \cpp|cnt|. O alfabeto tem
+até $10^5$ símbolos, por isso as transições ficam num \cpp|map| em vez do
+vetor de $26$ posições da apostila. Outra saída é o \emph{suffix array}
+com uma pilha monotônica sobre o vetor de LCP.
+
+\paragraph{Tamanho dos números.} O maior numerador, com todos os valores
+iguais, é cerca de $n^3 / 3$, ou $3{,}3 \cdot 10^{14}$: cabe em
+\cpp|long long|.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{sbc2024-c.cpp}{C. Casal do BipBop (2024)}
+\end{solucao}

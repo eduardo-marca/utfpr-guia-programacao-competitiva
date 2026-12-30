@@ -1,0 +1,73 @@
+% =====================================================================
+%  figuras.tex — estilos TikZ padronizados das figuras da apostila
+%
+%  Use sempre estes estilos: as figuras ficam consistentes entre os
+%  capítulos e legíveis impressas em preto e branco (destaques usam
+%  preenchimento cinza e traço grosso, nunca só cor).
+%
+%  Grafos:      vertice, destaque, aresta, arco, peso, caminho
+%  Árvores:     arvore, noarvore (nó retangular, ex.: segment tree)
+%  Vetores:     celula, indice e \celulas{nome}{(x,y)}{lista}
+%  Geometria:   ponto, vetor, auxiliar, rotulo, \eixos{xmin}{xmax}{ymin}{ymax}
+%
+%  Exemplo (grafo com uma aresta ponderada e um vértice destacado):
+%    \begin{tikzpicture}[grafo]
+%      \node[vertice] (a) at (0, 0) {1};
+%      \node[vertice, destaque] (b) at (2, 0) {2};
+%      \draw[arco] (a) -- node[peso] {5} (b);
+%    \end{tikzpicture}
+% =====================================================================
+
+\tikzset{
+  % --- Geral ----------------------------------------------------------
+  % destaque: o que a figura quer mostrar (vértice, nó, célula)
+  destaque/.style={fill=black!15, very thick},
+  % rotulo: texto pequeno ao lado de um elemento
+  rotulo/.style={font=\scriptsize, inner sep=1.5pt},
+  %
+  % --- Grafos ---------------------------------------------------------
+  grafo/.style={>={Stealth[length=2mm]}, semithick},
+  vertice/.style={circle, draw, fill=white, minimum size=6mm,
+                  inner sep=0pt, font=\small},
+  aresta/.style={draw},
+  arco/.style={draw, ->},                       % aresta dirigida
+  peso/.style={font=\scriptsize, fill=white, inner sep=1pt, midway},
+  caminho/.style={line width=1.6pt},            % arestas destacadas
+  %
+  % --- Árvores --------------------------------------------------------
+  % Use com \node ... child {...}; ajuste "sibling distance" por nível.
+  arvore/.style={level distance=11mm, semithick,
+                 edge from parent/.style={draw}},
+  noarvore/.style={draw, rounded corners=2pt, fill=white,
+                   font=\scriptsize, minimum width=9mm,
+                   minimum height=5mm, align=center},
+  %
+  % --- Vetores (arrays) -----------------------------------------------
+  celula/.style={draw, minimum size=6mm, inner sep=0pt, font=\small},
+  indice/.style={font=\scriptsize, text=black!60},
+  %
+  % --- Geometria ------------------------------------------------------
+  ponto/.style={circle, fill, inner sep=1.3pt},
+  vetor/.style={->, >={Stealth[length=2.2mm]}, thick},
+  auxiliar/.style={dashed, black!55},           % linhas de construção
+}
+
+% \celulas[estilo]{nome}{(x,y)}{a,b,c,...}
+%   Vetor de células lado a lado a partir de (x,y), com os índices
+%   0, 1, 2... embaixo. As células se chamam nome-0, nome-1, ...
+%   Para destacar uma célula, desenhe por cima:
+%     \node[celula, destaque] at (v-2) {3};
+\newlength{\larguracelula}
+\setlength{\larguracelula}{6mm}
+\newcommand{\celulas}[4][]{%
+  \foreach \valor [count=\i from 0] in {#4} {%
+    \node[celula, #1] (#2-\i) at ($#3 + (\i\larguracelula, 0)$) {\valor};
+    \node[indice, below=0pt of #2-\i] {\i};
+  }}
+
+% \eixos{xmin}{xmax}{ymin}{ymax}: eixos x e y (em cm) com setas.
+\newcommand{\eixos}[4]{%
+  \draw[->, >={Stealth[length=1.8mm]}, black!60] (#1, 0) -- (#2, 0)
+    node[right, rotulo] {$x$};
+  \draw[->, >={Stealth[length=1.8mm]}, black!60] (0, #3) -- (0, #4)
+    node[above, rotulo] {$y$};}

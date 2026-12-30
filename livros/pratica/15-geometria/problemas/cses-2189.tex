@@ -1,0 +1,32 @@
+\dadosproblema{
+  titulo   = {Point Location Test},
+  fonte    = {CSES 2189},
+  url      = {https://cses.fi/problemset/task/2189},
+  nivel    = 1,
+  tecnicas = {produto vetorial},
+  teoria   = {sec:geometria:vetores},
+}
+\begin{enunciado}
+Há uma reta que passa por $p_1$ e $p_2$, orientada de $p_1$ para $p_2$.
+Diga se $p_3$ está à esquerda (\texttt{LEFT}), à direita
+(\texttt{RIGHT}) ou sobre ela (\texttt{TOUCH}). Há até $10^5$ casos.
+Limites: coordenadas até $10^9$ em valor absoluto; $p_1 \ne p_2$.
+\end{enunciado}
+\begin{dicas}
+\item O sinal do produto vetorial de dois vetores diz se o segundo está
+  no sentido anti-horário do primeiro.
+\item Coordenadas até $10^9$: de que tamanho fica o produto vetorial?
+\end{dicas}
+\begin{solucao}
+O sinal de $(p_2 - p_1) \times (p_3 - p_1)$ é a resposta
+(\apostila{sec:geometria:vetores}): positivo, à esquerda; negativo, à
+direita; zero, sobre a reta. As diferenças chegam a $2 \cdot 10^9$, e
+o produto vetorial a $8 \cdot 10^{18}$, que cabe em \cpp|long long|
+(até cerca de $9{,}2 \cdot 10^{18}$), mas não em \cpp|int|, e não é
+exato em \cpp|double|. Com \cpp|ll|, a conta é exata e não precisa de
+tolerância.
+
+\complexidade{\bigO{1} \text{ por caso}}{\bigO{1}}
+
+\codigo{cses-2189.cpp}{Point Location Test}
+\end{solucao}

@@ -1,0 +1,79 @@
+\dadoseditorial{
+  titulo   = {Bank Accounts},
+  url      = {https://atcoder.jp/contests/abc481/tasks/abc481_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {map, simulação},
+}
+
+\begin{enunciado}
+Um banco começa sem contas. Chegam $Q$ clientes, um de cada vez, e cada um
+diz um nome $s$. Se já existe uma conta com esse nome, imprima o número
+dela. Se não existe, abra uma conta com o nome $s$ e imprima o número novo,
+que é o menor inteiro positivo ainda sem uso.
+
+\textbf{Limites:} $1 \le Q \le 2 \cdot 10^5$; cada nome tem de $1$ a $10$
+letras minúsculas.
+\end{enunciado}
+
+\begin{dicas}
+\item As contas nunca são fechadas. Se já existem $c$ contas, quais números
+  estão em uso?
+\item Que estrutura responde rápido se um nome já apareceu e qual é o
+  número dele?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{O número novo.} Nenhuma conta é fechada, então os números em uso são
+sempre $1, 2, \ldots, c$, sem buracos. O menor livre é $c + 1$. Não é
+preciso procurar.
+
+\textbf{Encontrar o nome.} Guardamos um \cpp|map| que leva cada nome ao
+número da conta. A quantidade de contas é o próprio tamanho dele. Para cada
+cliente, se o nome não está no \cpp|map|, nós o inserimos com o número
+$c + 1$. Depois, imprimimos o número guardado.
+
+\textbf{Por que a ideia ingênua falha.} Guardar os nomes em um vetor e
+percorrê-lo a cada cliente custa até
+$Q^2 / 2 = 2 \cdot 10^{10}$ comparações quando todos os nomes são
+diferentes.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+\begin{center}\small
+\begin{tabular}{llc}
+  \toprule
+  Cliente & O que acontece & Saída \\
+  \midrule
+  pumpkin & conta nova & 1 \\
+  hobak   & conta nova & 2 \\
+  pompoen & conta nova & 3 \\
+  hobak   & já existe  & 2 \\
+  pumpkin & já existe  & 1 \\
+  boga    & conta nova & 4 \\
+  boga    & já existe  & 4 \\
+  hobak   & já existe  & 2 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{exemplo}
+
+\complexidade{\bigO{Q \log Q}}{\bigO{Q}}
+Cada comparação de nomes olha no máximo $10$ letras, e tratamos esse custo
+como constante.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Consultar \cpp|id[s]| para saber se o nome existe. Os colchetes
+    \emph{criam} a entrada com valor $0$, e o tamanho do \cpp|map| muda.
+    Use \cpp|count| ou \cpp|find|.
+  \item Escrever \cpp|id[s] = id.size() + 1|. A partir do C++17, o lado
+    direito é calculado primeiro e a conta está certa. Antes disso, a ordem
+    não era garantida, e o número podia sair com uma unidade a mais. A
+    variável \cpp|novo| evita a dúvida.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:associativos}.}
+\testes{os 2 exemplos oficiais, 3000 casos aleatórios com $Q \le 30$ contra
+a busca linear e um caso com $2 \cdot 10^5$ nomes diferentes. Sem envio ao
+juiz.}

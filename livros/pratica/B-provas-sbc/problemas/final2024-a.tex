@@ -1,0 +1,27 @@
+\dadosproblema{
+  titulo   = {A. Append and Panic!},
+  fonte    = {Final Brasileira 2024, problema A},
+  url      = {https://codeforces.com/gym/105505/problem/A},
+  nivel    = 1,
+  tecnicas = {elementos distintos},
+  teoria   = {sec:cpp:associativos},
+}
+\begin{enunciado}
+Uma string $S$ é a concatenação de uma string $t$ com as letras distintas
+de $t$ em ordem alfabética. Dada $S$, qual é o tamanho de $t$? Limite: $|S|
+\le 2000$.
+\end{enunciado}
+\begin{dicas}
+  \item Quantas letras tem a parte acrescentada, em função das letras de $t$?
+  \item As letras distintas de $S$ são as mesmas de $t$? É preciso saber onde
+    $t$ termina?
+\end{dicas}
+\begin{solucao}
+A parte acrescentada tem uma letra de cada, e só usa letras que já estão em
+$t$. Então o tamanho dela é o número de letras distintas de $S$, e a
+resposta é $|S|$ menos esse número. Não é preciso achar onde $t$ termina.
+
+\complexidade{\bigO{|S|}}{\bigO{|S|}}
+
+\codigo{final2024-a.cpp}{A. Append and Panic! (Final 2024)}
+\end{solucao}

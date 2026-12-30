@@ -1,0 +1,112 @@
+\dadoseditorial{
+  titulo   = {Make them monochrome},
+  url      = {https://atcoder.jp/contests/abc484/tasks/abc484_f},
+  pontos   = 500,
+  nivel    = 2,
+  tecnicas = {segment tree, operação associativa},
+}
+
+\begin{enunciado}
+É dada uma lista $A$ de $N$ inteiros, em que cada elemento é positivo ou
+vale $-1$. Processe $Q$ consultas de dois tipos:
+\begin{itemize}
+  \item \texttt{1 i x}: troque $A_i$ por $x$;
+  \item \texttt{2 l r}: diga se é possível deixar $A_l, \ldots, A_r$ todos
+    iguais trocando cada $-1$ do trecho por um inteiro positivo à sua
+    escolha. A consulta não altera a lista.
+\end{itemize}
+
+\textbf{Limites:} $1 \le N, Q \le 3 \cdot 10^5$; $A_i$ e $x$ estão entre
+$-1$ e $10^6$ e nunca valem $0$; $1 \le i \le N$; $1 \le l \le r \le N$.
+\end{enunciado}
+
+\begin{dicas}
+\item O $-1$ é um coringa. Quando exatamente a resposta é \texttt{No}?
+\item Que resumo de um trecho basta para responder à consulta? Quantos
+  casos ele tem?
+\item Dá para calcular o resumo de um trecho a partir dos resumos das suas
+  duas metades?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{O que importa em um trecho.} A resposta é \texttt{No} exatamente
+quando há dois valores positivos diferentes no trecho. Se há um só valor,
+trocamos os coringas por ele; se só há coringas, qualquer valor serve.
+Então cada trecho tem um de três resumos:
+\begin{itemize}
+  \item só coringas, representado por $-1$;
+  \item um único valor positivo $v$, representado por $v$;
+  \item conflito, representado por $0$, que nunca aparece na entrada.
+\end{itemize}
+
+\textbf{Juntar dois resumos.} O $-1$ não altera o outro resumo. Dois
+valores iguais continuam iguais. Em qualquer outro caso, o resultado é
+conflito, e um conflito nunca se desfaz. O resumo de um elemento sozinho é
+o próprio $A_i$. Essa junção é associativa, porque o resultado só depende
+de quais valores positivos aparecem no trecho.
+
+Uma operação associativa, com trocas de um elemento e consultas em
+intervalos, é o uso básico de uma \emph{segment tree}. A troca recalcula os
+nós no caminho da folha até a raiz, e a consulta junta $\bigO{\log N}$ nós.
+
+\textbf{Por que as ideias ingênuas falham.} Percorrer o trecho a cada
+consulta custa até $9 \cdot 10^{10}$ passos no total. Guardar a posição do
+próximo valor diferente responde às consultas, mas uma única troca pode
+alterar quase todas essas posições.
+
+\begin{exemplo}[primeiras consultas do exemplo do enunciado]
+Cada nó mostra o resumo do seu trecho, para
+$A = (5, -1, 3, -1, 2, 3, 4, 5)$:
+\begin{center}
+\begin{tikzpicture}[arvore,
+    level 1/.style={sibling distance=62mm},
+    level 2/.style={sibling distance=31mm},
+    level 3/.style={sibling distance=15mm}]
+  \node[noarvore] {$0$}
+    child {node[noarvore] {$0$}
+      child {node[noarvore] {$5$}
+        child {node[noarvore] {$5$}}
+        child {node[noarvore] {$-1$}}}
+      child {node[noarvore, destaque] {$3$}
+        child {node[noarvore] {$3$}}
+        child {node[noarvore] {$-1$}}}}
+    child {node[noarvore] {$0$}
+      child {node[noarvore, destaque] {$0$}
+        child {node[noarvore] {$2$}}
+        child {node[noarvore] {$3$}}}
+      child {node[noarvore] {$0$}
+        child {node[noarvore] {$4$}}
+        child {node[noarvore] {$5$}}}};
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+  \item A consulta de $3$ a $6$ junta os dois nós destacados, $3$ e $0$. O
+    resultado é $0$, conflito, e a resposta é \texttt{No}.
+  \item A troca $A_5 = -1$ muda a folha de $2$ para $-1$. O pai dela passa
+    a juntar $-1$ e $3$, e seu resumo vira $3$.
+  \item A mesma consulta agora junta $3$ e $3$. O resultado é $3$, e a
+    resposta é \texttt{Yes}.
+\end{enumerate}
+\end{exemplo}
+
+\complexidade{\bigO{N + Q \log N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Tratar a junção de $0$ com $-1$ como coringa. O conflito tem de
+    permanecer.
+  \item Alterar a lista ao responder a uma consulta do tipo 2. A troca dos
+    coringas é só hipotética.
+  \item Usar $0$ como valor inicial do resultado da consulta. O elemento
+    neutro aqui é $-1$.
+  \item Usar \cpp|endl| em até $3 \cdot 10^5$ linhas. Ele descarrega a saída
+    a cada linha e pode custar o tempo todo.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:ed:segtree} e
+\apostila{sec:ed:segtree-adaptar}, sobre a escolha do que guardar em cada
+nó.}
+\testes{o exemplo oficial, 3000 casos aleatórios com $N \le 12$ e 30
+consultas contra a varredura do trecho e um caso com
+$N = Q = 3 \cdot 10^5$. Sem envio ao juiz.}

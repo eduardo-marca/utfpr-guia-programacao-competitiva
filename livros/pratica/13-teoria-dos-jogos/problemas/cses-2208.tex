@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {Another Game},
+  fonte    = {CSES 2208},
+  url      = {https://cses.fi/problemset/task/2208},
+  nivel    = 2,
+  tecnicas = {invariante de paridade},
+  teoria   = {sec:jogos:imparciais},
+}
+\begin{enunciado}
+Há $n$ pilhas de moedas. Uma jogada escolhe um conjunto não vazio de
+pilhas não vazias e tira uma moeda de cada uma; quem tira a última
+moeda vence. Diga quem vence. Há vários casos.
+Limites: soma dos $n$ até $2 \cdot 10^5$; pilhas até $10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Calcule à mão quem vence com uma pilha, e com duas pilhas
+  pequenas. O que as posições perdedoras têm em comum?
+\item Teste a hipótese ``perde quem recebe todas as pilhas pares''.
+\item De uma posição com alguma pilha ímpar, que jogada deixa todas
+  pares? E de uma com todas pares, o que acontece com qualquer jogada?
+\end{dicas}
+\begin{solucao}
+As posições perdedoras são aquelas em que todas as pilhas são pares
+(inclusive a posição final, todas zero). Verificando as duas
+propriedades (\apostila{sec:jogos:imparciais}):
+\begin{itemize}
+  \item de uma posição com todas as pilhas pares, qualquer jogada tira
+    uma moeda de alguma pilha, que fica ímpar;
+  \item de uma posição com alguma pilha ímpar, tirar uma moeda de
+    \emph{cada} pilha ímpar deixa todas pares.
+\end{itemize}
+Então o primeiro vence se e só se alguma pilha é ímpar. Para $2, 2$, o
+segundo vence; para $1, 2, 3$, o primeiro tira das pilhas $1$ e $3$ e
+deixa $0, 2, 2$.
+
+O caminho que funciona em jogos assim: força bruta para posições
+pequenas, um palpite e a verificação das duas propriedades.
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\codigo{cses-2208.cpp}{Another Game}
+\end{solucao}

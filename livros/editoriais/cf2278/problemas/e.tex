@@ -1,0 +1,91 @@
+\dadoseditorial{
+  titulo   = {Swap and Negate},
+  url      = {https://codeforces.com/contest/2278/problem/E},
+  rating   = 1400,
+  nivel    = 2,
+  tecnicas = {transformação do vetor, paridade, guloso, ordenação},
+}
+
+\begin{enunciado}
+É dado um vetor $a$ de $n$ inteiros. Uma operação escolhe duas posições
+vizinhas, troca os dois valores de lugar e inverte o sinal de ambos: a
+posição $i$ passa a ter $-a_{i+1}$ e a posição $i + 1$ passa a ter $-a_i$.
+Com quantas operações quisermos, qual é a maior soma possível do vetor?
+
+\textbf{Limites:} até $10^4$ casos de teste; $1 \le n \le 2 \cdot 10^5$;
+$-10^9 \le a_i \le 10^9$; a soma dos $n$ é no máximo $2 \cdot 10^5$.
+\end{enunciado}
+
+\begin{dicas}
+\item Acompanhe um único elemento. Se ele anda três posições, com que sinal
+  termina? E se volta ao lugar de origem?
+\item O sinal depende só da paridade da posição. Você consegue multiplicar
+  cada posição por $1$ ou $-1$ de modo que a operação vire uma troca comum?
+\item Com trocas comuns de vizinhos, todas as ordens são alcançáveis. Que
+  valores você quer nas posições pares?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{O sinal segue a posição.} Cada vez que um elemento anda uma casa, o
+seu sinal inverte. Depois de andar um número par de casas, ele tem o sinal
+original; depois de um número ímpar, o sinal contrário. Só a posição final
+importa, e não o caminho.
+
+\textbf{Esconder o sinal.} Isso sugere definir $b_i = (-1)^i a_i$, com $i$
+de $1$ a $n$, isto é, inverter o sinal das posições ímpares. Aplicando a
+operação em $i$ e $i + 1$, os novos valores são
+\begin{align*}
+  b_i' &= (-1)^i \cdot (-a_{i+1}) = (-1)^{i+1} a_{i+1} = b_{i+1}, \\
+  b_{i+1}' &= (-1)^{i+1} \cdot (-a_i) = (-1)^i a_i = b_i.
+\end{align*}
+Em $b$, a operação é uma \textbf{troca simples de vizinhos}. Com elas,
+conseguimos colocar os valores de $b$ em qualquer ordem, como faz o
+\emph{bubble sort}.
+
+\textbf{Escolher a ordem.} Como $a_i = (-1)^i b_i$, a soma do vetor é
+\[ \sum_{i \text{ par}} b_i - \sum_{i \text{ ímpar}} b_i. \]
+Há $\ceil{n/2}$ posições ímpares, que entram com sinal de menos. Elas
+recebem os $\ceil{n/2}$ menores valores de $b$, e as pares recebem os
+maiores. Se algum valor em posição ímpar fosse maior que um em posição par,
+trocar os dois aumentaria a soma.
+
+\textbf{Uma ideia que falha.} Aplicar a operação em $i$ inverte o sinal da
+soma $a_i + a_{i+1}$. Parece natural aplicá-la enquanto houver um par com
+soma negativa. Em $(-5, 6, 0, 1)$, as somas dos pares vizinhos são $1$, $6$
+e $1$, então pararíamos com soma $2$. Mas $b = (5, 6, 0, 1)$, e a melhor
+soma é $(5 + 6) - (0 + 1) = 10$. Para chegar lá, é preciso passar por
+vetores piores.
+
+\begin{exemplo}[segundo caso do exemplo oficial]
+Para $a = (1, -2, -3, 4)$:
+\begin{center}
+\begin{tabular}{lcccc}
+  \toprule
+  $i$ & 1 & 2 & 3 & 4 \\
+  \midrule
+  $a_i$ & $1$ & $-2$ & $-3$ & $4$ \\
+  $b_i$ & $-1$ & $-2$ & $3$ & $4$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Os dois menores valores de $b$ são $-2$ e $-1$, e os dois maiores, $3$ e
+$4$. A resposta é $(3 + 4) - (-2 - 1) = 10$.
+\end{exemplo}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Trocar os papéis das posições pares e ímpares quando os índices
+    começam em $0$. No código, \cpp|i = 0| é a posição $1$, que é ímpar.
+  \item Dividir ao meio com \cpp|n / 2| para as ímpares. Quando $n$ é ímpar,
+    há uma posição ímpar a mais. Com $n = 1$, a resposta é o próprio $a_1$.
+  \item Usar \cpp|int| na soma, que chega a $2 \cdot 10^{14}$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:paradigmas:gulosos} (argumento de troca) e
+\apostila{sec:fundamentos:ordenacao}.}
+\testes{o exemplo oficial (4 casos), $3000$ casos aleatórios com $n \le 6$
+contra a busca em todos os vetores alcançáveis e um caso com
+$n = 2 \cdot 10^5$. Sem envio ao juiz.}

@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
-"""Importa os Editoriais Comentados (LaTeX) para docs/editoriais/.
+"""Converte os Editoriais Comentados (livros/editoriais/) em docs/editoriais/.
 
-Uso, a partir da raiz deste repositório:
-
-    python scripts/importar_editoriais.py ../Editoriais-Comentados ../Apostila-Maratona [--sem-figuras]
-
-O que ele faz:
+Quem chama é importar.py; não rode sozinho. O que ele faz:
 
 - cada problema vira uma página: docs/editoriais/<contest>/<letra>.md;
 - a abertura de cada contest vira docs/editoriais/<contest>/index.md;
@@ -14,16 +10,12 @@ O que ele faz:
 - docs/data/editoriais-comentados.yml recebe a lista de contests e problemas.
   É por ela que a lista de problemas do site encontra o editorial (pela URL).
 
-Tudo isso é regravado a cada importação: corrija o texto no repositório dos
-editoriais. A apostila só é lida para saber a que página do site leva cada
-\\apostila{sec:...}. A conversão é a mesma de importar_apostila.py.
+Nada disso vai para o Git: corrija o texto em livros/. A conversão é a mesma
+de importar_apostila.py.
 """
 
-import argparse
 import re
 import shutil
-import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -186,40 +178,19 @@ def le_contest(origem, conv):
     return contest
 
 
-def main():
-    args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    args.add_argument("editoriais", type=Path)
-    args.add_argument("apostila", type=Path)
-    args.add_argument("--sem-figuras", action="store_true", help="não redesenha as figuras")
-    op = args.parse_args()
-    editoriais, apostila = op.editoriais.resolve(), op.apostila.resolve()
-
-    capitulos = []
-    for pasta in sorted((apostila / "capitulos").glob("[0-9][0-9]-*")):
-        if (pasta / "capitulo.tex").exists():
-            capitulos.append(ap.Capitulo(pasta.name, pasta / "capitulo.tex", int(pasta.name[:2])))
-    for nome, letra in ap.APENDICES.items():
-        capitulos.append(ap.Capitulo(nome.lower(), apostila / "apendices" / nome / "apendice.tex", letra, apendice=True))
-    conv = Conversor(capitulos, ap.numera(capitulos), {})
-
+def importa(capitulos, refs):
+    """Converte tudo; devolve (figuras, avisos)."""
+    conv = Conversor(capitulos, refs, {})
     # só o que este script gerou; docs/editoriais/index.md é do site
-    ordem = re.findall(r"^\s*\\include\{contests/(\w+)/contest\}", (editoriais / "editoriais.tex").read_text(encoding="utf-8"), re.M)
+    ordem = re.findall(r"^\s*\\include\{editoriais/(\w+)/contest\}", (ap.LIVROS / "editoriais.tex").read_text(encoding="utf-8"), re.M)
     for id_ in ordem:
         shutil.rmtree(DESTINO / id_, ignore_errors=True)
         shutil.rmtree(CODIGOS / id_, ignore_errors=True)
-    contests = [le_contest(editoriais / "contests" / id_, conv) for id_ in ordem]
+    contests = [le_contest(ap.LIVROS / "editoriais" / id_, conv) for id_ in ordem]
     # as cores do livro que uma figura usa vão junto com ela
-    cores = dict(re.findall(r"^(\\definecolor\{(\w+)\}.*)$", (editoriais / "config/cores.tex").read_text(encoding="utf-8"), re.M))
+    cores = dict(re.findall(r"^(\\definecolor\{(\w+)\}.*)$", (ap.LIVROS / "config/cores.tex").read_text(encoding="utf-8"), re.M))
     figuras = {nome: "".join(linha + "\n" for linha, cor in cores.items() if cor in corpo) + corpo for nome, corpo in conv.figuras.items()}
     DADOS.write_text("# Gerado por scripts/importar_editoriais.py; não edite à mão.\n"
                      + yaml.safe_dump(contests, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
-    if not op.sem_figuras:
-        with ThreadPoolExecutor(4) as ex:
-            conv.avisos += filter(None, ex.map(lambda kv: ap.desenha(*kv, editoriais), figuras.items()))
     print(f"{len(contests)} contests, {sum(len(c['problemas']) for c in contests)} problemas, {len(figuras)} figuras")
-    for aviso in conv.avisos:
-        print("aviso:", aviso, file=sys.stderr)
-
-
-if __name__ == "__main__":
-    main()
+    return figuras, conv.avisos

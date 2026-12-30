@@ -1,0 +1,50 @@
+\dadosproblema{
+  titulo   = {Weird Algorithm},
+  fonte    = {CSES 1068},
+  url      = {https://cses.fi/problemset/task/1068},
+  nivel    = 1,
+  tecnicas = {simulação; overflow},
+  teoria   = {sec:introducao:lendo-problema},
+}
+\begin{enunciado}
+Comece com um inteiro positivo $n$. Enquanto $n \ne 1$: se $n$ é par,
+divida-o por $2$; se é ímpar, troque-o por $3n + 1$. Imprima todos os
+valores pelos quais $n$ passa, do inicial até o $1$, numa linha.
+Limite: $n \le 10^6$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{A solução é a própria simulação.} O enunciado já descreve o
+algoritmo; basta seguir as regras e imprimir. Para $n = 6$:
+$6, 3, 10, 5, 16, 8, 4, 2, 1$. Mas o problema tem uma armadilha que só
+aparece lendo os limites com cuidado.
+
+\paragraph{Quanto cresce $n$?} O limite fala do valor \emph{inicial}
+($n \le 10^6$), mas os valores intermediários podem ser muito maiores.
+Ninguém sabe provar uma fórmula para eles (é a famosa conjectura de
+Collatz), mas dá para medir: entre os $n \le 10^6$, o maior valor
+alcançado é $56\,991\,483\,520$ (começando em $704\,511$), cerca de
+$5{,}7 \cdot 10^{10}$. O primeiro valor inicial cuja sequência passa do
+limite do \cpp|int| ($2^{31} - 1 \approx 2{,}1 \cdot 10^9$) é
+$113\,383$, que chega a $2\,482\,111\,348$.
+
+\paragraph{O que acontece com \texttt{int}.} O programa compila, passa
+nos exemplos e nos testes pequenos, e só erra nos casos grandes: com
+\cpp|int|, $3n + 1$ dá a volta e vira um número negativo (na prática;
+pela norma, o comportamento é indefinido). O resultado é \veredito{WA}
+ou até \veredito{TLE}, se o laço nunca chega a $1$. Com \cpp|long long|
+(até $9{,}2 \cdot 10^{18}$), sobra muita folga.
+
+\paragraph{Tamanho da saída.} A sequência mais longa para $n \le 10^6$
+tem $525$ números (começando em $837\,799$): a saída é pequena, e
+\cpp|cout| simples basta.
+
+\complexidade{\bigO{\text{número de passos}}}{\bigO{1}}
+
+\codigo{cses-1068.cpp}{Weird Algorithm}
+
+\begin{cuidado}
+  Os limites da entrada não são os limites das contas. Antes de escolher
+  o tipo de cada variável, estime o maior valor que ela pode assumir
+  \emph{durante} o programa. Na dúvida, \cpp|long long|.
+\end{cuidado}
+\end{solucao}

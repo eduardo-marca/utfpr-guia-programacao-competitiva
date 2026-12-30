@@ -1,0 +1,51 @@
+\dadosproblema{
+  titulo   = {Quanto custa este laço?},
+  nivel    = 2,
+  tecnicas = {complexidade das operações da STL},
+  teoria   = {sec:cpp:sequenciais},
+}
+\begin{enunciado}
+Em cada item, $n = 10^5$. Dê a complexidade total e diga se passa em
+$1$ segundo.
+\begin{enumerate}[label=(\alph*)]
+  \item $n$ vezes \cpp|v.insert(v.begin(), x)| num \cpp|vector|.
+  \item $n$ vezes \cpp|v.push_back(x)|, depois \cpp|sort(all(v))|.
+  \item $n$ vezes \cpp|v.erase(v.begin())|, partindo de um
+    \cpp|vector| com $n$ elementos.
+  \item $n$ vezes \cpp|s = s + c| (com \cpp|c| um \cpp|char|).
+  \item $n$ vezes \cpp|st.insert(x)| e depois $n$ vezes
+    \cpp|st.erase(st.begin())| num \cpp|set|.
+  \item $n$ vezes \cpp|lower_bound(all(st), x)| num \cpp|set| com $n$
+    elementos.
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Inserir ou remover no começo de um \cpp|vector| desloca todos os
+  outros elementos.
+\item \cpp|s = s + c| cria uma string nova a cada passo; \cpp|s += c|,
+  não.
+\item O \cpp|lower_bound| genérico só é logarítmico com iteradores de
+  acesso aleatório.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $\bigO{n^2}$: o $i$-ésimo \cpp|insert| desloca $i$ elementos,
+    cerca de $n^2/2 = 5 \cdot 10^9$ ao todo. Lento demais. Insira no
+    fim e inverta, ou use um \cpp|deque| (\cpp|push_front| é
+    $\bigO{1}$).
+  \item $\bigO{n \log n}$, cerca de $1{,}7 \cdot 10^6$ comparações: passa
+    com folga.
+  \item $\bigO{n^2}$, como (a). Use um índice para o começo, um
+    \cpp|deque| ou uma \cpp|queue|.
+  \item $\bigO{n^2}$: cada \cpp|s + c| copia a string inteira. Use
+    \cpp|s += c| (ou \cpp|push_back|), que é $\bigO{1}$ amortizado.
+  \item $\bigO{n \log n}$: passa.
+  \item $\bigO{n^2}$: os iteradores de \cpp|set| não pulam, então o
+    \cpp|lower_bound| genérico anda elemento por elemento, até
+    $10^{10}$ passos no total. Use \cpp|st.lower_bound(x)|, que é
+    $\bigO{\log n}$.
+\end{enumerate}
+Os itens (a), (c), (d) e (f) têm o mesmo defeito: parecem uma operação
+só, mas escondem um laço. Releia o custo de cada operação na apostila
+(\apostila{sec:cpp:sequenciais}, \apostila{sec:cpp:associativos}).
+\end{solucao}

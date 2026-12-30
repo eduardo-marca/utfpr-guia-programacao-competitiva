@@ -1,0 +1,53 @@
+\dadoseditorial{
+  titulo   = {Nine or Nein},
+  url      = {https://atcoder.jp/contests/abc471/tasks/abc471_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {análise de casos, divisão exata},
+}
+
+\begin{enunciado}
+Dados dois inteiros positivos $A$ e $B$, responda \texttt{Nine} se pelo
+menos um dos valores $A + B$, $A - B$, $A \times B$ e $A \div B$ é igual a
+$9$. Caso contrário, responda \texttt{Nein}. A divisão é a exata, com
+fração se for preciso.
+
+\textbf{Limites:} $1 \le A, B \le 100$.
+\end{enunciado}
+
+\begin{dicas}
+\item Três das quatro contas são diretas. Qual delas se comporta em C++ de
+  um jeito diferente da matemática?
+\item Como escrever $A \div B = 9$ sem usar divisão?
+\end{dicas}
+
+\bloco{Solução}
+Basta testar as quatro contas e responder \texttt{Nine} se alguma der $9$.
+O cuidado está na divisão. Em C++, \cpp|a / b| entre inteiros descarta a
+parte fracionária. O segundo exemplo foi escolhido para pegar esse erro:
+$66 / 7$ vale $9{,}43$ na matemática, mas \cpp|66 / 7| vale $9$.
+
+Como $B$ é positivo, $A \div B = 9$ é o mesmo que $A = 9B$. Essa conta usa
+só inteiros e não tem arredondamento.
+
+\begin{exemplo}[terceiro exemplo do enunciado]
+Com $A = 9$ e $B = 1$, a soma é $10$ e a diferença é $8$. O produto é $9$, e
+isso já basta. A divisão também serve, pois $9 = 9 \cdot 1$. A resposta é
+\texttt{Nine}.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Testar \cpp|a / b == 9|. A condição aceita $66$ e $7$, e a resposta
+    certa é \texttt{Nein}.
+  \item Testar também $B - A$. O enunciado só fala em $A - B$: com $A = 1$ e
+    $B = 10$, a resposta é \texttt{Nein}.
+  \item Trocar as palavras de saída, que só diferem em duas letras.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:tipos}, sobre os tipos numéricos do C++.}
+\testes{os 4 exemplos oficiais e os $10\,000$ pares possíveis contra uma
+verificação que usa o resto da divisão. Sem envio ao juiz.}

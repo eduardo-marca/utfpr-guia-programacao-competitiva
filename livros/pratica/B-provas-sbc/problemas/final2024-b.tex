@@ -1,0 +1,58 @@
+\dadosproblema{
+  titulo   = {B. Biketopia's Cyclic Track},
+  fonte    = {Final Brasileira 2024, problema B},
+  url      = {https://codeforces.com/gym/105505/problem/B},
+  nivel    = 4,
+  tecnicas = {árvore de DFS; argumento de extremo},
+  teoria   = {sec:grafos:dfs,sec:grafos:pontes},
+}
+\begin{enunciado}
+Um grafo simples e conexo tem todos os vértices com grau pelo menos $3$.
+Encontre um ciclo, sem repetir arestas, tal que o grafo continue conexo
+depois de removidas as arestas dele, ou imprima \texttt{*}. Limites: $N \le
+2 \cdot 10^5$; $M \le 3 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Monte uma árvore de DFS. Que forma têm os ciclos que uma única aresta
+    de fora da árvore fecha?
+  \item Para o resto continuar conexo, cada vértice do ciclo precisa chegar à
+    raiz por fora dele. O que o grau pelo menos $3$ garante?
+  \item Entre todas as arestas de retorno, qual ponta de cima escolher para
+    que nenhuma outra termine dentro do ciclo?
+\end{dicas}
+\begin{solucao}
+\paragraph{Por onde começar.} Numa árvore de DFS, toda aresta fora da
+árvore liga um vértice a um ancestral. Cada uma delas fecha um ciclo com o
+caminho da árvore. Qual escolher?
+
+\paragraph{O extremo certo.} Escolha a aresta de retorno cuja ponta de cima
+é a mais funda. Seja $x$ essa ponta e $y$ a de baixo. O ciclo é a aresta
+$x$--$y$ mais o caminho da árvore entre elas.
+
+\paragraph{Por que o resto continua conexo.} Basta mostrar que cada vértice
+do ciclo ainda chega à raiz. O próprio $x$ sobe pela árvore, que está
+intacta acima dele. Seja $v$ outro vértice do ciclo. Ele tem grau pelo
+menos $3$, e o ciclo usa só duas das suas arestas. Olhe para uma terceira:
+\begin{itemize}
+  \item se é uma aresta de retorno que sobe, ela termina em $x$ ou acima,
+    pela escolha de $x$, e dali há caminho até a raiz;
+  \item uma aresta de retorno que desce não existe: a ponta de cima dela
+    seria $v$, mais funda que $x$;
+  \item se é uma aresta da árvore que desce, siga por filhos até uma folha.
+    A folha tem grau pelo menos $3$, e portanto uma aresta de retorno, que
+    termina em $x$ ou acima.
+\end{itemize}
+Nenhum desses caminhos usa uma aresta do ciclo. Logo sempre existe
+resposta, e o \texttt{*} do enunciado é uma isca.
+
+\paragraph{Uma tentativa que falha.} O menor ciclo do grafo parece
+inofensivo, mas pode separar partes ligadas só por ele. O que protege aqui
+é a profundidade, e não o tamanho.
+
+\paragraph{Implementação.} A profundidade da DFS chega a $2 \cdot 10^5$:
+prefira a versão com pilha explícita.
+
+\complexidade{\bigO{N + M}}{\bigO{N + M}}
+
+\codigo{final2024-b.cpp}{B. Biketopia's Cyclic Track (Final 2024)}
+\end{solucao}

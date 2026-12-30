@@ -5,7 +5,9 @@ Este guia tem como objetivo mostrar como instalar, configurar e rodar o reposit�
 ## Pré-requisitos
 
 - Git
-- Python 3.11+
+- Python 3.12+
+- [pandoc](https://pandoc.org/installing.html)
+- TeX Live e poppler, só para desenhar as figuras dos livros e compilar os PDFs
 - IDE (por exemplo, VS Code)
 
 ## Clonando o Repositório
@@ -38,6 +40,16 @@ python -m venv .venv
 ```bash
 pip install -r requirements.txt
 ```
+
+## Gerar as páginas dos livros
+
+A teoria, os códigos e as listas do site vêm da pasta `livros/`. Antes de abrir o site pela primeira vez, gere essas páginas:
+
+```bash
+python scripts/importar.py --sem-figuras
+```
+
+Rode de novo depois de um `git pull` ou de mudar algo em `livros/`. Sem `--sem-figuras`, o script também desenha as figuras.
 
 ## Executar localmente
 

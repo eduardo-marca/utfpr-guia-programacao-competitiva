@@ -1,0 +1,46 @@
+\dadosproblema{
+  titulo   = {B. Bacon Number},
+  fonte    = {Maratona SBC 2024, primeira fase, problema B},
+  url      = {https://codeforces.com/gym/105327/problem/B},
+  nivel    = 3,
+  tecnicas = {BFS; reduzir o grafo},
+  teoria   = {sec:grafos:bfs},
+}
+\begin{enunciado}
+São $n \le 100$ filmes e $m \le 10^6$ atores, com os elencos somando até
+$10^6$. Para cada uma de $q \le 10^4$ consultas $(x, y)$, imprima uma
+sequência que alterna atores e filmes, começa em $x$, termina em $y$ e em
+que cada filme tem os dois atores vizinhos, ou $-1$ se não existir.
+Qualquer sequência válida serve.
+\end{enunciado}
+\begin{dicas}
+  \item Compare as quantidades: $10^6$ atores e só $100$ filmes. Em qual dos
+    lados fazer a busca?
+  \item Que informação guardar para cada par de filmes, para escrever a
+    resposta depois?
+  \item Os dois atores da consulta podem ter vários filmes. Como começar a BFS
+    de todos ao mesmo tempo?
+\end{dicas}
+\begin{solucao}
+\paragraph{Qual lado é pequeno?} Uma BFS por consulta no grafo de atores e
+filmes custaria $10^4 \times 10^6$. Mas há só $100$ filmes: o caminho pode
+ser procurado \textbf{entre os filmes}, ligando dois que têm um ator em
+comum e guardando um desses atores para a resposta.
+
+\paragraph{Montar o grafo.} Ao ler o filme $f$, para cada ator dele, ligue
+$f$ a todos os filmes anteriores desse ator. Como cada ator tem no máximo
+$100$ filmes, são no máximo $100$ passos por item da entrada.
+
+\paragraph{Consulta.} Faça uma BFS que começa em \emph{todos} os filmes de
+$y$ e pare no primeiro filme de $x$ que sair da fila. Seguindo os pais a
+partir dele, a sequência sai na ordem certa, de $x$ para $y$. Cada BFS
+olha a matriz $100 \times 100$ uma vez.
+
+\paragraph{Por que o mais curto.} Num caminho mínimo nenhum ator se
+repete: se o mesmo ator aparecesse duas vezes, os filmes entre elas
+poderiam ser pulados.
+
+\complexidade{\bigO{100 \cdot E + 100^2 q} \text{, com } E \text{ a soma dos elencos}}{\bigO{E + 100^2}}
+
+\codigo{sbc2024-b.cpp}{B. Bacon Number (2024)}
+\end{solucao}

@@ -1,0 +1,40 @@
+\dadosproblema{
+  titulo   = {Building Teams},
+  fonte    = {CSES 1668},
+  url      = {https://cses.fi/problemset/task/1668},
+  nivel    = 1,
+  tecnicas = {bipartição; 2-coloração},
+  teoria   = {sec:grafos:dfs},
+}
+\begin{enunciado}
+Há $n$ alunos e $m$ pares de amigos. Divida os alunos em dois times de
+modo que nenhum par de amigos fique no mesmo time: imprima o time ($1$
+ou $2$) de cada aluno (qualquer divisão válida serve), ou
+\texttt{IMPOSSIBLE}.
+Limites: $n \le 10^5$; $m \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Escolhido o time de um aluno, o time dos amigos dele está
+  decidido. E o dos amigos dos amigos?
+\item É colorir o grafo com duas cores. Quando isso é impossível?
+\item Faça uma busca em cada componente; uma aresta entre dois
+  vértices da mesma cor prova que não dá.
+\end{dicas}
+\begin{solucao}
+Os alunos são vértices e as amizades, arestas; queremos uma
+\emph{2-coloração} (\apostila{sec:grafos:dfs}). Em cada componente, o
+time do primeiro aluno pode ser qualquer um, e depois disso tudo é
+forçado: vizinho de time $1$ é do time $2$, e vice-versa. Uma busca
+(DFS ou BFS) a partir de cada vértice ainda sem cor propaga as cores; se
+alguma aresta liga dois vértices de mesma cor, não há divisão. Isso
+acontece exatamente quando o grafo tem um ciclo de tamanho ímpar.
+
+A função \cpp|bipartido| da apostila (\apostila{cod:dfs}) faz isso com
+uma pilha explícita e devolve as cores, ou um vetor vazio. Lembre-se de
+começar uma busca em \emph{cada} componente: alunos sem amigos também
+precisam de time.
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\codigo{cses-1668.cpp}{Building Teams}
+\end{solucao}

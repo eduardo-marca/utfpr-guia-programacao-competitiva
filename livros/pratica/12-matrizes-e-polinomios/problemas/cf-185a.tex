@@ -1,0 +1,36 @@
+\dadosproblema{
+  titulo   = {Plant},
+  fonte    = {Codeforces 185A},
+  url      = {https://codeforces.com/problemset/problem/185/A},
+  nivel    = 2,
+  tecnicas = {matriz de transição; fórmula fechada},
+  teoria   = {sec:algebra:matrizes},
+}
+\begin{enunciado}
+Uma planta começa como um triângulo apontando para cima. A cada ano,
+cada triângulo se divide em quatro: um que aponta para cima vira três
+para cima e um para baixo; um que aponta para baixo vira três para baixo
+e um para cima. Quantos triângulos apontam para cima depois de $n$ anos,
+módulo $10^9 + 7$?
+Limites: $0 \le n \le 10^{18}$.
+\end{enunciado}
+\begin{dicas}
+\item Guarde o par (para cima, para baixo). Como ele muda em um ano?
+\item É uma transformação linear: uma matriz $2 \times 2$.
+\end{dicas}
+\begin{solucao}
+Com $c_n$ triângulos para cima e $b_n$ para baixo, $c_{n+1} = 3c_n +
+b_n$ e $b_{n+1} = c_n + 3b_n$. Então $(c_n, b_n)$ é
+$\bigl(\begin{smallmatrix} 3 & 1 \\ 1 & 3 \end{smallmatrix}\bigr)^n$
+aplicada a $(1, 0)$, e a resposta é a entrada $(0, 0)$ da potência
+(\apostila{cod:matriz}). Para $n = 1$ e $n = 2$: $3$ e $10$.
+
+Há também uma fórmula fechada: o total é $4^n$ e a diferença $c_n -
+b_n$ é $2^n$ (ela dobra a cada ano), então $c_n = (4^n + 2^n)/2 =
+2^{n-1}(2^n + 1)$ para $n \ge 1$. A matriz chega lá sem precisar
+enxergar a fórmula.
+
+\complexidade{\bigO{\log n}}{\bigO{1}}
+
+\codigo{cf-185a.cpp}{Plant}
+\end{solucao}

@@ -1,0 +1,48 @@
+\dadosproblema{
+  titulo   = {Josephus Problem II},
+  fonte    = {CSES 2163},
+  url      = {https://cses.fi/problemset/task/2163},
+  nivel    = 3,
+  tecnicas = {ordered\_set (PBDS); aritmética de posições},
+  teoria   = {sec:cpp:pbds},
+}
+\begin{enunciado}
+As crianças $1, 2, \ldots, n$ estão em círculo. Começando pela criança
+$1$, contam-se $k$ crianças, que são puladas, e a seguinte sai da roda;
+a contagem recomeça na criança depois da que saiu. Imprima a ordem em
+que as crianças saem.
+Limites: $n \le 2 \cdot 10^5$; $0 \le k \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Simular com um vetor.} Guarde as crianças que restam num
+vetor, na ordem do círculo, e um índice $p$ de onde a contagem começa.
+Pulando $k$, a que sai está no índice $(p + k) \bmod r$, em que $r$ é
+quantas restam. Depois de removê-la, a seguinte passa a ocupar esse
+mesmo índice, que vira o novo $p$. A conta é $\bigO{1}$, mas remover do
+meio do vetor é $\bigO{n}$: no total, $\bigO{n^2} = 4 \cdot 10^{10}$.
+O $\bmod r$ é essencial: com $k$ até $10^9$, andar de um em um também
+seria lento.
+
+\paragraph{Acesso por posição.} Precisamos de ``o elemento de índice
+$i$'' e ``remover esse elemento'', ambos rápidos. O \cpp|ordered_set|
+das PBDS (\apostila{sec:cpp:pbds}) faz as duas coisas em
+$\bigO{\log n}$: \cpp|find_by_order(i)| e \cpp|erase|. A simulação fica
+igual à do vetor, trocando o vetor pelo \cpp|ordered_set| com os números
+das crianças.
+
+\paragraph{Exemplo.} Com $n = 6$ e $k = 3$: restam $1..6$ e $p = 0$; sai
+o índice $3$, a criança $4$. Depois, $(3 + 3) \bmod 5 = 1$: sai a $2$.
+Seguem $(1 + 3) \bmod 4 = 0$ (a $1$), $(0 + 3) \bmod 3 = 0$ (a $3$),
+$(0 + 3) \bmod 2 = 1$ (a $6$) e, por fim, a $5$. Ordem:
+$4, 2, 1, 3, 6, 5$.
+
+\paragraph{Sem PBDS.} Uma árvore de Fenwick com $1$ em cada criança
+presente faz o mesmo: o índice $i$ é a primeira posição em que a soma
+de prefixo chega a $i + 1$, achada por busca binária na árvore
+(\apostila{sec:ed:fenwick}). É a opção para compiladores sem as
+extensões do GCC.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cses-2163.cpp}{Josephus Problem II}
+\end{solucao}

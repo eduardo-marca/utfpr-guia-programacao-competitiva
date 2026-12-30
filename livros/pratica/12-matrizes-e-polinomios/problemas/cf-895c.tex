@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {Square Subsets},
+  fonte    = {Codeforces 895C},
+  url      = {https://codeforces.com/problemset/problem/895/C},
+  nivel    = 3,
+  tecnicas = {base XOR; vetores de paridade},
+  teoria   = {sec:algebra:base-xor},
+}
+\begin{enunciado}
+Dado um vetor de $n$ inteiros entre $1$ e $70$, conte os subconjuntos
+não vazios (de posições) cujo produto é um quadrado perfeito, módulo
+$10^9 + 7$.
+Limites: $n \le 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Um número é quadrado se todos os expoentes da fatoração são pares.
+\item Há $19$ primos até $70$. Represente cada número pela paridade dos
+  expoentes: um vetor de $19$ bits.
+\item O produto é quadrado se o XOR dos vetores é $0$. Quantos
+  subconjuntos de vetores têm XOR $0$?
+\end{dicas}
+\begin{solucao}
+Cada $a_i$ vira uma máscara de $19$ bits, com o bit $j$ ligado se o
+$j$-ésimo primo aparece com expoente ímpar. Multiplicar números soma os
+expoentes, o que nas paridades é o XOR: o produto é quadrado se e só
+se o XOR das máscaras é $0$.
+
+Contar subconjuntos com XOR $0$ é álgebra linear em $\mathrm{GF}(2)$.
+Se as $n$ máscaras geram um espaço de dimensão $r$ (o posto, que a base
+XOR calcula, \apostila{cod:base-xor}), então a função que leva cada
+subconjunto ao seu XOR é linear e sobrejetora sobre um espaço com $2^r$
+elementos, e cada valor tem o mesmo número de pré-imagens: $2^n / 2^r =
+2^{n-r}$. A resposta é $2^{n - r} - 1$, sem o conjunto vazio.
+
+Para $2, 2, 2, 2$: as quatro máscaras são iguais, $r = 1$, e a resposta é
+$2^3 - 1 = 7$ (os subconjuntos de tamanho par). Para quatro $1$s, todas
+as máscaras são $0$, $r = 0$ e a resposta é $15$.
+
+\complexidade{\bigO{19 n}}{\bigO{1}}
+
+\codigo{cf-895c.cpp}{Square Subsets}
+\end{solucao}

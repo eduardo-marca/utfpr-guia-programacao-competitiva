@@ -1,0 +1,61 @@
+\dadosproblema{
+  titulo   = {K. Kayaking},
+  fonte    = {Final Brasileira 2026, problema K},
+  url      = {https://codeforces.com/gym/106849/problem/K},
+  nivel    = 4,
+  tecnicas = {DP de perfil; palpite conferido depois},
+  teoria   = {sec:dp:fundamentos},
+}
+\begin{enunciado}
+Um rio é uma grade $2 \times N$ cercada por bordas, cada uma livre ou com
+obstáculo. Cada célula leva a uma das quatro vizinhas, e algumas direções são
+desconhecidas. Uma célula é segura se a correnteza a leva a uma borda livre, e
+não a um obstáculo ou a um ciclo. Para cada $k$ de $0$ a $2N$, conte as
+configurações com exatamente $k$ células seguras, módulo $998\,244\,353$.
+Limite: $N \le 1000$.
+\end{enunciado}
+\begin{dicas}
+  \item Da esquerda para a direita, o destino de uma célula pode depender de
+    colunas que você ainda não viu. E se você adivinhasse se ela é segura?
+  \item Com os palpites feitos, que condição entre células vizinhas confirma
+    que eles estão certos?
+  \item Só os ciclos marcados como seguros passam por essa conferência. Que
+    ciclos cabem em duas linhas, e o que o estado precisa guardar para
+    proibi-los?
+\end{dicas}
+\begin{solucao}
+\paragraph{O problema da DP direta.} Indo da esquerda para a direita, o
+destino de uma célula pode depender de colunas ainda não vistas. Guardar
+quantas células esperam resposta em cada linha deixaria o estado grande
+demais.
+
+\paragraph{Dê um palpite.} Para cada célula, escolha a direção \emph{e} se ela
+é segura, e já some as seguras. Depois só é preciso conferir que o palpite
+bate: a célula tem o mesmo rótulo da vizinha para onde aponta, e o rótulo da
+borda é conhecido.
+
+\paragraph{Os ciclos.} Em um ciclo, todos inseguros é o rótulo certo, mas
+todos seguros também passaria na conferência. É só isso que falta proibir.
+Em duas linhas, há três tipos de ciclo:
+\begin{itemize}
+  \item duas células vizinhas na mesma linha, uma apontando para a outra;
+  \item as duas células de uma coluna, uma apontando para a outra;
+  \item um retângulo, que vai por uma linha e volta pela outra.
+\end{itemize}
+O último pede um bit a mais no estado: há um retângulo aberto, com células
+marcadas como seguras.
+
+\paragraph{Estado.} Os dois rótulos da coluna, quais células apontam para a
+direita e o bit do retângulo: no máximo $32$ combinações, e muitas nunca
+aparecem. Para cada uma, um vetor com a contagem por número de seguras.
+Primeiro ache quantas escolhas de direção levam de um estado a outro, e só
+depois percorra os vetores.
+
+\paragraph{Cada configuração conta uma vez.} Fora dos ciclos, o rótulo é
+determinado pela borda, e nos ciclos só resta um. Logo, há exatamente um
+conjunto de palpites válido por configuração.
+
+\complexidade{\bigO{N^2}}{\bigO{N}}
+
+\codigo{final2026-k.cpp}{K. Kayaking (Final 2026)}
+\end{solucao}

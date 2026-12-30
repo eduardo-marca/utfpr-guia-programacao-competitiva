@@ -1,0 +1,28 @@
+\dadosproblema{
+  titulo   = {J. Judgmental Crowd},
+  fonte    = {Final Brasileira 2025, problema J},
+  url      = {https://codeforces.com/gym/106178/problem/J},
+  nivel    = 1,
+  tecnicas = {busca de substring},
+  teoria   = {sec:strings:fundamentos},
+}
+\begin{enunciado}
+Numa string $S$, cada ocorrência de \texttt{ha} vale $1$ ponto, cada
+\texttt{boooo} vale $-1$ e cada \texttt{bravo} vale $3$. Qual é o total?
+Limite: $|S| \le 1000$.
+\end{enunciado}
+\begin{dicas}
+  \item Com $|S| \le 1000$, dá para testar cada posição como começo de cada
+    palavra?
+  \item Que função da \cpp|string| compara um trecho sem que você precise
+    tratar o fim dela?
+\end{dicas}
+\begin{solucao}
+Para cada posição, compare o trecho que começa nela com as três palavras. O
+\cpp|compare| com posição e tamanho não sai dos limites da string: no fim,
+ele compara um trecho mais curto, que é diferente.
+
+\complexidade{\bigO{|S|}}{\bigO{|S|}}
+
+\codigo{final2025-j.cpp}{J. Judgmental Crowd (Final 2025)}
+\end{solucao}

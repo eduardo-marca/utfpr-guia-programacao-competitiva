@@ -1,0 +1,65 @@
+\dadosproblema{
+  titulo   = {Missing Coin Sum},
+  fonte    = {CSES 2183},
+  url      = {https://cses.fi/problemset/task/2183},
+  nivel    = 2,
+  tecnicas = {guloso com invariante; ordenação},
+  teoria   = {sec:paradigmas:gulosos},
+}
+\begin{enunciado}
+Há $n$ moedas com valores inteiros positivos. Qual é a menor soma
+positiva que \emph{não} pode ser obtida escolhendo um subconjunto das
+moedas?
+Limites: $n \le 2 \cdot 10^5$; $1 \le x_i \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{O que não funciona.} Listar as somas possíveis é uma
+mochila (\apostila{sec:dp:mochila}), mas as somas chegam a
+$2 \cdot 10^{14}$: nem a tabela cabe. Gerar subconjuntos, então, nem
+pensar. É preciso descrever o conjunto de somas possíveis de um jeito
+compacto.
+
+\paragraph{A observação.} Processe as moedas em ordem crescente e
+mantenha o invariante:
+\begin{quote}
+  com as moedas já vistas, \emph{todas} as somas de $1$ a $s - 1$ são
+  possíveis, e $s$ não é.
+\end{quote}
+No começo, sem moedas, $s = 1$. Chega a próxima moeda, de valor $x$:
+\begin{itemize}
+  \item \textbf{Se $x \le s$:} as somas antigas continuam possíveis, e
+    somar $x$ a cada uma delas (e a zero) dá todas as somas de $x$ a
+    $x + s - 1$. Como $x \le s$, esses dois intervalos se encostam ou se
+    sobrepõem: agora tudo de $1$ a $s + x - 1$ é possível. O novo $s$ é
+    $s + x$, porque a soma de todas as moedas vistas é exatamente
+    $s - 1 + x$ (veja a seguir), e nada passa disso.
+  \item \textbf{Se $x > s$:} a soma $s$ não sai com as moedas antigas, e
+    toda moeda nova (esta e as próximas, que são ainda maiores) é maior
+    que $s$, então não ajuda a formar $s$. A resposta é $s$.
+\end{itemize}
+Por indução, enquanto não há buraco, $s - 1$ é a soma de todas as moedas
+vistas: por isso o maior valor possível é $s - 1 + x$.
+
+\paragraph{Por que a ordem crescente.} O argumento do segundo caso usa
+que as moedas que faltam são todas maiores que $s$. Fora de ordem, uma
+moeda grande poderia aparecer antes de uma pequena que tapa o buraco.
+
+\paragraph{Exemplo.} Moedas $1, 1, 3, 4, 9, 25$ (já ordenadas): $s$
+passa por $1 \to 2 \to 3 \to 6 \to 10 \to 19$. A moeda $25$ é maior que
+$19$, então a resposta é $19$: com as cinco primeiras moedas (soma $18$)
+formamos tudo de $1$ a $18$, e nenhuma combinação dá $19$.
+
+\paragraph{Detalhes.} $s$ chega a $2 \cdot 10^5 \cdot 10^9 + 1$: use
+\cpp|long long|. Se não há moeda de valor $1$, a resposta é $1$, e o
+código trata isso sem caso especial.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cses-2183.cpp}{Missing Coin Sum}
+
+\begin{dica}
+  Um guloso nem sempre é ``a melhor escolha agora''; às vezes é manter
+  um \emph{invariante} simples enquanto os elementos chegam em ordem. A
+  prova é a indução que mostra que o invariante continua valendo.
+\end{dica}
+\end{solucao}

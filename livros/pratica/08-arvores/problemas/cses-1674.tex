@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {Subordinates},
+  fonte    = {CSES 1674},
+  url      = {https://cses.fi/problemset/task/1674},
+  nivel    = 1,
+  tecnicas = {tamanho de subárvore},
+  teoria   = {sec:arvores:propriedades},
+}
+\begin{enunciado}
+Uma empresa tem $n$ funcionários; o $1$ é o diretor-geral, e é dado o
+chefe direto de cada um dos funcionários $2, \ldots, n$. Para cada
+funcionário, conte quantos subordinados (diretos ou indiretos) ele tem.
+Limites: $n \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Os subordinados de $v$ são a subárvore de $v$ sem ele.
+\item Em que ordem somar os tamanhos? O chefe pode ter número maior que
+  o subordinado.
+\end{dicas}
+\begin{solucao}
+A resposta de $v$ é o tamanho da sua subárvore menos $1$, com
+$\mathrm{tam}[v] = 1 + \sum \mathrm{tam}[f]$ sobre os filhos. Cada
+filho precisa ser processado antes do pai. Somar na ordem $n, n - 1,
+\ldots, 2$ só funcionaria se todo chefe tivesse número menor; o
+enunciado não garante isso. A ordem inversa de uma BFS a partir da
+raiz serve sempre (\apostila{cod:arvore}). Uma DFS recursiva também
+serve, mas uma cadeia de $2 \cdot 10^5$ funcionários pode estourar a
+pilha.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1674.cpp}{Subordinates}
+\end{solucao}

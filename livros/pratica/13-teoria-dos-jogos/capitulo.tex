@@ -1,0 +1,97 @@
+% =====================================================================
+%  Prática — Capítulo: Teoria dos Jogos
+%  Problemas: pratica/13-teoria-dos-jogos/problemas/<id>.tex
+%  Soluções:  pratica/13-teoria-dos-jogos/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:jogos}{Teoria dos Jogos}
+\diretoriopratica{13-teoria-dos-jogos}
+
+Este capítulo pratica o \apostila{cap:jogos}. Problemas de jogos têm um
+método que quase sempre funciona: escrever a força bruta (posições P e
+N, ou números de Grundy) para posições pequenas, olhar a tabela,
+adivinhar o padrão e conferir o palpite com a força bruta. Às vezes o
+padrão é uma fórmula fechada; às vezes é o XOR de partes independentes
+(Sprague-Grundy). O capítulo começa com um roteiro; depois vêm três
+problemas resolvidos, quatro exercícios com dicas, dois exercícios de
+papel e a lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Como atacar um jogo}
+\label{sec:pratica:jogos:roteiro}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  poucas posições (até $10^6$ ou $10^7$)
+    & DP de posições P e N
+    & \apostila*{sec:jogos:imparciais} \\
+  pilhas, retira-se qualquer quantidade de uma
+    & Nim: XOR
+    & \apostila*{sec:jogos:nim} \\
+  várias partes independentes, jogadas numa parte só
+    & Sprague-Grundy: XOR dos Grundy
+    & \apostila*{sec:jogos:sprague-grundy} \\
+  ``quem tira o último perde''; moedas descendo degraus
+    & variações do Nim
+    & \apostila*{sec:jogos:variacoes} \\
+  $n$ até $10^9$ ou $10^{18}$
+    & padrão (período, paridade) achado por força bruta
+    & \apostila*{sec:jogos:imparciais} \\
+  tabuleiro simétrico
+    & estratégia do espelho
+    & \apostila*{sec:jogos:estrategias} \\
+  pontuação, jogadores com objetivos diferentes
+    & minimax; retroanálise
+    & \apostila*{sec:jogos:minimax} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Verificar o palpite.} Um palpite de posições perdedoras
+está certo se: (1) a posição final é perdedora; (2) de toda posição
+perdedora, toda jogada leva a uma vencedora; (3) de toda posição
+vencedora, alguma jogada leva a uma perdedora. É a prova de quase todas
+as soluções deste capítulo.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:jogos:resolvidos}
+
+\resolvido{cses-1729}
+\resolvido{cses-1098}
+\resolvido{cses-1099}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:jogos:exercicios}
+
+\exercicio{cses-1730}
+\exercicio{cses-2208}
+\exercicio{cf-1194d}
+\exercicio{cf-1537d}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:jogos:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-nim}
+\exercicio{papel-grundy}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:jogos:lista}
+
+Os problemas do \apostila{cap:jogos} que não foram usados acima, por
+nível. Para os juízes sem \emph{rating}, o nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

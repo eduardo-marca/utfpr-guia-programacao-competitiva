@@ -1,0 +1,49 @@
+\dadosproblema{
+  titulo   = {Concert Tickets},
+  fonte    = {CSES 1091},
+  url      = {https://cses.fi/problemset/task/1091},
+  nivel    = 2,
+  tecnicas = {multiset; upper\_bound; remover uma cópia},
+  teoria   = {sec:cpp:associativos},
+}
+\begin{enunciado}
+Há $n$ ingressos à venda, cada um com um preço. Chegam $m$ clientes, um
+de cada vez; cada um diz o máximo que aceita pagar e leva o ingresso
+mais caro que não passa desse máximo, que sai do estoque. Para cada
+cliente, imprima o preço pago, ou $-1$ se nenhum ingresso serve.
+Limites: $n, m \le 2 \cdot 10^5$; preços e máximos até $10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{O que não funciona.} Guardar os preços num vetor ordenado e
+achar o ingresso com busca binária é rápido, mas \emph{remover} do meio
+de um vetor custa $\bigO{n}$: no total, $\bigO{nm}$, cerca de
+$4 \cdot 10^{10}$. Marcar os vendidos sem removê-los também não
+resolve: a busca precisaria pular os marcados, e eles podem ser muitos.
+
+\paragraph{A estrutura certa.} Precisamos de três operações rápidas:
+achar o maior preço $\le t$, remover \emph{um} ingresso com esse preço
+e lidar com preços repetidos. É exatamente um \cpp|multiset|
+(\apostila{sec:cpp:associativos}), com tudo em $\bigO{\log n}$:
+\begin{itemize}
+  \item \cpp|upper_bound(t)| devolve o primeiro preço $> t$; o anterior
+    a ele é o maior $\le t$. Se o primeiro $> t$ é o \cpp|begin()|,
+    nenhum ingresso serve.
+  \item \cpp|erase(it)|, com o \emph{iterador}, remove só aquela cópia.
+\end{itemize}
+
+\paragraph{Exemplo.} Ingressos $10, 4, 7, 7, 2, 9$ e clientes com
+máximos $7, 7, 7, 1, 100$: os dois primeiros levam os dois ingressos de
+$7$; o terceiro leva o de $4$; o quarto não leva nada ($-1$); o quinto
+leva o de $10$.
+
+\begin{cuidado}
+  \cpp|ingressos.erase(*it)| (pelo \emph{valor}) apagaria todas as
+  cópias daquele preço: no exemplo, o primeiro cliente levaria os dois
+  ingressos de $7$ de uma vez. Num \cpp|multiset|, remova pelo iterador
+  (ou com \cpp|erase(find(x))|).
+\end{cuidado}
+
+\complexidade{\bigO{(n + m) \log n}}{\bigO{n}}
+
+\codigo{cses-1091.cpp}{Concert Tickets}
+\end{solucao}

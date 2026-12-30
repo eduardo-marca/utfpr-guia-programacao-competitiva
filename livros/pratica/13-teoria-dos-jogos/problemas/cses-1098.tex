@@ -1,0 +1,37 @@
+\dadosproblema{
+  titulo   = {Nim Game II},
+  fonte    = {CSES 1098},
+  url      = {https://cses.fi/problemset/task/1098},
+  nivel    = 2,
+  tecnicas = {Sprague-Grundy; Grundy periódico},
+  teoria   = {sec:jogos:sprague-grundy},
+}
+\begin{enunciado}
+Há $n$ pilhas, e cada jogada retira $1$, $2$ ou $3$ palitos de uma
+pilha; quem tira o último vence. Diga quem vence (\texttt{first} ou
+\texttt{second}). Há vários casos.
+Limites: soma dos $n$ até $2 \cdot 10^5$; pilhas até $10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Não é o Nim.} O XOR das pilhas decide o Nim comum, em que
+se tira qualquer quantidade. Aqui as jogadas são limitadas, e o XOR das
+pilhas dá a resposta errada: com pilhas $4$ e $4$ o XOR é $0$, mas
+com $4, 4, 4$ (XOR $4$) o primeiro jogador perde.
+
+\paragraph{Uma pilha.} O número de Grundy de uma pilha sozinha
+(\apostila{sec:jogos:sprague-grundy}) é o \emph{mex} dos Grundy das
+posições alcançáveis: $g(0) = 0$, $g(1) = \mathrm{mex}\{0\} = 1$,
+$g(2) = 2$, $g(3) = 3$, $g(4) = \mathrm{mex}\{3, 2, 1\} = 0$, e daí em
+diante o padrão se repete: $g(x) = x \bmod 4$.
+
+\paragraph{Várias pilhas.} Pelo teorema de Sprague-Grundy, a soma de
+jogos independentes tem Grundy igual ao XOR dos Grundy das partes, e o
+jogador da vez vence se e só se ele é diferente de zero. A resposta é o
+XOR de $x_i \bmod 4$. No exemplo, $4, 4, 4$ dá $0 \oplus 0 \oplus 0 =
+0$, e o segundo vence; $5, 7, 2, 5$ dá $1 \oplus 3 \oplus 2 \oplus 1 =
+1$, e o primeiro vence.
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\codigo{cses-1098.cpp}{Nim Game II}
+\end{solucao}

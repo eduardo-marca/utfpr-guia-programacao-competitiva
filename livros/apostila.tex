@@ -1,0 +1,68 @@
+% =====================================================================
+%  APOSTILA DE PROGRAMAÇÃO COMPETITIVA — arquivo principal
+%
+%  Compilar:   make          (gera build/apostila.pdf)
+%  Só alguns capítulos (rápido):  make capitulo CAP=14   (ver Makefile)
+%  Adicionar um capítulo: crie capitulos/NN-nome/capitulo.tex e
+%  acrescente uma linha \include na lista abaixo (ver INSTRUCOES.md).
+% =====================================================================
+\documentclass[11pt,a4paper,oneside,openany]{book}
+
+\input{config/metadados}
+\input{config/pacotes}
+\input{config/figuras}   % estilos TikZ padronizados
+\input{config/estilo}
+\input{config/codigo}
+\input{config/ambientes}
+\input{config/comandos}
+
+\addbibresource{referencias/bibliografia.bib}
+\nocite{*} % lista todas as fontes em "Referências", mesmo as não citadas
+
+% "make capitulo CAP=..." define \capitulosparciais com a lista de
+% capítulos a compilar. Os demais não são processados, mas mantêm a
+% numeração, as páginas e as referências da última compilação completa
+% (lidas dos seus .aux em build/).
+\ifdefined\capitulosparciais \includeonly{\capitulosparciais}\fi
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+\frontmatter
+\input{config/capa}
+\tableofcontents
+\ifmostrarlistacodigos\listadecodigos\fi
+\include{capitulos/00-prefacio/prefacio}
+
+% ---------------------------------------------------------------------
+\mainmatter
+\include{capitulos/01-introducao/capitulo}
+\include{capitulos/02-cpp-e-stl/capitulo}
+\include{capitulos/03-tecnicas-fundamentais/capitulo}
+\include{capitulos/04-paradigmas/capitulo}
+\include{capitulos/05-estruturas-de-dados/capitulo}
+\include{capitulos/06-programacao-dinamica/capitulo}
+\include{capitulos/07-grafos/capitulo}
+\include{capitulos/08-arvores/capitulo}
+\include{capitulos/09-fluxo-e-emparelhamento/capitulo}
+\include{capitulos/10-teoria-dos-numeros/capitulo}
+\include{capitulos/11-combinatoria-e-probabilidade/capitulo}
+\include{capitulos/12-matrizes-e-polinomios/capitulo}
+\include{capitulos/13-teoria-dos-jogos/capitulo}
+\include{capitulos/14-strings/capitulo}
+\include{capitulos/15-geometria/capitulo}
+\include{capitulos/16-topicos-adicionais/capitulo}
+
+% ---------------------------------------------------------------------
+\appendix
+\include{apendices/A-ambiente-de-prova/apendice}
+\include{apendices/B-tabelas-de-referencia/apendice}
+\include{apendices/C-glossario/apendice}
+
+% ---------------------------------------------------------------------
+\backmatter
+\printbibliography[heading=bibintoc, title={Referências}]
+\clearpage
+\printindex
+
+\end{document}

@@ -1,0 +1,66 @@
+\dadosproblema{
+  titulo   = {Number Spiral},
+  fonte    = {CSES 1071},
+  url      = {https://cses.fi/problemset/task/1071},
+  nivel    = 2,
+  tecnicas = {fórmula; casos; long long; entrada rápida},
+  teoria   = {sec:introducao:io-rapido},
+}
+\begin{enunciado}
+Uma grade infinita é preenchida com $1, 2, 3, \ldots$ em camadas: a
+camada $z$ é formada pelas células da linha $z$ e da coluna $z$ que
+ficam dentro do quadrado $z \times z$ do canto. O canto superior
+esquerdo da grade fica assim:
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+   1 &  2 &  9 & 10 & 25 \\
+   4 &  3 &  8 & 11 & 24 \\
+   5 &  6 &  7 & 12 & 23 \\
+  16 & 15 & 14 & 13 & 22 \\
+  17 & 18 & 19 & 20 & 21
+\end{tabular}
+\end{center}
+Responda $t$ consultas: qual número está na linha $y$, coluna $x$?
+Limites: $t \le 10^5$; $1 \le y, x \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Montar a grade não dá.} Com coordenadas até $10^9$, é preciso
+uma fórmula. Olhe para a camada da célula: $z = \max(y, x)$. As camadas
+$1, \ldots, z - 1$ formam o quadrado $(z-1) \times (z-1)$, então a
+camada $z$ usa os números de $(z-1)^2 + 1$ a $z^2$.
+
+\paragraph{O sentido de cada camada.} Na tabela, a camada $2$ é
+$2, 3, 4$: desce pela coluna $2$ e depois vai para a esquerda pela
+linha $2$. A camada $3$ é $5, 6, 7, 8, 9$: vai para a direita pela
+linha $3$ e depois sobe pela coluna $3$. As camadas alternam: nas
+pares, começa em $(1, z)$; nas ímpares, em $(z, 1)$. Daí:
+\begin{itemize}
+  \item $z$ par: na coluna $z$ (desce), o valor é $(z-1)^2 + y$; na
+    linha $z$ (vai para a esquerda), é $z^2 - x + 1$.
+  \item $z$ ímpar: na linha $z$ (vai para a direita), o valor é
+    $(z-1)^2 + x$; na coluna $z$ (sobe), é $z^2 - y + 1$.
+\end{itemize}
+A célula do canto, $(z, z)$, está nas duas, e as duas fórmulas dão o
+mesmo valor. Confira na tabela: $(3, 2)$ tem $z = 3$, ímpar, na linha
+$3$: $4 + 2 = 6$. $(2, 5)$ tem $z = 5$, na coluna $5$:
+$25 - 2 + 1 = 24$.
+
+\paragraph{Os detalhes que derrubam.}
+\begin{itemize}
+  \item $z^2$ chega a $10^{18}$: tudo em \cpp|long long|. Calcular
+    \cpp|z * z| com \cpp|z| do tipo \cpp|int| estoura \emph{antes} de o
+    resultado ser guardado numa variável \cpp|long long|.
+  \item São $10^5$ consultas: use a entrada e a saída rápidas
+    (\apostila{sec:introducao:io-rapido}) e \cpp|'\n'| em vez de
+    \cpp|endl|.
+  \item O teste compara a fórmula com a espiral construída célula a
+    célula numa grade $10 \times 10$: é o jeito mais barato de pegar um
+    sinal trocado.
+\end{itemize}
+Para $(10^9, 10^9)$, a resposta é $999\,999\,999\,000\,000\,001$.
+
+\complexidade{\bigO{1} \text{ por consulta}}{\bigO{1}}
+
+\codigo{cses-1071.cpp}{Number Spiral}
+\end{solucao}

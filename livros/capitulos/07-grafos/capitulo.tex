@@ -1,0 +1,1350 @@
+% =====================================================================
+%  Capítulo: Grafos
+%  Códigos:  capitulos/07-grafos/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Grafos}
+\label{cap:grafos}
+\diretoriocapitulo{07-grafos}
+
+Grafos modelam relações: cidades e estradas, pessoas e amizades, estados
+de um jogo e jogadas, tarefas e dependências. Em maratonas, boa parte dos
+problemas é um problema de grafos disfarçado, e o passo mais importante
+costuma ser perceber \emph{quem são os vértices e quem são as arestas}.
+Depois disso, quase sempre um dos algoritmos deste capítulo resolve.
+
+Começamos pela representação e pelas duas buscas fundamentais (BFS e
+DFS), com o flood fill em grades, passamos pela ordenação topológica e por programação dinâmica em
+DAGs, pelos algoritmos de caminho mínimo (Dijkstra, Bellman-Ford e
+Floyd-Warshall) e pela árvore geradora mínima (Kruskal e Prim). As seções
+finais tratam de conectividade avançada e grafos funcionais.
+
+\textbf{Pré-requisitos:} \cref{cap:cpp} (filas, pilhas e
+\cpp|priority_queue|), o Union-Find do \cref{sec:ed:dsu} (para Kruskal) e
+as ideias de programação dinâmica do \cref{cap:dp}.
+
+% ---------------------------------------------------------------------
+\section{Conceitos e representação}
+\label{sec:grafos:conceitos}
+
+\indexardef{grafo}
+
+Um \termo{grafo} $G = (V, E)$ é formado por um conjunto de
+\termo{vértices} $V$ e um conjunto de \termo{arestas} $E$, cada uma
+ligando dois vértices. Usamos $n = |V|$ e $m = |E|$, e numeramos os
+vértices de $0$ a $n - 1$.
+
+\begin{definicao}[Vocabulário básico]
+  \begin{itemize}
+    \item Num grafo \termo{dirigido}\indexar{grafo!dirigido}, cada aresta
+      $u \to v$ tem sentido; num \termo{não dirigido}, $\{u, v\}$ pode ser
+      percorrida nos dois sentidos.
+    \item Num grafo \termo{ponderado}\indexar{grafo!ponderado}, cada
+      aresta tem um \termo{peso} (comprimento, custo, tempo).
+    \item O \termo{grau} de $v$ é o número de arestas incidentes a $v$;
+      em grafos dirigidos, distinguimos grau de entrada e de saída. A
+      soma dos graus é $2m$.
+    \item Um \termo{caminho} é uma sequência de vértices ligados por
+      arestas; é \emph{simples} se não repete vértices. Um
+      \termo{ciclo} é um caminho que volta ao início.
+    \item Um grafo não dirigido é \termo{conexo} se há caminho entre
+      quaisquer dois vértices. Uma \termo{componente conexa} é um
+      conjunto maximal de vértices conectados entre si.
+    \item Uma \termo{árvore} é um grafo conexo sem ciclos (equivalentemente,
+      conexo com $n - 1$ arestas). Um grafo dirigido sem ciclos é um
+      \termo{DAG}\indexar{DAG} \ingles{Directed Acyclic Graph}.
+  \end{itemize}
+\end{definicao}
+
+\subsection{Representações}
+\indexardef{lista de adjacencia@lista de adjacência}\indexardef{matriz de adjacencia@matriz de adjacência}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice] (0) at (0, 0) {0};
+    \node[vertice] (1) at (1.6, 0.8) {1};
+    \node[vertice] (2) at (1.6, -0.8) {2};
+    \node[vertice] (3) at (3.2, 0) {3};
+    \node[vertice] (4) at (4.8, 0) {4};
+    \draw[aresta] (0) -- node[peso] {4} (1);
+    \draw[aresta] (0) -- node[peso] {1} (2);
+    \draw[aresta] (1) -- node[peso] {2} (2);
+    \draw[aresta] (1) -- node[peso] {5} (3);
+    \draw[aresta] (2) -- node[peso] {8} (3);
+    \draw[aresta] (3) -- node[peso] {3} (4);
+    \node[anchor=west, font=\scriptsize, align=left] at (6, 0) {%
+      \texttt{adj[0] = \{(1,4), (2,1)\}}\\
+      \texttt{adj[1] = \{(0,4), (2,2), (3,5)\}}\\
+      \texttt{adj[2] = \{(0,1), (1,2), (3,8)\}}\\
+      \texttt{adj[3] = \{(1,5), (2,8), (4,3)\}}\\
+      \texttt{adj[4] = \{(3,3)\}}};
+  \end{tikzpicture}
+  \caption{Grafo não dirigido ponderado e sua lista de adjacência
+    (pares \{vizinho, peso\}). Ele é usado nos exemplos deste capítulo.}
+  \label{fig:grafos:exemplo}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Lista de adjacência} (\cpp|vector<vi> adj(n)|): para cada
+    vértice, a lista dos vizinhos (ou de pares \{vizinho, peso\}). Usa
+    $\bigO{n + m}$ de memória e percorre os vizinhos de $u$ em
+    $\bigO{\deg u}$. É a representação padrão.
+  \item \textbf{Matriz de adjacência} ($n \times n$): \cpp|g[u][v]|
+    indica a aresta (ou o seu peso). Testa uma aresta em $\bigO{1}$, mas
+    usa $\bigO{n^2}$ de memória; serve para $n$ até alguns milhares e é a
+    entrada natural de Floyd-Warshall.
+  \item \textbf{Lista de arestas} (\cpp|vector<tuple<...>>|): todas as
+    arestas num vetor. É o que Kruskal e Bellman-Ford precisam.
+\end{itemize}
+
+\begin{codigocpp}[title={Leitura típica de um grafo não dirigido ponderado}]
+int n, m;
+cin >> n >> m;
+vector<vector<pair<int, ll>>> adj(n);
+for (int i = 0; i < m; i++) {
+    int u, v; ll w;
+    cin >> u >> v >> w;
+    u--, v--;                         // entrada indexada a partir de 1
+    adj[u].push_back({v, w});
+    adj[v].push_back({u, w});         // omita se o grafo for dirigido
+}
+\end{codigocpp}
+
+\paragraph{Grades como grafos.}
+\indexar{grade (grafo implícito)}
+Muitos problemas dão um mapa (labirinto, tabuleiro). Cada célula livre é
+um vértice, ligado às vizinhas nas 4 (ou 8) direções. Não é preciso
+construir o grafo: os vizinhos são gerados na hora com vetores de direção
+(\cref{cod:bfs-grid}). Esse é um exemplo de \termo{grafo implícito};
+outro comum é o grafo de estados de um quebra-cabeça.
+
+\begin{cuidado}
+  Confira se os vértices da entrada começam em 0 ou em 1, se pode haver
+  arestas repetidas ou laços ($u = v$), e se o grafo é conexo. Com
+  $n = 10^5$ ou mais, a matriz de adjacência não cabe na memória.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Busca em largura (BFS)}
+\label{sec:grafos:bfs}
+
+\indexardef{BFS}\indexardef{busca em largura|see{BFS}}
+
+\paragraph{Problema.} Num grafo não ponderado, qual o menor número de
+arestas de um caminho de $s$ até cada vértice?
+
+\begin{ideia}
+  Explore o grafo em ``ondas'': primeiro $s$, depois todos os vizinhos de
+  $s$ (distância 1), depois os vizinhos destes ainda não visitados
+  (distância 2), e assim por diante. Uma fila garante que os vértices
+  saem em ordem crescente de distância.
+\end{ideia}
+
+A \termo{busca em largura} (BFS, \emph{Breadth-First Search}) coloca $s$
+numa fila com distância 0. Enquanto a fila não estiver vazia, retira o
+primeiro vértice $u$ e, para cada vizinho $v$ ainda não visitado, define
+$\mathit{dist}[v] = \mathit{dist}[u] + 1$, guarda $\mathit{pai}[v] = u$ e
+coloca $v$ no fim da fila.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \foreach \x/\d in {0/0, 2.2/1, 4.4/2, 6.6/3} {
+      \draw[auxiliar, rounded corners] (\x-0.55, -1.7) rectangle (\x+0.55, 1.7);
+      \node[rotulo] at (\x, -2) {distância \d};}
+    \node[vertice, destaque] (0) at (0, 0) {0};
+    \node[vertice] (1) at (2.2, 0.8) {1};
+    \node[vertice] (2) at (2.2, -0.8) {2};
+    \node[vertice] (3) at (4.4, 1.2) {3};
+    \node[vertice] (4) at (4.4, 0) {4};
+    \node[vertice] (5) at (4.4, -1.2) {5};
+    \node[vertice] (6) at (6.6, 0) {6};
+    \draw[aresta, caminho] (0) -- (1) (0) -- (2) (1) -- (3) (1) -- (4)
+      (2) -- (5) (4) -- (6);
+    \draw[aresta] (1) -- (2) (2) -- (4) (4) -- (5) (5) -- (6);
+  \end{tikzpicture}
+  \caption{BFS a partir do vértice 0. Os vértices saem da fila camada por
+    camada; as arestas grossas formam a árvore da BFS (cada vértice
+    ligado a quem o descobriu). As outras só ligam vértices da mesma
+    camada ou de camadas vizinhas.}
+  \label{fig:grafos:bfs}
+\end{figure}
+
+\paragraph{Correção.} Por indução, a fila sempre contém vértices com
+distâncias $d$ e $d + 1$, nessa ordem. Assim, todos os vértices à
+distância $d$ são retirados antes dos que estão a $d + 1$, e a primeira
+vez que um vértice é alcançado é por um caminho mínimo.
+
+\codigo[label=cod:bfs]{bfs.cpp}{BFS com várias origens e reconstrução do caminho}
+
+\complexidade{\bigO{n + m}}{\bigO{n}}
+
+O vetor $\mathit{pai}$ forma a \termo{árvore da BFS}: seguindo-o a
+partir de $t$ até a origem e invertendo, obtemos um caminho mínimo.
+
+\paragraph{Várias origens.}
+\indexar{BFS!várias origens}
+Para a distância de cada vértice até a origem \emph{mais próxima} de um
+conjunto (por exemplo, a saída mais próxima, ou o monstro mais próximo),
+coloque todas as origens na fila com distância 0 antes de começar. É
+como se houvesse um vértice extra ligado a todas elas.
+
+\paragraph{BFS em grade.}
+\indexar{BFS!em grade}
+
+\codigo[label=cod:bfs-grid]{bfs-grid.cpp}{BFS em grade com vetores de direção}
+
+\subsection{Flood fill: regiões de uma grade}
+\label{sec:grafos:flood-fill}
+\indexardef{flood fill}\indexardef{regioes de uma grade@regiões de uma grade|see{flood fill}}
+
+\paragraph{Problema.} Numa planta feita de paredes e pisos, quantas salas
+existem? E qual é a maior? Cada sala é uma componente conexa da grade, e o
+\termo{flood fill} (``preenchimento por inundação'') marca uma componente
+por vez.
+
+\begin{ideia}
+  Percorra as células. Ao achar uma ainda sem região, comece uma região
+  nova e faça uma busca a partir dela, numerando tudo o que alcançar. O
+  número de buscas é o número de regiões.
+\end{ideia}
+
+O que muda de um problema para outro é só a pergunta ``posso passar desta
+célula para a vizinha?''. No \cref{cod:flood-fill}, ela é uma função dada
+por quem chama:
+\begin{itemize}
+  \item \textbf{regiões da mesma cor:} as duas células têm o mesmo valor;
+  \item \textbf{paredes que ocupam células:} as duas são piso. As
+    paredes viram regiões de uma célula, que ignoramos;
+  \item \textbf{paredes entre as células} (linhas desenhadas numa folha
+    quadriculada): marque em duas matrizes os segmentos horizontais e
+    verticais desenhados, e só passe se o segmento entre as duas células
+    estiver livre.
+\end{itemize}
+
+\codigo[label=cod:flood-fill]{flood-fill.cpp}{Flood fill com teste de passagem; regiões cercadas por linhas}
+
+\complexidade{\bigO{n m}}{\bigO{n m}}
+
+\begin{exemplo}[Regiões de letras iguais]
+  Na grade com as linhas \texttt{aab}, \texttt{abb} e \texttt{cca}, há
+  quatro regiões, de tamanhos 3 (\texttt{a}), 3 (\texttt{b}), 2
+  (\texttt{c}) e 1 (o \texttt{a} do canto, separado dos outros três).
+\end{exemplo}
+
+\begin{dica}
+  Para saber o que está \emph{cercado}, deixe uma margem de uma célula em
+  volta do desenho e inunde a partir dela: o que a inundação de fora não
+  alcança está dentro. É assim que \cpp|maior_regiao_fechada| resolve o
+  problema C da primeira fase de 2022.
+\end{dica}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Uma DFS recursiva numa grade $1000 \times 1000$ pode chegar a
+      $10^6$ chamadas aninhadas e estourar a pilha. Use a fila.
+    \item Marque a célula ao colocá-la na fila, e não ao retirá-la; senão
+      ela entra várias vezes.
+    \item Com 8 vizinhos, duas regiões que se tocam só na diagonal viram
+      uma. Leia com atenção qual vizinhança o enunciado usa.
+  \end{itemize}
+\end{cuidado}
+
+\subsection{BFS 0-1}
+\indexardef{BFS 0-1}
+
+Se as arestas têm peso 0 ou 1, a BFS comum não funciona, mas um
+\cpp|deque| resolve: ao relaxar uma aresta de peso 0, o vizinho tem a
+mesma distância de $u$ e entra na \emph{frente}; com peso 1, entra no
+fim. O deque continua ordenado por distância, como a fila da BFS. Um
+vértice pode entrar mais de uma vez, mas só é melhorado quando a
+distância diminui, e o total continua $\bigO{n + m}$. É uma versão
+simplificada do algoritmo de Dijkstra (\cref{sec:grafos:menor-caminho}),
+sem o $\log$.
+
+\codigo[label=cod:bfs01]{bfs01.cpp}{BFS 0-1}
+
+\begin{exemplo}[Quantas paredes derrubar?]
+  Num labirinto, qual o menor número de paredes a derrubar para ir de
+  $A$ a $B$? Andar para uma célula livre custa 0 e para uma parede custa
+  1: é uma BFS 0-1 na grade.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Busca em profundidade (DFS)}
+\label{sec:grafos:dfs}
+
+\indexardef{DFS}\indexardef{busca em profundidade|see{DFS}}
+
+A \termo{busca em profundidade} (DFS, \emph{Depth-First Search}) segue
+um caminho o mais longe possível e só volta (\emph{backtracking}) quando
+não há vizinhos novos. A implementação recursiva é curta: marque $u$ como
+visitado e chame a DFS para cada vizinho não visitado. Cada vértice e
+cada aresta são examinados uma vez: $\bigO{n + m}$.
+
+A DFS não encontra caminhos mínimos, mas a ordem em que visita os
+vértices revela a estrutura do grafo, e é a base de muitos algoritmos
+(ordenação topológica, componentes fortemente conexas, pontes).
+
+\paragraph{Componentes conexas.}
+\indexar{componente conexa}
+Percorra os vértices; cada vez que um não visitado é encontrado, uma DFS
+a partir dele marca toda a sua componente com um novo número. Também
+seria possível usar a BFS ou o Union-Find (\cref{sec:ed:dsu}).
+
+\paragraph{Tempos de entrada e saída.}
+\indexar{DFS!tempos de entrada e saída}
+Anotando um contador quando a DFS entra em $u$ ($\mathit{tin}[u]$) e
+quando sai ($\mathit{tout}[u]$), os intervalos
+$[\mathit{tin}, \mathit{tout}]$ ficam aninhados ou disjuntos. Em
+árvores, isso dá um teste $\bigO{1}$ para ``$u$ é ancestral de $v$?''
+($\mathit{tin}[u] \le \mathit{tin}[v]$ e
+$\mathit{tout}[v] \le \mathit{tout}[u]$), usado no \cref{cap:arvores}.
+
+\paragraph{Bipartição.}
+\indexardef{grafo bipartido}
+Um grafo é \termo{bipartido} se os vértices podem ser pintados com duas
+cores de modo que toda aresta ligue cores diferentes. Isso acontece se e
+somente se o grafo não tem ciclo de tamanho ímpar. Para testar, pinte a
+origem de cada componente com a cor 0 e cada vizinho com a cor oposta;
+se alguma aresta ligar dois vértices da mesma cor, não é bipartido.
+
+\paragraph{Ciclos em grafos dirigidos.}
+\indexar{ciclo!detecção}
+Use três cores: 0 (não visitado), 1 (na pilha da recursão, ainda em
+processamento) e 2 (terminado). Uma aresta para um vértice de cor 1 é uma
+\termo{aresta de retorno} e fecha um ciclo. Arestas para vértices de cor
+2 não indicam ciclo, pois o vértice já terminou sem voltar a $u$. Em
+grafos \emph{não dirigidos}, basta encontrar uma aresta para um vértice
+visitado que não seja o pai.
+
+\codigo[label=cod:dfs]{dfs.cpp}{DFS: componentes, tempos, versão iterativa, bipartição e ciclos}
+
+\complexidade{\bigO{n + m}}{\bigO{n}}
+
+\begin{cuidado}
+  A recursão da DFS pode chegar a profundidade $n$ (por exemplo, num
+  grafo que é um caminho). Com $n = 10^6$, isso pode estourar a pilha
+  (\cref{sec:cpp:recursos}). Use a versão iterativa (com pilha
+  explícita) ou aumente o limite da pilha quando permitido.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Ordenação topológica e DAGs}
+\label{sec:grafos:topologica}
+
+\indexardef{ordenacao topologica@ordenação topológica}
+
+\paragraph{Problema.} Há $n$ tarefas e restrições ``a tarefa $u$ deve
+ser feita antes de $v$''. Em que ordem fazer as tarefas? Modelando cada
+restrição como uma aresta $u \to v$, procuramos uma \termo{ordenação
+topológica}: uma ordem dos vértices em que toda aresta vai de um vértice
+anterior para um posterior. Ela existe se e somente se o grafo é um DAG.
+
+\paragraph{Algoritmo de Kahn.}
+\indexardef{Kahn}
+Um vértice sem arestas de entrada pode ser o primeiro. Coloque todos os
+vértices com grau de entrada 0 numa fila; ao retirar $u$, coloque-o na
+ordem e ``apague'' suas arestas, decrementando o grau de entrada de cada
+vizinho; quem chegar a 0 entra na fila. Se no fim sobrarem vértices, eles
+estão em ciclos (ou dependem de ciclos), e não há ordenação.
+
+\paragraph{Via DFS.}
+Numa DFS, quando $u$ termina, todos os vértices alcançáveis a partir de
+$u$ já terminaram. Logo, a ordem \emph{decrescente} de término é uma
+ordenação topológica: basta empilhar $u$ ao terminar e inverter no fim.
+
+\codigo[label=cod:topologica]{topologica.cpp}{Ordenação topológica (Kahn e DFS) e DP em DAG}
+
+\complexidade{\bigO{n + m}}{\bigO{n}}
+
+\begin{dica}
+  Para a menor ordenação topológica em ordem lexicográfica, troque a fila
+  do algoritmo de Kahn por uma \cpp|priority_queue| de mínimo:
+  $\bigO{(n + m) \log n}$.
+\end{dica}
+
+\subsection{Programação dinâmica em DAGs}
+\indexardef{DP em DAG}
+
+Toda DP é, no fundo, um cálculo num DAG cujos vértices são os estados e
+cujas arestas são as transições (\cref{sec:dp:fundamentos}). A recíproca
+também vale: num DAG, processando os vértices em ordem topológica, cada
+vértice é visitado depois de todos os seus predecessores, e podemos
+calcular, por exemplo:
+
+\begin{itemize}
+  \item o \textbf{caminho mais longo} terminando em cada vértice:
+    $\mathit{maior}[v] = \max_{u \to v} (\mathit{maior}[u] + 1)$ (em
+    grafos gerais esse problema é NP-difícil, mas em DAGs é linear);
+  \item o \textbf{número de caminhos} de $s$ até cada vértice:
+    $\mathit{cnt}[v] = \sum_{u \to v} \mathit{cnt}[u]$, com
+    $\mathit{cnt}[s] = 1$;
+  \item caminhos mínimos com pesos quaisquer, inclusive negativos.
+\end{itemize}
+
+\begin{exemplo}[Longest Flight Route, CSES]
+  Dado um DAG, encontre o caminho com mais vértices de $1$ até $n$. Com
+  $\mathit{maior}[v]$ inicializado como $-\infty$ (exceto na origem) e o
+  pai de cada vértice guardado na transição, a resposta é reconstruída
+  como na BFS.
+\end{exemplo}
+
+\subsection{Redução transitiva}
+\label{sec:grafos:reducao-transitiva}
+\indexardef{reducao transitiva@redução transitiva}
+
+\paragraph{Problema.} Num projeto com muitas dependências, várias são
+redundantes: se $a$ vem antes de $b$ e $b$ antes de $c$, dizer que $a$ vem
+antes de $c$ não acrescenta nada. Qual é o menor conjunto de arestas que
+mantém exatamente a mesma alcançabilidade? É a \termo{redução transitiva}
+do DAG, o contrário do fecho transitivo.
+
+\begin{ideia}
+  Uma aresta $u \to v$ é redundante se e somente se existe \emph{outro}
+  caminho de $u$ a $v$. Num DAG, todas as redundantes podem sair ao mesmo
+  tempo.
+\end{ideia}
+
+\begin{teorema}
+  A redução transitiva de um DAG é única: são os pares $(u, v)$ em que $u$
+  alcança $v$ e nenhum outro vértice está num caminho de $u$ a $v$.
+\end{teorema}
+\begin{proof}
+  Um par desses precisa de aresta direta: qualquer outro caminho teria um
+  vértice no meio. E eles bastam: se $u$ alcança $v$ com alguém no meio,
+  dividimos o caminho em dois e repetimos em cada parte. Como não há ciclos,
+  o processo acaba, só com pares dessa forma.
+\end{proof}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice] (0) at (0, 0) {0};
+    \node[vertice] (1) at (1.8, 0.9) {1};
+    \node[vertice] (2) at (1.8, -0.9) {2};
+    \node[vertice] (3) at (3.6, 0) {3};
+    \node[vertice] (4) at (5.4, 0) {4};
+    \draw[arco, caminho] (0) -- (1);
+    \draw[arco, caminho] (0) -- (2);
+    \draw[arco, caminho] (1) -- (3);
+    \draw[arco, caminho] (2) -- (3);
+    \draw[arco, caminho] (3) -- (4);
+    \draw[arco, dashed] (0) -- (3);
+    \draw[arco, dashed] (2) to[bend right=20] (4);
+  \end{tikzpicture}
+  \caption{As arestas tracejadas são redundantes: $0 \to 3$ tem o caminho
+    por 1 (ou por 2), e $2 \to 4$, o caminho por 3. Ficam as cinco
+    grossas.}
+  \label{fig:grafos:reducao-transitiva}
+\end{figure}
+
+\paragraph{Algoritmo.} Processe os vértices do fim para o começo da ordem
+topológica, guardando em cada um o conjunto de vértices que ele alcança. Em
+$u$, percorra os sucessores do mais próximo ao mais distante \emph{na ordem
+topológica}. Se $u$ já alcança $v$ por um sucessor anterior, a aresta é
+redundante; senão, ela fica, e $u$ passa a alcançar $v$ e tudo o que $v$
+alcança. A ordem importa: um caminho alternativo até $v$ começa por um
+sucessor que vem antes de $v$, então ele já foi visto. Com \cpp|bitset|,
+cada união custa $n/64$ (\cref{sec:adicionais:bitset}).
+
+\codigo[label=cod:reducao-transitiva]{reducao-transitiva.cpp}{Redução transitiva de um DAG com \texttt{bitset}}
+
+\complexidade{\bigO{m \log n + n m / 64}}{\bigO{n^2 / 64} \text{ palavras}}
+
+\begin{dica}
+  Com $n$ grande demais para os \cpp|bitset|s, as arestas costumam ter uma
+  estrutura que simplifica o teste. Em Codeforces 2283F, as arestas que
+  chegam em $i$ vêm de um intervalo $[l_i, r_i]$, com $r_i < i$. Aí,
+  $j \to i$ é redundante se e somente se $j$ tem aresta para algum vértice
+  $\le r_i$, e basta guardar o menor destino de cada $j$.
+\end{dica}
+
+\begin{cuidado}
+  Com ciclos, a redução não é única e as arestas mínimas podem nem estar no
+  grafo original. Comprima antes as componentes fortemente conexas
+  (\cref{sec:grafos:scc}): cada uma com $c \ge 2$ vértices vira um ciclo de
+  $c$ arestas, e a redução é feita na condensação.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Caminhos mínimos}
+\label{sec:grafos:menor-caminho}
+
+\indexardef{caminho minimo@caminho mínimo}
+
+Num grafo ponderado, o \termo{comprimento} de um caminho é a soma dos
+pesos das suas arestas, e $\mathit{dist}(s, v)$ é o menor comprimento de
+um caminho de $s$ a $v$. Todos os algoritmos abaixo se baseiam na
+\termo{relaxação}\indexardef{relaxacao@relaxação} de uma aresta
+$u \to v$ de peso $w$:
+\[
+  \text{se } \mathit{dist}[u] + w < \mathit{dist}[v], \text{ então }
+  \mathit{dist}[v] \gets \mathit{dist}[u] + w.
+\]
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+  \toprule
+  Algoritmo & Pesos & Origens & Complexidade \\
+  \midrule
+  BFS & todos iguais & uma (ou várias) & $\bigO{n + m}$ \\
+  BFS 0-1 & 0 ou 1 & uma & $\bigO{n + m}$ \\
+  Dijkstra & $\ge 0$ & uma & $\bigO{(n + m) \log n}$ \\
+  Bellman-Ford & quaisquer & uma & $\bigO{n m}$ \\
+  Floyd-Warshall & quaisquer & todas & $\bigO{n^3}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Dijkstra}
+\indexardef{Dijkstra}
+
+\begin{ideia}
+  Com pesos não negativos, o vértice ainda não ``fechado'' com a menor
+  distância provisória já tem a distância definitiva: qualquer outro
+  caminho até ele passaria por um vértice mais distante e só poderia
+  ficar mais longo. Feche esse vértice, relaxe suas arestas e repita.
+\end{ideia}
+
+O algoritmo de Dijkstra mantém as distâncias provisórias numa
+\cpp|priority_queue| de mínimo com pares $\{\mathit{dist}, v\}$. Ao
+retirar o par $\{d, u\}$: se $d > \mathit{dist}[u]$, é uma entrada velha
+(o vértice já foi fechado com distância menor) e é ignorada; senão,
+relaxamos as arestas de $u$, inserindo os vizinhos melhorados na fila.
+Em vez de diminuir a chave de um elemento da fila, inserimos uma cópia
+nova: a fila pode ter até $m$ elementos, o que dá $\bigO{m \log m} =
+\bigO{m \log n}$.
+
+\begin{teorema}
+  Com pesos não negativos, quando $u$ é retirado da fila com
+  $d = \mathit{dist}[u]$, vale $\mathit{dist}[u] = \mathit{dist}(s, u)$.
+\end{teorema}
+\begin{proof}
+  Suponha o contrário e tome o primeiro $u$ retirado com valor errado.
+  Num caminho mínimo de $s$ a $u$, seja $y$ o primeiro vértice ainda não
+  fechado e $x$ o seu antecessor (já fechado, com distância correta).
+  Ao fechar $x$, a aresta $x \to y$ foi relaxada, então
+  $\mathit{dist}[y] = \mathit{dist}(s, y) \le \mathit{dist}(s, u) <
+  \mathit{dist}[u]$, onde a primeira desigualdade usa que os pesos são
+  não negativos. Então $y$ teria saído da fila antes de $u$, uma
+  contradição.
+\end{proof}
+
+\codigo[label=cod:dijkstra]{dijkstra.cpp}{Dijkstra com reconstrução do caminho}
+
+\complexidade{\bigO{(n + m) \log n}}{\bigO{n + m}}
+
+\begin{exemplo}[Dijkstra no grafo da \cref{fig:grafos:exemplo}, a partir de 0]
+  Fecha 0 ($d = 0$): $\mathit{dist}[1] = 4$, $\mathit{dist}[2] = 1$.
+  Fecha 2 ($d = 1$): $\mathit{dist}[1] = \min(4, 1 + 2) = 3$,
+  $\mathit{dist}[3] = 9$. Fecha 1 ($d = 3$): $\mathit{dist}[3] =
+  \min(9, 3 + 5) = 8$. Fecha 3 ($d = 8$): $\mathit{dist}[4] = 11$. A
+  entrada $\{4, 1\}$ e a $\{9, 3\}$ são velhas e ignoradas. O caminho
+  até 4 é $0 \to 2 \to 1 \to 3 \to 4$.
+\end{exemplo}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice, destaque] (0) at (0, 0) {0};
+    \node[vertice] (1) at (1.6, 0.8) {1};
+    \node[vertice] (2) at (1.6, -0.8) {2};
+    \node[vertice] (3) at (3.2, 0) {3};
+    \node[vertice] (4) at (4.8, 0) {4};
+    \draw[aresta] (0) -- node[peso] {4} (1);
+    \draw[aresta, caminho] (0) -- node[peso] {1} (2);
+    \draw[aresta, caminho] (1) -- node[peso] {2} (2);
+    \draw[aresta, caminho] (1) -- node[peso] {5} (3);
+    \draw[aresta] (2) -- node[peso] {8} (3);
+    \draw[aresta, caminho] (3) -- node[peso] {3} (4);
+    \node[rotulo, left=2pt of 0] {$d = 0$};
+    \node[rotulo, above=2pt of 1] {$d = 3$};
+    \node[rotulo, below=2pt of 2] {$d = 1$};
+    \node[rotulo, above=2pt of 3] {$d = 8$};
+    \node[rotulo, above=2pt of 4] {$d = 11$};
+  \end{tikzpicture}
+  \caption{Resultado do exemplo: distâncias a partir de 0 e, em traço
+    grosso, a árvore de caminhos mínimos. A aresta direta $0$--$1$ (peso
+    4) perde para o caminho por 2 (peso $1 + 2 = 3$).}
+  \label{fig:grafos:dijkstra}
+\end{figure}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Dijkstra \textbf{não funciona com pesos negativos}, mesmo sem
+      ciclos negativos: um vértice pode ser fechado cedo demais.
+    \item Esquecer o teste \cpp|if (d > dist[u]) continue;| mantém a
+      resposta correta, mas pode deixar o algoritmo quadrático.
+    \item Use \cpp|long long| nas distâncias: $10^5$ arestas de peso
+      $10^9$ estouram o \cpp|int|.
+    \item A \cpp|priority_queue| padrão é de \emph{máximo}; use
+      \cpp|greater<>| (ou guarde distâncias negativas).
+  \end{itemize}
+\end{cuidado}
+
+\paragraph{Variações.}
+\indexar{Dijkstra!variações}
+\begin{itemize}
+  \item \textbf{Grafo em camadas} \indexar{grafo em camadas}: se o
+    problema tem um estado extra pequeno (``já usei o cupom?'',
+    ``quantas trocas fiz?'', ``estou a pé ou de carro?''), os vértices do
+    novo grafo são pares (vértice, estado). Com um cupom que divide o
+    preço de uma aresta por 2 (CSES \emph{Flight Discount}), há duas
+    camadas e uma aresta extra da camada 0 para a 1 com metade do peso.
+  \item \textbf{$k$ menores caminhos}: deixe cada vértice sair da fila
+    até $k$ vezes; a $j$-ésima vez em que $t$ sai dá o $j$-ésimo menor
+    comprimento (CSES \emph{Flight Routes}).
+  \item \textbf{Contar caminhos mínimos}, ou o mínimo de arestas entre
+    eles: ao fechar $u$, propague as contagens aos vizinhos com
+    $\mathit{dist}[u] + w = \mathit{dist}[v]$, como numa DP em DAG
+    (CSES \emph{Investigation}).
+  \item \textbf{Distâncias até $t$} a partir de todos os vértices: rode
+    Dijkstra a partir de $t$ no grafo com as arestas invertidas.
+\end{itemize}
+
+\codigo[label=cod:dijkstra-variacoes]{dijkstra-variacoes.cpp}{Variações de Dijkstra: $k$ menores caminhos e grafo em camadas}
+
+\paragraph{Dois rótulos por vértice.}
+\label{sec:grafos:dijkstra-dois-rotulos}
+\indexardef{Dijkstra!dois rotulos@dois rótulos}
+Há várias origens, cada uma com um \emph{rótulo} (uma cor, um dono), e
+cada vértice quer a origem mais próxima com rótulo \emph{diferente do
+seu}. O Dijkstra com várias origens só dá a mais próxima de todas, que
+pode ser justamente a proibida.
+
+\begin{ideia}
+  Guarde em cada vértice as duas menores distâncias \emph{com rótulos
+  diferentes}. Se a melhor tem o rótulo proibido, a segunda serve.
+\end{ideia}
+
+Cada item da fila leva a distância, o vértice e o rótulo da origem. Ao sair
+da fila, ele é aceito se for o primeiro do vértice, ou o segundo e com
+rótulo diferente do primeiro; os outros são descartados. O descarte é
+seguro: se dois rótulos já chegaram a $u$ com distâncias menores ou iguais,
+em qualquer vértice adiante de $u$ esses dois também chegam antes do
+terceiro. Cada vértice é aceito no máximo duas vezes, e a complexidade
+continua a de Dijkstra.
+
+Uma aplicação menos óbvia são os \textbf{desvios}: para cada vizinho $v$ de
+$s$, o menor caminho de $s$ a $v$ que não usa a aresta direta. Use como
+rótulo o \emph{primeiro vizinho} do caminho, e peça em $v$ o melhor
+rótulo diferente de $v$. Nesse caso, $s$ precisa ficar proibido depois da
+partida: um caminho que voltasse a $s$ poderia usar a aresta $s$--$v$ com o
+rótulo de outro vizinho.
+
+\codigo[label=cod:dijkstra-dois-rotulos]{dijkstra-dois-rotulos.cpp}{Dijkstra com dois rótulos por vértice; desvios}
+
+\complexidade{\bigO{(n + m) \log n}}{\bigO{n + m}}
+
+\subsection{Bellman-Ford}
+\indexardef{Bellman-Ford}\indexardef{ciclo negativo}
+
+Com pesos negativos, Dijkstra falha, e pode nem existir resposta: se um
+ciclo de peso total negativo é alcançável, podemos dar voltas nele e
+diminuir o comprimento indefinidamente. O algoritmo de Bellman-Ford
+simplesmente relaxa \emph{todas} as arestas, $n - 1$ vezes.
+
+\begin{teorema}
+  Sem ciclos negativos alcançáveis de $s$, após $k$ rodadas de relaxação
+  de todas as arestas, $\mathit{dist}[v]$ é no máximo o comprimento do
+  menor caminho de $s$ a $v$ com até $k$ arestas. Como um caminho mínimo
+  simples tem no máximo $n - 1$ arestas, $n - 1$ rodadas bastam.
+\end{teorema}
+
+Se, depois das $n - 1$ rodadas, alguma aresta ainda puder ser relaxada,
+existe um ciclo negativo. O \cref{cod:bellman-ford} faz mais $n$ rodadas
+marcando como $-\infty$ todo vértice que ainda melhora ou que é
+alcançável de um vértice $-\infty$: são exatamente os vértices cuja
+distância não é definida. A segunda função encontra um ciclo negativo
+qualquer: começando com todas as distâncias 0 (como se houvesse uma
+origem ligada a todos), o último vértice relaxado na $n$-ésima rodada é
+alcançável a partir de um ciclo negativo; voltando $n$ vezes pelo vetor
+de pais, caímos dentro do ciclo.
+
+\codigo[label=cod:bellman-ford]{bellman-ford.cpp}{Bellman-Ford e detecção de ciclo negativo}
+
+\complexidade{\bigO{n m}}{\bigO{n}}
+
+\begin{dica}
+  Em CSES \emph{High Score} (maior caminho), troque os sinais dos pesos e
+  procure o menor caminho: a resposta é $-1$ se $n$ for $-\infty$.
+  Atenção: um ciclo negativo que não alcança o destino não importa.
+\end{dica}
+
+\subsection{Floyd-Warshall}
+\indexardef{Floyd-Warshall}
+
+Para as distâncias entre \emph{todos} os pares com $n$ pequeno
+($n \le 500$, aproximadamente), seja $d_k[i][j]$ o menor caminho de $i$
+a $j$ que usa como vértices intermediários apenas $0, \ldots, k - 1$. Ou
+o caminho não passa por $k$, ou passa uma vez:
+\[
+  d_{k+1}[i][j] = \min\big(d_k[i][j],\ d_k[i][k] + d_k[k][j]\big).
+\]
+A camada $k$ pode ser atualizada sobre a mesma matriz, o que dá três
+laços aninhados com $k$ \textbf{por fora}. No fim, $d[i][i] < 0$ indica
+que $i$ está num ciclo negativo.
+
+\codigo[label=cod:floyd]{floyd-warshall.cpp}{Floyd-Warshall com reconstrução de caminhos}
+
+\complexidade{\bigO{n^3}}{\bigO{n^2}}
+
+\begin{cuidado}
+  O laço de $k$ precisa ser o mais externo. Antes de somar, teste se as
+  parcelas são finitas, para não somar $\infty + \infty$ (estouro) nem
+  $\infty + (\text{negativo})$ (falsa melhora). Com ciclos negativos, os
+  valores podem decrescer exponencialmente; por isso o código limita
+  em $-\infty$.
+\end{cuidado}
+
+\begin{dica}
+  O mesmo laço calcula o \termo{fecho transitivo}\indexar{fecho transitivo}
+  (``$j$ é alcançável de $i$?'') com \cpp{||} e \cpp|&&| no lugar de
+  $\min$ e $+$; com \cpp|bitset| (\cref{sec:cpp:bits}), em
+  $\bigO{n^3 / 64}$.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Árvore geradora mínima}
+\label{sec:grafos:agm}
+
+\indexardef{arvore geradora minima@árvore geradora mínima}\indexardef{AGM|see{árvore geradora mínima}}\indexardef{MST|see{árvore geradora mínima}}
+
+\paragraph{Problema.} Há $n$ cidades e uma lista de estradas que podem
+ser reformadas, cada uma com um custo. Qual o menor custo para que todas
+as cidades fiquem conectadas? Um conjunto de arestas que conecta todos os
+vértices sem formar ciclos é uma \termo{árvore geradora}; a de menor peso
+total é a \termo{árvore geradora mínima} (AGM, ou MST em inglês).
+Para \emph{contar} as árvores geradoras de um grafo, veja o teorema de
+Kirchhoff (\cref{sec:algebra:kirchhoff}).
+
+\begin{lema}[Propriedade do corte]
+  \indexardef{propriedade do corte}
+  Divida os vértices em dois grupos $S$ e $V \setminus S$. Uma aresta de
+  peso mínimo entre os dois grupos pertence a alguma AGM.
+\end{lema}
+\begin{proof}
+  Seja $e$ essa aresta e $T$ uma AGM sem $e$. Somar $e$ a $T$ cria um
+  ciclo, que cruza o corte pelo menos duas vezes; seja $f \ne e$ outra
+  aresta do ciclo que cruza o corte. Trocar $f$ por $e$ mantém a árvore
+  conexa e não aumenta o peso, pois $w(e) \le w(f)$. Logo $T - f + e$ é
+  uma AGM que contém $e$.
+\end{proof}
+
+\paragraph{Kruskal.}
+\indexardef{Kruskal}
+Ordene as arestas por peso e percorra-as da mais leve à mais pesada;
+adicione cada aresta que liga duas componentes diferentes (as que formam
+ciclo são descartadas). Pela propriedade do corte (com $S$ = componente
+de um dos extremos), cada aresta adicionada é segura. As componentes são
+mantidas com Union-Find (\cref{cod:dsu}); para que o código não dependa
+de outro arquivo, o \cref{cod:kruskal} traz uma versão mínima embutida.
+
+\codigo[label=cod:kruskal]{kruskal.cpp}{Kruskal}
+
+\complexidade{\bigO{m \log m}}{\bigO{n + m}}
+
+\paragraph{Prim.}
+\indexardef{Prim}
+Comece com um vértice e, a cada passo, adicione a aresta mais leve que
+sai da árvore atual (de novo, a propriedade do corte, com $S$ = vértices
+da árvore). A implementação é quase igual à de Dijkstra, mas a chave da
+fila é o peso da aresta, não a distância acumulada.
+
+\codigo[label=cod:prim]{prim.cpp}{Prim}
+
+\complexidade{\bigO{(n + m) \log n}}{\bigO{n + m}}
+
+\begin{exemplo}[Kruskal no grafo da \cref{fig:grafos:exemplo}]
+  Arestas em ordem: $0\text{--}2\ (1)$, $1\text{--}2\ (2)$,
+  $3\text{--}4\ (3)$, $0\text{--}1\ (4)$ (forma ciclo, descartada),
+  $1\text{--}3\ (5)$, $2\text{--}3\ (8)$ (descartada). Custo:
+  $1 + 2 + 3 + 5 = 11$.
+\end{exemplo}
+
+\begin{dica}
+  \begin{itemize}
+    \item Kruskal é o mais usado em prova: curto, e a lista de arestas é
+      a entrada comum. Prim é melhor em grafos densos dados por matriz
+      (com a versão $\bigO{n^2}$ sem fila).
+    \item \textbf{Árvore geradora máxima}: ordene as arestas em ordem
+      decrescente (ou troque os sinais dos pesos).
+    \item Se o grafo for desconexo, Kruskal devolve menos de $n - 1$
+      arestas: confira o tamanho para imprimir ``IMPOSSIBLE''.
+    \item A AGM também minimiza a maior aresta do caminho entre quaisquer
+      dois vértices (\emph{minimax}): para ``qual o menor peso máximo
+      num caminho de $u$ a $v$?'', use Kruskal até $u$ e $v$ ficarem
+      conectados. Com muitas consultas, guarde a história das uniões
+      numa árvore (\cref{sec:arvores:reconstrucao-kruskal}).
+  \end{itemize}
+\end{dica}
+
+A \emph{segunda melhor AGM} (a árvore geradora de menor custo
+diferente da AGM) é obtida trocando uma única aresta; para isso
+precisamos da maior aresta no caminho entre dois vértices da AGM, que
+calculamos com binary lifting no \cref{cap:arvores}
+(\cref{cod:segunda-agm}).
+
+% ---------------------------------------------------------------------
+\section{Componentes fortemente conexas}
+\label{sec:grafos:scc}
+
+\indexardef{componentes fortemente conexas}\indexardef{SCC|see{componentes fortemente conexas}}
+
+\paragraph{Problema.} Num grafo dirigido, quais vértices conseguem
+chegar uns aos outros? Em CSES \emph{Flight Routes Check}, pergunta-se
+se todo vértice alcança todos os outros; em \emph{Planets and Kingdoms},
+pede-se para agrupar os vértices mutuamente alcançáveis.
+
+\begin{definicao}
+  Dois vértices $u$ e $v$ são \termo{fortemente conectados} se há
+  caminho de $u$ para $v$ e de $v$ para $u$. Essa relação é de
+  equivalência, e suas classes são as \termo{componentes fortemente
+  conexas} (SCCs). Contraindo cada SCC num único vértice, obtemos o
+  \termoindice[grafo de condensacao]{grafo de condensação}, que é sempre um DAG: um ciclo
+  entre componentes as juntaria numa só.
+\end{definicao}
+
+\begin{ideia}
+  Como a condensação é um DAG, muitos problemas em grafos dirigidos com
+  ciclos se resolvem em dois passos: encontre as SCCs, depois faça
+  DP sobre o DAG de componentes (\cref{sec:grafos:topologica}).
+\end{ideia}
+
+\subsection{Algoritmo de Kosaraju}
+\indexardef{Kosaraju}
+
+\begin{enumerate}
+  \item Faça uma DFS em todo o grafo, anotando a ordem em que os
+    vértices \emph{terminam}.
+  \item No grafo \emph{transposto} (arestas invertidas), faça DFSs a
+    partir dos vértices em ordem \emph{decrescente} de término. Cada DFS
+    da segunda fase visita exatamente uma SCC.
+\end{enumerate}
+
+\begin{lema}
+  Se há uma aresta da componente $C$ para a componente $C' \ne C$, o
+  maior tempo de término em $C$ é maior que o maior tempo de término em
+  $C'$.
+\end{lema}
+
+\begin{proof}[Ideia da prova]
+  Se a DFS entrou em $C$ antes de $C'$, ela alcança todo $C'$ antes de
+  terminar o primeiro vértice de $C$. Se entrou em $C'$ antes, termina
+  todo $C'$ sem alcançar $C$ (não há caminho de volta, senão seriam a
+  mesma componente), e só depois visita $C$.
+\end{proof}
+
+Logo o vértice de maior término está numa componente \emph{fonte} da
+condensação. No transposto, ela vira sumidouro: a DFS a partir dele não
+sai da componente. Removida essa componente, o argumento se repete. As
+componentes saem em ordem topológica da condensação.
+
+\subsection{Algoritmo de Tarjan}
+\indexardef{Tarjan!SCC}
+
+Tarjan encontra as SCCs com uma única DFS. Cada vértice recebe o tempo
+de entrada $tin[u]$ e o valor
+\[
+  low[u] = \text{menor } tin \text{ alcançável a partir da subárvore de } u
+  \text{ usando arestas para vértices ainda na pilha}.
+\]
+Os vértices visitados vão para uma pilha. Se, ao terminar $u$,
+$low[u] = tin[u]$, nenhum vértice da subárvore de $u$ volta para
+cima de $u$: $u$ é o primeiro vértice visitado da sua SCC, que é
+formada por $u$ e tudo acima dele na pilha. As componentes saem em
+ordem topológica \emph{inversa} (a primeira é um sumidouro).
+
+\codigo[label=cod:scc]{scc.cpp}{Componentes fortemente conexas (Tarjan e Kosaraju)}
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\begin{exemplo}[Coin Collector, CSES]
+  Cada sala tem moedas e os corredores são de mão única; queremos o
+  máximo de moedas num passeio. Dentro de uma SCC, dá para pegar todas
+  as moedas e voltar. Então somamos as moedas de cada componente e
+  fazemos a DP de caminho de maior peso no DAG de condensação
+  (\cref{cod:topologica}).
+\end{exemplo}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Lembre qual é a ordem das componentes: Tarjan dá a topológica
+      inversa; Kosaraju, a topológica.
+    \item As duas implementações são recursivas. Com $n$ grande e grafos
+      em forma de caminho, cuidado com a pilha (\cref{sec:cpp:recursos}).
+  \end{itemize}
+\end{cuidado}
+
+\subsection{Tornando o grafo fortemente conexo}
+\label{sec:grafos:conexidade-forte}
+\indexardef{componente fortemente conexa!arestas para conectar}\indexardef{Eswaran-Tarjan}
+
+\paragraph{Problema.} As ruas de uma cidade são de mão única. Qual é o menor
+número de ruas novas para que se possa ir de qualquer cruzamento a qualquer
+outro? É pergunta sobre a condensação: dentro de uma SCC não falta nada.
+
+\begin{teorema}[Eswaran e Tarjan]
+  Sejam $f$ o número de fontes (componentes em que nenhuma aresta entra) e
+  $s$ o de sumidouros (de que nenhuma sai) da condensação. Se ela tem mais
+  de um vértice, o mínimo é $\max(f, s)$ arestas. Com uma só componente, é
+  $0$.
+\end{teorema}
+
+\paragraph{Por que não menos.} Toda fonte precisa de uma aresta nova que
+entre nela, e todo sumidouro, de uma que saia. Uma aresta resolve no máximo
+uma fonte e um sumidouro. Uma componente isolada é fonte \emph{e}
+sumidouro, e conta nos dois lados.
+
+\paragraph{Como conseguir.} Para cada fonte, procure com uma DFS um
+sumidouro ainda não visitado; as buscas compartilham os vértices visitados,
+e o custo total é linear. Obtemos $p$ pares $(f_i, t_i)$ em que $f_i$
+alcança $t_i$. Toda fonte que sobra alcança um sumidouro já usado, e todo
+sumidouro que sobra é alcançado por uma fonte já usada. Agora:
+\begin{enumerate}
+  \item ligue $t_i \to f_{i+1}$, em círculo: os $p$ pares ficam num ciclo;
+  \item ligue cada sumidouro que sobra a uma fonte que sobra. Cada aresta
+    dessas forma um desvio que sai do ciclo e volta a ele;
+  \item se sobrar só um dos tipos, ligue os sumidouros a $f_1$, ou $t_1$ às
+    fontes.
+\end{enumerate}
+São $\max(f, s)$ arestas \cite{eswaran-tarjan-aumento}. Qualquer outra componente está num caminho de uma
+fonte a um sumidouro, e portanto também entra no ciclo.
+
+\codigo[label=cod:conexidade-forte]{conexidade-forte.cpp}{Menor conjunto de arestas que torna o grafo fortemente conexo}
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\begin{exemplo}
+  Com as arestas $1 \to 2$ e $1 \to 3$ e o vértice $4$ isolado, são
+  $f = 2$ fontes ($1$ e $4$) e $s = 3$ sumidouros ($2$, $3$ e $4$): bastam
+  $3$ arestas, como $2 \to 4$, $4 \to 1$ e $3 \to 1$.
+\end{exemplo}
+
+\begin{cuidado}
+  Se já há uma única SCC, a fórmula $\max(f, s)$ daria $1$ (a componente é
+  fonte e sumidouro), mas a resposta é $0$. Quando o problema pede só o
+  número, como o H da primeira fase de 2022, conte fontes e sumidouros e
+  trate esse caso à parte.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Pontes, pontos de articulação e biconexão}
+\label{sec:grafos:pontes}
+
+\indexardef{ponte}\indexardef{ponto de articulacao@ponto de articulação}\indexardef{low-link}
+
+\paragraph{Problema.} Numa rede (grafo não dirigido e conexo), quais
+conexões, se removidas, a desconectam (CSES \emph{Necessary Roads})? E
+quais vértices (CSES \emph{Necessary Cities})?
+
+\begin{definicao}
+  Uma \termo{ponte} é uma aresta cuja remoção aumenta o número de
+  componentes conexas. Um \termo{ponto de articulação} (vértice de corte)
+  é um vértice com a mesma propriedade.
+\end{definicao}
+
+Numa DFS de grafo não dirigido, toda aresta que não está na árvore liga
+um vértice a um \emph{ancestral} (aresta de retorno). Definimos
+\[
+  low[u] = \min\big(tin[u],\ \min \{ tin[w] : \text{há aresta de retorno
+  da subárvore de } u \text{ para } w\}\big).
+\]
+Assim, $low[u]$ diz o quão alto se consegue subir a partir da subárvore
+de $u$ sem usar a aresta da árvore que entra em $u$.
+
+\begin{teorema}
+  Seja $v$ filho de $u$ na árvore da DFS.
+  \begin{itemize}
+    \item A aresta $(u, v)$ é ponte se e somente se $low[v] > tin[u]$.
+    \item Se $u$ não é a raiz, $u$ é articulação se e somente se existe
+      um filho $v$ com $low[v] \ge tin[u]$. A raiz é articulação se e
+      somente se tem dois ou mais filhos na árvore.
+  \end{itemize}
+\end{teorema}
+
+\begin{proof}[Ideia da prova]
+  Se $low[v] > tin[u]$, nada na subárvore de $v$ alcança $u$ ou acima
+  sem passar por $(u, v)$: removê-la isola a subárvore. Se
+  $low[v] \le tin[u]$, há uma aresta de retorno que contorna $(u, v)$.
+  Para articulações o raciocínio é o mesmo com $\ge$: a subárvore de $v$
+  pode chegar a $u$, mas não acima dele, então sem $u$ ela fica isolada.
+  A raiz não tem nada acima; ela separa as subárvores dos seus filhos
+  exatamente quando tem mais de um.
+\end{proof}
+
+\subsection{Componentes biconexas e árvore de blocos}
+\indexardef{componentes biconexas}\indexardef{arvore de blocos@árvore de blocos}
+
+As arestas de um grafo se dividem em \termo{componentes biconexas}
+(\emph{blocos}): duas arestas ficam no mesmo bloco se e somente se estão
+num ciclo simples comum. Uma ponte forma um bloco sozinha, e os pontos
+de articulação são exatamente os vértices que pertencem a mais de um
+bloco. Para obtê-los, empilhamos as arestas à medida que a DFS as
+percorre; quando um filho $v$ de $u$ satisfaz $low[v] \ge tin[u]$,
+desempilhamos até a aresta $(u, v)$, e essas arestas formam um bloco.
+
+Ligando cada bloco aos seus vértices obtemos a \termo{árvore
+bloco-vértice} (\emph{block-cut tree}), que o código também constrói e
+que a \cref{sec:grafos:block-cut} explora.
+
+\codigo[label=cod:pontes]{pontes.cpp}{Pontes, articulações, blocos e árvore bloco-vértice}
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Com arestas paralelas, ``não voltar ao pai'' está errado: duas
+      arestas entre $u$ e $v$ nunca são ponte. Por isso o código ignora
+      apenas a \emph{mesma aresta} (pelo identificador), não o vértice
+      pai.
+    \item A DFS é recursiva: num grafo em forma de caminho com
+      $10^5$ vértices, ela pode estourar a pilha padrão
+      (\cref{sec:cpp:recursos}).
+  \end{itemize}
+\end{cuidado}
+
+\begin{exemplo}[Orientação de arestas]
+  Um grafo conexo pode ter as arestas orientadas de modo a ficar
+  fortemente conexo se e somente se não tem pontes (CF \emph{Bertown
+  roads}). A orientação: arestas da árvore da DFS apontam para baixo e
+  as de retorno, para cima.
+\end{exemplo}
+
+\subsection{Block-cut tree e árvore de pontes}
+\label{sec:grafos:block-cut}
+\indexardef{block-cut tree}\index{arvore bloco-vertice@árvore bloco-vértice|see{block-cut tree}}
+
+\paragraph{Problema.} Dado um grafo conexo, responda muitas perguntas
+``é possível ir de $a$ até $b$ sem passar pela cidade $c$?'' (CSES
+\emph{Forbidden Cities}). Rodar uma busca por pergunta custa
+$\bigO{n + m}$ cada; queremos algo bem mais rápido.
+
+\begin{ideia}
+  Comprima cada bloco num nó. A \termo{block-cut tree} tem um nó para
+  cada vértice e um para cada bloco, e liga cada bloco aos seus
+  vértices. Ela é uma árvore (uma floresta, se o grafo for desconexo), e
+  $c$ separa $a$ de $b$ no grafo se e somente se $c$ está no caminho
+  entre $a$ e $b$ na árvore.
+\end{ideia}
+
+Na árvore, os vértices que não são articulação são folhas (pertencem a
+um único bloco), as articulações têm grau pelo menos 2, e vértices e
+blocos se alternam ao longo de qualquer caminho
+(\cref{fig:grafos:block-cut}). Há no máximo $n$ blocos, então a árvore
+tem menos de $2n$ nós.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice] (g0) at (0, 1) {0};
+    \node[vertice] (g1) at (0, 0) {1};
+    \node[vertice, destaque] (g2) at (1.2, 0.5) {2};
+    \node[vertice] (g3) at (2.4, 1) {3};
+    \node[vertice, destaque] (g4) at (2.4, 0) {4};
+    \node[vertice, destaque] (g5) at (3.6, 0) {5};
+    \node[vertice] (g6) at (4.8, 0) {6};
+    \draw[aresta] (g0) -- (g1) -- (g2) -- (g0);
+    \draw[aresta] (g2) -- (g3) -- (g4) -- (g2);
+    \draw[aresta] (g4) -- (g5) -- (g6);
+    \begin{scope}[xshift=6.6cm, yshift=0.9cm, x=0.85cm]
+      \node[noarvore] (b0) at (0, 0) {$B_0$};
+      \node[vertice, destaque] (t2) at (1, 0) {2};
+      \node[noarvore] (b1) at (2, 0) {$B_1$};
+      \node[vertice, destaque] (t4) at (3, 0) {4};
+      \node[noarvore] (b2) at (4, 0) {$B_2$};
+      \node[vertice, destaque] (t5) at (5, 0) {5};
+      \node[noarvore] (b3) at (6, 0) {$B_3$};
+      \node[vertice] (t6) at (7, 0) {6};
+      \node[vertice] (t0) at (-0.5, -1.1) {0};
+      \node[vertice] (t1) at (0.5, -1.1) {1};
+      \node[vertice] (t3) at (2, -1.1) {3};
+      \draw[aresta] (t0) -- (b0) -- (t1);
+      \draw[aresta] (b0) -- (t2) -- (b1) -- (t4) -- (b2) -- (t5) -- (b3)
+        -- (t6);
+      \draw[aresta] (b1) -- (t3);
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Um grafo (à esquerda) e a sua block-cut tree (à direita). Os
+    blocos são $B_0 = \{0, 1, 2\}$, $B_1 = \{2, 3, 4\}$ e as pontes
+    $B_2 = \{4, 5\}$ e $B_3 = \{5, 6\}$; as articulações 2, 4 e 5 estão
+    em destaque. Todo caminho de 0 até 6 passa por 2, 4 e 5, e nenhum
+    precisa passar por 3.}
+  \label{fig:grafos:block-cut}
+\end{figure}
+
+\begin{lema}
+  Sejam $a$, $b$ e $c$ vértices distintos, com $a$ e $b$ na mesma
+  componente. Todo caminho de $a$ até $b$ passa por $c$ se e somente se
+  $c$ está no caminho entre $a$ e $b$ na block-cut tree.
+\end{lema}
+
+\begin{proof}[Ideia da prova]
+  Sejam $a = x_0, B_1, x_1, B_2, \ldots, B_k, x_k = b$ os nós do
+  caminho na árvore. Se $c$ não é nenhum $x_i$, ligamos cada $x_{i-1}$ a
+  $x_i$ dentro do bloco $B_i$ sem passar por $c$: num bloco com três ou
+  mais vértices há dois caminhos entre quaisquer dois vértices que só se
+  tocam nas pontas (é o que significa não ter articulação interna), e um
+  bloco de dois vértices é uma aresta. Se $c = x_i$, todo caminho de $a$
+  até $b$ no grafo percorre blocos que formam um passeio na árvore de
+  $a$ até $b$, e esse passeio passa pelo nó $x_i$, ou seja, pelo
+  vértice $c$.
+\end{proof}
+
+Para responder sem LCA, enraizamos a árvore e numeramos os nós em
+pré-ordem ($tin$, $tout$, como no Euler tour da
+\cref{sec:arvores:euler-tour}). Removido $c$, a árvore se parte nas
+subárvores dos filhos de $c$ e no ``resto''. O lado de um nó $x$ é o
+filho de $c$ cuja subárvore contém $x$ (o último filho com
+$tin \le tin[x]$, achado por busca binária) ou o resto, se $c$ não é
+ancestral de $x$. Então $c$ separa $a$ de $b$ se e somente se os dois
+lados diferem.
+
+\codigo[label=cod:block-cut]{block-cut.cpp}{Block-cut tree e componentes 2-aresta-conexas}
+
+\complexidade{\bigO{n + m} \text{ de construção}, \bigO{\log n} \text{ por consulta}}{\bigO{n + m}}
+
+\begin{exemplo}[Forbidden Cities na \cref{fig:grafos:block-cut}]
+  Com $a = 0$ e $b = 6$, o caminho na árvore é
+  $0, B_0, 2, B_1, 4, B_2, 5, B_3, 6$. Proibir a cidade 4 separa os dois
+  (resposta ``não''); proibir a 3 não separa, pois 3 está fora do
+  caminho: o grafo ainda tem a rota $0 \to 2 \to 4 \to 5 \to 6$.
+\end{exemplo}
+
+\paragraph{Árvore de pontes.}
+\indexardef{arvore de pontes@árvore de pontes}\indexardef{componentes 2-aresta-conexas}
+A versão para arestas é mais simples. Removendo as pontes, as
+componentes conexas que sobram são as \termo{componentes 2-aresta-conexas}:
+dentro de cada uma, nenhuma aresta sozinha desconecta dois vértices.
+Contraindo cada componente num nó, as pontes formam uma floresta, a
+\termo{árvore de pontes}. Uma aresta $e$ está em todo caminho de $a$ até
+$b$ se e somente se $e$ é ponte e está no caminho entre as componentes
+de $a$ e $b$ nessa árvore; o número dessas arestas é a distância entre
+as componentes, calculada com LCA (\cref{sec:arvores:lca}). A função
+\cpp|comp_2ac| do \cref{cod:block-cut} rotula as componentes; para cada
+ponte $(u, v)$, ligue \cpp|comp[u]| a \cpp|comp[v]|.
+
+\begin{dica}
+  Para que um grafo conexo fique sem pontes, o menor número de arestas a
+  acrescentar é $\ceil{f / 2}$, em que $f$ é o número de folhas da
+  árvore de pontes (se ela tiver mais de um nó). Uma construção:
+  liste as folhas na ordem de uma DFS e ligue a $i$-ésima à
+  $(i + \floor{f/2})$-ésima; com $f$ ímpar, a última sobra e é ligada a
+  qualquer outra folha.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{2-SAT}
+\label{sec:grafos:2sat}
+
+\indexardef{2-SAT}
+
+\paragraph{Problema.} Há $n$ variáveis booleanas e cláusulas da forma
+$(a \lor b)$, em que $a$ e $b$ são \emph{literais} (uma variável ou sua
+negação). Existe uma atribuição que satisfaz todas? Com três literais
+por cláusula o problema é NP-completo, mas com dois ele é linear.
+
+\begin{exemplo}[Giant Pizza, CSES]
+  Cada pessoa faz dois pedidos, como ``com queijo'' ou ``sem azeitona'',
+  e quer que pelo menos um seja atendido. Cada ingrediente é uma
+  variável e cada pessoa, uma cláusula $(a \lor b)$.
+\end{exemplo}
+
+\begin{ideia}
+  A cláusula $(a \lor b)$ equivale a duas implicações:
+  $\lnot a \Rightarrow b$ e $\lnot b \Rightarrow a$. Monte o
+  \termoindice[grafo de implicacoes]{grafo de implicações} com $2n$ vértices (um por literal) e
+  procure contradições com SCCs.
+\end{ideia}
+
+\begin{teorema}
+  A fórmula é satisfazível se e somente se, para nenhuma variável $x$,
+  os literais $x$ e $\lnot x$ estão na mesma SCC do grafo de implicações.
+  Nesse caso, uma solução é: $x$ verdadeiro se e somente se a componente
+  de $x$ vem \emph{depois} da de $\lnot x$ na ordem topológica.
+\end{teorema}
+
+\begin{proof}[Ideia da prova]
+  Se $x$ e $\lnot x$ estão na mesma SCC, então $x \Rightarrow \lnot x$ e
+  $\lnot x \Rightarrow x$, uma contradição. Caso contrário, escolher o
+  literal mais ``para o fim'' da ordem topológica nunca força um literal
+  falso. Seja $o(\ell)$ a posição da componente de $\ell$ na ordem
+  topológica. Se $a$ é escolhido, $o(a) > o(\lnot a)$. Se
+  $a \Rightarrow b$, então $o(b) \ge o(a)$ e, pela contrapositiva
+  $\lnot b \Rightarrow \lnot a$ (que o grafo também tem),
+  $o(\lnot a) \ge o(\lnot b)$. Juntando,
+  $o(b) \ge o(a) > o(\lnot a) \ge o(\lnot b)$, e $b$ também é
+  escolhido.
+\end{proof}
+
+Na implementação, o literal ``$x$ verdadeiro'' é o vértice $2x$ e
+``$x$ falso'' é $2x + 1$, de modo que a negação é \cpp|l ^ 1|. Com
+Tarjan, a componente que vem depois na ordem topológica tem número
+\emph{menor}.
+
+\codigo[label=cod:2sat]{2sat.cpp}{2-SAT}
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\paragraph{Modelagem.} Além de $(a \lor b)$, o código oferece:
+\begin{itemize}
+  \item $a \Rightarrow b$: \cpp|implica(a, b)|;
+  \item $a$ obrigatoriamente verdadeiro: $(a \lor a)$, \cpp|forca(a)|;
+  \item exatamente um de $a$, $b$: \cpp|xou(a, b)|;
+  \item $a = b$: \cpp|igual(a, b)|;
+  \item no máximo um de $a$, $b$: $(\lnot a \lor \lnot b)$.
+\end{itemize}
+``No máximo um'' entre $k$ literais exige $\bigO{k^2}$ cláusulas
+diretamente; com variáveis auxiliares de prefixo, fica $\bigO{k}$.
+
+\begin{exemplo}[The Door Problem, CF 776D]
+  Cada porta é controlada por exatamente dois interruptores, e queremos
+  todas abertas. Se a porta está fechada, exatamente um dos dois
+  interruptores deve ser acionado (\cpp|xou|); se aberta, ou os dois ou
+  nenhum (\cpp|igual|).
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Caminhos e circuitos eulerianos}
+\label{sec:grafos:euler}
+
+\indexardef{caminho euleriano}\indexardef{circuito euleriano}\indexardef{Hierholzer}
+
+\paragraph{Problema.} Percorrer \emph{todas as arestas} exatamente uma
+vez (CSES \emph{Mail Delivery}: sair da agência, passar por todas as
+ruas e voltar). Esse é um \termo{circuito euleriano}; se não precisa
+voltar ao início, é um \termo{caminho euleriano}. Ao contrário do
+caminho hamiltoniano (todos os \emph{vértices}), este tem solução linear.
+
+\begin{teorema}[Condições de existência]
+  Considere só os vértices com arestas; eles precisam estar numa mesma
+  componente conexa (no dirigido, conexa ignorando a direção).
+  \begin{itemize}
+    \item Não dirigido: há circuito se e somente se todo grau é par; há
+      caminho se e somente se há 0 ou 2 vértices de grau ímpar (e, com
+      2, o caminho vai de um ao outro).
+    \item Dirigido: há circuito se e somente se, em todo vértice, grau de
+      entrada $=$ grau de saída; há caminho se e somente se isso vale em
+      todos menos dois: o início, com uma saída a mais, e o fim, com uma
+      entrada a mais.
+  \end{itemize}
+\end{teorema}
+
+A necessidade é simples: cada passagem por um vértice usa uma aresta de
+chegada e uma de saída. A suficiência vem do algoritmo.
+
+\paragraph{Algoritmo de Hierholzer.} Ande a partir de $s$ usando arestas
+ainda não usadas até ficar preso; com as condições acima, isso só
+acontece no vértice final. Arestas não usadas podem ter ficado para
+trás: volte pelo caminho e, em cada vértice com arestas livres, faça
+outro passeio e ``encaixe-o'' ali. Com uma pilha, isso fica simples:
+o topo avança por uma aresta livre se houver; senão, é desempilhado e
+vai para a resposta. A resposta sai invertida.
+
+\codigo[label=cod:euler]{euler.cpp}{Caminho e circuito euleriano (Hierholzer)}
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+O código devolve vazio quando não há caminho a partir de $s$: ou o
+passeio não usou todas as arestas (grafo desconexo), ou os graus não
+permitem.
+
+\begin{exemplo}[Sequência de De Bruijn]
+  Queremos a menor string binária que contém todas as $2^k$ strings de
+  tamanho $k$ como substring (CSES \emph{De Bruijn Sequence}). Crie um
+  vértice para cada string de tamanho $k - 1$ e, para cada string $w$ de
+  tamanho $k$, uma aresta do prefixo de $w$ para o seu sufixo. Todo
+  vértice tem duas entradas e duas saídas, então há circuito euleriano;
+  ele usa cada $w$ uma vez, e a sequência tem tamanho $2^k + k - 1$.
+\end{exemplo}
+
+\begin{cuidado}
+  No grafo não dirigido, cada aresta aparece nas duas listas de
+  adjacência: marque-a como usada pelo identificador, não pelo vértice.
+  O ponteiro \cpp|pos[u]| garante que cada lista é percorrida uma vez só;
+  sem ele, o algoritmo vira quadrático.
+\end{cuidado}
+
+Quando não há circuito euleriano, o menor percurso que usa todas as arestas
+\emph{pelo menos} uma vez é o problema do carteiro chinês
+(\cref{sec:fluxo:carteiro}).
+
+% ---------------------------------------------------------------------
+\section{Grafos funcionais}
+\label{sec:grafos:funcionais}
+
+\indexardef{grafo funcional}\indexardef{binary lifting}
+
+Um \termo{grafo funcional} (ou de sucessores) tem exatamente uma aresta
+saindo de cada vértice: $v \to f(v)$. Ele aparece sempre que há uma
+função de um conjunto finito nele mesmo: teleportes, permutações,
+geradores pseudoaleatórios $x \mapsto (ax + b) \bmod m$.
+
+Partindo de qualquer vértice e seguindo $f$, em algum momento repetimos
+um vértice e entramos num ciclo. Cada componente do grafo é, portanto,
+\emph{um ciclo com árvores penduradas}, apontando para ele.
+
+\subsection{Detecção de ciclo (Floyd)}
+\indexardef{Floyd!deteccao de ciclo@detecção de ciclo}\indexardef{tartaruga e lebre}
+
+Para achar o ciclo a partir de $x_0$, podemos guardar os vértices
+visitados, mas há um método com memória $\bigO{1}$, útil quando $f$ é
+uma função calculada e o conjunto é enorme. A \emph{tartaruga} anda um
+passo por vez e a \emph{lebre}, dois. Quando as duas estão no ciclo, a
+distância entre elas diminui 1 a cada passo, então elas se encontram.
+Depois:
+\begin{itemize}
+  \item recolocando a tartaruga em $x_0$ e andando as duas um passo por
+    vez, elas se encontram exatamente na entrada do ciclo, após $\mu$
+    passos;
+  \item andando só uma delas até voltar ao encontro, medimos o tamanho
+    $\lambda$ do ciclo.
+\end{itemize}
+
+\subsection{Sucessor \texorpdfstring{$k$}{k}-ésimo (binary lifting)}
+
+\paragraph{Problema.} Onde estaremos após $k = 10^9$ passos a partir de
+$v$ (CSES \emph{Planets Queries I})?
+
+\begin{ideia}
+  Pré-calcule $up[j][v] = f^{2^j}(v)$, o sucessor $2^j$ de $v$, para
+  $j = 0, 1, \ldots, \log k$. Como $f^{2^{j}} = f^{2^{j-1}} \circ
+  f^{2^{j-1}}$, temos $up[j][v] = up[j-1][\,up[j-1][v]\,]$. Para andar
+  $k$ passos, decomponha $k$ em potências de 2 (os bits de $k$).
+\end{ideia}
+
+\codigo[label=cod:funcional]{funcional.cpp}{Grafos funcionais: ciclo de Floyd e binary lifting}
+
+\complexidade{\bigO{n \log K} \text{ de pré-processamento}, \bigO{\log K} \text{ por consulta}}{\bigO{n \log K}}
+
+O mesmo \emph{binary lifting}, aplicado ao pai de cada vértice numa
+árvore, dá o ancestral $k$-ésimo e o LCA (\cref{sec:arvores:lca}).
+
+\begin{exemplo}[Planets Queries II, CSES]
+  Para a distância de $a$ até $b$ num grafo funcional: se $b$ está no
+  caminho de $a$ até o ciclo, a distância é a diferença de profundidade
+  (confira com o binary lifting). Se $b$ está no ciclo e $a$ chega a esse
+  ciclo, some a distância até a entrada à distância dentro do ciclo,
+  calculada pela posição de cada vértice no ciclo.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:grafos:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook}, \cite{halim-cp4-1}, os capítulos de grafos de \cite{clrs} (com as provas de Dijkstra, Bellman-Ford e da propriedade do corte) e \cite{cp-algorithms}.
+
+\begin{problemas}
+  \problema{Counting Rooms}{https://cses.fi/problemset/task/1192}{CSES}
+  \problema{Labyrinth}{https://cses.fi/problemset/task/1193}{CSES}
+  \problema{Course Schedule}{https://cses.fi/problemset/task/1679}{CSES}
+  \problema{Shortest Routes I}{https://cses.fi/problemset/task/1671}{CSES}
+  \problema{Road Reparation}{https://cses.fi/problemset/task/1675}{CSES}
+  \problema{Flight Discount}{https://cses.fi/problemset/task/1195}{CSES}
+  \problema{Mania de Par}{https://judge.beecrowd.com/pt/problems/view/1931}{beecrowd 1931 (SBC 2015)}
+  \problema{Planets and Kingdoms}{https://cses.fi/problemset/task/1683}{CSES}
+  \problema{Necessary Roads}{https://cses.fi/problemset/task/2076}{CSES}
+  \problema{Giant Pizza}{https://cses.fi/problemset/task/1684}{CSES}
+\end{problemas}

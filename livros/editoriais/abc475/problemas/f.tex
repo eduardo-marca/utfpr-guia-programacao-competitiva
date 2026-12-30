@@ -1,0 +1,130 @@
+\dadoseditorial{
+  titulo   = {Rectangle Filling},
+  url      = {https://atcoder.jp/contests/abc475/tasks/abc475_f},
+  pontos   = 525,
+  nivel    = 3,
+  tecnicas = {contagem, representante único, varredura},
+}
+
+\begin{enunciado}
+É dada uma grade com $H$ linhas e $W$ colunas, com casas brancas
+(\texttt{.}) e pretas (\texttt{\#}). Você pode fazer, no máximo uma vez, a
+operação de escolher um retângulo e pintar de preto todas as casas dele.
+Quantas grades diferentes podem ser obtidas?
+
+\textbf{Limites:} $H, W \ge 1$; $H \cdot W \le 2 \cdot 10^5$.
+\end{enunciado}
+
+\begin{dicas}
+\item Quando dois retângulos diferentes levam à mesma grade? Entre todos os
+  que dão o mesmo resultado, qual você escolheria para representá-lo?
+\item O representante é o menor retângulo que contém as casas pintadas. O
+  que precisa haver em cada um dos quatro lados dele?
+\item Como $H \cdot W \le 2 \cdot 10^5$, o menor dos dois lados é no máximo
+  $447$. Fixe a linha de cima e a de baixo e percorra as colunas.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Passo 1: um representante para cada resultado.} O resultado depende
+só de \emph{quais casas brancas} foram pintadas. Se nenhuma foi, a grade não
+muda, e isso conta como $1$ resultado. Senão, considere o menor retângulo que
+contém as casas brancas pintadas. Ele fica dentro do retângulo escolhido, e
+por isso pinta as mesmas casas brancas:
+
+\begin{center}
+\begin{tikzpicture}[scale=0.6]
+  \foreach \x/\y in {0/3, 1/3, 4/3, 0/2, 2/2, 0/1, 3/1, 4/1, 1/0, 2/0, 3/0}
+    \fill[black!45] (\x, \y) rectangle ++(1, 1);
+  \draw (0, 0) grid (5, 4);
+  \draw[line width=1.8pt, dashed] (0, 0.94) rectangle (4, 3);
+  \draw[line width=2pt] (1.06, 1.06) rectangle (3.94, 2.9);
+  \node[rotulo, anchor=west, align=left] at (5.4, 2.6)
+    {tracejado: retângulo escolhido};
+  \node[rotulo, anchor=west, align=left] at (5.4, 1.6)
+    {contínuo: o menor com as mesmas brancas};
+\end{tikzpicture}
+\end{center}
+
+Um retângulo é o menor possível exatamente quando nenhum lado pode ser
+encolhido, isto é, quando a primeira linha, a última linha, a primeira coluna
+e a última coluna dele têm, cada uma, pelo menos uma casa branca. Dois desses
+retângulos nunca dão o mesmo resultado, porque as casas brancas pintadas
+determinam o menor retângulo. A resposta é $1$ mais a quantidade deles.
+
+\textbf{Passo 2: fixar as linhas.} Se $H > W$, transpomos a grade, o que não
+muda a resposta. Agora $H \le \sqrt{2 \cdot 10^5} < 448$. Fixe a linha de cima
+$a$ e a de baixo $b$. Falta contar os pares de colunas
+$\mathit{esq} \le \mathit{dir}$ tais que:
+\begin{enumerate}
+  \item as colunas $\mathit{esq}$ e $\mathit{dir}$ têm alguma casa branca
+    entre as linhas $a$ e $b$; chamamos essas colunas de \emph{boas};
+  \item a linha $a$ tem uma casa branca entre $\mathit{esq}$ e
+    $\mathit{dir}$;
+  \item a linha $b$ também.
+\end{enumerate}
+
+\textbf{Passo 3: percorrer a coluna direita.} Para uma coluna
+$\mathit{dir}$ boa, seja $u_a$ a última coluna até $\mathit{dir}$ com casa
+branca na linha $a$, e $u_b$ a mesma coisa para a linha $b$. As condições 2 e
+3 valem se e só se $\mathit{esq} \le \min(u_a, u_b)$. Então $\mathit{dir}$
+contribui com o número de colunas boas até $\min(u_a, u_b)$.
+
+Mantemos a contagem de colunas boas durante a varredura. Sempre que a linha
+$a$ tem uma casa branca na coluna atual, guardamos a contagem em
+$\mathit{lim}_a$; idem para $b$ e $\mathit{lim}_b$. Como a contagem nunca
+diminui, a contribuição é $\min(\mathit{lim}_a, \mathit{lim}_b)$, em tempo
+constante.
+
+Quando $b$ aumenta em um, uma coluna passa a ser boa se tem casa branca na
+linha nova. Basta atualizar um vetor.
+
+\textbf{Custo.} São cerca de $H^2/2$ pares de linhas e $W$ colunas:
+$\frac{H}{2} \cdot (HW) \le \frac{447}{2} \cdot 2 \cdot 10^5 \approx 4{,}5
+\cdot 10^7$ passos.
+
+\textbf{Por que a ideia ingênua falha.} Contar todos os retângulos conta o
+mesmo resultado várias vezes. E, mesmo com um teste em tempo constante para
+cada um, há cerca de $H^2 W^2 / 4 = 10^{10}$ retângulos.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+A grade é \texttt{\#..} sobre \texttt{.\#\#}. Com $a = 1$ e $b = 2$, todas as
+colunas são boas:
+\begin{center}\small
+\begin{tabular}{lccc}
+  \toprule
+  $\mathit{dir}$ & 1 & 2 & 3 \\
+  \midrule
+  colunas boas até aqui & 1 & 2 & 3 \\
+  $\mathit{lim}_a$ (linha \texttt{\#..}) & 0 & 2 & 3 \\
+  $\mathit{lim}_b$ (linha \texttt{.\#\#}) & 1 & 1 & 1 \\
+  contribuição & 0 & 1 & 1 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+São $2$ retângulos. Só com a linha $1$, as colunas boas são $2$ e $3$, e as
+contribuições são $1 + 2 = 3$. Só com a linha $2$, há $1$. O total é
+$1 + 2 + 3 + 1 = 7$.
+\end{exemplo}
+
+\complexidade{\bigO{HW \min(H, W)}}{\bigO{HW}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Esquecer a grade original. Ela sempre pode ser obtida, e conta uma
+    única vez, mesmo quando muitos retângulos não mudam nada.
+  \item Fixar os pares do lado \emph{maior}. Com $H = 2 \cdot 10^5$ e
+    $W = 1$, seriam $2 \cdot 10^{10}$ pares.
+  \item Usar \cpp|int| na resposta. Uma grade branca de $447 \times 447$ dá
+    $10025616385$.
+  \item Exigir casas brancas nos quatro \emph{cantos}. Basta uma em cada
+    lado, em qualquer posição, e a mesma casa pode servir a dois lados.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:combinatoria:principios}, sobre contar cada objeto
+uma única vez, e \apostila{sec:fundamentos:prefixos}, para as contagens
+acumuladas.}
+\testes{os 3 exemplos oficiais, todas as grades com até $12$ casas e 1500
+grades aleatórias de até $7 \times 7$, contra o conjunto dos resultados de
+todos os retângulos. Também 4 grades brancas com $H \cdot W$ perto do máximo,
+em que a resposta tem fórmula. Sem envio ao juiz.}

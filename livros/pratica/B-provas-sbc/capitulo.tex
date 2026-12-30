@@ -1,0 +1,536 @@
+% =====================================================================
+%  Prática — Apêndice: provas anteriores da Maratona SBC comentadas
+%  Problemas: pratica/B-provas-sbc/problemas/sbcAAAA-x.tex
+%  Soluções:  pratica/B-provas-sbc/codigos/sbcAAAA-x.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\chapter{Provas da Maratona SBC comentadas}
+\label{cap:pratica:provas}
+\diretoriopratica{B-provas-sbc}
+
+Nada prepara melhor para a prova do que a própria prova. Este apêndice
+comenta as primeiras fases de 2023 a 2026: a ordem em que valia a pena
+atacar os problemas e a solução dos 52. No fim estão as Finais
+Brasileiras de 2023 a 2026, com os 50 problemas. \textbf{Faça a prova
+antes de ler}, em equipe e com cinco horas marcadas: as tabelas já
+entregam a técnica de cada problema. Se um deles não saiu na prova, leia só as
+\textbf{dicas}, uma de cada vez, antes da solução.
+A \cref{sec:pratica:provas:temas} resume o que mais caiu.
+
+As quatro primeiras fases estão no Codeforces, com juiz automático. É preciso estar
+conectado para abrir os links:
+\begin{itemize}
+  \item 2023: \url{https://codeforces.com/gym/104555};
+  \item 2024: \url{https://codeforces.com/gym/105327};
+  \item 2025: \url{https://codeforces.com/gym/106073};
+  \item 2026: \url{https://codeforces.com/gym/106679}.
+\end{itemize}
+
+\paragraph{Como as soluções foram conferidas.} Todas passam nos exemplos e em
+testes contra uma força bruta. As das primeiras fases de 2023 a 2025 e as das
+Finais de 2023 a 2025 também passam nos arquivos de teste que a organização
+publicou depois de cada prova, com uma ressalva, explicada no problema D da Final de 2025. Os
+arquivos das duas provas de 2026 ainda não estavam disponíveis em dezembro de
+2026.
+
+\section{Como ler uma prova}
+\label{sec:pratica:provas:ler}
+
+As tabelas estão em ordem de \textbf{aceitos}: quantas contas resolveram o
+problema no Codeforces, até dezembro de 2026. Não é o placar oficial (o
+número inclui treinos feitos depois), mas é uma boa medida da dificuldade
+real. Os três primeiros anos têm o mesmo desenho:
+
+\begin{itemize}
+  \item \textbf{Três ou quatro problemas de abertura}, com mais de $1500$
+    aceitos. Pedem leitura e um laço. O objetivo é a velocidade: um erro
+    aqui custa a mesma penalidade que num problema difícil.
+  \item \textbf{De três a cinco problemas médios}, entre $500$ e $1500$. Usam uma
+    técnica conhecida depois de \emph{uma} observação. É aqui que as
+    equipes se separam, e é onde o treino rende mais.
+  \item \textbf{Até cinco problemas difíceis}, entre $100$ e $500$: combinam
+    técnicas ou pedem uma ideia menos comum.
+  \item \textbf{De um a três problemas quase sem aceitos.} Reconhecê-los cedo e
+    deixá-los para o fim também é habilidade.
+\end{itemize}
+
+A prova de 2026, ainda recente, tem contagens menores, mas a mesma forma:
+dois problemas de abertura, um grupo grande de médios e poucos difíceis.
+
+A letra não diz nada sobre a dificuldade: os títulos são escolhidos para
+começar com ela. Por isso, nos primeiros minutos, dividam a prova em três
+partes e leiam \emph{todos} os enunciados, procurando os de abertura. Depois,
+olhem o placar: ele mostra a primeira coluna desta tabela em tempo real.
+
+\begin{dica}
+  Um roteiro para as cinco horas: os problemas de abertura na primeira
+  hora; os médios até o fim da terceira, com duas pessoas pensando em
+  problemas diferentes enquanto a outra digita; e, nas duas últimas, um ou
+  dois difíceis escolhidos \emph{em conjunto}. Na última meia hora, não
+  comecem nada novo: corrijam o que está quase pronto.
+\end{dica}
+
+\clearpage
+\section{Primeira fase de 2023}
+\label{sec:pratica:provas:2023}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clrl>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  & \textbf{Problema} & \textbf{Aceitos} & \textbf{Nível} & \textbf{Técnica} \\
+  \midrule
+  \textbf{A} & Altura Mínima & 2744 & \nivel{1} & leitura; laço \\
+  \textbf{F} & Férias Cansativas & 2163 & \nivel{1} & simulação; dois índices \\
+  \textbf{L} & Lexicograficamente Agradável & 1700 & \nivel{1} & classes módulo $k$; ordenação \\
+  \textbf{I} & Investigando Zeros e Uns & 1338 & \nivel{1} & paridade de prefixos; contagem \\
+  \textbf{M} & Malha Aérea & 1148 & \nivel{2} & caminhos mínimos; Floyd-Warshall \\
+  \textbf{E} & Extraindo Pólen & 1018 & \nivel{2} & agrupar por valor; simulação \\
+  \textbf{C} & Caminhada na Montanha & 927 & \nivel{3} & LIS; DFS com desfazer \\
+  \textbf{G} & Grande Tratado da Bytelândia & 802 & \nivel{3} & fecho convexo com pontos colineares \\
+  \textbf{B} & Baralho Embaralhado & 455 & \nivel{3} & inverter o processo; potências de $2$ \\
+  \textbf{H} & Honroso Trabalhador & 357 & \nivel{4} & DP em intervalos; dois heaps \\
+  \textbf{D} & Desvio & 283 & \nivel{4} & Dijkstra com dois rótulos por vértice \\
+  \textbf{K} & k pra Mais, k pra Menos & 211 & \nivel{4} & binômio de Newton; NTT \\
+  \textbf{J} & Jogo de Vôlei & 49 & \nivel{4} & diagrama de Voronoi \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Ordem de ataque.} A, F e L são a abertura; I vem logo
+depois, com a ideia clássica da paridade de prefixos. M e E têm enunciados
+longos para soluções curtas: não se assustem com o tamanho. C e G parecem
+difíceis, mas são técnicas conhecidas com um detalhe: a LIS que precisa ser
+desfeita e o fecho convexo que mantém os pontos alinhados. B é o divisor de
+águas: quem brinca com casos pequenos no papel acha o padrão dos blocos.
+Dos difíceis, H exige só heaps e uma DP bem pensada; K é quase direto para
+quem tem a NTT no caderno. O J tem poucos aceitos porque pede uma
+triangulação de Delaunay: sem ela no caderno, deixem-no para o fim.
+
+\resolvido{sbc2023-a}
+\resolvido{sbc2023-f}
+\resolvido{sbc2023-l}
+\resolvido{sbc2023-i}
+\resolvido{sbc2023-m}
+\resolvido{sbc2023-e}
+\resolvido{sbc2023-c}
+\resolvido{sbc2023-g}
+\resolvido{sbc2023-b}
+\resolvido{sbc2023-h}
+\resolvido{sbc2023-d}
+\resolvido{sbc2023-k}
+\resolvido{sbc2023-j}
+
+\clearpage
+\section{Primeira fase de 2024}
+\label{sec:pratica:provas:2024}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clrl>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  & \textbf{Problema} & \textbf{Aceitos} & \textbf{Nível} & \textbf{Técnica} \\
+  \midrule
+  \textbf{A} & Atenção à Reunião & 2809 & \nivel{1} & conta; divisão inteira \\
+  \textbf{F} & Frações Contínuas & 2361 & \nivel{1} & recorrência; Fibonacci \\
+  \textbf{E} & Estojo de Joias & 2328 & \nivel{1} & observação; matriz \\
+  \textbf{L} & Lexicograficamente Máximo & 1557 & \nivel{2} & bits independentes; guloso \\
+  \textbf{K} & Karamell & 1063 & \nivel{2} & soma de subconjuntos; construção \\
+  \textbf{H} & Harmônicos Interferentes & 855 & \nivel{3} & busca completa; aritmética modular \\
+  \textbf{I} & Ingredientes Alergênicos & 749 & \nivel{3} & Möbius; crivo de múltiplos \\
+  \textbf{B} & Bacon Number & 597 & \nivel{3} & BFS; reduzir o grafo \\
+  \textbf{C} & Casal do BipBop & 308 & \nivel{4} & valor esperado; autômato de sufixos \\
+  \textbf{D} & Desafio do Chefão & 92 & \nivel{4} & exponenciação de matrizes por níveis \\
+  \textbf{J} & Jornada Colorida & 44 & \nivel{4} & circuito euleriano; DSU; trocar pares \\
+  \textbf{G} & Geografia dos Rios & 36 & \nivel{4} & heavy-light; segment tree; argumento de dobra \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Ordem de ataque.} A, F e E são a abertura, e L vem em
+seguida: basta ver que cada posição de bit é independente. K e H parecem
+piores do que são. Em K, a ordem das sacolas é uma distração, e o problema
+é uma mochila. Em H, os $500$ bits assustam, mas o limite que importa é o
+dos $16$ asteriscos. I e B são os médios mais trabalhosos: um pede os
+divisores, o outro pede para notar que só há $100$ filmes. C é acessível
+para quem tem um autômato ou \emph{suffix array} no caderno. D, J e G ficam
+para o fim, nessa ordem.
+
+\resolvido{sbc2024-a}
+\resolvido{sbc2024-f}
+\resolvido{sbc2024-e}
+\resolvido{sbc2024-l}
+\resolvido{sbc2024-k}
+\resolvido{sbc2024-h}
+\resolvido{sbc2024-i}
+\resolvido{sbc2024-b}
+\resolvido{sbc2024-c}
+\resolvido{sbc2024-d}
+\resolvido{sbc2024-j}
+\resolvido{sbc2024-g}
+
+\clearpage
+\section{Primeira fase de 2025}
+\label{sec:pratica:provas:2025}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clrl>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  & \textbf{Problema} & \textbf{Aceitos} & \textbf{Nível} & \textbf{Técnica} \\
+  \midrule
+  \textbf{J} & João João & 2489 & \nivel{1} & elementos distintos \\
+  \textbf{A} & A healthy menu & 2394 & \nivel{1} & máximo por coluna; leitura \\
+  \textbf{C} & Collatz polynomial & 1740 & \nivel{1} & simulação com bits \\
+  \textbf{M} & Minas Gerais' walls & 1151 & \nivel{2} & busca binária na resposta \\
+  \textbf{I} & Investigating Quadradômeda & 791 & \nivel{2} & expressar tudo por uma variável; intervalos \\
+  \textbf{F} & Frangolino ali na mesa & 522 & \nivel{3} & valor esperado; atualização preguiçosa \\
+  \textbf{L} & LLMs & 444 & \nivel{3} & simulação; map de strings \\
+  \textbf{H} & How many teams? & 344 & \nivel{3} & soma sobre subconjuntos (SOS); inclusão-exclusão \\
+  \textbf{D} & Dominoes & 298 & \nivel{3} & trilha euleriana; pré-cálculo; SOS \\
+  \textbf{K} & Knockout, swiss\ldots & 116 & \nivel{4} & potência de $2$ em binomiais; DP nos bits \\
+  \textbf{G} & Generating patterns & 110 & \nivel{4} & escolhas forçadas; máscaras de bits \\
+  \textbf{B} & Baralho Alho & 93 & \nivel{4} & ciclos; KMP; teorema chinês do resto \\
+  \textbf{E} & Expansion of the road network & 24 & \nivel{4} & raiz quadrada de árvore \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Ordem de ataque.} J, A e C são a abertura. M é uma
+busca binária na resposta, e I, que tem o enunciado mais estranho da prova,
+se resolve com um desenho de duas estrelas. F e L vêm depois, por motivos
+opostos: F tem código curto e uma ideia que demora, e L não tem ideia
+nenhuma e pede código cuidadoso. Deem cada um à pessoa certa. H e D usam a
+soma sobre subconjuntos, uma técnica que vale ter pronta. K, G e B são para
+o fim da prova.
+O E, quase sem aceitos, é curto no código, mas exige a observação certa sobre
+vizinhos em comum: desenhem árvores pequenas e os seus mapas.
+
+\paragraph{Títulos.} Os desta prova são os da versão em inglês do caderno.
+
+\resolvido{sbc2025-j}
+\resolvido{sbc2025-a}
+\resolvido{sbc2025-c}
+\resolvido{sbc2025-m}
+\resolvido{sbc2025-i}
+\resolvido{sbc2025-f}
+\resolvido{sbc2025-l}
+\resolvido{sbc2025-h}
+\resolvido{sbc2025-d}
+\resolvido{sbc2025-k}
+\resolvido{sbc2025-g}
+\resolvido{sbc2025-b}
+\resolvido{sbc2025-e}
+
+\clearpage
+\section{Primeira fase de 2026}
+\label{sec:pratica:provas:2026}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clrl>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  & \textbf{Problema} & \textbf{Aceitos} & \textbf{Nível} & \textbf{Técnica} \\
+  \midrule
+  \textbf{C} & Câmbio & 697 & \nivel{1} & conta \\
+  \textbf{A} & Alta Frequência & 694 & \nivel{1} & somas de prefixos \\
+  \textbf{F} & Flor & 597 & \nivel{2} & casos pequenos; padrão \\
+  \textbf{K} & Contingência & 550 & \nivel{2} & pior caso; casa dos pombos \\
+  \textbf{D} & Dragões em Harmonia & 454 & \nivel{2} & simetrias; simulação \\
+  \textbf{M} & Micro-ondas & 385 & \nivel{2} & Dijkstra em camadas \\
+  \textbf{I} & Porquinho-da-Índia & 304 & \nivel{3} & propagação em grafo; varredura \\
+  \textbf{H} & Semáforos & 257 & \nivel{3} & vetor de diferenças; DSU; paridade \\
+  \textbf{E} & Edição de Rede & 253 & \nivel{3} & emparelhamento bipartido \\
+  \textbf{B} & Sequências & 154 & \nivel{3} & DP; compressão de coordenadas; binomiais \\
+  \textbf{G} & Genes & 150 & \nivel{4} & Aho-Corasick; offline; blocos de raiz \\
+  \textbf{N} & Chaves da Nlogônia & 127 & \nivel{3} & construção; cortes de uma árvore \\
+  \textbf{L} & Labirinto & 68 & \nivel{4} & construção; código de Gray \\
+  \textbf{J} & Linhas Telefônicas & 52 & \nivel{4} & Dijkstra; Li Chao tree com remoção \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+A prova foi aplicada em 29 de agosto de 2026, e as contagens são menores
+que as dos outros anos porque houve menos tempo de treino sobre ela.
+Compare os problemas entre si, e não com os de outra prova.
+
+\paragraph{Ordem de ataque.} C e A são a abertura. F e K vêm logo depois e
+se resolvem no papel: um com uma tabela de dez valores, o outro perguntando
+o que o robô faria de pior. D é só digitação cuidadosa, e M é um Dijkstra
+com o estado certo. I tem o enunciado mais longo da prova e nenhuma
+dificuldade escondida, desde que a propagação parta de quem aceitou. H e E
+são os que separam as equipes: cada um cai com uma observação (o intervalo
+vira uma aresta; a aresta que muda custa $1$ ou $2$) e termina num
+algoritmo do caderno. B é uma DP trabalhosa, mas sem surpresa. N é o mais
+subestimado: a solução tem poucas linhas, e o limite de $2N$ chaves é quase
+uma dica. G é longo e pede o Aho-Corasick pronto. L e J ficam para o fim.
+L não tem armadilha de código, só a ideia; J pede uma estrutura de dados
+adaptada na hora.
+
+\resolvido{sbc2026-c}
+\resolvido{sbc2026-a}
+\resolvido{sbc2026-f}
+\resolvido{sbc2026-k}
+\resolvido{sbc2026-d}
+\resolvido{sbc2026-m}
+\resolvido{sbc2026-i}
+\resolvido{sbc2026-h}
+\resolvido{sbc2026-e}
+\resolvido{sbc2026-b}
+\resolvido{sbc2026-g}
+\resolvido{sbc2026-n}
+\resolvido{sbc2026-l}
+\resolvido{sbc2026-j}
+
+\clearpage
+\section{A Final Brasileira}
+\label{sec:pratica:provas:final}
+
+A Final Brasileira usa a prova do Regional Latino-Americano do ICPC,
+aplicada no mesmo dia em vários países. O caderno é em inglês. As tabelas
+a seguir trazem dois números: quantas equipes brasileiras resolveram o
+problema durante a prova e quantas inscrições do placar geral, somando
+todos os países. São números do dia, e não do Codeforces, e por isso não se
+comparam com os das seções anteriores.
+
+A diferença para a primeira fase está na forma da prova:
+\begin{itemize}
+  \item a abertura é curta, com um a quatro problemas que quase todos
+    resolvem;
+  \item depois dela há um degrau. Em 2024, o quarto problema foi resolvido
+    por $49$ das $63$ equipes brasileiras, e o quinto, por $8$;
+  \item de 2023 a 2025, metade das equipes brasileiras resolveu $4$
+    problemas ou menos. A de 2026 foi mais acessível: a metade de cima
+    resolveu $6$ ou mais.
+\end{itemize}
+Ou seja: resolver a abertura depressa e sem erros já põe a equipe no meio
+da tabela, e \emph{um} problema médio a mais a leva para perto do topo.
+
+\begin{dica}
+  Treinem o inglês dos enunciados junto com os algoritmos: o glossário da
+  apostila tem as expressões mais comuns. Na Final, quem lê primeiro deve
+  resumir o problema em português para os outros dois.
+\end{dica}
+
+As provas estão no Codeforces, em \url{https://codeforces.com/gym/104736}
+(2023), \url{https://codeforces.com/gym/105505} (2024),
+\url{https://codeforces.com/gym/106178} (2025) e
+\url{https://codeforces.com/gym/106849} (2026).
+
+\clearpage
+\section{Final de 2023}
+\label{sec:pratica:provas:final-2023}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clrrl>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  & \textbf{Problema} & \textbf{Brasil} & \textbf{Geral} & \textbf{Nível} & \textbf{Técnica} \\
+  \midrule
+  \textbf{D} & Deciphering WordWhiz & 63 & 372 & \nivel{1} & simulação; map \\
+  \textbf{B} & Blackboard Game & 51 & 219 & \nivel{2} & jogo; casos pequenos \\
+  \textbf{M} & Meeting Point & 48 & 152 & \nivel{2} & Dijkstra \\
+  \textbf{I} & Inversions & 45 & 173 & \nivel{2} & inversões; contagem por letra \\
+  \textbf{F} & Forward and Backward & 32 & 94 & \nivel{2} & raiz quadrada; divisores \\
+  \textbf{C} & Candy Rush & 14 & 24 & \nivel{3} & hash de prefixos com pesos aleatórios \\
+  \textbf{G} & GPS on a Flat Earth & 8 & 21 & \nivel{3} & distância de Manhattan; rotação \\
+  \textbf{J} & Journey of the Robber & 8 & 16 & \nivel{3} & árvore de centroides \\
+  \textbf{H} & Health in Hazard & 5 & 12 & \nivel{3} & arcos; busca binária \\
+  \textbf{L} & Latam++ & 3 & 6 & \nivel{4} & DP em cadeia; parênteses \\
+  \textbf{K} & Keen on Order & 2 & 5 & \nivel{4} & guloso; DP sobre subconjuntos \\
+  \textbf{A} & Analyzing Contracts & 0 & 1 & \nivel{4} & Li Chao tree \\
+  \textbf{E} & Elevated Profits & 0 & 1 & \nivel{4} & guloso com blocos; DSU \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Ordem de ataque.} D é a abertura. B, M e I vêm em seguida, um para
+cada pessoa: B pede casos pequenos, M é um Dijkstra e I é uma conta em que o
+módulo engana. F é direto, mas o limite de tempo era curto. Esses cinco já
+punham a equipe na metade de cima. Depois há um degrau: C é o mais acessível
+para quem conhece hash com pesos aleatórios, e J é imediato com a árvore de
+centroides do caderno. G e H pedem uma mudança de ponto de vista, e depois são
+curtos. L é uma DP simples escondida atrás de uma gramática. K, A e E ficam para
+o fim: todos têm uma ideia que precisa de prova no papel.
+
+\resolvido{final2023-d}
+\resolvido{final2023-b}
+\resolvido{final2023-m}
+\resolvido{final2023-i}
+\resolvido{final2023-f}
+\resolvido{final2023-c}
+\resolvido{final2023-g}
+\resolvido{final2023-j}
+\resolvido{final2023-h}
+\resolvido{final2023-l}
+\resolvido{final2023-k}
+\resolvido{final2023-a}
+\resolvido{final2023-e}
+
+\clearpage
+\section{Final de 2024}
+\label{sec:pratica:provas:final-2024}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clrrl>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  & \textbf{Problema} & \textbf{Brasil} & \textbf{Geral} & \textbf{Nível} & \textbf{Técnica} \\
+  \midrule
+  \textbf{A} & Append and Panic! & 63 & 499 & \nivel{1} & elementos distintos \\
+  \textbf{F} & Finding Privacy & 57 & 322 & \nivel{2} & contagem de espaços; construção \\
+  \textbf{J} & Jigsaw of Shadows & 54 & 262 & \nivel{2} & união de intervalos \\
+  \textbf{K} & Kool Strings & 49 & 219 & \nivel{2} & guloso; caso especial \\
+  \textbf{G} & Grand Glory Race & 8 & 23 & \nivel{3} & rerooting; LCA; busca binária \\
+  \textbf{E} & Evereth Expedition & 4 & 15 & \nivel{3} & DP com poucos estados \\
+  \textbf{D} & Diverse T-Shirts & 3 & 8 & \nivel{4} & cliques; emparelhamento bipartido \\
+  \textbf{L} & Latin Squares & 2 & 9 & \nivel{4} & ciclos de permutação; construção \\
+  \textbf{I} & Inversion Insight & 1 & 3 & \nivel{4} & DP de contagem; $k$-ésimo elemento \\
+  \textbf{H} & Heraclosures & 0 & 2 & \nivel{4} & blocos de raiz; DAG \\
+  \textbf{B} & Biketopia's Cyclic Track & 0 & 0 & \nivel{4} & árvore de DFS; extremo \\
+  \textbf{C} & Cindy's Christmas Challenge & 0 & 0 & \nivel{4} & distância de edição; busca binária; RMQ \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Ordem de ataque.} A é imediato. F, J e K vêm em seguida, e os
+três têm uma armadilha: as pontas da fila, os radianos e o caso $K = 2$.
+Dos três, F e K tiveram mais de mil envios cada um, com cerca de um aceito
+a cada quatro ou cinco. Uma força bruta de dez linhas economiza essas
+penalidades. Depois do degrau, G é o mais direto para quem tem o
+\emph{rerooting} e o LCA prontos: a ideia é natural, e o trabalho está no
+código. E tem solução curta, mas exige achar o estado certo. D, L, I e H
+são para as duas últimas horas. B é o contrário deles: ninguém resolveu, e
+o código tem uma DFS só. Se um problema difícil parece não ter por onde
+pegar, desenhem a árvore de DFS. O C, também sem
+aceitos, começa com uma ideia simples: testar todos os cortes do trecho. O
+trabalho está em descobrir que poucos cortes interessam.
+
+\resolvido{final2024-a}
+\resolvido{final2024-f}
+\resolvido{final2024-j}
+\resolvido{final2024-k}
+\resolvido{final2024-g}
+\resolvido{final2024-e}
+\resolvido{final2024-d}
+\resolvido{final2024-l}
+\resolvido{final2024-i}
+\resolvido{final2024-h}
+\resolvido{final2024-b}
+\resolvido{final2024-c}
+
+\clearpage
+\section{Final de 2025}
+\label{sec:pratica:provas:final-2025}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clrrl>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  & \textbf{Problema} & \textbf{Brasil} & \textbf{Geral} & \textbf{Nível} & \textbf{Técnica} \\
+  \midrule
+  \textbf{J} & Judgmental Crowd & 66 & 581 & \nivel{1} & busca de substring \\
+  \textbf{H} & Harder Horizons & 66 & 568 & \nivel{1} & máximos de prefixo \\
+  \textbf{F} & Fuzzy Factorization & 48 & 187 & \nivel{2} & erro relativo; fatoração \\
+  \textbf{K} & Kings Conquest & 28 & 105 & \nivel{3} & análise de casos \\
+  \textbf{E} & Emergency Rations & 28 & 89 & \nivel{3} & segment tree com soma em intervalo \\
+  \textbf{B} & Balanced Balloons & 21 & 70 & \nivel{3} & DP; soma harmônica \\
+  \textbf{A} & Apple Pie & 7 & 27 & \nivel{3} & trilha euleriana \\
+  \textbf{C} & Clean Streets & 3 & 8 & \nivel{4} & varredura; Fenwick; frações \\
+  \textbf{L} & Lonely Creatures & 3 & 7 & \nivel{4} & cordas que se cruzam; comparação exata \\
+  \textbf{I} & Infiltration Route & 1 & 5 & \nivel{4} & dois caminhos disjuntos; bitset \\
+  \textbf{D} & Displaying Decimals & 0 & 0 & \nivel{4} & Möbius; ordem multiplicativa \\
+  \textbf{G} & Gridoland Power Gauge & 0 & 0 & \nivel{4} & corte mínimo em grafo planar; busca em função côncava \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Ordem de ataque.} J e H são a abertura. F assusta pelo tamanho
+do número e se resolve com uma conta de erro. K, E e B são o miolo, e cada
+um pede uma pessoa diferente. E é o mais seguro: escrita a fórmula com
+$t$, o resto é uma \emph{segment tree}. B tem código curtíssimo para quem
+troca a soma pela média. K é o mais perigoso da prova, com doze envios por
+aceito: não enviem sem força bruta. A é o teorema de Euler com casos de
+borda. C e L são longos, mas usam ferramentas do caderno. I pede uma ideia,
+e D, que ninguém resolveu, é acessível para quem conhece bem a função de
+Möbius. G, também sem aceitos, junta três ferramentas do
+caderno (corte mínimo, Dijkstra e DSU) numa grade.
+
+\resolvido{final2025-j}
+\resolvido{final2025-h}
+\resolvido{final2025-f}
+\resolvido{final2025-k}
+\resolvido{final2025-e}
+\resolvido{final2025-b}
+\resolvido{final2025-a}
+\resolvido{final2025-c}
+\resolvido{final2025-l}
+\resolvido{final2025-i}
+\resolvido{final2025-d}
+\resolvido{final2025-g}
+
+\clearpage
+\section{Final de 2026}
+\label{sec:pratica:provas:final-2026}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}clrrl>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  & \textbf{Problema} & \textbf{Brasil} & \textbf{Geral} & \textbf{Nível} & \textbf{Técnica} \\
+  \midrule
+  \textbf{G} & Gratitude Loop & 64 & 448 & \nivel{1} & simulação \\
+  \textbf{D} & Divine Lights & 61 & 394 & \nivel{1} & contagem; paridade \\
+  \textbf{J} & Just Four Pieces & 61 & 376 & \nivel{1} & análise de casos \\
+  \textbf{F} & Father's Footsteps & 57 & 279 & \nivel{1} & contagem por valor \\
+  \textbf{L} & Lookout Towers & 38 & 129 & \nivel{2} & DP em árvore \\
+  \textbf{B} & Between Two Cameras & 37 & 137 & \nivel{2} & inversões; Fenwick \\
+  \textbf{C} & Clumsy Courier & 31 & 107 & \nivel{2} & DP; binomial \\
+  \textbf{E} & Escape Plan & 23 & 69 & \nivel{3} & guloso em árvore \\
+  \textbf{H} & Hazel's Harvest & 14 & 40 & \nivel{3} & segment tree persistente \\
+  \textbf{A} & Antonia's Ants & 7 & 14 & \nivel{3} & interativo; simetria \\
+  \textbf{I} & Imprecise Location & 6 & 14 & \nivel{4} & varredura; LCA \\
+  \textbf{M} & Moving Mountains & 0 & 2 & \nivel{4} & reformulação; escolhas independentes \\
+  \textbf{K} & Kayaking & 0 & 0 & \nivel{4} & DP de perfil com palpites \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Ordem de ataque.} G, D, J e F são a abertura, e todos saem em
+poucas linhas. J é o que mais tira tempo, por causa dos casos pequenos. Depois
+vêm três problemas médios de assuntos clássicos, bons para dividir entre os
+três: L é DP em árvore, B é contagem de inversões e C é contagem com binomial.
+Quem fez esses sete ficou acima da metade das equipes brasileiras. E é um
+guloso curto que pede uma prova no papel antes. H é direto para quem tem a
+\emph{segment tree} persistente no caderno. A é uma ideia só, e uma força
+bruta em filas pequenas mostra que duas cores bastam. I junta duas ferramentas
+do caderno. M e K ficam para o fim: o código de M é mínimo, mas a ideia é
+difícil, e K exige muito cuidado com os ciclos.
+
+\resolvido{final2026-g}
+\resolvido{final2026-d}
+\resolvido{final2026-j}
+\resolvido{final2026-f}
+\resolvido{final2026-l}
+\resolvido{final2026-b}
+\resolvido{final2026-c}
+\resolvido{final2026-e}
+\resolvido{final2026-h}
+\resolvido{final2026-a}
+\resolvido{final2026-i}
+\resolvido{final2026-m}
+\resolvido{final2026-k}
+
+\clearpage
+% Arquivo próprio porque vai também para o site público
+\input{\dirpratica/temas}
+
+\subsection{E o caderno de consulta?}
+
+Comparamos a tabela das oito provas com o caderno compacto. Os algoritmos
+prontos que se repetiram já estão nele: DSU, Fenwick, Dijkstra, trilha
+euleriana, emparelhamento, LCA, Li Chao tree, binomiais, Möbius e SOS. No
+emparelhamento, o Kuhn do caderno também passa nos testes oficiais do
+problema D da Final de 2024, em que usamos Hopcroft-Karp. Ficaram de fora
+algumas técnicas curtas, para saber de cor: Floyd-Warshall,
+\emph{rerooting}, blocos de raiz e \texttt{bitset}.

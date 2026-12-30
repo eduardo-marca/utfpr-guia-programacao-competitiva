@@ -1,0 +1,55 @@
+\dadosproblema{
+  titulo   = {G. Grand Glory Race},
+  fonte    = {Final Brasileira 2024, problema G},
+  url      = {https://codeforces.com/gym/105505/problem/G},
+  nivel    = 3,
+  tecnicas = {rerooting; LCA; busca binária},
+  teoria   = {sec:arvores:rerooting,sec:arvores:lca},
+}
+\begin{enunciado}
+Numa árvore com pesos, um corredor sai de cada folha ao mesmo tempo, todos
+com a mesma velocidade, rumo a um vértice $T$. Cada vértice fica com o
+primeiro a chegar nele (no empate, o que saiu da folha de menor número).
+Para cada uma de $Q$ consultas $(S, T)$, com $S$ folha, quantos vértices
+ficam com o corredor de $S$? Limites: $N, Q \le 10^5$; pesos até $10^4$.
+\end{enunciado}
+\begin{dicas}
+  \item Se outro corredor chega antes de $S$ a um vértice do caminho, o que
+    acontece no resto do caminho? Que forma tem o conjunto dos vértices
+    conquistados?
+  \item Quem ganha o vértice $v$ depende de onde está $T$, mas só da aresta
+    por onde se sai de $v$. Quantas respostas diferentes existem ao todo?
+  \item Para cada aresta e cada sentido, você precisa da folha mais próxima de
+    um dos lados. Que técnica calcula isso para a árvore inteira?
+\end{dicas}
+\begin{solucao}
+\paragraph{As conquistas formam um prefixo.} O corredor de $S$ só passa
+pelo caminho de $S$ a $T$. Se alguém chega antes dele num vértice $v$,
+segue o mesmo caminho a partir dali e continua na frente. Então $S$ ganha
+os primeiros vértices do caminho e perde todos os outros: dá para fazer
+\textbf{busca binária} no ponto em que ele deixa de ganhar.
+
+\paragraph{Quem ganha $v$?} Passam por $v$ as folhas que estão do lado
+oposto a $T$. Se $w$ é o próximo vértice do caminho, são as folhas da parte
+da árvore que contém $v$ quando se corta a aresta $v$--$w$. A resposta
+depende só da \emph{aresta orientada} $v \to w$, e são $2(N - 1)$ delas.
+
+\paragraph{Rerooting.} Enraíze a árvore. \cpp|baixo[v]| guarda o melhor par
+(distância, folha) da subárvore de $v$, e \cpp|cima[v]|, o melhor de fora
+dela, medido no pai de $v$. Para calcular \cpp|cima| de um filho é preciso
+excluir a contribuição dele, e guardar os dois melhores valores de cada
+vértice resolve. O par já desempata pelo menor número.
+
+\paragraph{A consulta.} Com o LCA, o $k$-ésimo vértice do caminho sai por
+saltos em potências de $2$. Na subida, o vencedor está em \cpp|baixo|; na
+descida, em \cpp|cima| do vértice seguinte; em $T$, compare os dois lados.
+
+\begin{cuidado}
+  Se $T$ é folha, o corredor que sai dela já está lá no instante zero. E a
+  raiz escolhida pode ser uma folha: ela também manda um corredor.
+\end{cuidado}
+
+\complexidade{\bigO{(N + Q \log N) \log N}}{\bigO{N \log N}}
+
+\codigo{final2024-g.cpp}{G. Grand Glory Race (Final 2024)}
+\end{solucao}

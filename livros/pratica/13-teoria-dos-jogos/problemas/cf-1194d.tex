@@ -1,0 +1,47 @@
+\dadosproblema{
+  titulo   = {1-2-K Game},
+  fonte    = {Codeforces 1194D},
+  url      = {https://codeforces.com/problemset/problem/1194/D},
+  nivel    = 3,
+  tecnicas = {padrão das posições P; periodicidade},
+  teoria   = {sec:jogos:imparciais},
+}
+\begin{enunciado}
+Uma ficha está na casa $n$ de uma faixa $0, 1, \ldots, n$. Na sua vez,
+o jogador move a ficha $1$, $2$ ou $k$ casas para a esquerda, sem
+passar da casa $0$. Quem não pode jogar perde; Alice começa. Diga quem
+vence (\texttt{Alice} ou \texttt{Bob}). Há até $100$ casos.
+Limites: $0 \le n \le 10^9$; $3 \le k \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Sem a jogada de $k$ casas, as posições perdedoras são os
+  múltiplos de $3$.
+\item Quando $k$ não é múltiplo de $3$, a jogada de $k$ casas leva de
+  um múltiplo de $3$ a um não múltiplo. Muda alguma coisa?
+\item Quando $k$ é múltiplo de $3$, calcule as posições perdedoras para
+  $k = 6$ e procure o período.
+\end{dicas}
+\begin{solucao}
+Com só as jogadas $1$ e $2$, as posições perdedoras são os múltiplos
+de $3$: de um múltiplo de $3$, toda jogada sai deles; de um não
+múltiplo, uma jogada chega a um.
+
+\paragraph{$k$ não múltiplo de $3$.} A jogada de $k$ casas, a partir de
+um múltiplo de $3$, também cai num não múltiplo, então a propriedade
+continua valendo: Bob vence se e só se $3 \mid n$.
+
+\paragraph{$k$ múltiplo de $3$.} Agora a casa $k$ é vencedora (vai
+direto para $0$), e o padrão é deslocado. Para $k = 6$, as posições
+perdedoras são $0, 3, 7, 10, 14, \ldots$: dentro de cada bloco de $k +
+1 = 7$ casas, as perdedoras são os restos $r$ múltiplos de $3$ com $r
+\ne k$. A prova é a mesma verificação das duas propriedades, olhando o
+resto $n \bmod (k + 1)$.
+
+Com $n$ até $10^9$, nenhuma DP serve: a força bruta para $n$ pequeno
+serve para descobrir e conferir o padrão (é o que o teste faz), e a
+resposta é $\bigO{1}$.
+
+\complexidade{\bigO{1} \text{ por caso}}{\bigO{1}}
+
+\codigo{cf-1194d.cpp}{1-2-K Game}
+\end{solucao}

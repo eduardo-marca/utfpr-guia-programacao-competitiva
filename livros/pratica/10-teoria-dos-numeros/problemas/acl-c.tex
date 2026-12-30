@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {Floor Sum},
+  fonte    = {AtCoder Library Practice Contest, C},
+  url      = {https://atcoder.jp/contests/practice2/tasks/practice2_c},
+  nivel    = 3,
+  tecnicas = {soma de pisos; algoritmo de Euclides},
+  teoria   = {sec:tn:soma-pisos},
+}
+\begin{enunciado}
+São $T$ casos de teste. Em cada um, dados $N$, $M$, $A$ e $B$, calcule
+$\sum_{i=0}^{N-1} \floor{(A i + B)/M}$.
+Limites: $T \le 10^5$; $1 \le N, M \le 10^9$; $0 \le A, B < M$.
+\end{enunciado}
+\begin{dicas}
+\item O termo $i$ conta os pontos inteiros de altura $1, 2, \ldots$ sob a
+  reta $y = (A x + B)/M$, na coluna $x = i$. E se contarmos por linhas?
+\item Por linhas, a inclinação vira $M/A$, que é maior que $1$. O que fazer
+  com a parte inteira dela?
+\item Os dois passos juntos levam o par $(A, M)$ a $(M \bmod A, A)$. Onde
+  você já viu isso?
+\end{dicas}
+\begin{solucao}
+\paragraph{Força bruta.} Somar os termos custa $T \cdot N = 10^{14}$. E não
+há fórmula direta: os restos de $A i + B$ módulo $M$ se comportam como
+números espalhados.
+
+\paragraph{Trocar os eixos.} Como $A, B < M$, a reta sobe menos de $1$ por
+coluna. Seja $h$ a altura na última coluna. Contando por linhas o que fica
+\emph{acima} da reta, a soma é
+\[ S(N, M, A, B) = (N - 1) h - S(h, A, M, M - B - 1). \]
+A conta completa está na apostila (\apostila{sec:tn:soma-pisos}).
+
+\paragraph{Tirar a parte inteira.} Na soma nova, a inclinação $M/A$ passa de
+$1$. Se $M = q A + M'$, o termo $i$ perde $q i$, e a soma de todos os $q i$ é
+$q \cdot h(h - 1)/2$; com o termo independente é igual. Agora os dois são
+menores que $A$, e voltamos ao começo com números menores.
+
+\paragraph{Quantos passos.} O par $(M, A)$ vai para $(A, M \bmod A)$: são os
+passos do algoritmo de Euclides, no máximo uns $45$ para números até $10^9$.
+
+\paragraph{Exemplo.} Para $N = 4$, $M = 10$, $A = 6$ e $B = 3$, os termos são
+$0, 0, 1, 2$, com soma $3$. Pelo algoritmo, $h = \floor{21/10} = 2$, e a soma
+é $3 \cdot 2 - S(2, 6, 10, 6)$. Essa última é
+$\floor{6/6} + \floor{16/6} = 1 + 2 = 3$, e $6 - 3 = 3$.
+
+\paragraph{Tamanho dos números.} A maior resposta é menor que $N^2/2 = 5
+\cdot 10^{17}$, e cabe em \cpp|ll|. As parcelas do meio do caminho também,
+porque a contagem de cada troca de eixos cabe no retângulo $N \times h$.
+
+\complexidade{\bigO{T \log M}}{\bigO{1}}
+
+\codigo{acl-c.cpp}{Floor Sum}
+\end{solucao}

@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {M. Malha Aérea},
+  fonte    = {Maratona SBC 2023, primeira fase, problema M},
+  url      = {https://codeforces.com/gym/104555/problem/M},
+  nivel    = 2,
+  tecnicas = {caminhos mínimos; Floyd-Warshall},
+  teoria   = {sec:grafos:menor-caminho},
+}
+\begin{enunciado}
+A tabela $n \times n$ (simétrica, com zeros na diagonal) dá o preço do voo
+direto entre cada par de cidades. Ela é coerente se nenhuma rota com
+escalas é mais barata que o voo direto. Se não for coerente, imprima $-1$.
+Se for, imprima quantos voos diretos podem ser removidos ao mesmo tempo
+sem aumentar o preço de nenhuma viagem. Limites: $n \le 100$; preços de
+$1$ a $1000$.
+\end{enunciado}
+\begin{dicas}
+  \item Para a tabela ser coerente, é preciso testar rotas com muitas escalas,
+    ou uma escala basta?
+  \item Um voo pode ser removido quando uma rota com uma escala tem o mesmo
+    preço. Remover vários ao mesmo tempo pode dar errado? Lembre que os preços
+    são positivos.
+\end{dicas}
+\begin{solucao}
+\paragraph{Uma escala basta.} Se alguma rota com várias escalas é mais
+barata que o voo direto, então alguma rota com \emph{uma} escala também é
+mais barata que o voo direto correspondente: numa tabela em que
+$c_{ij} \le c_{ik} + c_{kj}$ para todos, juntar os trechos da rota dois a
+dois nunca aumenta o preço, e no fim sobra o voo direto. Então basta
+testar todos os $k$ para cada par.
+
+\paragraph{Quais voos removemos.} O voo $i$--$j$ sobra quando algum $k$ dá
+$c_{ik} + c_{kj} = c_{ij}$. Podemos remover todos eles juntos? Sim: os
+dois trechos da rota são estritamente mais baratos que $c_{ij}$, porque
+os preços são positivos. Se um deles também foi removido, troque-o pela
+rota dele; como os preços só diminuem, o processo termina, numa rota só
+com voos mantidos e o mesmo preço.
+
+\complexidade{\bigO{n^3}}{\bigO{n^2}}
+
+\codigo{sbc2023-m.cpp}{M. Malha Aérea (2023)}
+\end{solucao}

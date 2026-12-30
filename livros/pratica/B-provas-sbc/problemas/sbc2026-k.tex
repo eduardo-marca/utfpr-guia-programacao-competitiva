@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {K. Contingência},
+  fonte    = {Maratona SBC 2026, primeira fase, problema K},
+  url      = {https://codeforces.com/gym/106679/problem/K},
+  nivel    = 2,
+  tecnicas = {pior caso; casa dos pombos},
+  teoria   = {sec:combinatoria:principios},
+}
+\begin{enunciado}
+Um armazém tem $C_i$ peças do tipo $i$, e a fábrica precisa de $K_i$ de
+cada tipo. Um robô retira peças sem ver o tipo. Quantas retiradas garantem
+todas as metas, mesmo no pior caso? Imprima $-1$ se for impossível.
+Limites: $N \le 2 \cdot 10^5$; $1 \le C_i, K_i \le 10^4$.
+\end{enunciado}
+\begin{dicas}
+  \item O robô não escolhe as peças. Que retirada é a mais azarada possível?
+  \item Fixe o tipo $i$. Qual é a maior quantidade de peças que ainda deixa
+    esse tipo abaixo da meta?
+\end{dicas}
+\begin{solucao}
+\paragraph{Pense no que dá errado.} A retirada falha se algum tipo $i$ fica
+com no máximo $K_i - 1$ peças. A maior retirada que ainda falha por causa
+de $i$ leva todas as peças dos outros tipos e $K_i - 1$ dele. Com uma peça
+a mais, o tipo $i$ está garantido:
+\[
+  \Bigl(\sum_j C_j\Bigr) - C_i + K_i.
+\]
+O pior caso é o tipo que dá o maior valor, ou seja, o de menor folga $C_i -
+K_i$. A resposta é a soma de todos os $C_j$ menos a menor folga. No
+exemplo, $60 - \min(8, 15, 20) = 52$.
+
+\paragraph{Impossível.} Se alguma folga é negativa, nem o estoque inteiro
+basta.
+
+\paragraph{Erro comum.} Somar os $K_i$, ou só os $K_i - 1$, trata o robô
+como se ele escolhesse as peças. No pior caso, ele esvazia os tipos que não
+interessam. A soma chega a $2 \cdot 10^9$: use \cpp|long long|.
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigo{sbc2026-k.cpp}{K. Contingência (2026)}
+\end{solucao}

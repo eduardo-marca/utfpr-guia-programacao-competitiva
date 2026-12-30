@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {E. Emergency Rations},
+  fonte    = {Final Brasileira 2025, problema E},
+  url      = {https://codeforces.com/gym/106178/problem/E},
+  nivel    = 3,
+  tecnicas = {segment tree com soma em intervalo; offline},
+  teoria   = {sec:ed:segtree-lazy,sec:adicionais:offline},
+}
+\begin{enunciado}
+Há um conjunto de caixas com rações. Num dia, ou se esvazia uma caixa, ou
+se tira uma ração de cada caixa não vazia. Depois de cada uma de $Q$
+mudanças (entra ou sai uma caixa com $c$ rações), diga em quantos dias, no
+mínimo, dá para esvaziar tudo. Limites: $Q \le 3 \cdot 10^5$; $c \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+  \item A ordem dos dias importa? Fixe quantos dias são do tipo que tira uma
+    ração de cada caixa.
+  \item Com $t$ desses dias, quantos dias a mais são necessários? Que valores
+    de $t$ vale a pena testar?
+  \item Quando entra uma caixa com $c$ rações, a conta de quais $t$ muda? Que
+    estrutura faz isso e devolve o mínimo?
+\end{dicas}
+\begin{solucao}
+\paragraph{Fixe os dias coletivos.} Se em $t$ dias se tira uma ração de cada
+caixa, as que têm até $t$ rações se esvaziam sozinhas, e cada uma das
+outras precisa de um dia só para ela. A ordem não importa. A resposta é
+\[
+  \min_{t \ge 0} \; \bigl(t + \text{quantidade de caixas com mais de } t
+  \text{ rações}\bigr).
+\]
+
+\paragraph{Quais $t$ interessam?} O segundo termo só diminui quando $t$
+alcança o tamanho de uma caixa. Entre dois tamanhos, aumentar $t$ só
+piora. Bastam $t = 0$ e os tamanhos que aparecem na entrada, conhecidos de
+antemão se lermos tudo antes: são até $Q + 1$ candidatos.
+
+\paragraph{Cada mudança é uma soma em intervalo.} Uma caixa com $c$ rações
+soma $1$ a todos os candidatos $t < c$, e tirá-la subtrai $1$. Queremos o
+mínimo global: \emph{segment tree} com soma em intervalo e mínimo.
+
+\paragraph{Versão curta.} Como o intervalo é sempre um prefixo e a consulta
+é sempre global, não é preciso propagar nada. Suba da folha até a raiz e,
+quando o nó for filho da direita, some no irmão da esquerda.
+
+\paragraph{Uma tentativa que falha.} Recalcular o mínimo percorrendo os
+tamanhos em ordem, a cada mudança, é quadrático. E o melhor $t$ pode pular
+de um extremo a outro com uma única caixa, então também não dá para
+procurá-lo só perto do anterior.
+
+\complexidade{\bigO{Q \log Q}}{\bigO{Q}}
+
+\codigo{final2025-e.cpp}{E. Emergency Rations (Final 2025)}
+\end{solucao}

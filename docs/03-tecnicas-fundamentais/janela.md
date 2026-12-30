@@ -3,67 +3,6 @@
 <!-- animacao:janela antes:cod-janela -->
 
 <!-- apostila:inicio -->
-
-Uma **janela deslizante** (*sliding window*) é um caso particular de dois ponteiros: um intervalo contíguo que se move pelo vetor, adicionando um elemento por um lado e removendo pelo outro. Em vez de recalcular a informação da janela do zero, a atualizamos.
-
--   **Tamanho fixo $k$.** Ao avançar, entra $a[i]$ e sai $a[i-k]$. A soma é atualizada em $\bigO{1}$.
-
--   **Tamanho variável.** Avançamos $r$ e, enquanto a janela viola a condição, avançamos $l$ (como em `maior_subvetor_soma_ate`). Para condições como “no máximo $k$ valores distintos”, guardamos a frequência de cada valor na janela.
-
--   **Mínimo ou máximo da janela.** Não pode ser atualizado em $\bigO{1}$ com uma única variável, pois o elemento que sai pode ser o mínimo. Um `multiset` com os elementos da janela resolve em $\bigO{\log k}$ por passo; a *fila monotônica* ([Seção 5.1](../05-estruturas-de-dados/monotonica.md)) resolve em $\bigO{1}$ amortizado.
-
-<a id="cod-janela" class="ancora"></a>
-
-```cpp title="Código 3.7 · Janela deslizante: soma fixa, k distintos e mínimo"
---8<-- "03-tecnicas-fundamentais/janela.cpp"
-```
-
-<div class="complexidade" markdown>
-
-**Tempo:** $\bigO{n} \text{ (soma)}, \bigO{n \log n} \text{ (as outras duas)}$
-
-**Memória:** $\bigO{n}$
-
-</div>
-
-## Os $k$ maiores da janela { #k-maiores }
-
-**Problema.** Para cada janela de tamanho $w$, calcule a soma dos seus $k$ maiores elementos. Um só `multiset` com a janela não basta: achar o $k$-ésimo elemento dele custa $\bigO{k}$ passos.
-
-!!! ideia "Ideia principal"
-
-    Guarde a janela em *dois* conjuntos: *dentro*, com os $k$ maiores, e *fora*, com o resto. Cada mudança na janela move no máximo um elemento de um conjunto para o outro, e a soma de *dentro* é corrigida junto.
-
-O invariante é: *dentro* tem $k$ elementos (ou todos, se houver menos de $k$), e nenhum elemento de *fora* é maior que um de *dentro*.
-
--   **Inserir $x$:** coloque $x$ em *dentro*. Se passou de $k$ elementos, o menor de *dentro* vai para *fora*. Isso serve para qualquer $x$: se ele for pequeno, é ele mesmo que sai.
-
--   **Remover $x$:** se $x$ está em *fora*, apague-o e pronto. Senão, apague-o de *dentro* e traga para a vaga o maior de *fora*.
-
-<a id="cod-k-maiores" class="ancora"></a>
-
-```cpp title="Código 3.8 · Soma dos k maiores com dois conjuntos; mediana da janela"
---8<-- "03-tecnicas-fundamentais/k-maiores.cpp"
-```
-
-<div class="complexidade" markdown>
-
-**Tempo:** $\bigO{n \log w}$
-
-**Memória:** $\bigO{w}$
-
-</div>
-
-!!! exemplo "Exemplo: $a = (4, 1, 7, 3, 5)$, $w = 3$, $k = 2$"
-
-    Na primeira janela, *dentro* é $\{4, 7\}$ e *fora* é $\{1\}$: soma $11$. Entra o $3$: *dentro* vira $\{3, 4, 7\}$ e devolve o $3$. Sai o $4$, que estava *dentro*, e o maior de *fora*, $3$, ocupa a vaga: $\{3, 7\}$, soma $10$. Por fim, entra o $5$ (e o $3$ vai para *fora*) e sai o $1$: $\{5, 7\}$, soma $12$.
-
-**Mediana da janela.** Com $k = \floor{w/2} + 1$, o menor elemento de *dentro* é a mediana (a inferior, se $w$ é par): é a função `medianas_janela` (CSES *Sliding Window Median*). Com as somas dos dois lados, sai também o custo de igualar a janela à mediana (CSES *Sliding Window Cost*; o motivo está em [Seção 4.4.4](../04-paradigmas/gulosos.md#mediana)).
-
-!!! cuidado "Cuidado"
-
-    `dentro.erase(x)`, com o *valor*, apaga todas as cópias de $x$. Para apagar uma só, passe o iterador: `dentro.erase(dentro.find(x))`.
-
 <!-- apostila:fim -->
 
 ## Exemplos e detalhes

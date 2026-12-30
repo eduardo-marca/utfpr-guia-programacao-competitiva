@@ -1,0 +1,116 @@
+% =====================================================================
+%  Prática — Capítulo: Paradigmas de Resolução de Problemas
+%  Problemas: pratica/04-paradigmas/problemas/<id>.tex
+%  Soluções:  pratica/04-paradigmas/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:paradigmas}{Paradigmas de Resolução de Problemas}
+\diretoriopratica{04-paradigmas}
+
+Este capítulo pratica o \apostila{cap:paradigmas}: busca completa,
+backtracking, \emph{meet in the middle}, algoritmos gulosos e divisão e
+conquista. Diante de um problema novo, a primeira pergunta é qual
+desses caminhos seguir, e a segunda, no caso de um guloso, se ele está
+mesmo certo. O capítulo começa com um roteiro para essas duas
+perguntas; depois vêm três problemas resolvidos, quatro exercícios com
+dicas, dois exercícios de papel e a lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Como escolher o paradigma}
+\label{sec:pratica:paradigmas:reconhecer}
+
+Comece sempre pela força bruta: mesmo quando ela não passa, contar o
+tamanho do espaço de busca diz o que precisa ser cortado.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  o espaço de candidatos cabe no tempo ($n \le 8$ em permutações,
+  $n \le 20$ em subconjuntos)
+    & busca completa
+    & \apostila*{sec:paradigmas:busca-completa} \\
+  há poucas escolhas para \emph{uma} parte da solução, e ela determina
+  o resto
+    & fixar essa parte e calcular o resto
+    & \apostila*{sec:paradigmas:busca-completa} \\
+  construir passo a passo com restrições (tabuleiros, quebra-cabeças)
+    & backtracking com poda
+    & \apostila*{sec:paradigmas:backtracking} \\
+  $n \le 40$; a solução se divide em duas metades independentes
+    & \emph{meet in the middle}
+    & \apostila*{sec:paradigmas:meet-in-the-middle} \\
+  ordenar por algum critério parece resolver; $n$ grande
+    & guloso (prove ou teste!)
+    & \apostila*{sec:paradigmas:gulosos} \\
+  o problema se parte em metades, e juntar as respostas é fácil
+    & divisão e conquista
+    & \apostila*{sec:paradigmas:divisao-conquista} \\
+  o guloso tem contraexemplo, e os subproblemas se repetem
+    & programação dinâmica
+    & \apostila*{cap:dp} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Roteiro para um guloso.}
+\begin{enumerate}
+  \item \textbf{Escreva a regra em uma frase.} ``Em ordem de término,
+    pegue cada filme que couber.'' Se a regra não cabe numa frase, ainda
+    não está clara.
+  \item \textbf{Procure um contraexemplo} com três ou quatro elementos.
+    Tente as regras ``parecidas'' (o mais curto, o que começa antes, o
+    mais valioso): muitas vezes só uma delas está certa.
+  \item \textbf{Argumento de troca.} Pegue uma solução ótima qualquer
+    que discorda do guloso na primeira escolha e mostre que trocar essa
+    escolha pela do guloso não piora nada.
+  \item \textbf{Ou um invariante.} Às vezes a prova é uma frase que
+    continua verdadeira a cada elemento processado (como em
+    \emph{Missing Coin Sum}, adiante).
+  \item \textbf{Na dúvida, teste.} Uma força bruta pequena e um
+    \emph{stress test} (\apostila{sec:apendice:stress}) acham o
+    contraexemplo em segundos. Todos os gulosos deste capítulo foram
+    testados assim.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:paradigmas:resolvidos}
+
+\resolvido{cses-2183}
+\resolvido{cses-1632}
+\resolvido{cf-888e}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:paradigmas:exercicios}
+
+\exercicio{cses-1074}
+\exercicio{cses-2205}
+\exercicio{cf-1201c}
+\exercicio{cf-1029c}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:paradigmas:papel}
+
+Sem computador: faça as contas à mão.
+
+\exercicio{papel-gulosos}
+\exercicio{papel-recorrencias}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:paradigmas:lista}
+
+Os problemas do \apostila{cap:paradigmas} que não foram usados acima,
+por nível. Para os juízes sem \emph{rating} (CSES, AtCoder, beecrowd), o
+nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

@@ -1,0 +1,40 @@
+\dadosproblema{
+  titulo   = {Minimum Euclidean Distance},
+  fonte    = {CSES 2194},
+  url      = {https://cses.fi/problemset/task/2194},
+  nivel    = 3,
+  tecnicas = {par mais próximo; varredura},
+  teoria   = {sec:geometria:par-mais-proximo},
+}
+\begin{enunciado}
+Dados $n$ pontos distintos, imprima o \emph{quadrado} da
+menor distância entre dois deles.
+Limites: $n \le 2 \cdot 10^5$; coordenadas até $10^9$ em valor absoluto.
+\end{enunciado}
+\begin{dicas}
+\item Todos os pares são $\bigO{n^2}$. Varra os pontos em ordem de $x$.
+\item Se a melhor distância até agora é $d$, que pontos à esquerda ainda
+  podem melhorar a resposta?
+\item Dos pontos numa faixa de largura $d$, só interessam os que têm $y$
+  a menos de $d$. Quantos podem ser?
+\end{dicas}
+\begin{solucao}
+Varra os pontos em ordem de $x$, mantendo num \cpp|set| ordenado por
+$y$ os pontos que estão a menos de $d$ do atual em $x$, onde $d$ é a
+melhor distância até agora (\apostila{cod:par-proximo}). Para o ponto
+atual, só os do \cpp|set| com $y$ a menos de $d$ podem melhorar a
+resposta, e eles estão num retângulo $d \times 2d$ em que quaisquer dois
+estão a pelo menos $d$ um do outro: cabem no máximo uns poucos (uma
+constante). Cada ponto entra e sai do \cpp|set| uma vez.
+
+Tudo com inteiros: a distância ao quadrado chega a $8 \cdot 10^{18}$,
+e só a largura da faixa usa uma raiz, arredondada para cima. O
+enunciado garante pontos distintos, mas o código também aceita repetidos
+(a resposta seria $0$). Para
+$(2, 1), (4, 4), (1, 2), (6, 3)$, o par mais próximo é $(2, 1), (1,
+2)$, com distância ao quadrado $2$.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cses-2194.cpp}{Minimum Euclidean Distance}
+\end{solucao}

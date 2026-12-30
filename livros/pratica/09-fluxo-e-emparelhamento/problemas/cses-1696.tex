@@ -1,0 +1,41 @@
+\dadosproblema{
+  titulo   = {School Dance},
+  fonte    = {CSES 1696},
+  url      = {https://cses.fi/problemset/task/1696},
+  nivel    = 2,
+  tecnicas = {emparelhamento bipartido},
+  teoria   = {sec:fluxo:emparelhamento},
+}
+\begin{enunciado}
+Há $n$ meninos, $m$ meninas e uma lista de $k$ pares (menino, menina)
+dispostos a dançar juntos. Forme o maior número possível de pares que
+dançam ao mesmo tempo (cada pessoa em no máximo um par) e imprima os
+pares.
+Limites: $n, m \le 500$; $k \le 1000$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Guloso não serve.} Formar pares na ordem da lista pode
+travar: com os pares $(1, 1), (1, 2), (2, 1), (3, 1)$, juntar o menino
+$1$ com a menina $1$ deixa os meninos $2$ e $3$ sem par, e só sai $1$
+par. O ótimo é $2$: $(1, 2)$ e $(2, 1)$.
+
+\paragraph{Emparelhamento.} É um emparelhamento máximo num grafo
+bipartido: meninos de um lado, meninas do outro, uma aresta por par
+possível (\apostila{sec:fluxo:emparelhamento}). Um emparelhamento só
+não é máximo se existe um \emph{caminho aumentante} (que começa e
+termina em vértices livres, alternando arestas fora e dentro do
+emparelhamento); trocar as arestas do caminho aumenta o emparelhamento
+em $1$. É o que acontece no exemplo: o caminho menino $2$ -- menina $1$
+-- menino $1$ -- menina $2$ desfaz o par $(1, 1)$ e forma dois.
+
+\paragraph{Implementação.} Com estes limites, até o algoritmo de Kuhn
+($\bigO{nk}$, \apostila{cod:kuhn}) passa; o Hopcroft-Karp
+(\apostila{cod:hopcroft-karp}) é mais rápido e tem a mesma interface.
+Os pares saem do vetor \cpp|par_esq|. Um fluxo máximo com capacidades
+$1$ (fonte $\to$ meninos $\to$ meninas $\to$ sorvedouro) também
+resolve.
+
+\complexidade{\bigO{k \sqrt{n + m}}}{\bigO{n + m + k}}
+
+\codigo{cses-1696.cpp}{School Dance}
+\end{solucao}

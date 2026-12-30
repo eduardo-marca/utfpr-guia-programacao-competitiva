@@ -1,0 +1,44 @@
+\dadosproblema{
+  titulo   = {B. Balanced Balloons},
+  fonte    = {Final Brasileira 2025, problema B},
+  url      = {https://codeforces.com/gym/106178/problem/B},
+  nivel    = 3,
+  tecnicas = {DP; soma harmônica},
+  teoria   = {sec:dp:fundamentos,sec:tn:crivo},
+}
+\begin{enunciado}
+Conte as sequências de $N$ números, cada um de $1$ a $K$, em que a soma dos
+$i$ primeiros é divisível por $i$, para todo $i$. Responda módulo
+$998244353$. Limites: $N \le 10^9$; $K \le 2000$.
+\end{enunciado}
+\begin{dicas}
+  \item A soma é grande demais para o estado. Como ela é divisível por $i$,
+    que número menor a representa?
+  \item Com média $a$ depois de $i$ pessoas, que restos o próximo número pode
+    ter na divisão por $i + 1$? Quantos valores são?
+  \item O que acontece com a média quando $i + 1 > K$?
+\end{dicas}
+\begin{solucao}
+\paragraph{Um estado pequeno.} A soma chega a $N K$, grande demais. Mas,
+como ela é divisível por $i$, vale guardar a \textbf{média} $a$, que está
+entre $1$ e $K$.
+
+\paragraph{A transição.} Com média $a$ depois de $i$ pessoas, a próxima traz
+$x$ e a soma $i a + x$ deve ser divisível por $i + 1$. Como $i \equiv -1
+\pmod{i + 1}$, isso equivale a $x \equiv a \pmod{i + 1}$.
+
+\paragraph{Quantos $x$ existem?} Cerca de $K / (i + 1)$. Somando sobre as
+médias e sobre $i$, dá $K \cdot K (1 + \frac12 + \frac13 + \cdots) =
+\bigO{K^2 \log K}$: a mesma soma harmônica do crivo.
+
+\paragraph{E o $N$ de $10^9$?} Quando $i + 1 > K$, só um $x$ de $1$ a $K$
+serve, que é o próprio $a$. A média não muda mais, e cada sequência tem uma
+única continuação. Basta rodar a DP até $\min(N, K)$ e somar tudo.
+
+\paragraph{Confira.} Para $N = K = 3$ a resposta é $5$, como no exemplo da
+prova.
+
+\complexidade{\bigO{K^2 \log K}}{\bigO{K}}
+
+\codigo{final2025-b.cpp}{B. Balanced Balloons (Final 2025)}
+\end{solucao}

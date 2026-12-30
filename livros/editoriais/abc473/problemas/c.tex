@@ -1,0 +1,79 @@
+\dadoseditorial{
+  titulo   = {Change Schools},
+  url      = {https://atcoder.jp/contests/abc473/tasks/abc473_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {contagem, máximo},
+}
+
+\begin{enunciado}
+Uma escola tem $K$ turmas e $N$ alunos, e o aluno $i$ está na turma $A_i$.
+Takahashi vai entrar em uma das turmas, à escolha dele. Ele fica feliz se,
+depois disso, nenhuma turma tiver mais alunos do que a dele. Conte em
+quantas turmas ele ficaria feliz.
+
+\textbf{Limites:} $1 \le N \le 2 \cdot 10^5$; $1 \le K \le N$;
+$1 \le A_i \le K$; valores inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Se Takahashi entra na turma $t$, o tamanho de quais turmas muda?
+\item Comparar a turma dele com todas as outras é o mesmo que comparar com
+  uma só. Qual?
+\end{dicas}
+
+\bloco{Solução}
+Seja $q_t$ a quantidade de alunos da turma $t$ antes da chegada de
+Takahashi, e seja $M$ o maior desses valores.
+
+Se ele entra na turma $t$, ela passa a ter $q_t + 1$ alunos e as outras não
+mudam. Ele fica feliz quando $q_t + 1 \ge q_u$ para toda outra turma $u$.
+
+\textbf{Basta comparar com $M$.} A condição é a mesma que $q_t + 1 \ge M$:
+\begin{itemize}
+  \item se $q_t + 1 \ge M$, então $q_t + 1$ é pelo menos tão grande quanto
+    qualquer $q_u$;
+  \item se $q_t + 1 < M$, a turma de tamanho $M$ não é a $t$, porque
+    $q_t < M$, e ela continua maior que a dele.
+\end{itemize}
+Contamos as turmas com $q_t \ge M - 1$, ou seja, as maiores e as que têm um
+aluno a menos.
+
+\textbf{Por que a ideia ingênua falha.} Para cada turma, percorrer todas as
+outras custa $K^2$, que chega a $4 \cdot 10^{10}$. O máximo é o mesmo para
+todas e pode ser calculado uma vez só.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $K = 5$ e $A = (3, 3, 5, 5, 4, 4, 3, 2)$, a maior turma tem $M = 3$
+alunos:
+\begin{center}\small
+\begin{tabular}{lccccc}
+  \toprule
+  turma $t$ & 1 & 2 & 3 & 4 & 5 \\
+  \midrule
+  $q_t$ & 0 & 1 & 3 & 2 & 2 \\
+  $q_t + 1$ & 1 & 2 & 4 & 3 & 3 \\
+  feliz? & não & não & sim & sim & sim \\
+  \bottomrule
+\end{tabular}
+\end{center}
+A resposta é $3$.
+\end{exemplo}
+
+\complexidade{\bigO{N + K}}{\bigO{K}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Contar só as turmas de tamanho $M$. Uma turma com $M - 1$ alunos
+    empata com a maior depois da chegada dele, e o empate serve.
+  \item Somar $1$ a uma turma e não desfazer antes de testar a próxima. O
+    código não altera as contagens: compara $q_t + 1$ com o máximo original.
+  \item Descontar a turma $t$ do cálculo do máximo. Não é preciso, porque
+    $q_t + 1 \ge q_t$ sempre vale.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:algoritmos}.}
+\testes{os 3 exemplos oficiais e $20000$ casos aleatórios com $N \le 12$,
+contra uma recontagem de todas as turmas para cada escolha. Sem envio ao
+juiz.}

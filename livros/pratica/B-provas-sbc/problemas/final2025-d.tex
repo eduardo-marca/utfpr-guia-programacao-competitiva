@@ -1,0 +1,62 @@
+\dadosproblema{
+  titulo   = {D. Displaying Decimals},
+  fonte    = {Final Brasileira 2025, problema D},
+  url      = {https://codeforces.com/gym/106178/problem/D},
+  nivel    = 4,
+  tecnicas = {Möbius; ordem multiplicativa},
+  teoria   = {sec:tn:multiplicativas,sec:tn:phi},
+}
+\begin{enunciado}
+São dados $N$ inteiros. Sorteiam-se $i$ e $j$, de forma independente, e o
+quociente $A_i / A_j$ é escrito em decimal, com o período aparecendo uma
+única vez. Qual é o número esperado de dígitos? Responda módulo
+$998244353$. Limites: $N, A_i \le 10^5$. Por exemplo, $41/4 = 10{,}25$ tem
+$4$ dígitos, e $3/14 = 0{,}2\overline{142857}$ tem $8$.
+\end{enunciado}
+\begin{dicas}
+  \item Conte separadamente os dígitos antes e depois da vírgula. De que
+    depende cada parte?
+  \item Com a fração reduzida, os fatores $2$ e $5$ do denominador dão as
+    casas antes do período. O que dá o tamanho do período?
+  \item Falta contar, para cada denominador, quantos numeradores levam a cada
+    denominador reduzido. Que função transforma \emph{múltiplo de} em
+    \emph{MDC exatamente igual a}?
+\end{dicas}
+\begin{solucao}
+\paragraph{Separe a parte inteira.} O número de dígitos dela é $1$ mais a
+quantidade de potências $10^k$, com $k \ge 1$, tais que $A_i \ge 10^k A_j$.
+Para cada denominador são no máximo $5$ somas de prefixos sobre a contagem
+de valores.
+
+\paragraph{A parte decimal só depende do denominador reduzido.} Se $q = A_j
+/ \mdc(A_i, A_j)$, escreva $q = 2^x 5^y r$, com $r$ sem fatores $2$ e $5$.
+São $\max(x, y)$ casas antes do período, e o período tem o tamanho da ordem
+de $10$ módulo $r$ (nenhum, se $r = 1$). A ordem divide $\varphi(r)$:
+comece dele e tire fatores primos enquanto a potência continuar valendo
+$1$.
+
+\paragraph{Contar por denominador reduzido.} Falta saber, para cada $b =
+A_j$ e cada divisor $q$ de $b$, quantos $A_i$ têm $\mdc(A_i, b) = b / q$.
+Se \cpp|mult[d]| é a quantidade de $A_i$ múltiplos de $d$, a inversão de
+Möbius dá
+\[
+  \sum_{d \mid q} \mu(d) \cdot \text{mult}\Bigl[\frac{b}{q}\, d\Bigr].
+\]
+
+\paragraph{Parece muito, mas não é.} A soma percorre, para todo $b$ até $V =
+10^5$, os divisores $q$ de $b$ e os divisores $d$ de $q$. O total é da
+ordem de $V \log^2 V$, poucos milhões de passos.
+
+\begin{nota}
+  Nenhuma equipe resolveu este problema durante a prova. Nos testes
+  publicados pela organização, a nossa solução confere em $40$ dos $43$
+  arquivos. Os outros três são os únicos que têm $1$ e $100\,000$ ao mesmo
+  tempo, e a resposta esperada só bate se $100\,000 / 1$ contar zero
+  dígitos, em vez de $6$. Num deles conferimos a nossa resposta com a soma
+  direta de todos os pares. A solução segue o enunciado.
+\end{nota}
+
+\complexidade{\bigO{V \log^2 V}}{\bigO{V \log V}}
+
+\codigo{final2025-d.cpp}{D. Displaying Decimals (Final 2025)}
+\end{solucao}

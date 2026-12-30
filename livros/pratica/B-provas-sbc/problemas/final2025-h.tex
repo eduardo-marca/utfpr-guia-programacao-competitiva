@@ -1,0 +1,29 @@
+\dadosproblema{
+  titulo   = {H. Harder Horizons},
+  fonte    = {Final Brasileira 2025, problema H},
+  url      = {https://codeforces.com/gym/106178/problem/H},
+  nivel    = 1,
+  tecnicas = {máximos de prefixo},
+  teoria   = {sec:fundamentos:prefixos},
+}
+\begin{enunciado}
+Divida uma sequência de $N$ números em grupos consecutivos, de modo que o
+máximo de cada grupo seja maior que o do anterior. Qual é o maior número de
+grupos? Limites: $N, D_i \le 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item O que o máximo de um grupo é em relação a \emph{tudo} o que veio antes
+    dele?
+  \item Em quais elementos um grupo novo pode começar? Dá para começar um em
+    todos eles?
+\end{dicas}
+\begin{solucao}
+O máximo de cada grupo é maior que tudo o que veio antes dele. Então há no
+máximo um grupo para cada elemento que é \textbf{maior que todos os
+anteriores}. E esse número é atingido: comece um grupo novo em cada um
+deles. Em $2\ 1\ 4\ 2\ 3\ 5$ são três: $2$, $4$ e $5$.
+
+\complexidade{\bigO{N}}{\bigO{1}}
+
+\codigo{final2025-h.cpp}{H. Harder Horizons (Final 2025)}
+\end{solucao}

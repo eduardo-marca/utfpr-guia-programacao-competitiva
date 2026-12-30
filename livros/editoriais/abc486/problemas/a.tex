@@ -1,0 +1,49 @@
+\dadoseditorial{
+  titulo   = {Phonetic Alphabet},
+  url      = {https://atcoder.jp/contests/abc486/tasks/abc486_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {strings, implementação},
+}
+
+\begin{enunciado}
+É dada uma string $S$ de $N$ letras, todas \texttt{A}, \texttt{B} ou
+\texttt{C}. Troque cada \texttt{A} por \texttt{Alpha}, cada \texttt{B} por
+\texttt{Bravo} e cada \texttt{C} por \texttt{Charlie}, e imprima as
+palavras na ordem, separadas por espaços.
+
+\textbf{Limites:} $1 \le N \le 100$.
+\end{enunciado}
+
+\begin{dicas}
+\item Cada letra pode ser traduzida sem olhar para as outras.
+\item Em vez de três \cpp|if|, dá para guardar as palavras em um vetor. Que
+  conta transforma a letra no índice?
+\end{dicas}
+
+\bloco{Solução}
+Percorremos $S$ da esquerda para a direita e imprimimos a palavra de cada
+letra. Os caracteres \texttt{A}, \texttt{B} e \texttt{C} têm códigos
+consecutivos, então \cpp|s[i] - 'A'| vale $0$, $1$ ou $2$: é a posição da
+palavra no vetor \cpp|palavra|. Uma sequência de \cpp|if| também resolve.
+
+\begin{exemplo}[segundo exemplo do enunciado]
+Em $S = \texttt{CCABAC}$, os índices são $2, 2, 0, 1, 0, 2$, e a saída é
+\texttt{Charlie Charlie Alpha Bravo Alpha Charlie}.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\newpage % mantém o código em uma página só
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Esquecer o espaço entre as palavras ou imprimir uma por linha.
+  \item Errar a grafia: é \texttt{Alpha}, com \texttt{ph}, e só a inicial é
+    maiúscula.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:introducao:lendo-problema}, sobre a leitura do
+enunciado e o formato da saída.}
+\testes{os 2 exemplos oficiais e todas as strings de até 6 letras,
+conferidas pela tradução inversa. Sem envio ao juiz.}

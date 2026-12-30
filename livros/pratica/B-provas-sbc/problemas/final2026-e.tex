@@ -1,0 +1,47 @@
+\dadosproblema{
+  titulo   = {E. Escape Plan},
+  fonte    = {Final Brasileira 2026, problema E},
+  url      = {https://codeforces.com/gym/106849/problem/E},
+  nivel    = 3,
+  tecnicas = {guloso em árvore; listas encadeadas},
+  teoria   = {sec:paradigmas:gulosos},
+}
+\begin{enunciado}
+Em uma árvore com arestas dirigidas da raiz $1$ para as folhas, cada folha $s$
+deve ganhar uma aresta para um ancestral $e(s)$. Os destinos têm de ser
+diferentes, e toda folha deve conseguir chegar à raiz. Dê uma solução ou diga
+que não existe. Limite: $N \le 5 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Olhe para a subárvore de um vértice $v$. O que é preciso para
+    conseguir sair dela?
+  \item Processe a árvore das folhas para a raiz. Quando $v$ pode receber uma
+    das folhas que ainda não têm destino?
+  \item Quantas folhas precisam continuar subindo, no mínimo? Faz diferença
+    qual delas você usa em $v$?
+\end{dicas}
+\begin{solucao}
+\paragraph{O que significa chegar à raiz.} Tome a subárvore de um nó
+$v \ne 1$. Para sair dela, é preciso que alguma folha de dentro tenha destino
+\emph{acima} de $v$. Isso também basta: da folha se sobe a $e(s)$, dali se
+desce até a folha que escapa da subárvore de $e(s)$, e assim por diante até
+a raiz.
+
+\paragraph{Guloso.} Processe os nós dos filhos para os pais, com a lista das
+folhas da subárvore que ainda não têm destino. Em um nó interno $v$, dê $v$ a
+uma delas, desde que sobre \emph{pelo menos uma} para subir. Recusar uma
+folha sem necessidade só deixa mais gente para menos ancestrais. Qual delas
+usar não importa, porque todas podem ir aos mesmos nós daqui para cima.
+
+\paragraph{Na raiz.} Ela recebe a última folha. Se sobrar alguma, a resposta é
+\texttt{*}. É o que acontece sempre que a raiz tem dois ou mais filhos, pois
+cada um manda ao menos uma folha.
+
+\paragraph{Implementação.} Juntar as listas dos filhos tem de custar
+$\bigO{1}$. Guarde o começo e o fim de cada lista encadeada. Como
+$P_i < i$, basta percorrer os nós de $N$ a $1$, sem recursão.
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigo{final2026-e.cpp}{E. Escape Plan (Final 2026)}
+\end{solucao}

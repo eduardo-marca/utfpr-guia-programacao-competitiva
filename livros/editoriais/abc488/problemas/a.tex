@@ -1,0 +1,55 @@
+\dadoseditorial{
+  titulo   = {AB},
+  url      = {https://atcoder.jp/contests/abc488/tasks/abc488_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {condicionais, strings},
+}
+
+\begin{enunciado}
+São dadas três strings $S$, $T$ e $U$. Escolhemos uma letra de $S$ e uma
+letra de $T$ e as escrevemos nessa ordem. Diga se é possível obter $U$.
+
+\textbf{Limites:} as três strings têm exatamente $2$ letras maiúsculas.
+
+\textbf{Saída:} \texttt{Yes} ou \texttt{No}.
+\end{enunciado}
+
+\begin{dicas}
+\item De qual string vem a primeira letra de $U$? E a segunda?
+\item A escolha feita em $S$ atrapalha a escolha feita em $T$?
+\end{dicas}
+
+\bloco{Solução}
+A ordem é fixa: a primeira letra de $U$ sai de $S$ e a segunda sai de $T$.
+Como as duas escolhas são independentes, a resposta é \texttt{Yes}
+exatamente quando $U_1$ aparece em $S$ \textbf{e} $U_2$ aparece em $T$.
+
+Também dá para testar as $2 \times 2 = 4$ escolhas com dois laços. As duas
+formas são corretas; separar as condições só deixa o código mais curto.
+
+\begin{exemplo}[os exemplos 3 e 4 do enunciado]
+Com $S = \texttt{XY}$, $T = \texttt{AB}$ e $U = \texttt{YA}$, a letra
+\texttt{Y} está em $S$ e a letra \texttt{A} está em $T$: \texttt{Yes}.
+
+Com $S = \texttt{AB}$, $T = \texttt{CD}$ e $U = \texttt{CA}$, a letra
+\texttt{C} não está em $S$: \texttt{No}. As duas letras de $U$ existem na
+entrada, mas nas strings trocadas.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Ignorar a ordem e aceitar $U_1$ vindo de $T$. O exemplo 4 existe
+    para pegar esse erro.
+  \item Escrever \texttt{YES} ou \texttt{yes}: a saída é \texttt{Yes} e
+    \texttt{No}, só com a inicial maiúscula.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:introducao:lendo-problema}, sobre a leitura do
+enunciado.}
+\testes{os 4 exemplos oficiais e todas as $4096$ entradas com letras de
+\texttt{A} a \texttt{D}, contra o teste das quatro escolhas. Sem envio ao
+juiz.}

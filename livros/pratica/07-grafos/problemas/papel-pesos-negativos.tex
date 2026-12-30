@@ -1,0 +1,50 @@
+\dadosproblema{
+  titulo   = {Dijkstra e pesos negativos},
+  nivel    = 2,
+  tecnicas = {por que Dijkstra exige pesos não negativos},
+  teoria   = {sec:grafos:menor-caminho},
+}
+\begin{enunciado}
+Considere o grafo dirigido com as arestas $0 \to 1$ (peso $2$), $0 \to
+2$ (peso $3$), $2 \to 1$ (peso $-2$) e $1 \to 3$ (peso $2$), e as
+menores distâncias a partir do vértice $0$.
+\begin{enumerate}[label=(\alph*)]
+  \item Quais são as distâncias corretas?
+  \item Uma versão de Dijkstra ``fecha'' cada vértice quando ele sai
+    da fila pela primeira vez e nunca mais muda a distância de um
+    vértice fechado. Em que ordem ela fecha os vértices, e que
+    distâncias ela calcula?
+  \item A versão da apostila (\apostila{cod:dijkstra}) não marca
+    vértices fechados: ela relaxa sempre que a distância melhora e
+    descarta entradas velhas da fila. O que ela calcula aqui?
+  \item Para fugir do peso negativo, alguém soma $2$ em todos os pesos.
+    Que caminho de $0$ a $1$ o Dijkstra encontra no grafo novo? Ele é
+    o menor caminho do grafo original?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Simule a fila de prioridade passo a passo.
+\item No item (d), compare caminhos com números diferentes de arestas.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $d = (0, 1, 3, 3)$: o melhor caminho até $1$ é $0 \to 2 \to 1$,
+    com $3 - 2 = 1$, e até $3$ é esse caminho mais a aresta $1 \to 3$.
+  \item Ordem $0, 1, 2, 3$, com $d = (0, 2, 3, 4)$. O vértice $1$ sai
+    da fila com distância $2$ antes de o $2$ ser processado; quando a
+    aresta $2 \to 1$ mostra o caminho de custo $1$, o $1$ já está
+    fechado, e o erro se propaga para o $3$. Dijkstra supõe que nenhum
+    caminho que passa por um vértice mais distante volta mais barato,
+    o que só vale sem pesos negativos.
+  \item $d = (0, 1, 3, 3)$, a resposta certa: o $1$ volta para a fila
+    e é processado de novo. Sem ciclos negativos, essa versão sempre
+    termina com as distâncias certas, mas pode reprocessar vértices
+    muitas vezes; existem grafos em que o tempo fica exponencial. Com
+    pesos negativos, use Bellman-Ford (\apostila{cod:bellman-ford}).
+  \item Os pesos ficam $4, 5, 0, 4$. O caminho direto $0 \to 1$ custa
+    $4$, e $0 \to 2 \to 1$ custa $5 + 0 = 5$: o Dijkstra escolhe o
+    direto, que no grafo original custa $2$, mais que $1$. Somar uma
+    constante pune mais os caminhos com mais arestas, então muda qual
+    é o menor caminho.
+\end{enumerate}
+\end{solucao}

@@ -1,0 +1,122 @@
+\dadoseditorial{
+  titulo   = {Buying in Bulk, Little by Little},
+  url      = {https://atcoder.jp/contests/abc490/tasks/abc490_e},
+  pontos   = 450,
+  nivel    = 3,
+  tecnicas = {guloso, argumento de troca, fila, análise amortizada},
+}
+
+\begin{enunciado}
+Há $N$ pilhas de camisetas em fila; a pilha $i$ tem $A_i$ camisetas. Em
+cada compra, escolhemos de $1$ a $K$ pilhas consecutivas, todas com pelo
+menos uma camiseta, e levamos uma camiseta de cada. Calcule o menor número
+de compras que esvazia todas as pilhas.
+
+\textbf{Limites:} $1 \le K \le N \le 2 \cdot 10^5$; $0 \le A_i \le 10^9$;
+algum $A_i$ é pelo menos $1$.
+\end{enunciado}
+
+\begin{dicas}
+\item Desenhe cada compra como uma barra horizontal sobre as pilhas que ela
+  cobre. Quantas barras passam sobre a pilha $i$?
+\item Percorra as pilhas da esquerda para a direita, mantendo as compras
+  ``abertas''. Quando você é obrigado a abrir uma compra nova? E a fechar?
+\item Quando é preciso fechar algumas, quais você prefere manter abertas?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Reformulação.} Cada compra é um intervalo de no máximo $K$ pilhas,
+e a pilha $i$ precisa ser coberta por exatamente $A_i$ intervalos. A regra
+de que as pilhas escolhidas não estejam vazias se cumpre sozinha: enquanto
+falta fazer uma compra que cobre a pilha $i$, ainda há camiseta nela. A
+ordem das compras, portanto, não importa.
+
+\textbf{Varredura.} Percorremos as pilhas da esquerda para a direita e
+mantemos os intervalos abertos, isto é, os que ainda podem continuar. Na
+pilha $i$:
+\begin{enumerate}
+  \item os que já cobriram $K$ pilhas terminam;
+  \item se sobraram mais de $A_i$ abertos, fechamos o excesso, começando
+    pelos \textbf{mais antigos};
+  \item se sobraram menos de $A_i$, abrimos os que faltam. Cada um é uma
+    compra nova.
+\end{enumerate}
+
+\textbf{Por que está correto.} Duas trocas transformam qualquer solução
+ótima na do guloso, sem aumentar o número de compras.
+\begin{itemize}
+  \item \emph{Não fechar à toa.} Suponha que a solução fecha o intervalo
+    $I$ antes da pilha $i$, embora $I$ ainda possa continuar, e abre $J$ em
+    $i$. Estendemos $I$ sobre as pilhas de $J$ até onde $K$ permitir e
+    encurtamos $J$ pela esquerda. Se $I$ alcança o fim de $J$, este some.
+  \item \emph{Fechar os antigos.} Suponha que a solução fecha um intervalo
+    novo $J$ e mantém um mais antigo $I$. Trocamos as continuações: $I$
+    termina agora e $J$ segue até onde $I$ iria. Como $J$ começou depois, o
+    seu comprimento é menor que o de $I$ e respeita $K$.
+\end{itemize}
+
+\textbf{Por que as ideias ingênuas falham.} Simular compra por compra é
+inviável: a resposta chega a $2 \cdot 10^5 \cdot 10^9 = 2 \cdot 10^{14}$. E
+fechar os mais \emph{novos} dá resposta errada, como mostra o exemplo.
+
+\textbf{Implementação.} Os intervalos que começam na mesma pilha são
+iguais, então guardamos pares (pilha inicial, quantidade) em uma fila. O
+mais antigo fica na frente, que é de onde saem tanto os vencidos quanto o
+excesso. Cada pilha insere no máximo um par, e cada par sai uma vez: o
+total é $\bigO{N}$, mesmo com o laço interno.
+
+\begin{exemplo}[a escolha de quem fechar]
+Seja $K = 3$ e $A = (1, 2, 1, 1)$. A pilha 1 abre a compra $a$ e a pilha 2
+abre a compra $b$. Na pilha 3, só uma pode continuar. À esquerda, o guloso
+fecha $a$; à direita, fechamos $b$:
+\begin{center}
+\begin{tikzpicture}[x=9mm, y=7mm]
+  \foreach \dx in {0, 7} {
+    \foreach \i/\a in {1/1, 2/2, 3/1, 4/1}
+      \node[celula] at (\dx + \i, 0) {\a};
+    \foreach \i in {1,...,4}
+      \node[indice] at (\dx + \i, -0.75) {\i};
+  }
+  % guloso
+  \draw[line width=3pt] (0.65, 1) -- node[above, rotulo] {$a$} (2.35, 1);
+  \draw[line width=3pt] (1.65, 1.8) -- node[above, rotulo] {$b$} (4.35, 1.8);
+  \node[rotulo] at (2.5, -1.5) {fecha a mais antiga: 2 compras};
+  % errado
+  \draw[line width=3pt] (7.65, 1) -- node[above, rotulo] {$a$} (10.35, 1);
+  \draw[line width=3pt] (8.65, 1.8) -- node[above, rotulo] {$b$} (9.35, 1.8);
+  \draw[line width=3pt, black!50] (10.65, 1) --
+    node[above, rotulo, black] {$c$} (11.35, 1);
+  \node[rotulo] at (9.5, -1.5) {fecha a mais nova: 3 compras};
+\end{tikzpicture}
+\end{center}
+Na pilha 4, a compra $b$ ainda tem espaço, pois cobriu só as pilhas 2 e 3.
+Já a compra $a$ cobriu três pilhas e venceu, o que obriga a abrir $c$.
+\end{exemplo}
+
+\begin{exemplo}[terceiro exemplo do enunciado]
+$K = 3$ e $A = (1, 2, 3, 3, 2, 1)$. As pilhas 1, 2 e 3 abrem uma compra
+cada. Na pilha 4, a primeira vence e abrimos outra. Nas pilhas 5 e 6 vencem
+a segunda e a terceira, e o número de abertas já é o pedido. Total: $4$.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Usar \cpp|int| no contador de compras, que chega a
+    $2 \cdot 10^{14}$.
+  \item Usar a fórmula $\sum \max(0, A_i - A_{i-1})$, que ignora o limite
+    $K$. Sem esse limite (quando $K = N$), ela está certa.
+  \item Abrir compras novas antes de retirar as vencidas. As vencidas já não
+    cobrem a pilha $i$, e faltariam compras para ela.
+  \item Errar a pilha em que o intervalo vence: quem começou em $s$ cobre
+    até $s + K - 1$ e sai ao chegar em $s + K$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:paradigmas:gulosos} (argumento de troca) e
+\apostila{sec:cpp:adaptadores} (fila). A análise amortizada é a mesma das
+filas monotônicas (\apostila{sec:ed:monotonica}).}
+\testes{os 3 exemplos oficiais, todos os vetores com $N \le 5$ e
+$A_i \le 3$, para todo $K$, contra uma busca exata sobre as configurações
+das pilhas, e 4 casos com $N = 2 \cdot 10^5$. Sem envio ao juiz.}

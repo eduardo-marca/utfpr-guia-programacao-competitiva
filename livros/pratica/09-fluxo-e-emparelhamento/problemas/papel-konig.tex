@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {König à mão},
+  nivel    = 2,
+  tecnicas = {emparelhamento; cobertura por vértices},
+  teoria   = {sec:fluxo:emparelhamento},
+}
+\begin{enunciado}
+Um grafo bipartido tem os vértices $1, 2, 3, 4$ de um lado e $A, B, C,
+D$ do outro, e as arestas $1A$, $1B$, $2A$, $3A$, $4C$ e $4D$.
+\begin{enumerate}[label=(\alph*)]
+  \item Qual é o tamanho do emparelhamento máximo?
+  \item Encontre uma cobertura por vértices desse tamanho (um conjunto
+    de vértices que toca todas as arestas).
+  \item Qual é o maior conjunto independente (sem dois vértices
+    vizinhos)?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Os vértices $2$ e $3$ só têm o vizinho $A$.
+\item Pelo teorema de König, nos grafos bipartidos, emparelhamento
+  máximo e cobertura mínima têm o mesmo tamanho.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $3$: por exemplo, $1B$, $2A$ e $4C$. Não dá $4$, porque $2$ e
+    $3$ disputam o único vizinho $A$.
+  \item $\{1, 4, A\}$: as arestas de $1$ e de $4$ estão cobertas, e
+    $2A$ e $3A$ são cobertas por $A$. Pelo teorema de König
+    (\apostila{cod:konig}), não existe cobertura menor.
+  \item O complemento de uma cobertura mínima: $\{2, 3, B, C, D\}$, com
+    $8 - 3 = 5$ vértices.
+\end{enumerate}
+\end{solucao}

@@ -1,0 +1,108 @@
+% =====================================================================
+%  Prática — Capítulo: Teoria dos Números
+%  Problemas: pratica/10-teoria-dos-numeros/problemas/<id>.tex
+%  Soluções:  pratica/10-teoria-dos-numeros/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:tn}{Teoria dos Números}
+\diretoriopratica{10-teoria-dos-numeros}
+
+Este capítulo pratica o \apostila{cap:tn}. Nos problemas de teoria dos
+números, a dificuldade quase nunca é o algoritmo: é a observação que
+transforma a pergunta numa conta (``MDC exatamente $1$'' vira ``múltiplos
+de $d$'', um expoente gigante vira um expoente módulo $p - 1$). E os
+erros mais comuns são de aritmética: resto negativo, estouro, divisão
+modular sem inverso. O capítulo começa com um roteiro; depois vêm três
+problemas resolvidos, cinco exercícios com dicas, dois exercícios de
+papel e a lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Como reconhecer}
+\label{sec:pratica:tn:roteiro}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  ``módulo $10^9 + 7$''; potência com expoente grande
+    & exponenciação rápida; Fermat
+    & \apostila*{sec:tn:modular} \\
+  dividir módulo $m$
+    & inverso modular (existe se o MDC é $1$)
+    & \apostila*{sec:tn:modular} \\
+  muitas perguntas sobre números até $10^6$ ou $10^7$
+    & crivo (menor fator primo)
+    & \apostila*{sec:tn:crivo} \\
+  divisores, número ou soma de divisores
+    & fatoração e suas fórmulas
+    & \apostila*{sec:tn:fatoracao} \\
+  ``quantos são coprimos com $n$''; MDC igual a $g$
+    & phi de Euler
+    & \apostila*{sec:tn:phi} \\
+  ``$x \equiv a \pmod{m_1}$ e $x \equiv b \pmod{m_2}$''
+    & teorema chinês do resto
+    & \apostila*{sec:tn:crt} \\
+  $ax + by = c$; inverso módulo não primo
+    & Euclides estendido
+    & \apostila*{sec:tn:euclides-estendido} \\
+  contar pares ou subconjuntos com MDC $1$; somas com $\floor{n/i}$
+    & Möbius; blocos de $\floor{n/i}$
+    & \apostila*{sec:tn:multiplicativas} \\
+  primalidade de números até $10^{18}$
+    & Miller-Rabin; Pollard
+    & \apostila*{sec:tn:primalidade} \\
+  soma de divisões inteiras ao longo de uma progressão
+    & soma de pisos
+    & \apostila*{sec:tn:soma-pisos} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Pelos múltiplos.} Quando os valores são pequenos (até
+$10^6$), percorrer os múltiplos de cada $d$ custa só $M \ln M$ no total
+(a soma harmônica). Muitos problemas sobre MDC e divisores se resolvem
+trocando ``para cada número, seus divisores'' por ``para cada $d$, seus
+múltiplos''.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:tn:resolvidos}
+
+\resolvido{cses-1713}
+\resolvido{cses-1712}
+\resolvido{cses-2417}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:tn:exercicios}
+
+\exercicio{cses-1095}
+\exercicio{cses-1081}
+\exercicio{cses-2182}
+\exercicio{cf-1295d}
+\exercicio{acl-c}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:tn:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-modular}
+\exercicio{papel-divisores}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:tn:lista}
+
+Os problemas do \apostila{cap:tn} que não foram usados acima, por
+nível. Para os juízes sem \emph{rating} (CSES, beecrowd, Library
+Checker), o nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

@@ -1,0 +1,48 @@
+\dadosproblema{
+  titulo   = {Derrube o guloso},
+  nivel    = 2,
+  tecnicas = {contraexemplo de guloso; comparador de ordenação},
+  teoria   = {sec:paradigmas:gulosos},
+}
+\begin{enunciado}
+Cada item propõe um guloso. Encontre um contraexemplo pequeno e diga
+qual é o ótimo; no item (c), proponha também uma ordem que funcione.
+\begin{enumerate}[label=(\alph*)]
+  \item Mochila 0/1 com capacidade $W$: pegue os itens em ordem
+    decrescente de valor por unidade de peso, enquanto couberem.
+  \item Maior número de intervalos sem sobreposição: pegue sempre o
+    intervalo \emph{mais curto} que não cruza os já escolhidos.
+  \item Dadas algumas strings de dígitos, concatene todas numa ordem
+    que forme o \emph{menor} número possível: use a ordem lexicográfica.
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item (a) Faça o item de melhor razão ``atrapalhar'': pesado o bastante
+  para que, depois dele, sobre um espaço que nenhum outro item usa.
+\item (b) Um intervalo curto pode cruzar dois intervalos longos que não
+  se cruzam entre si.
+\item (c) Compare \texttt{3} e \texttt{30}. Para decidir quem vem antes
+  entre $a$ e $b$, compare as duas concatenações possíveis.
+\end{dicas}
+\begin{solucao}
+(a) Com $W = 10$ e os itens (peso $6$, valor $7$), (peso $5$, valor
+$5$), (peso $5$, valor $5$): o primeiro tem a melhor razão ($7/6$), e o
+guloso o pega; sobram $4$ de capacidade, e nada mais cabe. Total $7$.
+Os dois últimos juntos pesam $10$ e valem $10$. A mochila 0/1 pede DP
+(\apostila{sec:dp:mochila}); o guloso por razão só é ótimo na mochila
+\emph{fracionária}, em que se pode levar parte de um item.
+
+(b) Com $[0, 4)$, $[3, 6)$ e $[5, 9)$: o mais curto é $[3, 6)$, que
+cruza os outros dois. O guloso fica com $1$ intervalo; $[0, 4)$ e
+$[5, 9)$ dão $2$. O critério certo é o de término mais cedo
+(\apostila{sec:paradigmas:gulosos}).
+
+(c) Em ordem lexicográfica, \texttt{3} vem antes de \texttt{30} e o
+resultado é \texttt{330}; mas \texttt{303} é menor. A ordem correta
+coloca $a$ antes de $b$ quando $a + b < b + a$ (concatenações). Com
+\texttt{3}, \texttt{30}, \texttt{34}, \texttt{5}, \texttt{9}, ela dá
+\texttt{3033459}, o menor entre todas as ordens. Provar que esse
+comparador é transitivo dá trabalho; na prova, um \emph{stress test}
+contra todas as permutações (\apostila{sec:apendice:stress}) é a forma
+prática de ganhar confiança.
+\end{solucao}

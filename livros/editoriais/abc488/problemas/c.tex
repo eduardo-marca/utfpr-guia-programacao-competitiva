@@ -1,0 +1,83 @@
+\dadoseditorial{
+  titulo   = {Swap to Gather 2},
+  url      = {https://atcoder.jp/contests/abc488/tasks/abc488_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {janela deslizante de tamanho fixo},
+}
+
+\begin{enunciado}
+É dada uma string binária $S$ de tamanho $N$ com pelo menos um
+\texttt{1}. Uma operação troca de lugar dois caracteres quaisquer, em
+posições diferentes, não necessariamente vizinhas. Qual é o menor número
+de operações para que todos os \texttt{1} fiquem num único bloco
+contíguo?
+
+\textbf{Limites:} $2 \le N \le 5 \cdot 10^5$.
+\end{enunciado}
+
+\begin{dicas}
+\item As trocas não mudam a quantidade de \texttt{1}. O que isso diz sobre
+  o tamanho do bloco final?
+\item Suponha que alguém já escolheu onde o bloco vai ficar. Quantas
+  trocas são necessárias?
+\item Falta escolher a melhor posição. Ao mover o bloco uma casa para a
+  direita, o que muda na conta?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{O tamanho do bloco é fixo.} Se $S$ tem $K$ caracteres \texttt{1},
+o bloco final ocupa exatamente $K$ posições seguidas. A única decisão é
+\emph{onde} ele fica.
+
+\textbf{Custo de uma posição.} Fixe uma janela de tamanho $K$ e seja $z$ o
+número de \texttt{0} dentro dela. O custo é exatamente $z$:
+\begin{itemize}
+  \item \emph{bastam $z$ trocas}: a janela tem $K - z$ caracteres
+    \texttt{1}, então há $z$ deles do lado de fora. Trocamos cada
+    \texttt{0} de dentro com um \texttt{1} de fora;
+  \item \emph{são necessárias $z$ trocas}: cada operação elimina no
+    máximo um \texttt{0} da janela, porque só pode trazer \texttt{1} de
+    fora e envolve apenas duas posições.
+\end{itemize}
+
+A resposta é o menor $z$ entre todas as janelas de tamanho $K$.
+
+\textbf{Por que a ideia ingênua falha.} Recontar os zeros de cada janela
+custa $\bigO{NK}$. Com $N = 5 \cdot 10^5$ e $K = N/2$, são cerca de
+$6 \cdot 10^{10}$ passos. Mas janelas vizinhas são quase iguais: ao
+avançar uma casa, entra um caractere e sai outro. Atualizamos $z$ em
+$\bigO{1}$.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Em \texttt{11000100110} há $K = 5$ caracteres \texttt{1}. Os zeros nas
+sete janelas, da esquerda para a direita, são $3, 3, 4, 4, 3, 2, 3$. O
+mínimo é $2$, na janela destacada abaixo (índices de 5 a 9). Os zeros dos
+índices 6 e 7 recebem os \texttt{1} dos índices 0 e 1.
+
+\begin{center}
+\begin{tikzpicture}
+  \celulas{v}{(0,0)}{1,1,0,0,0,1,0,0,1,1,0}
+  \foreach \i/\x in {5/1,6/0,7/0,8/1,9/1}
+    \node[celula, destaque] at (v-\i) {\x};
+\end{tikzpicture}
+\end{center}
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Pensar em trocas de vizinhos. Aqui as posições são quaisquer, e o
+    custo não depende da distância.
+  \item Avaliar a janela antes de ela estar completa. O código só atualiza
+    a resposta a partir de $i = K - 1$.
+  \item Contar só os \texttt{0} entre o primeiro e o último \texttt{1}. No
+    exemplo isso daria $5$, porque o bloco não precisa cobrir as pontas.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:janela}. Com somas de prefixo
+(\apostila{sec:fundamentos:prefixos}) a solução também é linear.}
+\testes{os 3 exemplos oficiais e todas as strings de 2 a 9 caracteres,
+contra uma BFS que faz as trocas de verdade. Sem envio ao juiz.}

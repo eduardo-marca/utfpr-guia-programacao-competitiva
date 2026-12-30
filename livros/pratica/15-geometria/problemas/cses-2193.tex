@@ -1,0 +1,43 @@
+\dadosproblema{
+  titulo   = {Polygon Lattice Points},
+  fonte    = {CSES 2193},
+  url      = {https://cses.fi/problemset/task/2193},
+  nivel    = 2,
+  tecnicas = {teorema de Pick; mdc},
+  teoria   = {sec:geometria:poligonos},
+}
+\begin{enunciado}
+Dado um polígono simples de $n$ vértices inteiros, conte os pontos de
+coordenadas inteiras no interior e na borda dele.
+Limites: $n \le 10^5$; coordenadas até $10^9$ em valor absoluto.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Borda.} Os pontos inteiros de um segmento de $(x_1, y_1)$ a
+$(x_2, y_2)$, sem contar uma das pontas, são $\mdc(\abs{x_2 - x_1},
+\abs{y_2 - y_1})$: o vetor da aresta dividido pelo mdc é o menor passo
+inteiro na direção dela. Somando sobre as arestas, cada vértice é
+contado uma vez: é $B$.
+
+\paragraph{Interior.} O teorema de Pick liga a área $A$ de um polígono
+de vértices inteiros aos pontos inteiros: $A = I + B/2 - 1$. A área
+vem da fórmula do laço (\apostila{cod:poligono}), que dá $2A$ como um
+inteiro; então $I = (2A - B + 2)/2$, sem nenhuma divisão inexata.
+
+\paragraph{Tamanho dos números.} O polígono cabe num quadrado de lado $2
+\cdot 10^9$, então $2A \le 8 \cdot 10^{18}$, que cabe em \cpp|ll|. Num
+polígono em espiral, as somas parciais do laço podem passar do limite;
+na prática, com o \texttt{g++}, a conta é feita módulo $2^{64}$ e o total
+sai certo. Se quiser garantia, some em \cpp|__int128|.
+
+\paragraph{Exemplo.} Para o quadrilátero de vértices $(1, 1)$, $(5,
+3)$, $(3, 5)$ e $(1, 4)$, as arestas dão
+\[
+  \mdc(4, 2) + \mdc(2, 2) + \mdc(2, 1) + \mdc(0, 3) = 2 + 2 + 1 + 3 = 8
+\]
+pontos na borda; a fórmula do laço dá $2A = 18$, e $I = (18 - 8 + 2)/2
+= 6$. A resposta é $6$ e $8$.
+
+\complexidade{\bigO{n \log C}}{\bigO{n}}
+
+\codigo{cses-2193.cpp}{Polygon Lattice Points}
+\end{solucao}

@@ -1,0 +1,41 @@
+\dadosproblema{
+  titulo   = {M. Micro-ondas},
+  fonte    = {Maratona SBC 2026, primeira fase, problema M},
+  url      = {https://codeforces.com/gym/106679/problem/M},
+  nivel    = 2,
+  tecnicas = {Dijkstra em camadas},
+  teoria   = {sec:grafos:menor-caminho},
+}
+\begin{enunciado}
+Um grafo tem $N$ pontos e $M$ ligações bidirecionais. Cada ligação tem uma
+latência $f$ pela fibra e, às vezes, outra $w$ por micro-ondas ($w = -1$ se
+não houver). Usando no máximo $K$ ligações de micro-ondas, qual é a menor
+latência entre os pontos $1$ e $N$? Sempre existe caminho só com fibra.
+Limites: $N \le 10^5$; $M \le 2 \cdot 10^5$; $K \le 10$; $f, w \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+  \item Por que não basta guardar a menor distância até cada ponto? O que uma
+    chegada mais tardia pode ter de melhor?
+  \item Que informação, com só $11$ valores possíveis, falta no estado do
+    Dijkstra?
+\end{dicas}
+\begin{solucao}
+\paragraph{O que o Dijkstra comum esquece.} Guardar só a menor distância
+até cada ponto não basta: chegar um pouco mais tarde, mas com um
+micro-ondas a mais para usar, pode ser melhor.
+
+\paragraph{Grafo em camadas.} Ponha no estado o que falta: (ponto, quantos
+micro-ondas já usados). São $11$ cópias do grafo. A fibra liga pontos da
+mesma camada, e o micro-ondas leva à camada seguinte. São até $1{,}1$
+milhão de estados e cerca de $8$ milhões de transições. A resposta é o
+menor valor de $N$ entre todas as camadas, já que não é preciso gastar os
+$K$.
+
+\paragraph{Detalhes.} O micro-ondas pode ser pior que a fibra, e nada
+precisa ser feito quanto a isso: as duas opções são testadas. As distâncias
+passam de $2^{31}$.
+
+\complexidade{\bigO{K (N + M) \log (KN)}}{\bigO{K N + M}}
+
+\codigo{sbc2026-m.cpp}{M. Micro-ondas (2026)}
+\end{solucao}

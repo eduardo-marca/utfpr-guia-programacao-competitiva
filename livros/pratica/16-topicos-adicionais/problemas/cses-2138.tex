@@ -1,0 +1,37 @@
+\dadosproblema{
+  titulo   = {Reachable Nodes},
+  fonte    = {CSES 2138},
+  url      = {https://cses.fi/problemset/task/2138},
+  nivel    = 3,
+  tecnicas = {bitset; ordem topológica},
+  teoria   = {sec:adicionais:bitset},
+}
+\begin{enunciado}
+Num grafo dirigido acíclico com $n$ vértices e $m$ arestas, conte para
+cada vértice quantos vértices ele alcança (contando ele mesmo).
+Limites: $n \le 5 \cdot 10^4$; $m \le 10^5$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Por que somar não funciona.} Seria tentador fazer
+$\mathrm{alc}[v] = 1 + \sum \mathrm{alc}[u]$ sobre os sucessores $u$.
+Mas dois sucessores podem alcançar o mesmo vértice, e ele seria contado
+duas vezes: com as arestas $1 \to 2$, $1 \to 3$, $2 \to 4$ e $3 \to
+4$, o vértice $1$ alcança $4$ vértices, e não $5$. É preciso o
+\emph{conjunto} alcançável, não só o tamanho.
+
+\paragraph{Conjuntos como bits.} O conjunto alcançável de $v$ é $\{v\}$
+unido aos conjuntos dos sucessores, calculados antes se processamos os
+vértices em ordem topológica inversa. Com bitsets, a união é um OU de
+$n/64$ palavras: o total é $\bigO{(n + m) \cdot n/64} \approx 10^8$
+operações simples.
+
+\paragraph{A memória.} Um bitset de $n$ bits por vértice ocupa $n^2/8
+\approx 312$\,MB. A apostila evita isso (\apostila{cod:bitset}):
+processa os destinos em blocos de $64$, com uma única palavra de $64$
+bits por vértice, e soma os \cpp|popcount| de cada bloco. O tempo é o
+mesmo e a memória cai para $\bigO{n + m}$.
+
+\complexidade{\bigO{n (n + m) / 64}}{\bigO{n + m}}
+
+\codigo{cses-2138.cpp}{Reachable Nodes}
+\end{solucao}

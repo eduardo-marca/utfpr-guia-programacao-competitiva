@@ -1,0 +1,166 @@
+% Tabela-resumo das complexidades (gerada à mão a partir do texto).
+\begin{longtable}{@{}p{0.52\textwidth}lr@{}}
+  \caption{Algoritmos e estruturas da apostila: tempo e onde estão.}
+  \label{tab:resumo-complexidades} \\
+  \toprule
+  \textbf{Algoritmo / estrutura} & \textbf{Tempo} & \textbf{Código (pág.)} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Algoritmo / estrutura} & \textbf{Tempo} & \textbf{Código (pág.)} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \multicolumn{3}{@{}l}{\textbf{Técnicas fundamentais}} \\
+  Ordenação por contagem & $\bigO{n + M}$ & \ref{cod:counting-sort} (\pageref{cod:counting-sort}) \\
+  Compressão de coordenadas & $\bigO{n \log n}$ & \ref{cod:compressao} (\pageref{cod:compressao}) \\
+  Somas de prefixos 1D e 2D & $\bigO{n}; \bigO{1} \text{ por consulta}$ & \ref{cod:prefixos} (\pageref{cod:prefixos}) \\
+  Dois ponteiros; janela deslizante & $\bigO{n}$ & \ref{cod:dois-ponteiros} (\pageref{cod:dois-ponteiros}) \\
+  Busca binária (na resposta) & $\bigO{\log n} \text{ testes}$ & \ref{cod:busca-binaria} (\pageref{cod:busca-binaria}) \\
+  Busca ternária & $\bigO{\log n} \text{ avaliações}$ & \ref{cod:busca-ternaria} (\pageref{cod:busca-ternaria}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Paradigmas}} \\
+  Subconjuntos; permutações & $\bigO{2^n n}; \bigO{n!\, n}$ & \ref{cod:subconjuntos} (\pageref{cod:subconjuntos}) \\
+  Meet in the middle & $\bigO{2^{n/2} n}$ & \ref{cod:meet-in-the-middle} (\pageref{cod:meet-in-the-middle}) \\
+  Merge sort e inversões & $\bigO{n \log n}$ & \ref{cod:merge-sort} (\pageref{cod:merge-sort}) \\
+  Exponenciação rápida & $\bigO{\log e}$ & \ref{cod:exponenciacao} (\pageref{cod:exponenciacao}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Estruturas de dados}} \\
+  Pilha e fila monotônicas & $\bigO{n}$ & \ref{cod:monotonica} (\pageref{cod:monotonica}) \\
+  Union-Find (DSU) & $\bigO{\alpha(n)} \text{ amortizado}$ & \ref{cod:dsu} (\pageref{cod:dsu}) \\
+  DSU com rollback & $\bigO{\log n}$ & \ref{cod:dsu-rollback} (\pageref{cod:dsu-rollback}) \\
+  Conectividade dinâmica offline & $\bigO{(n + q) \log q \log n}$ & \ref{cod:conectividade-offline} (\pageref{cod:conectividade-offline}) \\
+  Sparse table (RMQ) & $\bigO{n \log n}; \bigO{1} \text{ por consulta}$ & \ref{cod:sparse-table} (\pageref{cod:sparse-table}) \\
+  Fenwick tree (BIT) & $\bigO{\log n}$ & \ref{cod:fenwick} (\pageref{cod:fenwick}) \\
+  Segment tree (iterativa, recursiva) & $\bigO{\log n}$ & \ref{cod:segtree-iterativa} (\pageref{cod:segtree-iterativa}) \\
+  Segment tree com lazy propagation & $\bigO{\log n}$ & \ref{cod:segtree-lazy} (\pageref{cod:segtree-lazy}) \\
+  Segment tree genérica (nó e marca) & $\bigO{\log n}$ & \ref{cod:segtree-generica} (\pageref{cod:segtree-generica}) \\
+  Segment tree dinâmica & $\bigO{\log C}$ & \ref{cod:segtree-dinamica} (\pageref{cod:segtree-dinamica}) \\
+  Segment tree persistente & $\bigO{\log n}$ & \ref{cod:segtree-persistente} (\pageref{cod:segtree-persistente}) \\
+  Merge sort tree & $\bigO{\log^2 n} \text{ por consulta}$ & \ref{cod:merge-sort-tree} (\pageref{cod:merge-sort-tree}) \\
+  Segment tree beats & $\bigO{\log n} \text{ amortizado}$ & \ref{cod:segtree-beats} (\pageref{cod:segtree-beats}) \\
+  Decomposição em raiz & $\bigO{\sqrt n}$ & \ref{cod:sqrt} (\pageref{cod:sqrt}) \\
+  Algoritmo de Mo & $\bigO{(n + q) \sqrt n}$ & \ref{cod:mo} (\pageref{cod:mo}) \\
+  Treap; treap implícita & $\bigO{\log n} \text{ esperado}$ & \ref{cod:treap} (\pageref{cod:treap}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Programação dinâmica}} \\
+  LIS & $\bigO{n \log n}$ & \ref{cod:lis} (\pageref{cod:lis}) \\
+  LCS; distância de edição & $\bigO{n m}$ & \ref{cod:lcs} (\pageref{cod:lcs}) \\
+  Mochila 0/1 e soma de subconjuntos & $\bigO{n W}$ & \ref{cod:mochila} (\pageref{cod:mochila}) \\
+  DP em intervalos (cadeia de matrizes) & $\bigO{n^3}$ & \ref{cod:cadeia-matrizes} (\pageref{cod:cadeia-matrizes}) \\
+  Caixeiro-viajante (bitmask) & $\bigO{2^n n^2}$ & \ref{cod:tsp} (\pageref{cod:tsp}) \\
+  DP sobre perfis & $\bigO{n m 2^n}$ & \ref{cod:perfil} (\pageref{cod:perfil}) \\
+  DP em dígitos & $\bigO{L \cdot 10^2}$ & \ref{cod:digitos} (\pageref{cod:digitos}) \\
+  DP em árvores & $\bigO{n}$ & \ref{cod:dp-arvore} (\pageref{cod:dp-arvore}) \\
+  SOS DP & $\bigO{n 2^n}$ & \ref{cod:sos} (\pageref{cod:sos}) \\
+  Convex Hull Trick (monotônico) & $\bigO{n} \text{ amortizado}$ & \ref{cod:cht} (\pageref{cod:cht}) \\
+  Li Chao tree & $\bigO{\log C}$ & \ref{cod:li-chao} (\pageref{cod:li-chao}) \\
+  Otimização por divisão e conquista & $\bigO{k n \log n}$ & \ref{cod:dc-opt} (\pageref{cod:dc-opt}) \\
+  Otimização de Knuth & $\bigO{n^2}$ & \ref{cod:knuth} (\pageref{cod:knuth}) \\
+  Truque de Aliens & $\bigO{T \log C}$ & \ref{cod:aliens} (\pageref{cod:aliens}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Grafos}} \\
+  BFS; BFS 0-1; DFS & $\bigO{n + m}$ & \ref{cod:bfs} (\pageref{cod:bfs}) \\
+  Ordenação topológica & $\bigO{n + m}$ & \ref{cod:topologica} (\pageref{cod:topologica}) \\
+  Dijkstra & $\bigO{(n + m) \log n}$ & \ref{cod:dijkstra} (\pageref{cod:dijkstra}) \\
+  Bellman-Ford & $\bigO{n m}$ & \ref{cod:bellman-ford} (\pageref{cod:bellman-ford}) \\
+  Floyd-Warshall & $\bigO{n^3}$ & \ref{cod:floyd} (\pageref{cod:floyd}) \\
+  Kruskal; Prim & $\bigO{m \log m}$ & \ref{cod:kruskal} (\pageref{cod:kruskal}) \\
+  SCC (Tarjan, Kosaraju) & $\bigO{n + m}$ & \ref{cod:scc} (\pageref{cod:scc}) \\
+  Pontes e articulações & $\bigO{n + m}$ & \ref{cod:pontes} (\pageref{cod:pontes}) \\
+  Block-cut tree (separação por vértice) & $\bigO{\log n} \text{ por consulta}$ & \ref{cod:block-cut} (\pageref{cod:block-cut}) \\
+  2-SAT & $\bigO{n + m}$ & \ref{cod:2sat} (\pageref{cod:2sat}) \\
+  Caminho euleriano (Hierholzer) & $\bigO{n + m}$ & \ref{cod:euler} (\pageref{cod:euler}) \\
+  Grafo funcional (binary lifting) & $\bigO{\log K} \text{ por consulta}$ & \ref{cod:funcional} (\pageref{cod:funcional}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Árvores}} \\
+  Diâmetro e centro & $\bigO{n}$ & \ref{cod:arvore} (\pageref{cod:arvore}) \\
+  Euler tour & $\bigO{n}$ & \ref{cod:euler-tour} (\pageref{cod:euler-tour}) \\
+  LCA (binary lifting) & $\bigO{\log n} \text{ por consulta}$ & \ref{cod:lca} (\pageref{cod:lca}) \\
+  LCA (Euler tour + sparse table) & $\bigO{1} \text{ por consulta}$ & \ref{cod:lca-rmq} (\pageref{cod:lca-rmq}) \\
+  Árvore virtual & $\bigO{k \log n}$ & \ref{cod:arvore-virtual} (\pageref{cod:arvore-virtual}) \\
+  Mo em árvores & $\bigO{(n + q) \sqrt n}$ & \ref{cod:mo-arvore} (\pageref{cod:mo-arvore}) \\
+  Rerooting & $\bigO{n}$ & \ref{cod:rerooting} (\pageref{cod:rerooting}) \\
+  Small to large & $\bigO{n \log^2 n}$ & \ref{cod:small-to-large} (\pageref{cod:small-to-large}) \\
+  Heavy-light (HLD) & $\bigO{\log^2 n} \text{ por operação}$ & \ref{cod:hld} (\pageref{cod:hld}) \\
+  Decomposição em centroides & $\bigO{n \log n}$ & \ref{cod:centroide} (\pageref{cod:centroide}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Fluxo e emparelhamento}} \\
+  Edmonds-Karp & $\bigO{V E^2}$ & \ref{cod:edmonds-karp} (\pageref{cod:edmonds-karp}) \\
+  Dinic & $\bigO{V^2 E}$ & \ref{cod:dinic} (\pageref{cod:dinic}) \\
+  Kuhn & $\bigO{V E}$ & \ref{cod:kuhn} (\pageref{cod:kuhn}) \\
+  Hopcroft-Karp & $\bigO{E \sqrt V}$ & \ref{cod:hopcroft-karp} (\pageref{cod:hopcroft-karp}) \\
+  Fluxo de custo mínimo & $\bigO{F \cdot E \log V}$ & \ref{cod:mcmf} (\pageref{cod:mcmf}) \\
+  Algoritmo húngaro & $\bigO{n^2 m}$ & \ref{cod:hungaro} (\pageref{cod:hungaro}) \\
+  Fluxo com demandas & $\text{um fluxo máximo}$ & \ref{cod:demandas} (\pageref{cod:demandas}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Teoria dos números}} \\
+  MDC; Euclides estendido & $\bigO{\log \min(a, b)}$ & \ref{cod:euclides-estendido} (\pageref{cod:euclides-estendido}) \\
+  Inverso modular & $\bigO{\log m}$ & \ref{cod:inverso} (\pageref{cod:inverso}) \\
+  Crivo de Eratóstenes; crivo linear & $\bigO{n \log \log n}; \bigO{n}$ & \ref{cod:crivo} (\pageref{cod:crivo}) \\
+  Crivo segmentado & $\bigO{(R - L) \log \log R + \sqrt R}$ & \ref{cod:crivo-segmentado} (\pageref{cod:crivo-segmentado}) \\
+  Fatoração por tentativa & $\bigO{\sqrt n}$ & \ref{cod:fatoracao} (\pageref{cod:fatoracao}) \\
+  Phi de Euler & $\bigO{\sqrt n}$ & \ref{cod:phi} (\pageref{cod:phi}) \\
+  Teorema chinês do resto & $\bigO{k \log M}$ & \ref{cod:crt} (\pageref{cod:crt}) \\
+  Miller-Rabin & $\bigO{\log n} \text{ (7 bases)}$ & \ref{cod:miller-rabin} (\pageref{cod:miller-rabin}) \\
+  Rho de Pollard & $\bigO{n^{1/4}} \text{ esperado}$ & \ref{cod:pollard} (\pageref{cod:pollard}) \\
+  Logaritmo discreto (BSGS) & $\bigO{\sqrt m}$ & \ref{cod:log-discreto} (\pageref{cod:log-discreto}) \\
+  Raiz primitiva & $\bigO{\sqrt m}$ & \ref{cod:raiz-primitiva} (\pageref{cod:raiz-primitiva}) \\
+  Möbius; blocos de $\lfloor n/i \rfloor$ & $\bigO{n}; \bigO{\sqrt n}$ & \ref{cod:mobius} (\pageref{cod:mobius}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Combinatória}} \\
+  Binomiais módulo primo & $\bigO{N}; \bigO{1} \text{ por consulta}$ & \ref{cod:binomial} (\pageref{cod:binomial}) \\
+  Teorema de Lucas & $\bigO{p}; \bigO{\log_p n}$ & \ref{cod:lucas} (\pageref{cod:lucas}) \\
+  Inclusão-exclusão & $\bigO{2^k k}$ & \ref{cod:inclusao-exclusao} (\pageref{cod:inclusao-exclusao}) \\
+  Catalan, Stirling, Bell & $\bigO{n^2}$ & \ref{cod:sequencias} (\pageref{cod:sequencias}) \\
+  Código de Prüfer & $\bigO{n}$ & \ref{cod:prufer} (\pageref{cod:prufer}) \\
+  Lema de Burnside & $\bigO{|G| \cdot n}$ & \ref{cod:burnside} (\pageref{cod:burnside}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Matrizes e polinômios}} \\
+  Exponenciação de matrizes & $\bigO{k^3 \log n}$ & \ref{cod:matriz} (\pageref{cod:matriz}) \\
+  Eliminação gaussiana & $\bigO{n^3}$ & \ref{cod:gauss-mod} (\pageref{cod:gauss-mod}) \\
+  Kirchhoff (árvores geradoras) & $\bigO{n^3}$ & \ref{cod:kirchhoff} (\pageref{cod:kirchhoff}) \\
+  Base XOR & $\bigO{B} \text{ por inserção}$ & \ref{cod:base-xor} (\pageref{cod:base-xor}) \\
+  Interpolação de Lagrange & $\bigO{n^2}; \bigO{n} \text{ (pontos consecutivos)}$ & \ref{cod:lagrange} (\pageref{cod:lagrange}) \\
+  FFT; NTT & $\bigO{n \log n}$ & \ref{cod:fft} (\pageref{cod:fft}) \\
+  Multiplicação com módulo qualquer & $\bigO{n \log n}$ & \ref{cod:multiplica-mod} (\pageref{cod:multiplica-mod}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Teoria dos jogos}} \\
+  Nim; Sprague-Grundy & $\bigO{n \cdot k}$ & \ref{cod:grundy} (\pageref{cod:grundy}) \\
+  Jogos octais (Kayles) & $\bigO{n^2}$ & \ref{cod:retirar-dividir} (\pageref{cod:retirar-dividir}) \\
+  Wythoff & $\bigO{\log^2 x}$ & \ref{cod:wythoff} (\pageref{cod:wythoff}) \\
+  Green Hackenbush & $\bigO{n + m}$ & \ref{cod:hackenbush} (\pageref{cod:hackenbush}) \\
+  Minimax com poda alfa-beta & $\bigO{b^d}$ & \ref{cod:minimax} (\pageref{cod:minimax}) \\
+  Retroanálise & $\bigO{n + m}$ & \ref{cod:retroanalise} (\pageref{cod:retroanalise}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Strings}} \\
+  Hashing & $\bigO{n}; \bigO{1} \text{ por substring}$ & \ref{cod:hashing} (\pageref{cod:hashing}) \\
+  KMP (função de prefixo) & $\bigO{n + m}$ & \ref{cod:kmp} (\pageref{cod:kmp}) \\
+  Função Z & $\bigO{n}$ & \ref{cod:z} (\pageref{cod:z}) \\
+  Trie & $\bigO{L} \text{ por operação}$ & \ref{cod:trie} (\pageref{cod:trie}) \\
+  Aho-Corasick & $\bigO{L \Sigma + |T|}$ & \ref{cod:aho-corasick} (\pageref{cod:aho-corasick}) \\
+  Suffix array e LCP & $\bigO{n \log n}$ & \ref{cod:suffix-array} (\pageref{cod:suffix-array}) \\
+  Autômato de sufixos & $\bigO{n \Sigma}$ & \ref{cod:suffix-automaton} (\pageref{cod:suffix-automaton}) \\
+  Manacher & $\bigO{n}$ & \ref{cod:manacher} (\pageref{cod:manacher}) \\
+  Árvore de palíndromos & $\bigO{n}$ & \ref{cod:eertree} (\pageref{cod:eertree}) \\
+  Lyndon (Duval); rotação mínima & $\bigO{n}$ & \ref{cod:lyndon} (\pageref{cod:lyndon}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Geometria}} \\
+  Polígono: área, ponto dentro & $\bigO{n}$ & \ref{cod:poligono} (\pageref{cod:poligono}) \\
+  Fecho convexo (Andrew) & $\bigO{n \log n}$ & \ref{cod:fecho} (\pageref{cod:fecho}) \\
+  Rotating calipers & $\bigO{n}$ & \ref{cod:calipers} (\pageref{cod:calipers}) \\
+  Par de pontos mais próximo & $\bigO{n \log n}$ & \ref{cod:par-proximo} (\pageref{cod:par-proximo}) \\
+  Interseção de segmentos (varredura) & $\bigO{n \log n}$ & \ref{cod:intersecao-segmentos} (\pageref{cod:intersecao-segmentos}) \\
+  Área da união de retângulos & $\bigO{n \log n}$ & \ref{cod:uniao-retangulos} (\pageref{cod:uniao-retangulos}) \\
+  Círculo mínimo (Welzl) & $\bigO{n} \text{ esperado}$ & \ref{cod:circulo-minimo} (\pageref{cod:circulo-minimo}) \\
+  Interseção de semiplanos & $\bigO{n \log n}$ & \ref{cod:semiplanos} (\pageref{cod:semiplanos}) \\
+  \addlinespace
+  \multicolumn{3}{@{}l}{\textbf{Tópicos adicionais}} \\
+  Busca binária paralela & $\bigO{(m + q) \log m}$ & \ref{cod:busca-paralela} (\pageref{cod:busca-paralela}) \\
+  CDQ & $\bigO{n \log^2 n}$ & \ref{cod:cdq} (\pageref{cod:cdq}) \\
+  Quickselect & $\bigO{n} \text{ esperado}$ & \ref{cod:aleatorio} (\pageref{cod:aleatorio}) \\
+  XOR hashing (paridades, cortes) & $\bigO{n + m}$ & \ref{cod:xor-hash} (\pageref{cod:xor-hash}) \\
+  Freivalds & $\bigO{k n^2}$ & \ref{cod:freivalds} (\pageref{cod:freivalds}) \\
+  Bitset (soma de subconjuntos) & $\bigO{n S / 64}$ & \ref{cod:bitset} (\pageref{cod:bitset}) \\
+\end{longtable}

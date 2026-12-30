@@ -1,0 +1,38 @@
+\dadosproblema{
+  titulo   = {Range Update Queries},
+  fonte    = {CSES 1651},
+  url      = {https://cses.fi/problemset/task/1651},
+  nivel    = 2,
+  tecnicas = {vetor de diferenças; Fenwick},
+  teoria   = {sec:ed:fenwick},
+}
+\begin{enunciado}
+Dado um vetor $x_1, \ldots, x_n$, processe $q$ operações: somar $u$ em
+todas as posições de $a$ a $b$, ou dizer o valor atual da posição $k$.
+Limites: $n, q \le 2 \cdot 10^5$; valores iniciais e $u$ até $10^9$.
+\end{enunciado}
+\begin{dicas}
+\item A Fenwick faz ``atualizar um ponto, consultar um prefixo''. Aqui
+  é o contrário: ``atualizar um intervalo, consultar um ponto''.
+\item No vetor de diferenças $d_i = x_i - x_{i-1}$, somar $u$ em $[a,
+  b]$ muda só duas posições. E $x_k$ é uma soma de prefixo de $d$.
+\end{dicas}
+\begin{solucao}
+Com $d_i = x_i - x_{i-1}$ (e $x_0 = 0$), vale $x_k = d_1 + \cdots +
+d_k$ (\apostila{sec:fundamentos:prefixos}). Somar $u$ em $x_a, \ldots,
+x_b$ aumenta $d_a$ em $u$ e diminui $d_{b+1}$ em $u$; as outras
+diferenças não mudam. Então uma Fenwick sobre $d$ faz cada operação
+em $\bigO{\log n}$: a soma em intervalo vira dois \cpp|add|, e o valor
+de uma posição vira uma soma de prefixo.
+
+A posição $b + 1$ pode ser $n + 1$; por isso a Fenwick do código tem
+uma posição a mais (que nunca é consultada). Os valores chegam a
+$10^9 + 2 \cdot 10^5 \cdot 10^9$: \cpp|long long|.
+
+Quando também for preciso somar em intervalo, a mesma ideia com duas
+Fenwick resolve (\apostila{cod:fenwick-intervalo}).
+
+\complexidade{\bigO{(n + q) \log n}}{\bigO{n}}
+
+\codigo{cses-1651.cpp}{Range Update Queries}
+\end{solucao}

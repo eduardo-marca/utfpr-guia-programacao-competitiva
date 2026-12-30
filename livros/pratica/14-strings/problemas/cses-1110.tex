@@ -1,0 +1,34 @@
+\dadosproblema{
+  titulo   = {Minimal Rotation},
+  fonte    = {CSES 1110},
+  url      = {https://cses.fi/problemset/task/1110},
+  nivel    = 2,
+  tecnicas = {rotação mínima},
+  teoria   = {sec:strings:outros},
+}
+\begin{enunciado}
+Uma rotação de $s$ move algumas letras do começo para o fim. Imprima a
+menor rotação de $s$ em ordem lexicográfica.
+Limites: $\abs{s} \le 10^6$.
+\end{enunciado}
+\begin{dicas}
+\item Comparar as $n$ rotações é $\bigO{n^2}$.
+\item Compare duas candidatas $i < j$ caractere a caractere. Se elas
+  diferem na posição $k$, quantas candidatas a perdedora elimina?
+\end{dicas}
+\begin{solucao}
+Mantenha duas candidatas $i$ e $j$ e compare $s[i + k]$ com $s[j + k]$
+(índices módulo $n$) para $k = 0, 1, \ldots$. Se na primeira diferença
+$s[i + k] > s[j + k]$, a rotação $i$ perde, e também as rotações $i +
+1, \ldots, i + k$: cada uma delas perde para a rotação correspondente
+que começa em $j + 1, \ldots, j + k$. Então $i$ pula para $i + k + 1$.
+Cada comparação faz um índice avançar, e o total é $\bigO{n}$
+(\apostila{cod:lyndon}). A fatoração de Lyndon dá o mesmo resultado.
+
+Para \texttt{acab}, as rotações são \texttt{acab}, \texttt{caba},
+\texttt{abac} e \texttt{baca}: a menor é \texttt{abac}.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1110.cpp}{Minimal Rotation}
+\end{solucao}

@@ -1,0 +1,37 @@
+\dadosproblema{
+  titulo   = {Modulo Sum},
+  fonte    = {Codeforces 577B},
+  url      = {https://codeforces.com/problemset/problem/577/B},
+  nivel    = 3,
+  tecnicas = {casa dos pombos; DP de restos},
+  teoria   = {sec:adicionais:ad-hoc},
+}
+\begin{enunciado}
+Dado um vetor de $n$ inteiros e um $m$, existe uma subsequência não
+vazia cuja soma é divisível por $m$?
+Limites: $n \le 10^6$; $2 \le m \le 10^3$; $a_i \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Uma DP com os restos alcançáveis custa $\bigO{nm}$: $10^9$.
+\item Olhe as $n + 1$ somas de prefixos módulo $m$. Se $n \ge m$, o que
+  acontece?
+\end{dicas}
+\begin{solucao}
+Se $n \ge m$, a resposta é sempre sim: as $n + 1 > m$ somas de prefixos
+$P_0 = 0, P_1, \ldots, P_n$ só têm $m$ restos possíveis, então duas
+delas, $P_i$ e $P_j$ com $i < j$, têm o mesmo resto (casa dos pombos), e
+o trecho $a_{i+1}, \ldots, a_j$ tem soma divisível por $m$.
+
+Se $n < m \le 1000$, a DP dos restos alcançáveis custa $\bigO{nm} \le
+10^6$: para cada elemento, os novos restos são os antigos, os antigos
+mais $a_i$, e o próprio $a_i \bmod m$ (subsequência só com ele). O
+limite de $n$ era uma distração: a observação reduz o caso difícil ao
+caso pequeno.
+
+Para $1, 2, 3$ e $m = 5$: $2 + 3 = 5$, sim. Para um único $5$ com $m
+= 6$: não.
+
+\complexidade{\bigO{n + m^2}}{\bigO{m}}
+
+\codigo{cf-577b.cpp}{Modulo Sum}
+\end{solucao}

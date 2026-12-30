@@ -1,0 +1,107 @@
+% =====================================================================
+%  Prática — Capítulo: Introdução à Programação Competitiva
+%  Problemas: pratica/01-introducao/problemas/<id>.tex
+%  Soluções:  pratica/01-introducao/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:introducao}{Introdução à Programação Competitiva}
+\diretoriopratica{01-introducao}
+
+Este capítulo pratica o \apostila{cap:introducao}. Os problemas são
+fáceis de propósito: o algoritmo de cada um cabe numa linha, e o
+desafio é não errar o resto, que é ler o enunciado e os limites com
+atenção, escolher os tipos certos, lembrar dos casos de borda e
+imprimir exatamente o formato pedido. São esses detalhes que mais
+custam \veredito{WA} em prova. O capítulo começa com um roteiro para
+ler um problema; depois vêm três problemas resolvidos, quatro
+exercícios com dicas, dois exercícios de papel e a lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Roteiro para ler um problema}
+\label{sec:pratica:introducao:roteiro}
+
+Antes de escrever código, responda por escrito:
+\begin{enumerate}
+  \item \textbf{Qual é o problema, sem a história?} Uma frase do tipo
+    ``dado um vetor de $n$ inteiros, encontre\ldots''.
+  \item \textbf{Qual complexidade os limites permitem?} Use a
+    \apostila{tab:limites-introducao}.
+  \item \textbf{Qual é o maior valor de cada conta?} Não só da entrada:
+    somas, produtos e valores intermediários. Passou de $2 \cdot 10^9$,
+    \cpp|long long|; passou de $9 \cdot 10^{18}$, é preciso outra ideia.
+  \item \textbf{Quais são os casos de borda?} O menor $n$, o maior $n$,
+    valores iguais, zero, e a condição exata do enunciado ($>$ ou
+    $\ge$?).
+  \item \textbf{O formato da saída está igual ao pedido?} Uma resposta
+    por linha ou na mesma linha, maiúsculas, casas decimais, mensagens
+    exatas como \texttt{NO SOLUTION}.
+\end{enumerate}
+Depois de programar, simule os exemplos e teste os casos de borda que
+você listou no item 4. A tabela a seguir junta os erros que os
+problemas deste capítulo escondem:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Risco} & \textbf{Problema} \\
+  \midrule
+  valores intermediários crescem (simulação, somas, produtos)
+    & overflow de \cpp|int|
+    & \emph{Weird Algorithm} \\
+  ``construa'' ou ``imprima qualquer''; $n$ pequeno pode não ter
+  solução
+    & casos pequenos esquecidos
+    & \emph{Permutations} \\
+  coordenadas até $10^9$; muitas consultas
+    & fórmula, \cpp|long long| e entrada rápida
+    & \emph{Number Spiral} \\
+  arredondar para cima, dividir
+    & \cpp|double| onde bastava inteiro
+    & \emph{Theatre Square} \\
+  condição com ``mais de'', ``pelo menos'', ``positivo''
+    & $>$ trocado por $\ge$
+    & \emph{Watermelon} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:introducao:resolvidos}
+
+\resolvido{cses-1068}
+\resolvido{cses-1070}
+\resolvido{cses-1071}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:introducao:exercicios}
+
+\exercicio{cses-1083}
+\exercicio{cf-4a}
+\exercicio{cf-1a}
+\exercicio{cf-71a}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:introducao:papel}
+
+Sem computador: faça as contas à mão.
+
+\exercicio{papel-vereditos}
+\exercicio{papel-casos-de-borda}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:introducao:lista}
+
+Os problemas do \apostila{cap:introducao} que não foram usados acima e
+mais alguns problemas introdutórios, por nível. Para os juízes sem
+\emph{rating} (CSES, AtCoder, beecrowd), o nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

@@ -3,47 +3,6 @@
 <!-- animacao:lazy antes:cod-segtree-lazy -->
 
 <!-- apostila:inicio -->
-
-**Problema.** Somar $v$ a todos os elementos de $a[l..r]$ (ou atribuir $v$ a todos eles), intercalado com consultas de soma ou mínimo em intervalos. Atualizar cada folha custaria $\bigO{n}$ por operação.
-
-!!! ideia "Ideia principal"
-
-    Uma atualização em intervalo atinge os mesmos $\bigO{\log n}$ nós que uma consulta. Em cada um deles, atualizamos o valor do nó e deixamos uma *marca* dizendo “os seus filhos ainda precisam receber esta operação”. A marca só é empurrada para baixo quando alguém precisar descer por aquele nó.
-
-Para isso, cada nó guarda, além do valor, uma marca pendente. Duas funções resumem tudo:
-
--   `aplica(no, marca)`: aplica a operação ao nó *inteiro* (sem descer) e compõe a marca com a que ele já tinha. Para somar $v$ num nó com $k$ elementos, a soma aumenta $k v$ e o mínimo aumenta $v$.
-
--   `desce(no)`: aplica a marca do nó aos dois filhos e a zera. É chamada antes de descer, tanto na atualização quanto na consulta.
-
-**Composição de operações.** O ponto delicado é compor uma marca nova com uma marca antiga. Para somas, basta somar os valores. Com atribuição *e* soma, representamos a marca como “atribua $x$ (se houver atribuição) e depois some $d$”: uma atribuição nova apaga tudo o que havia (vira “atribua $x'$, some 0”), e uma soma nova só aumenta $d$. Em geral, a marca precisa ser uma família de funções *fechada por composição* (a composição de duas marcas é outra marca) e que possa ser aplicada ao valor agregado de um nó sem conhecer os elementos individuais.
-
-<a id="cod-segtree-lazy" class="ancora"></a>
-
-```cpp title="Código 5.13 · Segment tree com lazy: soma e atribuição em intervalo"
---8<-- "05-estruturas-de-dados/segtree-lazy.cpp"
-```
-
-<div class="complexidade" markdown>
-
-**Tempo:** $\bigO{\log n} \text{ por operação}$
-
-**Memória:** $\bigO{n}$
-
-</div>
-
-!!! exemplo "Exemplo: Polynomial Queries, CSES"
-
-    A atualização soma $1, 2, \ldots, r - l + 1$ a $a[l..r]$ (uma progressão aritmética). A marca guarda o primeiro termo e a razão, $(p, d)$; aplicada a um nó com $k$ elementos, a soma aumenta $kp + d\,k(k-1)/2$. Ao descer, o filho direito recebe $(p + d \cdot k_{\text{esq}},\ d)$. Duas progressões se compõem somando primeiros termos e razões.
-
-!!! cuidado "Cuidado"
-
-    -   Esquecer `desce` na consulta dá respostas erradas só depois de certas sequências de operações: teste contra força bruta.
-
-    -   A ordem importa na composição: “some e depois atribua” é diferente de “atribua e depois some”.
-
-    -   Os vetores de nós e de marcas têm tamanho $4n$; com marcas grandes, a memória pode pesar.
-
 <!-- apostila:fim -->
 
 ## Exemplos e detalhes

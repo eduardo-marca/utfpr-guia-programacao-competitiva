@@ -1,0 +1,27 @@
+% =====================================================================
+%  capa.tex — página de rosto (os textos vêm de config/metadados.tex)
+% =====================================================================
+\begin{titlepage}
+  \pdfbookmark[0]{Capa}{capa}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[corprincipal] (current page.north west) rectangle
+      ([yshift=-9cm]current page.north east);
+    \fill[corsecundaria] ([yshift=-9cm]current page.north west) rectangle
+      ([yshift=-9.25cm]current page.north east);
+  \end{tikzpicture}
+
+  \vspace*{0.6cm}
+  {\raggedright\color{white}\fontsize{30}{38}\selectfont\bfseries\tituloapostila\par}
+  \vspace{0.6cm}
+  {\raggedright\color{white!85!corsecundaria}\Large\subtituloapostila\par}
+
+  \vspace{5cm}
+  {\color{corprincipal}\ttfamily\large
+    \#include <bits/stdc++.h>\par
+    using namespace std;\par}
+
+  \vfill
+  {\large\bfseries\autoresapostila\par}
+  \vspace{0.3cm}
+  {\color{cornota}Versão \versaoapostila\ --- \today\par}
+\end{titlepage}

@@ -1,0 +1,10 @@
+% Estilo do makeindex para o Índice Remissivo
+% (letra inicial em destaque antes de cada grupo de entradas)
+headings_flag 1
+heading_prefix "\\indicegrupo{"
+heading_suffix "}\n"
+symhead_positive "Símbolos"
+numhead_positive "Números"
+delim_0 "\\dotfill "
+delim_1 "\\dotfill "
+delim_2 "\\dotfill "

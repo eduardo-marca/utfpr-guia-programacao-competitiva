@@ -1,0 +1,51 @@
+\dadosproblema{
+  titulo   = {Passa no tempo?},
+  nivel    = 1,
+  tecnicas = {estimativa de complexidade},
+  teoria   = {sec:fundamentos:complexidade},
+}
+\begin{enunciado}
+O limite de tempo é $1$ segundo; conte cerca de $10^8$ operações simples
+por segundo. Para cada ideia, estime o número de operações e diga se ela
+passa.
+\begin{enumerate}[label=(\alph*)]
+  \item $n = 2 \cdot 10^5$: testar todos os pares $i < j$.
+  \item $n = 5000$: testar todos os pares $i < j$.
+  \item $n = 20$: gerar todos os subconjuntos e somar os elementos de
+    cada um.
+  \item $n = 40$: gerar todos os subconjuntos.
+  \item $n = 2 \cdot 10^5$: busca binária na resposta, com respostas
+    entre $1$ e $10^{18}$ e um teste de decisão $\bigO{n}$.
+  \item $n = q = 10^5$: cada uma das $q$ consultas custa
+    $\bigO{\sqrt n}$.
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Pares: $n(n-1)/2$. Subconjuntos: $2^n$, vezes $n$ se cada um é
+  percorrido. $2^{10} \approx 10^3$.
+\item Busca binária: $\log_2$ do tamanho do intervalo; $10^{18} \approx
+  2^{60}$.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item $n(n-1)/2 \approx 2 \cdot 10^{10}$: \textbf{não passa} (cerca de
+    $200$ vezes o limite). Problemas com $n = 2 \cdot 10^5$ pedem
+    $\bigO{n \log n}$ ou $\bigO{n}$.
+  \item $5000 \cdot 4999 / 2 \approx 1{,}25 \cdot 10^7$: \textbf{passa}.
+  \item $2^{20} \cdot 20 \approx 2{,}1 \cdot 10^7$: \textbf{passa}. É o
+    sinal clássico: $n \le 20$ convida a percorrer subconjuntos
+    (\apostila{sec:fundamentos:bits}).
+  \item $2^{40} \approx 1{,}1 \cdot 10^{12}$: \textbf{não passa}. Com
+    $n = 40$, a saída costuma ser o \emph{meet in the middle}
+    (\apostila{sec:paradigmas:meet-in-the-middle}): duas metades de
+    $2^{20} \approx 10^6$ subconjuntos cada.
+  \item No máximo $60$ iterações de $2 \cdot 10^5$: $1{,}2 \cdot 10^7$,
+    \textbf{passa}. A busca binária quase nunca é o gargalo; o custo
+    está no teste.
+  \item $10^5 \cdot \sqrt{10^5} \approx 10^5 \cdot 316 \approx 3{,}2
+    \cdot 10^7$: \textbf{passa}, com folga razoável.
+\end{enumerate}
+A \apostila{tab:limites-introducao}
+resume essas contas. Na prova, faça a conta antes de programar: dez
+segundos de aritmética evitam um \veredito{TLE}.
+\end{solucao}

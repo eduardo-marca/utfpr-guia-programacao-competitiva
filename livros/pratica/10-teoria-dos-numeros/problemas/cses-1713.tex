@@ -1,0 +1,41 @@
+\dadosproblema{
+  titulo   = {Counting Divisors},
+  fonte    = {CSES 1713},
+  url      = {https://cses.fi/problemset/task/1713},
+  nivel    = 1,
+  tecnicas = {crivo linear; fatoração pelo menor fator primo},
+  teoria   = {sec:tn:crivo},
+}
+\begin{enunciado}
+Para cada um de $n$ números $x$, imprima quantos divisores ele tem.
+Limites: $n \le 10^5$; $x \le 10^6$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Uma consulta só.} Testar os divisores até $\sqrt{x}$ custa
+$\bigO{\sqrt{x}} = 1000$ passos, e com $10^5$ consultas são $10^8$:
+passa, mas sem folga. O melhor é pagar uma vez por um pré-processamento
+e responder cada consulta em tempo quase constante.
+
+\paragraph{Pela fatoração.} Se $x = p_1^{e_1} \cdots p_k^{e_k}$, um
+divisor escolhe o expoente de cada primo entre $0$ e $e_i$, de forma
+independente: $d(x) = (e_1 + 1) \cdots (e_k + 1)$. Com o menor fator
+primo de cada número até $10^6$, calculado uma vez pelo crivo linear
+(\apostila{cod:crivo}), fatorar $x$ é dividir repetidamente pelo menor
+fator: no máximo $\log_2 x \approx 20$ divisões
+(\apostila{cod:fatoracao}).
+
+\paragraph{Exemplo.} $18 = 2 \cdot 3^2$ tem $(1 + 1)(2 + 1) = 6$
+divisores: $1, 2, 3, 6, 9, 18$. $16 = 2^4$ tem $5$, e o primo $17$ tem
+$2$.
+
+\paragraph{Outra forma.} Um crivo ``de divisores'' soma $1$ em todos os
+múltiplos de cada $d$: para $d = 1, \ldots, M$, percorre $d, 2d, 3d,
+\ldots$ Isso dá $d(x)$ para todos os $x \le M$ em $\bigO{M \log M}$,
+com um código ainda mais curto. O número máximo de divisores até
+$10^6$ é $240$ (de $720720$), um número útil para estimar laços sobre
+divisores.
+
+\complexidade{\bigO{M + n \log M}}{\bigO{M}}
+
+\codigo{cses-1713.cpp}{Counting Divisors}
+\end{solucao}

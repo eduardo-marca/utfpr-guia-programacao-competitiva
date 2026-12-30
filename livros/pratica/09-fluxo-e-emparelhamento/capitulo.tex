@@ -1,0 +1,97 @@
+% =====================================================================
+%  Prática — Capítulo: Fluxo e Emparelhamento
+%  Problemas: pratica/09-fluxo-e-emparelhamento/problemas/<id>.tex
+%  Soluções:  pratica/09-fluxo-e-emparelhamento/codigos/<id>.cpp
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:fluxo}{Fluxo e Emparelhamento}
+\diretoriopratica{09-fluxo-e-emparelhamento}
+
+Este capítulo pratica o \apostila{cap:fluxo}. Em problemas de fluxo, o
+algoritmo vem pronto da apostila; o trabalho está na
+\emph{modelagem}: quem são os vértices, o que é a capacidade, e por
+que todo fluxo corresponde a uma solução do problema (e vice-versa). O
+capítulo começa com um roteiro; depois vêm três problemas resolvidos,
+dois exercícios com dicas, dois exercícios de papel e a lista por
+nível.
+
+% ---------------------------------------------------------------------
+\section{Como modelar}
+\label{sec:pratica:fluxo:roteiro}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  pares entre dois grupos, cada um em no máximo um par
+    & emparelhamento bipartido
+    & \apostila*{sec:fluxo:emparelhamento} \\
+  caminhos sem repetir arestas (ou vértices)
+    & fluxo com capacidade $1$
+    & \apostila*{sec:fluxo:corte-minimo} \\
+  menor conjunto de arestas que separa
+    & corte mínimo
+    & \apostila*{sec:fluxo:corte-minimo} \\
+  cobrir arestas com vértices; independente máximo (bipartido)
+    & König
+    & \apostila*{sec:fluxo:emparelhamento} \\
+  designar com custo mínimo
+    & húngaro ou MCMF
+    & \apostila*{sec:fluxo:hungaro} \\
+  quantidade fixa com custo mínimo
+    & fluxo de custo mínimo
+    & \apostila*{sec:fluxo:custo-minimo} \\
+  limites inferiores; escolher projetos com requisitos
+    & demandas; fechamento máximo
+    & \apostila*{sec:fluxo:modelagem} \\
+  passar por todas as arestas, repetindo o mínimo
+    & carteiro chinês
+    & \apostila*{sec:fluxo:carteiro} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Os limites dizem muito.} Fluxo aparece com $n$ e $m$ de
+algumas centenas ou milhares. Com $n = 2 \cdot 10^5$, quase nunca é
+fluxo genérico: procure estrutura (guloso, árvore, König num caso
+especial). E vértices com capacidade viram dois vértices, entrada e
+saída, ligados por uma aresta com essa capacidade.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:fluxo:resolvidos}
+
+\resolvido{cses-1696}
+\resolvido{cses-1711}
+\resolvido{cses-2129}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:fluxo:exercicios}
+
+\exercicio{cf-498c}
+\exercicio{cses-2130}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:fluxo:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-corte}
+\exercicio{papel-konig}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:fluxo:lista}
+
+Os problemas do \apostila{cap:fluxo} que não foram usados acima, por
+nível. Para os juízes sem \emph{rating}, o nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

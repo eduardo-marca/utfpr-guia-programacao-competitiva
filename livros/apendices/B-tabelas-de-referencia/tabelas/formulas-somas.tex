@@ -1,0 +1,31 @@
+% Tabela compartilhada: Apêndice B e caderno de consulta.
+% Somas, séries e contagens básicas.
+{\renewcommand{\arraystretch}{1.45}%
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Soma} & \textbf{Valor} \\
+  \midrule
+  PA: $a_k = a_1 + (k-1)r$ & $\sum_{k=1}^{n} a_k = \frac{n(a_1 + a_n)}{2}$ \\
+  PG: $a_k = a_1 q^{k-1}$, $q \ne 1$ & $\sum_{k=1}^{n} a_k = a_1 \frac{q^n - 1}{q - 1}$; \ $|q| < 1$: $\sum_{k \ge 1} a_k = \frac{a_1}{1 - q}$ \\
+  $\sum_{k=1}^{n} k$ & $\frac{n(n+1)}{2}$ \\
+  $\sum_{k=1}^{n} k^2$ & $\frac{n(n+1)(2n+1)}{6}$ \\
+  $\sum_{k=1}^{n} k^3$ & $\left(\frac{n(n+1)}{2}\right)^2$ \\
+  $\sum_{k=1}^{n} k^4$ & $\frac{n(n+1)(2n+1)(3n^2 + 3n - 1)}{30}$ \\
+  $\sum_{k=1}^{n} (2k - 1)$ & $n^2$ \\
+  $\sum_{k=1}^{n} k(k+1)$ & $\frac{n(n+1)(n+2)}{3}$ \\
+  $\sum_{k=0}^{n} 2^k$ & $2^{n+1} - 1$ \\
+  $\sum_{k=1}^{n} k \, 2^k$ & $(n-1)\,2^{n+1} + 2$ \\
+  $\sum_{k=0}^{n} \binom{n}{k}$, \ $\sum_{k=0}^{n} k\binom{n}{k}$ & $2^n$, \ $n\,2^{n-1}$ \\
+  $\sum_{k=0}^{n} \binom{n}{k}^2$, \ $\sum_{i=k}^{n} \binom{i}{k}$ & $\binom{2n}{n}$, \ $\binom{n+1}{k+1}$ \\
+  $H_n = \sum_{k=1}^{n} \frac{1}{k}$ & $\approx \ln n + 0{,}5772$ \\
+  $\sum_{k=1}^{n} \lfloor n/k \rfloor$ & $\approx n \ln n$ \ (laço sobre os múltiplos) \\
+  $\sum_{p \le n,\ p \text{ primo}} \frac{1}{p}$ & $\approx \ln \ln n$ \ (crivo) \\
+  $\sum_{k \ge 1} \frac{1}{k^2}$ & $\frac{\pi^2}{6} \approx 1{,}645$ \\
+  \midrule
+  \multicolumn{2}{@{}l@{}}{\textbf{Contagens}} \\
+  pares $i < j$; subvetores; subsequências & $\binom{n}{2}$; \ $\frac{n(n+1)}{2}$; \ $2^n$ \\
+  caminhos na grade de $(0,0)$ a $(a,b)$ & $\binom{a+b}{a}$ \ (passos $\rightarrow$ e $\uparrow$) \\
+  retângulos numa grade $n \times m$ & $\binom{n+1}{2}\binom{m+1}{2}$ \\
+  valores distintos de $\lfloor n/k \rfloor$ & $\le 2\sqrt{n}$ \\
+  \bottomrule
+\end{tabular}}

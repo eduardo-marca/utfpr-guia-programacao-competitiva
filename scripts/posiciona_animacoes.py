@@ -1,6 +1,6 @@
 """Leva cada animação para junto da explicação, na montagem do site.
 
-O texto da apostila é regravado a cada importação, então a animação não pode
+O texto da apostila vem de livros/, então a animação não pode
 ser escrita no meio dele. A página diz, fora do trecho importado, onde ela
 deve aparecer:
 

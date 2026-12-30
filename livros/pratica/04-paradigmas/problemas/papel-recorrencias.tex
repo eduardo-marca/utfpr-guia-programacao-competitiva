@@ -1,0 +1,47 @@
+\dadosproblema{
+  titulo   = {Recorrências à mão},
+  nivel    = 2,
+  tecnicas = {recorrências; teorema mestre},
+  teoria   = {sec:paradigmas:divisao-conquista},
+}
+\begin{enunciado}
+Para cada recorrência, com $T(1) = 1$, calcule $T(2)$, $T(4)$ e $T(8)$ e
+dê a complexidade pelo teorema mestre.
+\begin{enumerate}[label=(\alph*)]
+  \item $T(n) = 2\,T(n/2) + n$
+  \item $T(n) = T(n/2) + 1$
+  \item $T(n) = 3\,T(n/2) + n$
+  \item $T(n) = 4\,T(n/2) + n$
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Para os valores, aplique a recorrência de baixo para cima:
+  $T(2)$ usa $T(1)$, $T(4)$ usa $T(2)$, e assim por diante.
+\item No teorema mestre, compare $d$ (o expoente de $f(n) = n^d$) com
+  $\log_b a$; aqui, $b = 2$.
+\end{dicas}
+\begin{solucao}
+\begin{center}
+\begin{tabular}{@{}lcccl@{}}
+  \toprule
+  & $T(2)$ & $T(4)$ & $T(8)$ & \textbf{Complexidade} \\
+  \midrule
+  (a) $2T(n/2) + n$ & $4$ & $12$ & $32$ & $\bigO{n \log n}$
+    ($d = 1 = \log_2 2$) \\
+  (b) $T(n/2) + 1$ & $2$ & $3$ & $4$ & $\bigO{\log n}$
+    ($d = 0 = \log_2 1$) \\
+  (c) $3T(n/2) + n$ & $5$ & $19$ & $65$ & $\bigO{n^{\log_2 3}}
+    \approx \bigO{n^{1{,}585}}$ \\
+  (d) $4T(n/2) + n$ & $6$ & $28$ & $120$ & $\bigO{n^2}$
+    ($d = 1 < \log_2 4 = 2$) \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Para $n$ potência de $2$, as fórmulas exatas são (a) $n \log_2 n + n$,
+(b) $\log_2 n + 1$, (c) $3^{k+1} - 2^{k+1}$ com $n = 2^k$ e
+(d) $2n^2 - n$; confira com a tabela. Em (c) e (d), as folhas da árvore
+de recursão dominam: há $a^{\log_2 n} = n^{\log_2 a}$ delas. O caso (c)
+é o do algoritmo de Karatsuba para multiplicar números grandes: três
+multiplicações de metade do tamanho, em vez de quatro, trocam $n^2$ por
+$n^{1{,}585}$.
+\end{solucao}

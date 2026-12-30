@@ -1,0 +1,448 @@
+% =====================================================================
+%  Capítulo: A Linguagem C++ e a STL
+%  Códigos:  capitulos/02-cpp-e-stl/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{A Linguagem C++ e a STL}
+\label{cap:cpp}
+\diretoriocapitulo{02-cpp-e-stl}
+
+C++ é a linguagem mais usada em maratonas: é rápida, e a sua biblioteca
+padrão, a \termoindice{STL} \ingles{Standard Template Library}, já traz
+prontas as estruturas de dados e os algoritmos mais comuns. Este capítulo
+não ensina C++ do zero; ele assume que você sabe usar variáveis, laços,
+funções e vetores, e apresenta os recursos da linguagem e da STL que mais
+aparecem em competições, com as complexidades de cada operação e as
+armadilhas mais frequentes. Todos os exemplos usam o template do
+\cref{cap:apendice-ambiente}.
+
+% ---------------------------------------------------------------------
+\section{Recursos essenciais de C++ moderno}
+\label{sec:cpp:recursos}
+
+Os recursos abaixo, disponíveis a partir de C++11 e C++17, deixam o código
+mais curto e mais seguro.
+
+\begin{itemize}
+  \item \cpp|auto| deixa o compilador deduzir o tipo de uma variável a
+    partir do valor inicial. Cuidado: \cpp|auto x = 5;| é \cpp|int|; para
+    \cpp|long long|, escreva \cpp|5LL|.\indexar{auto@\texttt{auto}}
+  \item O \textbf{for baseado em intervalo} percorre um contêiner:
+    \cpp|for (int x : v)| trabalha com \emph{cópias}, e
+    \cpp|for (int& x : v)| com \emph{referências}, permitindo alterar os
+    elementos.
+  \item \termoindice{structured bindings} desempacotam pares, tuplas e
+    structs: \cpp|auto [a, b] = par;|. Muito usados para percorrer um
+    \cpp|map|.
+  \item \termoindice{lambdas} são funções definidas no meio do código,
+    úteis como comparadores de ordenação. A lista entre colchetes diz o que
+    a lambda captura do escopo externo: \cpp|[&]| captura tudo por
+    referência. Uma lambda recursiva recebe a si mesma como parâmetro.
+\end{itemize}
+
+\codigo[label=cod:recursos]{recursos.cpp}{Recursos de C++ moderno}
+
+\paragraph{Passagem por referência.}
+\indexar{passagem por referencia@passagem por referência}
+Passar um \cpp|vector| \emph{por valor} para uma função copia o vetor
+inteiro a cada chamada: $\bigO{n}$ escondido, que transforma uma solução
+$\bigO{n}$ em $\bigO{n^2}$ se a função for chamada $n$ vezes. Passe
+contêineres por referência (\cpp|vector<int>& v|) ou por referência
+constante (\cpp|const vector<int>& v|) quando a função não altera o vetor,
+como em \cpp|soma| no \cref{cod:recursos}.
+
+\paragraph{Recursão e tamanho da pilha.}
+\indexardef{pilha de execucao@pilha de execução}
+Cada chamada recursiva ocupa espaço na \termo{pilha de execução}, que tem
+tamanho limitado (no Linux, 8~MB por padrão). Recursões com profundidade
+da ordem de $10^5$ costumam funcionar, mas uma DFS em um grafo em forma de
+caminho com $10^6$ vértices pode estourar a pilha e causar \veredito{RE}.
+Alguns juízes aumentam esse limite, outros não. Quando a profundidade pode
+ser muito grande, prefira versões iterativas (com uma pilha explícita) ou
+diminua o que cada chamada guarda.
+
+\begin{cuidado}
+  Evite variáveis grandes declaradas \emph{dentro} de funções recursivas
+  (como um vetor local de $10^5$ elementos): elas são criadas a cada
+  chamada. Vetores grandes devem ser globais ou alocados uma vez fora da
+  recursão.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Tipos numéricos, overflow e precisão}
+\label{sec:cpp:tipos}
+\indexardef{tipos numericos@tipos numéricos}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llll@{}}
+  \toprule
+  \textbf{Tipo} & \textbf{Bits} & \textbf{Faixa (aproximada)} & \textbf{Observação} \\
+  \midrule
+  \cpp|int|                & 32  & $\pm 2{,}1 \cdot 10^{9}$            & $2^{31}-1 = 2\,147\,483\,647$ \\
+  \cpp|unsigned|           & 32  & $0$ a $4{,}2 \cdot 10^{9}$          & aritmética módulo $2^{32}$ \\
+  \cpp|long long|          & 64  & $\pm 9{,}2 \cdot 10^{18}$           & $2^{63}-1$ \\
+  \cpp|unsigned long long| & 64  & $0$ a $1{,}8 \cdot 10^{19}$         & aritmética módulo $2^{64}$ \\
+  \cpp|__int128|           & 128 & $\pm 1{,}7 \cdot 10^{38}$           & só no GCC \\
+  \cpp|double|             & 64  & até $10^{308}$, 15--16 dígitos      & ponto flutuante \\
+  \cpp|long double|        & 80  & 18--19 dígitos significativos       & no GCC em x86 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Overflow.}
+\indexardef{overflow}
+Quando um resultado não cabe no tipo, ocorre \termo{overflow}: com tipos
+com sinal, o comportamento é indefinido e, na prática, o valor ``dá a
+volta'' e fica sem sentido. É uma das causas mais comuns de \veredito{WA}.
+
+\begin{itemize}
+  \item Se os valores chegam a $10^9$, qualquer soma de dois deles ou
+    produto já não cabe em \cpp|int|: use \cpp|long long|.
+  \item A conta é feita no tipo dos operandos, \emph{não} no tipo da
+    variável que recebe o resultado. Em \cpp|long long x = a * b;| com
+    \cpp|a| e \cpp|b| do tipo \cpp|int|, o produto é calculado em
+    \cpp|int| e estoura antes de ser convertido. Escreva
+    \cpp|1LL * a * b| ou declare \cpp|a| e \cpp|b| como \cpp|long long|.
+  \item Constantes também têm tipo: \cpp|1 << 40| estoura; o correto é
+    \cpp|1LL << 40|.
+  \item Na dúvida, use \cpp|long long| em tudo: o custo é pequeno.
+\end{itemize}
+
+Para produtos de dois números de até $10^{18}$ (por exemplo, em
+aritmética modular com módulo grande), o resultado intermediário precisa de
+128 bits. O GCC oferece o tipo \cpp|__int128|\indexardef{int128@\texttt{\_\_int128}},
+mas \cpp|cin| e \cpp|cout| não sabem lê-lo nem imprimi-lo:
+
+\codigo[label=cod:int128]{int128.cpp}{Conversão entre \texttt{\_\_int128} e string}
+
+\paragraph{Divisão e resto de negativos.}
+\indexardef{divisao inteira@divisão inteira}
+Em C++, a divisão inteira arredonda \emph{em direção a zero} e o resto tem o
+sinal do dividendo: \cpp|-7 / 2 == -3| e \cpp|-7 % 2 == -1|. Em matemática,
+porém, $\floor{-7/2} = -4$ e $-7 \bmod 2 = 1$. Isso causa erros em
+aritmética modular com valores negativos e em coordenadas negativas. As
+funções abaixo dão o resultado matemático:
+
+\codigo[label=cod:divisao]{divisao.cpp}{Piso, teto e resto não negativo}
+
+\begin{dica}
+  Para números positivos, o teto de $a/b$ é \cpp|(a + b - 1) / b|. Essa
+  fórmula aparece o tempo todo (``quantos grupos de $b$ são necessários
+  para $a$ itens?''), mas só vale para $a \ge 0$ e $b > 0$.
+\end{dica}
+
+\paragraph{Ponto flutuante.}
+\indexardef{ponto flutuante}
+Números como $0{,}1$ não têm representação exata em binário, então
+\cpp|0.1 + 0.2 == 0.3| é \cpp|false|. Nunca compare reais com \cpp|==|;
+use uma tolerância \cpp|EPS|:
+
+\begin{codigocpp}
+const double EPS = 1e-9;
+bool iguais(double a, double b) { return fabs(a - b) < EPS; }
+bool menor(double a, double b) { return a < b - EPS; }
+\end{codigocpp}
+
+Prefira inteiros sempre que possível (por exemplo, compare $a/b < c/d$
+como $a \cdot d < c \cdot b$ para $b, d > 0$) e, quando precisar de reais,
+use \cpp|long double| se a precisão de \cpp|double| não for suficiente. O
+\cref{cap:geometria} discute precisão em detalhes.
+
+% ---------------------------------------------------------------------
+\section{Contêineres sequenciais}
+\label{sec:cpp:sequenciais}
+
+Os contêineres sequenciais guardam elementos em ordem de posição.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Contêiner} & \textbf{Operações e complexidades} \\
+  \midrule
+  \cpp|vector<T>| & acesso \cpp|v[i]| em $\bigO{1}$; \cpp|push_back| e
+    \cpp|pop_back| em $\bigO{1}$ amortizado; \cpp|insert|/\cpp|erase| no
+    meio em $\bigO{n}$ \\
+  \cpp|array<T, N>| & tamanho fixo em tempo de compilação; pode ser
+    comparado com \cpp|<| e \cpp|==| e usado como chave de \cpp|map| \\
+  \cpp|deque<T>| & como \cpp|vector|, mas também insere e remove no início
+    em $\bigO{1}$ (\cpp|push_front|, \cpp|pop_front|) \\
+  \cpp|string| & um \cpp|vector<char>| com operações de texto:
+    \cpp|+=| (concatenação), \cpp|substr(i, k)| em $\bigO{k}$,
+    \cpp|find| em $\bigO{n \cdot m}$ no pior caso \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\indexardef{vector@\texttt{vector}}\indexar{deque@\texttt{deque}}\indexar{string@\texttt{string}}
+\codigo[label=cod:sequenciais]{sequenciais.cpp}{Contêineres sequenciais}
+
+\paragraph{Como o \texttt{push\_back} é $\bigO{1}$.}
+\indexar{analise amortizada@análise amortizada}
+O \cpp|vector| reserva mais memória do que usa. Quando a capacidade
+acaba, ele aloca um bloco com o dobro do tamanho e copia os elementos. Uma
+cópia custa $\bigO{n}$, mas acontece cada vez mais raramente: inserindo
+$n$ elementos, o total copiado é $1 + 2 + 4 + \cdots + n < 2n$, ou seja,
+$\bigO{1}$ por inserção em média (\termo{custo amortizado},
+\cref{sec:fundamentos:complexidade}). Se o tamanho final é conhecido,
+\cpp|v.reserve(n)| evita as realocações.
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Um \cpp|push_back| pode realocar o vetor e \textbf{invalidar}
+      todos os iteradores, ponteiros e referências para os seus elementos.
+      Não guarde \cpp|int& x = v[0]| e depois insira em \cpp|v|.
+    \item \cpp|v.size()| é sem sinal: com \cpp|v| vazio,
+      \cpp|v.size() - 1| é um número enorme. Use \cpp|sz(v)|.
+    \item \cpp|vector<bool>| é uma especialização compactada (um bit por
+      elemento), mais lenta e com comportamento estranho para
+      referências. Para flags, \cpp|vector<char>| ou \cpp|bitset| costumam
+      ser melhores.
+    \item \cpp|s = s + c| copia a string inteira; use \cpp|s += c|, que é
+      $\bigO{1}$ amortizado.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Pilha, fila e fila de prioridade}
+\label{sec:cpp:adaptadores}
+
+\begin{itemize}
+  \item \cpp|stack<T>|\indexardef{pilha} (\termo{pilha}): o último elemento
+    inserido é o primeiro a sair (LIFO). \cpp|push|, \cpp|pop| e \cpp|top|
+    em $\bigO{1}$.
+  \item \cpp|queue<T>|\indexardef{fila} (\termo{fila}): o primeiro inserido é
+    o primeiro a sair (FIFO). \cpp|push|, \cpp|pop|, \cpp|front| e
+    \cpp|back| em $\bigO{1}$. É a base da busca em largura
+    (\cref{sec:grafos:bfs}).
+  \item \cpp|priority_queue<T>|\indexardef{fila de prioridade}
+    (\termo{fila de prioridade}): devolve sempre o \emph{maior} elemento.
+    \cpp|push| e \cpp|pop| em $\bigO{\log n}$, \cpp|top| em $\bigO{1}$.
+    Para obter o \emph{menor}, use \cpp|greater<T>| como comparador. É usada
+    no algoritmo de Dijkstra (\cref{sec:grafos:menor-caminho}) e em muitos
+    algoritmos gulosos.
+\end{itemize}
+
+\codigo[label=cod:adaptadores]{adaptadores.cpp}{Pilha, fila e fila de prioridade}
+
+\begin{cuidado}
+  Chamar \cpp|top|, \cpp|front| ou \cpp|pop| em uma estrutura vazia é
+  comportamento indefinido (geralmente \veredito{RE}). Sempre verifique
+  \cpp|empty()| antes.
+\end{cuidado}
+
+\begin{dica}
+  O comparador de uma \cpp|priority_queue| tem o sentido ``invertido'':
+  \cpp|cmp(a, b)| verdadeiro significa que \cpp|a| tem \emph{menos}
+  prioridade que \cpp|b|. Um truque comum para ter uma fila de mínimos sem
+  escrever comparador é inserir valores negados: \cpp|pq.push(-x)|.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Contêineres associativos}
+\label{sec:cpp:associativos}
+
+Os contêineres \cpp|set|, \cpp|multiset| e \cpp|map| mantêm os elementos
+\textbf{ordenados} e fazem inserção, remoção e busca em $\bigO{\log n}$.
+Internamente são árvores binárias de busca balanceadas (árvores
+rubro-negras).
+
+\begin{itemize}
+  \item \cpp|set<T>|\indexardef{set@\texttt{set}}: conjunto sem repetidos;
+  \item \cpp|multiset<T>|\indexardef{multiset@\texttt{multiset}}: permite
+    repetidos;
+  \item \cpp|map<K, V>|\indexardef{map@\texttt{map}}: associa a cada chave
+    um valor (um ``dicionário'').
+\end{itemize}
+
+Além de inserir, remover e procurar, eles respondem consultas de
+\emph{ordem}: \cpp|begin()| é o menor elemento, \cpp|rbegin()| o maior,
+\cpp|s.lower_bound(x)| devolve o primeiro elemento $\ge x$ e
+\cpp|s.upper_bound(x)| o primeiro $> x$, todos em $\bigO{\log n}$. Essas
+consultas resolvem muitos problemas do tipo ``qual o menor valor maior que
+$x$ ainda disponível?''.
+
+\codigo[label=cod:associativos]{associativos.cpp}{Conjuntos e mapas}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item \cpp|ms.erase(x)| remove \emph{todas} as cópias de $x$ de um
+      \cpp|multiset|. Para remover uma só: \cpp|ms.erase(ms.find(x))|
+      (verificando antes que \cpp|find| não devolveu \cpp|end()|).
+    \item \cpp|m[k]| \emph{cria} a chave $k$ com valor zero se ela não
+      existir. Para só consultar, use \cpp|m.count(k)| ou \cpp|m.find(k)|.
+    \item Use o \cpp|lower_bound| \emph{do contêiner}
+      (\cpp|s.lower_bound(x)|), que é $\bigO{\log n}$. A função genérica
+      \cpp|lower_bound(all(s), x)| funciona, mas é $\bigO{n}$ em
+      \cpp|set|, pois os iteradores não permitem saltos.
+  \end{itemize}
+\end{cuidado}
+
+\paragraph{Contêineres de hash.}
+\indexardef{unordered map@\texttt{unordered\_map}}
+\cpp|unordered_set| e \cpp|unordered_map| usam \termo{tabelas de hash}: as
+operações custam $\bigO{1}$ em média, mas os elementos não ficam ordenados,
+e no pior caso cada operação é $\bigO{n}$. Em sites como o Codeforces,
+participantes criam testes com muitas colisões para a função de hash
+padrão (testes \emph{anti-hash}\indexar{anti-hash}), levando soluções a
+\veredito{TLE}. A defesa é usar uma função de hash com uma semente
+aleatória escolhida durante a execução:
+
+\codigo[label=cod:hash-seguro]{hash-seguro.cpp}{Hash resistente a testes anti-hash}
+
+\begin{dica}
+  Na dúvida, use \cpp|map|: $\bigO{\log n}$ quase nunca é o gargalo, e ele é
+  imune a testes anti-hash. Use \cpp|unordered_map| (com
+  \cpp|HashSeguro|) quando o fator $\log n$ realmente importar. Uma opção
+  ainda mais rápida é a \cpp|gp_hash_table| da biblioteca de estruturas do
+  GCC (próxima seção), que aceita o mesmo \cpp|HashSeguro|:
+  \cpp|gp_hash_table<ll, int, HashSeguro> m;|, com
+  \cpp|#include <ext/pb_ds/assoc_container.hpp>| e
+  \cpp|using namespace __gnu_pbds;|.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Algoritmos da biblioteca padrão}
+\label{sec:cpp:algoritmos}
+
+A biblioteca \texttt{<algorithm>} traz funções que operam sobre intervalos
+\cpp|[first, last)| de iteradores; com o template, basta escrever
+\cpp|all(v)|.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+  \toprule
+  \textbf{Função} & \textbf{O que faz} & \textbf{Custo} \\
+  \midrule
+  \cpp|sort(all(v))| & ordena (aceita comparador) & $\bigO{n \log n}$ \\
+  \cpp|stable_sort| & ordena mantendo a ordem relativa dos empates & $\bigO{n \log n}$ \\
+  \cpp|lower_bound|, \cpp|upper_bound| & primeiro $\ge x$ / primeiro $> x$ em vetor ordenado & $\bigO{\log n}$ \\
+  \cpp|binary_search| & $x$ está no vetor ordenado? & $\bigO{\log n}$ \\
+  \cpp|unique| & junta repetidos \emph{consecutivos} no início; use com \cpp|erase| & $\bigO{n}$ \\
+  \cpp|reverse|, \cpp|fill|, \cpp|count| & inverter, preencher, contar ocorrências & $\bigO{n}$ \\
+  \cpp|min_element|, \cpp|max_element| & iterador para o menor/maior & $\bigO{n}$ \\
+  \cpp|accumulate(all(v), 0LL)| & soma (o tipo do valor inicial define o tipo da soma) & $\bigO{n}$ \\
+  \cpp|iota(all(v), x)| & preenche com $x, x+1, x+2, \ldots$ & $\bigO{n}$ \\
+  \cpp|next_permutation| & próxima permutação em ordem lexicográfica & $\bigO{n}$ \\
+  \cpp|nth_element| & coloca o $k$-ésimo menor na posição $k$ & $\bigO{n}$ em média \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\indexar{sort@\texttt{sort}}\indexar{lower bound@\texttt{lower\_bound}}
+\indexar{next permutation@\texttt{next\_permutation}}
+\codigo[label=cod:algoritmos]{algoritmos.cpp}{Algoritmos da STL}
+
+\paragraph{Comparadores.}
+\indexardef{comparador}
+Um comparador \cpp|cmp(a, b)| deve devolver \cpp|true| se, e somente se,
+\cpp|a| deve vir \emph{antes} de \cpp|b|. Ele precisa ser uma
+\termo{ordem fraca estrita}: em particular, \cpp|cmp(a, a)| tem de ser
+\cpp|false|. Pares e tuplas já são comparados lexicograficamente (primeiro
+pelo primeiro elemento, depois pelo segundo), o que muitas vezes dispensa
+um comparador.
+
+\begin{cuidado}
+  Usar \cpp|<=| em vez de \cpp|<| num comparador viola a ordem fraca
+  estrita. O resultado é comportamento indefinido: o \cpp|sort| pode
+  acessar posições fora do vetor e causar \veredito{RE}, mesmo em testes
+  pequenos com elementos repetidos.
+\end{cuidado}
+
+\begin{cuidado}
+  \cpp|memset(v, x, sizeof v)| preenche \emph{bytes}, não inteiros: só
+  funciona para $x = 0$ e $x = -1$. Para outros valores, use \cpp|fill| ou
+  o construtor do \cpp|vector|.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{bitset e funções de bits}
+\label{sec:cpp:bits}
+
+\indexardef{bitset@\texttt{bitset}}
+Um \cpp|bitset<N>| é um vetor de $N$ bits (com $N$ fixo em tempo de
+compilação) que suporta as operações bit a bit \cpp|&|, \cpp-|-, \cpp|^|,
+\cpp|~|, \cpp|<<| e \cpp|>>| sobre todos os bits de uma vez. Como o
+processador opera sobre 64 bits por instrução, essas operações custam
+$\bigO{N/64}$, o que permite acelerar alguns algoritmos por um fator de 64
+(\cref{sec:adicionais:bitset}). \cpp|count()| devolve o número de bits
+ligados.
+
+O GCC também oferece funções nativas sobre inteiros\indexardef{builtin@\texttt{\_\_builtin\_popcount}}:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Função} & \textbf{Resultado} \\
+  \midrule
+  \cpp|__builtin_popcount(x)| & quantidade de bits 1 \\
+  \cpp|__builtin_ctz(x)| & quantidade de zeros à direita (\emph{indefinido para} $x = 0$) \\
+  \cpp|__builtin_clz(x)| & quantidade de zeros à esquerda (\emph{indefinido para} $x = 0$) \\
+  \cpp|__lg(x)| & posição do bit 1 mais significativo, isto é, $\floor{\log_2 x}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+As versões para \cpp|long long| têm o sufixo \texttt{ll}:
+\cpp|__builtin_popcountll|, \cpp|__builtin_ctzll| e
+\cpp|__builtin_clzll|.
+
+\codigo[label=cod:bits-stl]{bits-stl.cpp}{\texttt{bitset} e funções de bits}
+
+As técnicas que usam inteiros como conjuntos de bits (máscaras) são
+apresentadas na \cref{sec:fundamentos:bits}.
+
+% ---------------------------------------------------------------------
+\section{Estruturas baseadas em políticas (PBDS)}
+\label{sec:cpp:pbds}
+\indexardef{ordered set@\texttt{ordered\_set}}\indexardef{PBDS}
+
+O GCC inclui as \termo{Policy-Based Data Structures} (PBDS), uma extensão
+não padronizada da biblioteca. A mais útil é uma árvore de busca que, além
+das operações de \cpp|set|, responde em $\bigO{\log n}$:
+
+\begin{itemize}
+  \item \cpp|find_by_order(k)|: qual é o $k$-ésimo menor elemento
+    (contando de zero)?
+  \item \cpp|order_of_key(x)|: quantos elementos são menores que $x$?
+\end{itemize}
+
+Essas consultas aparecem em problemas como ``a cada passo, remova o
+$k$-ésimo elemento restante'' ou ``conte quantos elementos já vistos são
+menores que o atual''. Com \cpp|set| elas custariam $\bigO{n}$.
+
+\codigo[label=cod:ordered-set]{ordered-set.cpp}{\texttt{ordered\_set} com as PBDS}
+
+\begin{codigocpp}[title={Uso do \texttt{ordered\_set}}]
+ordered_set<int> s;
+s.insert(10), s.insert(30), s.insert(20);
+int segundo = *s.find_by_order(1);   // 20
+int menores = s.order_of_key(25);    // 2 (10 e 20)
+\end{codigocpp}
+
+\begin{nota}
+  O \cpp|ordered_set| não aceita repetidos. Para simular um multiconjunto,
+  guarde pares \cpp|{valor, id}| com um \cpp|id| diferente para cada
+  inserção. As mesmas consultas podem ser feitas com uma árvore de Fenwick
+  (\cref{sec:ed:fenwick}) quando os valores são pequenos ou podem ser
+  comprimidos, o que funciona em qualquer compilador.
+\end{nota}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:cpp:problemas}
+
+\begin{problemas}
+  \problema{Distinct Numbers}{https://cses.fi/problemset/task/1621}{CSES}
+  \problema{Same Differences}{https://codeforces.com/problemset/problem/1520/D}{Codeforces 1520D}
+  \problema{Concert Tickets}{https://cses.fi/problemset/task/1091}{CSES}
+  \problema{Estourando Balões}{https://judge.beecrowd.com/pt/problems/view/3428}{beecrowd 3428 (SBC 2022)}
+  \problema{Playlist}{https://cses.fi/problemset/task/1141}{CSES}
+  \problema{Towers}{https://cses.fi/problemset/task/1073}{CSES}
+  \problema{Room Allocation}{https://cses.fi/problemset/task/1164}{CSES}
+  \problema{Traffic Lights}{https://cses.fi/problemset/task/1163}{CSES}
+  \problema{Josephus Problem II}{https://cses.fi/problemset/task/2163}{CSES}
+\end{problemas}

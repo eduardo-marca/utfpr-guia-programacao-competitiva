@@ -1,0 +1,46 @@
+\dadosproblema{
+  titulo   = {Necessary Roads},
+  fonte    = {CSES 2076},
+  url      = {https://cses.fi/problemset/task/2076},
+  nivel    = 2,
+  tecnicas = {pontes},
+  teoria   = {sec:grafos:pontes},
+}
+\begin{enunciado}
+Um grafo conexo tem $n$ cidades e $m$ estradas de mão dupla. Uma
+estrada é necessária se, sem ela, algum par de cidades deixa de estar
+ligado. Imprima quantas e quais são as estradas necessárias, em
+qualquer ordem.
+Limites: $n \le 10^5$; $m \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Tirar cada estrada e testar a conexidade é $\bigO{m(n + m)}$:
+  lento.
+\item Uma estrada é necessária se e só se não está em nenhum ciclo.
+\item Na DFS, a aresta da árvore $u \to v$ é ponte quando nenhum
+  vértice da subárvore de $v$ tem aresta de retorno para $u$ ou acima.
+\end{dicas}
+\begin{solucao}
+As estradas necessárias são as \emph{pontes}
+(\apostila{sec:grafos:pontes}): uma aresta cuja remoção desconecta o
+grafo é exatamente uma aresta que não está em nenhum ciclo. Na DFS,
+$\mathit{low}(v)$ é o menor tempo de entrada alcançável a partir da
+subárvore de $v$ usando uma aresta de retorno; a aresta da árvore $u
+\to v$ é ponte quando $\mathit{low}(v) > \mathit{tin}(u)$, porque nada
+abaixo de $v$ volta para $u$ ou para cima dele.
+
+A estrutura da apostila (\apostila{cod:pontes}) calcula isso; a solução
+só lê as estradas e imprime as marcadas. No exemplo do enunciado, o
+triângulo $1, 2, 4$ não tem pontes, e as estradas $4 - 5$ e $3 - 5$
+são as necessárias.
+
+\begin{dica}
+  ``Pular a aresta do pai'' pelo \emph{número da aresta}, e não pelo
+  vértice pai, deixa o código correto também com estradas repetidas:
+  duas estradas entre as mesmas cidades nunca são pontes.
+\end{dica}
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\codigo{cses-2076.cpp}{Necessary Roads}
+\end{solucao}

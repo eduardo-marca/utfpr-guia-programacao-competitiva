@@ -1,0 +1,34 @@
+\dadosproblema{
+  titulo   = {Fluxo e corte à mão},
+  nivel    = 1,
+  tecnicas = {fluxo máximo; corte mínimo},
+  teoria   = {sec:fluxo:corte-minimo},
+}
+\begin{enunciado}
+Uma rede tem os vértices $s, a, b, c, t$ e as arestas (com capacidade)
+$s \to a$ ($3$), $s \to b$ ($2$), $a \to b$ ($1$), $a \to c$ ($3$),
+$b \to c$ ($1$), $b \to t$ ($2$) e $c \to t$ ($2$).
+\begin{enumerate}[label=(\alph*)]
+  \item Encontre um fluxo máximo.
+  \item Encontre um corte mínimo e confira que a capacidade dele é igual
+    ao fluxo.
+  \item Qual é a capacidade do corte que separa só $s$ do resto? Por que
+    ele não é mínimo?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Quanto pode chegar em $t$, no máximo?
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item Fluxo $4$: $s \to b \to t$ ($2$) e $s \to a \to c \to t$ ($2$).
+    Não dá mais: só entram em $t$ as arestas $b \to t$ e $c \to t$,
+    com capacidade total $4$.
+  \item O corte $\{s, a, b, c\}$ / $\{t\}$ tem capacidade $2 + 2 = 4$,
+    igual ao fluxo. No residual depois do fluxo, $a$, $b$ e $c$ ainda
+    são alcançáveis a partir de $s$, e $t$ não: é esse o lado $S$ que o
+    algoritmo encontra.
+  \item $3 + 2 = 5 > 4$. Ele não é mínimo porque nem toda a capacidade
+    que sai de $s$ consegue chegar em $t$.
+\end{enumerate}
+\end{solucao}

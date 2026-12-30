@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {Registration System},
+  fonte    = {Codeforces 4C},
+  url      = {https://codeforces.com/problemset/problem/4/C},
+  nivel    = 2,
+  tecnicas = {set e map de strings},
+  teoria   = {sec:cpp:associativos},
+}
+\begin{enunciado}
+Um sistema de cadastro recebe $n$ pedidos de nome, um de cada vez. Se o
+nome pedido não está no banco, ele entra e o sistema responde
+\texttt{OK}. Se já está, o sistema procura o menor $i \ge 1$ tal que o
+nome seguido de $i$ (\texttt{nome1}, \texttt{nome2}, \ldots) não está no
+banco, responde com esse nome e o coloca no banco.
+Limites: $n \le 10^5$; nomes com até $32$ letras minúsculas.
+\end{enunciado}
+\begin{dicas}
+\item Para saber se um nome está no banco, que estrutura usar?
+\item Procurar $i$ a partir de $1$ toda vez pode ser lento: se o mesmo
+  nome é pedido $10^5$ vezes, quantas tentativas são feitas no total?
+\item Guarde, para cada nome, de onde a próxima procura deve começar.
+  Cuidado: um nome como \texttt{ana1} pode ter sido pedido literalmente
+  por alguém.
+\end{dicas}
+\begin{solucao}
+\paragraph{Estruturas.} Um \cpp|set<string>| com todos os nomes do
+banco responde ``está no banco?'' em $\bigO{\log n}$ comparações de
+strings. Procurar $i$ a partir de $1$ toda vez seria quadrático quando
+o mesmo nome é pedido muitas vezes ($1 + 2 + \cdots + 10^5 \approx 5
+\cdot 10^9$ tentativas). Então um \cpp|map<string, int>| guarda, para
+cada nome, o próximo $i$ a tentar: como os nomes nunca saem do banco,
+um $i$ que já foi descartado nunca volta a servir.
+
+\paragraph{A solução curta que erra.} É comum ver a solução com só um
+contador por nome: na $c$-ésima repetição de \texttt{ana}, responder
+\texttt{ana}$c$. Ela ignora que \texttt{ana1} pode ter sido pedido
+\emph{literalmente}. Com os pedidos \texttt{ana}, \texttt{bia},
+\texttt{ana}, \texttt{ana}, \texttt{bia}, \texttt{ana1},
+\texttt{ana1}, o sistema do enunciado responde \texttt{OK}, \texttt{OK},
+\texttt{ana1}, \texttt{ana2}, \texttt{bia1}, \texttt{ana11},
+\texttt{ana12}: \texttt{ana1} já estava no banco quando foi pedido. A
+versão com só um contador responde \texttt{OK} no sexto pedido. Por
+isso o código consulta o banco antes de responder.
+
+\paragraph{Custo.} O próximo $i$ de cada nome só aumenta, e cada
+tentativa que falha esbarra num nome que está no banco. No total, são
+$\bigO{n}$ tentativas, cada uma com $\bigO{\log n}$ comparações de
+strings de até $34$ caracteres.
+
+\complexidade{\bigO{n \log n} \text{ comparações de strings}}{\bigO{n}}
+
+\codigo{cf-4c.cpp}{Registration System}
+\end{solucao}

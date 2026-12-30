@@ -1,0 +1,143 @@
+\dadoseditorial{
+  titulo   = {Minimize the Graph},
+  url      = {https://codeforces.com/contest/2283/problem/F},
+  rating   = 2300,
+  nivel    = 4,
+  tecnicas = {redução transitiva, DAG, offline, Fenwick tree, DSU},
+}
+
+\begin{enunciado}
+Um grafo dirigido tem vértices de $1$ a $n$. Para cada vértice $i \ge 2$ é
+dado um intervalo $[l_i, r_i]$, com $1 \le l_i \le r_i < i$, e há uma aresta
+$j \to i$ para cada $j$ nesse intervalo. Não há outras arestas.
+
+Queremos outro grafo dirigido, com os mesmos vértices e a mesma
+alcançabilidade: para todo par $x \ne y$, existe caminho de $x$ a $y$ em um
+se e somente se existe no outro. Calcule o menor número de arestas dele.
+
+\textbf{Limites:} até $10^4$ casos de teste; $2 \le n \le 3 \cdot 10^5$, e a
+soma dos $n$ também; tempo limite de 3 segundos.
+\end{enunciado}
+
+\begin{dicas}
+\item O grafo é acíclico. Quando a aresta $j \to i$ pode ser apagada sem
+  mudar a alcançabilidade?
+\item As origens das arestas que chegam em $i$ formam um intervalo. Se $j$
+  alcança algum outro vértice desse intervalo, o que dá para dizer do
+  \emph{primeiro} passo do caminho?
+\item Para cada $j$, basta saber um número: o menor vértice que recebe uma
+  aresta de $j$. A resposta vira uma contagem em intervalos, que pode ser
+  feita offline.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Quais arestas são obrigatórias.} Toda aresta vai de um número menor
+para um maior, então o grafo é um DAG. Diga que $y$ é \emph{sucessor
+imediato} de $x$ se $x$ alcança $y$ e não há outro vértice no meio de um
+caminho de $x$ a $y$.
+\begin{itemize}
+  \item Se $y$ é sucessor imediato de $x$, todo grafo com a mesma
+    alcançabilidade precisa da aresta $x \to y$: qualquer caminho mais longo
+    teria um vértice no meio.
+  \item Essas arestas bastam. Se $x$ alcança $y$ e há alguém no meio,
+    dividimos o caminho em dois e repetimos. O processo acaba, porque os
+    números crescem ao longo do caminho.
+\end{itemize}
+O grafo mínimo é, portanto, formado pelos pares de sucessão imediata. Ele se
+chama \textbf{redução transitiva}. Todo par desses já é uma aresta do grafo
+original. Basta contar as arestas $j \to i$ que \emph{não} têm um caminho
+alternativo de $j$ a $i$.
+
+\textbf{Usando os intervalos.} Um caminho alternativo de $j$ a $i$ entra em
+$i$ por outro vértice $j'$ de $[l_i, r_i]$. Como $j$ alcança $j'$, temos
+$j < j' \le r_i$. Seja $w$ o primeiro vértice depois de $j$ nesse caminho.
+Então $j < w \le j' \le r_i$, e o próprio $w$ está em $[l_i, r_i]$. Assim, há
+um caminho alternativo exatamente quando $j$ tem uma aresta para algum
+$w \le r_i$.
+
+\begin{ideia}
+Seja $p_j$ o menor vértice que recebe uma aresta de $j$ (ou $\infty$, se não
+há). A aresta $j \to i$ é mantida se e somente se $p_j > r_i$.
+\end{ideia}
+
+A resposta é a soma, para $i$ de $2$ a $n$, da quantidade de $j$ em
+$[l_i, r_i]$ com $p_j > r_i$.
+
+\textbf{Contagem offline.} Percorremos $v$ de $1$ a $n$ e chamamos $j$ de
+\emph{livre} se $p_j > v$. No começo, todos são livres. No passo $v$:
+\begin{enumerate}
+  \item os vértices ainda livres de $[l_v, r_v]$ recebem $p_j = v$ e deixam
+    de ser livres;
+  \item para cada $i$ com $r_i = v$, somamos o número de livres em
+    $[l_i, v]$.
+\end{enumerate}
+Uma Fenwick tree conta os livres em um intervalo. Para achar os livres de
+$[l_v, r_v]$ sem reler os que já saíram, usamos um DSU que aponta de cada
+vértice para o próximo livre. Cada vértice deixa de ser livre uma vez só, e o
+passo 1 custa $\bigO{n \log n}$ no total.
+
+\textbf{Por que as ideias ingênuas falham.} O grafo pode ter da ordem de
+$n^2/2$ arestas, e nem listá-las é possível. Também é errado apagar $j \to i$
+só porque $j$ tem \emph{alguma} aresta para um número menor que $i$: esse
+vértice precisa estar no intervalo de $i$, isto é, ser no máximo $r_i$.
+
+\begin{exemplo}[quinto caso do enunciado]
+Os intervalos dos vértices de $2$ a $6$ são $[1,1]$, $[1,2]$, $[1,1]$,
+$[2,4]$ e $[3,5]$. As linhas tracejadas são as arestas redundantes:
+\begin{center}
+\begin{tikzpicture}[grafo, x=17mm, y=11mm]
+  \node[vertice] (1) at (0, 0) {1};
+  \node[vertice] (2) at (1, 1) {2};
+  \node[vertice] (3) at (2.3, 1) {3};
+  \node[vertice] (4) at (1.65, -1) {4};
+  \node[vertice] (5) at (3.3, 0) {5};
+  \node[vertice] (6) at (4.8, 0) {6};
+  \foreach \u/\v in {1/2, 2/3, 1/4, 3/5, 4/5, 5/6}
+    \draw[arco, thick] (\u) -- (\v);
+  \draw[arco, dashed] (1) -- (3);
+  \draw[arco, dashed] (2) -- (5);
+  \draw[arco, dashed] (3) to[bend left=20] (6);
+  \draw[arco, dashed] (4) to[bend right=20] (6);
+\end{tikzpicture}
+\end{center}
+Os primeiros destinos são $p_1 = 2$, $p_2 = 3$, $p_3 = p_4 = 5$ e $p_5 = 6$.
+\begin{center}
+\begin{tabular}{cccl}
+  \toprule
+  $i$ & $[l_i, r_i]$ & mantidos ($p_j > r_i$) & redundantes \\
+  \midrule
+  $2$ & $[1, 1]$ & $1$ & \\
+  $3$ & $[1, 2]$ & $2$ & $1$, pois $p_1 = 2$ \\
+  $4$ & $[1, 1]$ & $1$ & \\
+  $5$ & $[2, 4]$ & $3, 4$ & $2$, pois $p_2 = 3$ \\
+  $6$ & $[3, 5]$ & $5$ & $3$ e $4$, pois $p_3 = p_4 = 5$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+São $6$ arestas mantidas. Note que $1 \to 4$ fica, embora $1$ tenha arestas
+para $2$ e $3$: nenhum dos dois está no intervalo de $4$.
+\end{exemplo}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Guardar a resposta em \cpp|int|. Com $l_i = r_i = 1$ até
+    $n/2$ e o intervalo $[2, n/2]$ no resto, ela chega a cerca de
+    $2{,}25 \cdot 10^{10}$.
+  \item Comparar $p_j$ com $i$ em vez de $r_i$. O vértice $p_j$ pode estar
+    entre $r_i$ e $i$, e aí não cria um caminho alternativo até $i$.
+  \item Responder as consultas de $r_i = v$ antes de processar as arestas que
+    chegam em $v$: um $j$ com $p_j = v$ já é redundante.
+  \item Deixar o DSU sair do vetor: a posição $n + 1$ precisa existir, como
+    sentinela.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:grafos:reducao-transitiva} (redução transitiva),
+\apostila{sec:grafos:topologica} (DAGs), \apostila{sec:adicionais:offline},
+\apostila{sec:ed:fenwick} e \apostila{sec:ed:dsu}.}
+\testes{o exemplo oficial; todas as entradas com $n \le 6$ e $1500$
+aleatórias com $n \le 26$ contra o fecho transitivo; para $n \le 4$, também
+contra todos os grafos dirigidos possíveis; e $n = 3 \cdot 10^5$ com a
+resposta $22499999999$, calculada à mão. Sem envio ao juiz.}

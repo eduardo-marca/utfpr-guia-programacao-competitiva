@@ -1,0 +1,77 @@
+\dadoseditorial{
+  titulo   = {Stakes and Shapes},
+  url      = {https://codeforces.com/contest/2278/problem/B},
+  rating   = 800,
+  nivel    = 1,
+  tecnicas = {construção, análise de casos},
+}
+
+\begin{enunciado}
+Alice e Bob vão jogar $x + y + z$ rodadas de pedra (\texttt{R}), tesoura
+(\texttt{S}) e papel (\texttt{P}). Bob sabe que Alice jogará pedra $x$
+vezes, tesoura $y$ vezes e papel $z$ vezes, mas não sabe em que ordem.
+Escolha de antemão todas as jogadas de Bob, de modo que, em qualquer ordem
+de Alice, ele vença pelo menos tantas rodadas quanto ela. A resposta sempre
+existe, e qualquer uma válida é aceita.
+
+\textbf{Limites:} até $1000$ casos de teste; $0 \le x, y, z \le 100$;
+$x + y + z > 0$.
+\end{enunciado}
+
+\begin{dicas}
+\item A dificuldade está em não saber a ordem de Alice. Que tipo de
+  sequência de Bob dá o mesmo resultado em todas as ordens?
+\item Se Bob joga sempre pedra, quantas rodadas ele vence e quantas perde?
+\item Faça a mesma conta para tesoura e para papel. As três opções podem
+  ser ruins ao mesmo tempo?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Eliminar a ordem.} Se Bob repete a mesma jogada em todas as
+rodadas, a ordem de Alice deixa de importar. Só contam as quantidades:
+\begin{center}
+\begin{tabular}{lccc}
+  \toprule
+  Bob joga sempre & vence & perde & serve quando \\
+  \midrule
+  pedra (\texttt{R}) & $y$ & $z$ & $y \ge z$ \\
+  tesoura (\texttt{S}) & $z$ & $x$ & $z \ge x$ \\
+  papel (\texttt{P}) & $x$ & $y$ & $x \ge y$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Uma das três sempre serve.} Se nenhuma servisse, teríamos $y < z$,
+$z < x$ e $x < y$. Juntando, $y < z < x < y$, o que é impossível. Basta
+testar as condições e usar a primeira verdadeira.
+
+\textbf{Uma ideia que falha.} É tentador responder a cada jogada de Alice
+com a que a vence: $x$ papéis, $y$ pedras e $z$ tesouras. Isso só funciona
+se as ordens coincidirem. Com $x = y = 1$ e $z = 0$, Bob jogaria
+\texttt{PR}. Se Alice jogar \texttt{SR}, ela vence a primeira rodada e
+empata a segunda.
+
+\begin{exemplo}[segundo caso do exemplo oficial]
+Com $x = 1$, $y = 1$ e $z = 2$, jogar sempre pedra venceria $1$ e perderia
+$2$. Jogar sempre tesoura vence $z = 2$ e perde $x = 1$. O programa
+imprime \texttt{SSSS}. O enunciado mostra \texttt{SPSS}, que também é
+válida.
+\end{exemplo}
+
+\complexidade{\bigO{x + y + z}}{\bigO{x + y + z}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Trocar a ordem da entrada: $x$ é pedra, $y$ é \emph{tesoura} e $z$
+    é papel.
+  \item Confundir as letras da saída: \texttt{S} é tesoura
+    (\emph{scissors}) e \texttt{P} é papel (\emph{paper}).
+  \item Estranhar que a saída seja diferente da do exemplo. Há várias
+    respostas, e o juiz aceita qualquer uma válida.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:adicionais:ad-hoc} (problemas construtivos).}
+\testes{o verificador confere a saída contra todas as ordens de Alice para
+$x + y + z \le 7$ e, para todos os $x, y, z \le 100$, compara vitórias e
+derrotas. Sem envio ao juiz.}

@@ -1,0 +1,144 @@
+% =====================================================================
+%  Apêndice C — Glossário português-inglês
+% =====================================================================
+\chapter{Glossário Português-Inglês}
+\label{cap:apendice-glossario}
+\indexardef{glossario@glossário}
+
+A maior parte dos problemas, editoriais e códigos está em inglês, e os
+enunciados das fases internacionais também. A primeira tabela dá o nome em
+inglês dos assuntos da apostila, para pesquisar problemas e textos. A
+segunda reúne expressões comuns nos enunciados. Os nomes que a apostila já
+usa em inglês (\emph{hashing}, \emph{trie}, \emph{sparse table}) ficaram de
+fora.
+
+\section{Termos da apostila}
+\label{sec:glossario:termos}
+
+{\small
+\begin{longtable}{@{}p{0.36\textwidth}p{0.42\textwidth}l@{}}
+  \caption{Termos em português e em inglês, com a seção que os apresenta.}
+  \label{tab:glossario} \\
+  \toprule
+  \textbf{Português} & \textbf{Inglês} & \textbf{Onde} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Português} & \textbf{Inglês} & \textbf{Onde} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  algoritmo guloso & \emph{greedy algorithm} & \cref{sec:paradigmas:gulosos} \\
+  aresta & \emph{edge} & \cref{sec:grafos:conceitos} \\
+  aritmética modular & \emph{modular arithmetic} & \cref{sec:tn:modular} \\
+  arranjo, vetor & \emph{array} & \cref{sec:cpp:sequenciais} \\
+  articulação (ponto de) & \emph{articulation point, cut vertex} & \cref{sec:grafos:pontes} \\
+  árvore de segmentos & \emph{segment tree} & \cref{sec:ed:segtree} \\
+  árvore geradora mínima (AGM) & \emph{minimum spanning tree (MST)} & \cref{sec:grafos:agm} \\
+  atualização & \emph{update} & \cref{sec:ed:segtree} \\
+  busca binária na resposta & \emph{binary search on the answer} & \cref{sec:fundamentos:busca-binaria} \\
+  busca em largura & \emph{breadth-first search (BFS)} & \cref{sec:grafos:bfs} \\
+  busca em profundidade & \emph{depth-first search (DFS)} & \cref{sec:grafos:dfs} \\
+  caminho aumentante & \emph{augmenting path} & \cref{sec:fluxo:conceitos} \\
+  caminho mínimo & \emph{shortest path} & \cref{sec:grafos:menor-caminho} \\
+  centroide & \emph{centroid} & \cref{sec:arvores:centroide} \\
+  coeficiente binomial & \emph{binomial coefficient} & \cref{sec:combinatoria:binomiais} \\
+  componente fortemente conexa & \emph{strongly connected component (SCC)} & \cref{sec:grafos:scc} \\
+  corte mínimo & \emph{minimum cut, min-cut} & \cref{sec:fluxo:corte-minimo} \\
+  crivo & \emph{sieve} & \cref{sec:tn:crivo} \\
+  divisão e conquista & \emph{divide and conquer} & \cref{sec:paradigmas:divisao-conquista} \\
+  dois ponteiros & \emph{two pointers} & \cref{sec:fundamentos:dois-ponteiros} \\
+  eliminação gaussiana & \emph{Gaussian elimination} & \cref{sec:algebra:gauss} \\
+  emparelhamento & \emph{matching} & \cref{sec:fluxo:emparelhamento} \\
+  fatoração & \emph{factorization} & \cref{sec:tn:fatoracao} \\
+  fecho convexo & \emph{convex hull} & \cref{sec:geometria:fecho-convexo} \\
+  fila de prioridade & \emph{priority queue, heap} & \cref{sec:cpp:adaptadores} \\
+  fluxo máximo & \emph{maximum flow, max-flow} & \cref{sec:fluxo:conceitos} \\
+  força bruta, busca completa & \emph{brute force, complete search} & \cref{sec:paradigmas:busca-completa} \\
+  grafo bipartido & \emph{bipartite graph} & \cref{sec:grafos:dfs} \\
+  grafo dirigido, direcionado & \emph{directed graph} & \cref{sec:grafos:conceitos} \\
+  inclusão-exclusão & \emph{inclusion-exclusion} & \cref{sec:combinatoria:inclusao-exclusao} \\
+  inverso modular & \emph{modular inverse} & \cref{sec:tn:modular} \\
+  janela deslizante & \emph{sliding window} & \cref{sec:fundamentos:janela} \\
+  maior subsequência comum & \emph{longest common subsequence (LCS)} & \cref{sec:dp:classicos} \\
+  maior subsequência crescente & \emph{longest increasing subsequence (LIS)} & \cref{sec:dp:classicos} \\
+  máximo divisor comum (MDC) & \emph{greatest common divisor (GCD)} & \cref{sec:tn:divisibilidade} \\
+  menor ancestral comum & \emph{lowest common ancestor (LCA)} & \cref{sec:arvores:lca} \\
+  mínimo múltiplo comum (MMC) & \emph{least common multiple (LCM)} & \cref{sec:tn:divisibilidade} \\
+  mochila & \emph{knapsack} & \cref{sec:dp:mochila} \\
+  ordenação topológica & \emph{topological sort, topological order} & \cref{sec:grafos:topologica} \\
+  palíndromo & \emph{palindrome} & \cref{sec:strings:palindromos} \\
+  pilha monotônica & \emph{monotonic stack} & \cref{sec:ed:monotonica} \\
+  ponte & \emph{bridge} & \cref{sec:grafos:pontes} \\
+  primos entre si & \emph{coprime, relatively prime} & \cref{sec:tn:divisibilidade} \\
+  produto vetorial & \emph{cross product} & \cref{sec:geometria:vetores} \\
+  programação dinâmica & \emph{dynamic programming (DP)} & \cref{sec:dp:fundamentos} \\
+  propagação preguiçosa & \emph{lazy propagation} & \cref{sec:ed:segtree-lazy} \\
+  somas de prefixo & \emph{prefix sums} & \cref{sec:fundamentos:prefixos} \\
+  sorvedouro & \emph{sink} & \cref{sec:fluxo:conceitos} \\
+  teorema chinês do resto & \emph{Chinese remainder theorem (CRT)} & \cref{sec:tn:crt} \\
+  teoria dos jogos & \emph{game theory} & \cref{sec:jogos:imparciais} \\
+  união e busca & \emph{disjoint set union (DSU), union-find} & \cref{sec:ed:dsu} \\
+  valor esperado, esperança & \emph{expected value} & \cref{sec:combinatoria:probabilidade} \\
+  varredura & \emph{sweep line} & \cref{sec:geometria:varredura} \\
+  vértice, nó & \emph{vertex, node} & \cref{sec:grafos:conceitos} \\
+\end{longtable}
+}
+
+\section{Expressões de enunciados}
+\label{sec:glossario:enunciados}
+
+\begin{cuidado}
+  \emph{Subarray} e \emph{substring} são trechos \textbf{contíguos};
+  \emph{subsequence}, não. Trocar um pelo outro muda o problema inteiro.
+  Do mesmo modo, \emph{increasing} costuma significar estritamente
+  crescente: \emph{non-decreasing} é que permite valores iguais.
+\end{cuidado}
+
+{\small
+\begin{longtable}{@{}p{0.40\textwidth}p{0.52\textwidth}@{}}
+  \caption{Expressões comuns em enunciados em inglês.}
+  \label{tab:glossario-enunciados} \\
+  \toprule
+  \textbf{Inglês} & \textbf{Significado} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Inglês} & \textbf{Significado} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \emph{adjacent} & adjacente, vizinho \\
+  \emph{at least / at most} & pelo menos / no máximo \\
+  \emph{consecutive, contiguous} & consecutivo, contíguo \\
+  \emph{decreasing / non-increasing} & decrescente / não crescente \\
+  \emph{distinct, pairwise distinct} & distintos, distintos dois a dois \\
+  \emph{divisor / multiple} & divisor / múltiplo \\
+  \emph{even / odd} & par / ímpar \\
+  \emph{grid; row, column} & grade; linha, coluna \\
+  \emph{guaranteed} & garantido (a entrada sempre satisfaz) \\
+  \emph{increasing / non-decreasing} & crescente / não decrescente \\
+  \emph{integer} & inteiro \\
+  \emph{leaf, root, subtree} & folha, raiz, subárvore \\
+  \emph{lexicographically smallest} & menor em ordem alfabética \\
+  \emph{loop, self-loop} & laço (aresta de um vértice a ele mesmo) \\
+  \emph{lowercase / uppercase} & minúsculas / maiúsculas \\
+  \emph{modulo, remainder} & módulo, resto da divisão \\
+  \emph{multiple test cases} & vários casos de teste na mesma entrada \\
+  \emph{otherwise} & caso contrário \\
+  \emph{path / cycle} & caminho / ciclo \\
+  \emph{permutation of length $n$} & cada número de 1 a $n$ uma vez \\
+  \emph{print any of them} & qualquer resposta válida é aceita \\
+  \emph{sample input / output} & exemplo de entrada / saída \\
+  \emph{(simple) graph} & grafo (sem laços nem arestas repetidas) \\
+  \emph{subarray, substring} & trecho contíguo \\
+  \emph{subsequence} & ordem mantida, não precisa ser contíguo \\
+  \emph{subset} & subconjunto \\
+  \emph{sum of $n$ over all test cases} & soma de $n$ em todos os casos \\
+  \emph{tie, break ties} & empate, desempatar \\
+  \emph{up to, does not exceed} & até, não passa de \\
+  \emph{weight, cost} & peso, custo \\
+\end{longtable}
+}

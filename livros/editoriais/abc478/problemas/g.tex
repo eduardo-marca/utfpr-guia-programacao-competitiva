@@ -1,0 +1,136 @@
+\dadoseditorial{
+  titulo   = {Division Point Hull},
+  url      = {https://atcoder.jp/contests/abc478/tasks/abc478_g},
+  pontos   = 625,
+  nivel    = 4,
+  tecnicas = {fecho convexo, divisão e conquista, soma de Minkowski},
+}
+
+\begin{enunciado}
+São dados $N$ pontos $P_1, \ldots, P_N$ e dois inteiros $p < q$. Para cada
+par $i < j$, seja $Q_{i,j}$ o ponto que divide o segmento $P_iP_j$ na razão
+$p : q$, isto é, com a distância até $P_i$ valendo $p$ partes e a distância
+até $P_j$ valendo $q$ partes. Se $P_i = P_j$, então $Q_{i,j} = P_i$.
+
+Calcule a área do fecho convexo de todos os $Q_{i,j}$ e imprima-a como uma
+fração irredutível: o numerador e o denominador, separados por um espaço.
+
+\textbf{Limites:} $2 \le N \le 10^5$; $1 \le p < q \le 10$; coordenadas
+inteiras de módulo até $10^7$. Tempo limite de 4 segundos.
+\end{enunciado}
+
+\begin{dicas}
+\item Escreva $Q_{i,j}$ em função de $P_i$ e $P_j$. Como trabalhar só com
+  inteiros?
+\item Esqueça a condição $i < j$ e suponha que $i$ vem de um grupo $E$ e $j$
+  de um grupo $D$. Quais pontos de cada grupo importam?
+\item Corte a lista ao meio. Em quais pares o $i$ está de um lado e o $j$
+  do outro? O que fazer com os que sobram?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Só inteiros.} O ponto que está a $p$ partes de $P_i$ e a $q$ partes
+de $P_j$ fica mais perto de $P_i$, que tem o peso maior:
+\[ Q_{i,j} = \frac{q P_i + p P_j}{p + q}. \]
+Trabalhamos com $R_{i,j} = q P_i + p P_j$, que tem coordenadas inteiras. A
+figura fica $p + q$ vezes maior em cada direção, e a área, $(p + q)^2$ vezes
+maior. No fim, basta dividir.
+
+\textbf{Dois grupos separados são fáceis.} Suponha que $i$ é qualquer índice
+de um grupo $E$ e $j$, qualquer índice de um grupo $D$. Os pontos $R_{i,j}$
+são todas as somas de um ponto de $qE$ com um ponto de $pD$: a \emph{soma de
+Minkowski} dos dois conjuntos. O fecho dela é a soma dos fechos,
+\[ \mathrm{fecho}(qE + pD) = \mathrm{fecho}(qE) + \mathrm{fecho}(pD). \]
+O motivo é que, em qualquer direção, o ponto mais distante da soma é o mais
+distante de $qE$ somado ao mais distante de $pD$. As arestas do fecho da
+soma são as arestas dos dois fechos, juntas e em ordem de ângulo. Dá para
+montá-lo intercalando as duas listas, como no merge sort: são no máximo
+$\abs{E} + \abs{D}$ vértices, e não $\abs{E} \cdot \abs{D}$ pontos.
+
+\textbf{A ordem $i < j$ pede divisão e conquista.} Corte a lista de pontos
+ao meio. Os pares com $i$ na metade esquerda e $j$ na direita cumprem
+$i < j$ e formam dois grupos separados, como acima. Os outros pares estão
+inteiros numa das metades, e a recursão cuida deles. Cada par $i < j$ é
+separado por exatamente um corte, então nenhum fica de fora e nenhum par
+proibido entra.
+
+\textbf{Juntar tudo.} Cada corte produz os vértices do seu fecho. Pomos
+todos numa lista de candidatos e calculamos um último fecho, que é o fecho
+de todos os $R_{i,j}$. Em cada nível da recursão, os candidatos são no
+máximo $N$, e há cerca de $\log_2 N$ níveis: no pior caso, menos de
+$2 \cdot 10^6$ pontos. O fecho de cada trecho, de que os níveis de cima
+precisam, sai dos fechos das duas metades.
+
+\textbf{A fração.} O dobro da área de um polígono com vértices inteiros é
+inteiro. Se ele vale $D$, a área pedida é
+\[ \frac{D}{2 (p + q)^2}, \]
+e dividimos os dois termos pelo mdc. Quando todos os pontos estão numa reta,
+$D = 0$, o mdc é o próprio denominador, e sai \texttt{0 1}, como pedido.
+
+\textbf{Por que a ideia ingênua falha.} Há $N(N-1)/2 \approx 5 \cdot 10^9$
+pares. E não basta usar só os vértices do fecho de todos os $P_i$: por causa
+da ordem $i < j$, um ponto interno pode ser o melhor parceiro disponível.
+Com $P = ((0, 0), (1, 1), (4, 0), (0, 4))$, o ponto $P_2$ é interno ao
+triângulo dos outros três, mas $R_{1,2}$ é um vértice da resposta para
+$p = 1$ e $q = 2$.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Os pontos são $(-2, 4)$, $(1, 1)$, $(-3, -2)$ e $(4, 0)$, com $p = 1$ e
+$q = 2$, e $R_{i,j} = 2 P_i + P_j$.
+\begin{itemize}
+  \item \emph{Corte do meio}, com $i \in \{1, 2\}$ e $j \in \{3, 4\}$: os
+    fechos são segmentos, e a soma deles é o paralelogramo
+    $(-7, 6)$, $(-1, 0)$, $(6, 2)$, $(0, 8)$.
+  \item \emph{Metade esquerda}: só o par $(1, 2)$, com
+    $R_{1,2} = (-3, 9)$.
+  \item \emph{Metade direita}: só o par $(3, 4)$, com
+    $R_{3,4} = (-2, -4)$.
+\end{itemize}
+Na figura, o paralelogramo está tracejado, e o fecho final, em traço
+grosso.
+\begin{center}
+\begin{tikzpicture}[scale=0.32]
+  \draw[auxiliar] (-7,6) -- (-1,0) -- (6,2) -- (0,8) -- cycle;
+  \draw[very thick] (-7,6) -- (-2,-4) -- (6,2) -- (0,8) -- (-3,9) -- cycle;
+  \foreach \x/\y/\p/\t in {-7/6/left/{R_{1,3}}, -1/0/above/{R_{2,3}},
+      6/2/right/{R_{2,4}}, 0/8/above right/{R_{1,4}},
+      -3/9/above/{R_{1,2}}, -2/-4/below/{R_{3,4}}}
+    \node[ponto, label={[rotulo]\p:$\t$}] at (\x,\y) {};
+\end{tikzpicture}
+\end{center}
+O ponto $R_{2,3} = (-1, 0)$ fica dentro. O dobro da área do pentágono é
+$177$, e a resposta é
+\[ \frac{177}{2 \cdot 3^2} = \frac{177}{18} = \frac{59}{6}. \]
+\end{exemplo}
+
+A solução não usa a condição $p < q$: ela funciona para quaisquer pesos
+positivos.
+
+\complexidade{\bigO{N \log^2 N}}{\bigO{N \log N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Trocar os pesos. Na razão $p : q$ a partir de $P_i$, quem multiplica
+    $P_i$ é $q$.
+  \item Juntar todos os $P_i$ num único fecho e somá-lo com ele mesmo. Isso
+    inclui pares com $i > j$ e com $i = j$.
+  \item Usar \cpp|int| ou \cpp|double|. As coordenadas de $R_{i,j}$ chegam a
+    $1{,}9 \cdot 10^8$, e o dobro da área, a quase $2{,}9 \cdot 10^{17}$:
+    cabe em \cpp|long long|, mas passa da precisão exata de um
+    \cpp|double|.
+  \item Não tratar fechos com um ou dois pontos, que aparecem em todos os
+    níveis de baixo da recursão. Um segmento conta como um polígono de duas
+    arestas, a ida e a volta.
+  \item Imprimir \texttt{0} com outro denominador quando a área é nula.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:geometria:fecho-convexo}, sobre o fecho convexo,
+\apostila{sec:geometria:minkowski}, sobre a soma de Minkowski,
+\apostila{sec:geometria:poligonos}, sobre áreas, e
+\apostila{sec:paradigmas:divisao-conquista}.}
+\testes{os 3 exemplos oficiais, 6000 casos aleatórios com $N \le 7$ contra
+todos os pares, com o fecho achado aresta por aresta, 20 casos com $N = 300$
+contra o fecho de todos os pares e 3 casos com $N = 10^5$. Em dois
+deles, com os pontos num polígono convexo, só o tempo foi medido, abaixo de
+$0{,}5$~s. Sem envio ao juiz.}

@@ -1,0 +1,52 @@
+\dadosproblema{
+  titulo   = {L. Latin Squares},
+  fonte    = {Final Brasileira 2024, problema L},
+  url      = {https://codeforces.com/gym/105505/problem/L},
+  nivel    = 4,
+  tecnicas = {ciclos de permutação; construção},
+  teoria   = {sec:combinatoria:burnside},
+}
+\begin{enunciado}
+Um quadrado latino de lado $N$ passa por $T$ trocas de duas linhas ou de
+duas colunas. Encontre um quadrado que termine igual ao que era no começo,
+ou imprima \texttt{*}. Limites: $2 \le N \le 500$; $T \le 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item A ordem das trocas não importa, só o resultado: uma permutação das
+    linhas e outra das colunas. Que igualdade as células precisam satisfazer?
+  \item Siga uma célula em um ciclo de linhas de tamanho $a$ e um de colunas
+    de tamanho $b$. O que acontece se $a \ne b$?
+  \item Se todos os ciclos têm tamanho $d$, que função das posições $i$ e $j$
+    dentro dos ciclos não muda quando as duas andam um passo?
+\end{dicas}
+\begin{solucao}
+\paragraph{Só o resultado importa.} As trocas compõem uma permutação $p$
+das linhas e uma $q$ das colunas. Queremos $A[p(i)][q(j)] = A[i][j]$ para
+toda célula.
+
+\paragraph{Uma condição necessária.} Tome uma linha num ciclo de tamanho
+$a$ e uma coluna num ciclo de tamanho $b$. Partindo da célula em que se
+cruzam e aplicando $p$ e $q$ juntas, passamos por $\operatorname{mmc}(a, b)$
+células, todas com o mesmo valor. Se $a < b$, depois de $a$ passos voltamos
+à mesma linha em outra coluna: o valor se repete na linha, o que é
+proibido. O mesmo vale para as colunas. Portanto \textbf{todos os ciclos,
+de linhas e de colunas, têm o mesmo tamanho $d$}, e $d$ divide $N$.
+
+\paragraph{Ela basta.} Numere os $N / d$ ciclos de linhas e os de colunas,
+e as posições dentro de cada ciclo. Para a linha de ciclo $x$ e posição
+$i$, e a coluna de ciclo $y$ e posição $j$, use
+\[
+  \bigl((x + y) \bmod \tfrac{N}{d}\bigr) \cdot d
+  + \bigl((i - j) \bmod d\bigr) + 1.
+\]
+Aplicar as duas permutações soma $1$ a $i$ e a $j$, e a diferença não muda.
+E cada linha tem todos os valores: $y$ escolhe o grupo de $d$ números e $j$
+escolhe o número dentro dele.
+
+\paragraph{Exemplo.} Se as trocas se cancelam, $d = 1$, e a fórmula dá o quadrado cíclico comum. Com uma troca de linhas e nenhuma de
+colunas, há ciclos de tamanho $1$ e $2$, e a resposta é \texttt{*}.
+
+\complexidade{\bigO{N^2 + T}}{\bigO{N^2}}
+
+\codigo{final2024-l.cpp}{L. Latin Squares (Final 2024)}
+\end{solucao}

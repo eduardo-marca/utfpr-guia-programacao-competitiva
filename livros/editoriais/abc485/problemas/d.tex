@@ -1,0 +1,98 @@
+\dadoseditorial{
+  titulo   = {ABC|ABC|ABC},
+  url      = {https://atcoder.jp/contests/abc485/tasks/abc485_d},
+  pontos   = 400,
+  nivel    = 2,
+  tecnicas = {contagem, última ocorrência},
+}
+
+\begin{enunciado}
+É dada uma string $S$ de tamanho $N$, só com as letras \texttt{A},
+\texttt{B} e \texttt{C}. Escolhemos dois cortes $1 \le i < j < N$, que
+dividem $S$ em três pedaços: $S_1 \ldots S_i$, $S_{i+1} \ldots S_j$ e
+$S_{j+1} \ldots S_N$. Conte os pares $(i, j)$ em que cada um dos três
+pedaços contém as três letras.
+
+\textbf{Limites:} $3 \le N \le 3 \cdot 10^5$.
+\end{enunciado}
+
+\begin{dicas}
+\item Se um pedaço já tem as três letras e aumenta, ele continua tendo.
+  O que isso diz sobre o primeiro pedaço? E sobre o terceiro?
+\item Fixe o segundo corte, $j$. Quais valores de $i$ servem para o
+  primeiro pedaço? E para o do meio?
+\item Para o pedaço do meio, basta saber a última posição de cada letra
+  até $j$.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: cada condição é um limite.} Um pedaço que tem as
+três letras continua tendo se for aumentado. Por isso:
+\begin{itemize}
+  \item o \emph{primeiro pedaço} serve quando $i \ge i_{\min}$, em que
+    $i_{\min}$ é o menor prefixo com as três letras;
+  \item o \emph{terceiro pedaço} serve quando começa em uma posição
+    $j + 1 \le \mathit{ini}$. Ele precisa alcançar a última ocorrência de
+    cada letra, então $\mathit{ini}$ é a menor das três últimas
+    ocorrências em $S$.
+\end{itemize}
+
+\textbf{Observação 2: o pedaço do meio também.} Fixado $j$, seja
+$m_j$ a menor entre as últimas posições de \texttt{A}, \texttt{B} e
+\texttt{C} em $S_1 \ldots S_j$. O pedaço $S_{i+1} \ldots S_j$ tem as três
+letras se e só se começa em $m_j$ ou antes: $i + 1 \le m_j$.
+
+\textbf{Juntar.} Para cada $j < \mathit{ini}$, os valores válidos de $i$
+formam o intervalo $i_{\min} \le i \le m_j - 1$, que tem
+\[ \max(0,\; m_j - i_{\min}) \]
+elementos. A restrição $i < j$ vale sozinha, pois $m_j \le j$. Percorremos
+$j$ da esquerda para a direita, atualizando a última posição da letra
+$S_j$, e somamos essas quantidades.
+
+\textbf{Por que a ideia ingênua falha.} Há cerca de $N^2/2$ pares de
+cortes, ou $4{,}5 \cdot 10^{10}$. Mesmo testando cada par em tempo
+constante com somas de prefixo, é demais. O ganho vem de contar todos os
+$i$ de uma vez.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+$S = {}$\texttt{AABCCABCCBCA}. O menor prefixo completo é \texttt{AABC},
+logo $i_{\min} = 4$. As últimas ocorrências em $S$ são \texttt{A} em $12$,
+\texttt{B} em $10$ e \texttt{C} em $11$, logo $\mathit{ini} = 10$ e
+$j \le 9$.
+\begin{center}\small
+\begin{tabular}{lcccccc}
+  \toprule
+  $j$ & 4 & 5 & 6 & 7 & 8 & 9 \\
+  \midrule
+  último \texttt{A} & 2 & 2 & 6 & 6 & 6 & 6 \\
+  último \texttt{B} & 3 & 3 & 3 & 7 & 7 & 7 \\
+  último \texttt{C} & 4 & 5 & 5 & 5 & 8 & 9 \\
+  $m_j$ & 2 & 2 & 3 & 5 & 6 & 6 \\
+  $\max(0, m_j - 4)$ & 0 & 0 & 0 & 1 & 2 & 2 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+A soma é $5$. Para $j = 8$, por exemplo, os cortes são $i = 4$ e $i = 5$.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Somar em \cpp|int|. Em \texttt{ABCABC}$\ldots$ com
+    $N = 3 \cdot 10^5$, a resposta é $44997750028$.
+  \item Somar $m_j - i_{\min}$ quando a diferença é negativa. Nesse caso
+    não há nenhum $i$ válido, e a contribuição é $0$.
+  \item Errar por um no terceiro pedaço. Ele começa em $j + 1$, e não em
+    $j$.
+  \item Não tratar a letra que não aparece em $S$. Aqui a última posição
+    dela vale $0$, o laço não executa nenhuma vez e a resposta é $0$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:dois-ponteiros} e
+\apostila{sec:fundamentos:janela}, que usam a mesma propriedade: aumentar o
+trecho nunca estraga a condição.}
+\testes{os 3 exemplos oficiais, todas as strings com $N \le 10$ e 2000
+strings aleatórias com $N \le 40$ contra o teste de todos os cortes, e
+\texttt{ABCABC}$\ldots$ com $N = 3 \cdot 10^5$. Sem envio ao juiz.}

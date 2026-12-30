@@ -1,0 +1,106 @@
+\dadoseditorial{
+  titulo   = {Colored Passage Seals},
+  url      = {https://atcoder.jp/contests/abc490/tasks/abc490_d},
+  pontos   = 400,
+  nivel    = 2,
+  tecnicas = {enumeração de subconjuntos, máscaras de bits, BFS},
+}
+
+\begin{enunciado}
+Há $N$ locais e $M$ passagens de mão dupla. A passagem $i$ liga $U_i$ a
+$V_i$ e tem a cor $C_i$, de $1$ a $8$. Só atravessa uma passagem de cor $c$
+quem tem o adesivo da cor $c$, que custa $P_c$ ienes e vale para quantas
+travessias quisermos. Os adesivos são comprados todos antes de começar a
+andar, com gasto total de no máximo $Y$ ienes. Cada travessia leva 1
+minuto. Calcule o menor tempo para ir do local $1$ ao local $N$, ou $-1$ se
+for impossível.
+
+\textbf{Limites:} $2 \le N \le 5000$; $1 \le M \le 5000$; $U_i \ne V_i$;
+$1 \le P_c \le 10^8$; $0 \le Y \le 10^9$. Os preços das $8$ cores são
+sempre dados.
+\end{enunciado}
+
+\begin{dicas}
+\item Se alguém já decidiu quais adesivos comprar, o que sobra é um
+  problema conhecido. Qual?
+\item Quantas decisões de compra diferentes existem?
+\end{dicas}
+
+\bloco{Solução}
+O problema mistura duas decisões: o que comprar e por onde andar. A segunda
+é fácil quando a primeira está tomada.
+
+\textbf{Com os adesivos escolhidos, é uma BFS.} Fixado um conjunto $S$ de
+cores, só existem as passagens com cor em $S$. Toda travessia custa 1
+minuto, então a BFS a partir do local $1$ dá o menor tempo.
+
+\textbf{Há só $2^8 = 256$ conjuntos.} Testamos todos. Para cada um, somamos
+os preços; se o total passa de $Y$, descartamos. Senão, fazemos a BFS e
+guardamos a menor distância até $N$. Uma solução ótima usa \emph{algum}
+conjunto de adesivos dentro do orçamento, e ele está entre os testados.
+
+Cada BFS custa $\bigO{N + M}$, e as $256$ juntas ficam em torno de
+$256 \cdot 10^4 \approx 2{,}6 \cdot 10^6$ passos.
+
+Representamos o conjunto pelos bits de um inteiro: o bit $c$ vale $1$ se
+compramos o adesivo da cor $c$. Assim, um laço de $0$ a $255$ percorre
+todos os conjuntos.
+
+\textbf{Por que as ideias ingênuas falham.} Achar o caminho mais curto sem
+olhar os preços e só depois conferir o orçamento erra: ele pode ser caro
+demais, enquanto um caminho mais longo é viável. Tratar o preço como peso
+da passagem também erra, porque o adesivo é pago uma vez só, e não a cada
+travessia.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+As cores $1$, $2$ e $3$ custam $3$, $2$ e $4$, e $Y = 5$. O rótulo de cada
+passagem é a cor dela:
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \node[vertice] (1) at (0, 0) {1};
+  \node[vertice] (2) at (2.2, 1) {2};
+  \node[vertice] (3) at (-2.2, 0) {3};
+  \node[vertice, destaque] (4) at (4.4, 0) {4};
+  \draw[aresta] (1) -- node[peso] {1} (2);
+  \draw[aresta] (2) -- node[peso] {1} (4);
+  \draw[aresta] (1) -- node[peso] {2} (3);
+  \draw[aresta, caminho] (1) -- node[peso] {3} (4);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabular}{lcl}
+  \toprule
+  Conjunto & Preço & Distância de 1 a 4 \\
+  \midrule
+  $\{1\}$      & 3 & 2, por $1 \to 2 \to 4$ \\
+  $\{2\}$      & 2 & não chega \\
+  $\{3\}$      & 4 & \textbf{1}, por $1 \to 4$ \\
+  $\{1, 2\}$   & 5 & 2 \\
+  $\{1, 3\}$   & 7 & acima do orçamento \\
+  $\{2, 3\}$   & 6 & acima do orçamento \\
+  \bottomrule
+\end{tabular}
+\end{center}
+As cores de $4$ a $8$ não aparecem em nenhuma passagem e não ajudam. A
+resposta é $1$.
+\end{exemplo}
+
+\complexidade{\bigO{2^C (N + M)}}{\bigO{N + M}}
+Aqui, $C = 8$ é o número de cores.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Esquecer de reiniciar o vetor de distâncias a cada conjunto.
+  \item Ler só os preços das cores que aparecem nas passagens. A entrada
+    sempre tem $8$ preços.
+  \item Imprimir o valor usado como infinito, em vez de $-1$, quando nenhum
+    conjunto chega a $N$.
+  \item Guardar as passagens em um sentido só. Elas são de mão dupla.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:grafos:bfs}, \apostila{sec:fundamentos:bits} e
+\apostila{sec:paradigmas:busca-completa} (enumeração de subconjuntos).}
+\testes{os 3 exemplos oficiais, 5000 casos aleatórios com $N \le 6$ contra
+a enumeração de todos os caminhos simples e um caminho com $N = 5000$ que
+exige as 8 cores. Sem envio ao juiz.}

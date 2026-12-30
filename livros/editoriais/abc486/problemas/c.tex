@@ -1,0 +1,90 @@
+\dadoseditorial{
+  titulo   = {Skip Lighting},
+  url      = {https://atcoder.jp/contests/abc486/tasks/abc486_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {contagem, classes de resto},
+}
+
+\begin{enunciado}
+Há $N$ lâmpadas em fila, todas apagadas, e um inteiro $K$. Em uma operação,
+escolhemos uma lâmpada inicial e, a partir dela, quantas quisermos andando
+sempre $K$ posições para a direita, sem pular nenhuma. Todas as escolhidas
+são acesas; acender uma lâmpada já acesa é permitido.
+
+Dada uma string $S$ que diz quais lâmpadas devem terminar acesas
+(letra \texttt{o}) e quais devem terminar apagadas (ponto), calcule o menor
+número de operações.
+
+\textbf{Limites:} $1 \le K < N \le 3 \cdot 10^5$.
+\end{enunciado}
+
+\begin{dicas}
+\item Uma operação que começa na posição $i$ só alcança $i, i + K, i + 2K,
+  \dots$ Separe as lâmpadas em grupos que não interferem entre si.
+\item Dentro de um grupo, a operação acende um trecho contínuo. Quantos
+  trechos são necessários?
+\item Para contar trechos, basta contar onde cada um começa.
+\end{dicas}
+
+\bloco{Solução}
+As posições de uma operação têm todas o mesmo resto na divisão por $K$.
+Então cada classe de resto é um problema separado. Escrevendo só as
+lâmpadas de uma classe, em ordem, a distância $K$ vira distância $1$, e uma
+operação acende um \textbf{trecho contínuo} dessa fila menor.
+
+Chamamos de \emph{bloco} um trecho máximo de letras \texttt{o} seguidas
+dentro de uma classe. A resposta é o número total de blocos:
+\begin{itemize}
+  \item \textbf{é suficiente}: uma operação acende um bloco inteiro;
+  \item \textbf{é necessário}: nenhuma lâmpada volta a se apagar, então
+    nenhuma operação pode tocar em uma posição que deve ficar apagada. Uma
+    operação que acendesse lâmpadas de dois blocos passaria pela posição
+    apagada que os separa. Logo, cada bloco precisa de uma operação só dele.
+\end{itemize}
+
+Não é preciso montar as filas menores. A lâmpada $i$ começa um bloco quando
+$S_i = \texttt{o}$ e a anterior da mesma classe, $i - K$, não existe ou está
+apagada. Contamos essas posições em uma única passada.
+
+\begin{exemplo}[segundo exemplo do enunciado]
+$S = \texttt{ooo.oooo}$ e $K = 3$. As posições $1$ a $8$ se dividem em três
+filas, e os começos de bloco estão destacados:
+
+\begin{center}
+\begin{tikzpicture}
+  \foreach \lin/\pos in {0/{1,4,7}, 1/{2,5,8}, 2/{3,6}} {
+    \foreach \p [count=\c from 0] in \pos {
+      \pgfmathtruncatemacro{\ini}{(\p==1 || \p==7 || \p==2 || \p==3) ? 1 : 0}
+      \pgfmathtruncatemacro{\pto}{\p==4 ? 1 : 0}
+      \ifnum\ini=1
+        \node[celula, destaque] at (\lin*3.6 + \c*0.6, 0) {\texttt{o}};
+      \else\ifnum\pto=1
+        \node[celula] at (\lin*3.6 + \c*0.6, 0) {\texttt{.}};
+      \else
+        \node[celula] at (\lin*3.6 + \c*0.6, 0) {\texttt{o}};
+      \fi\fi
+      \node[indice] at (\lin*3.6 + \c*0.6, -0.5) {\p};
+    }}
+\end{tikzpicture}
+\end{center}
+
+A primeira fila tem dois blocos, separados pela posição $4$, e as outras
+têm um cada. A resposta é $2 + 1 + 1 = 4$.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Contar os blocos da string original, sem separar por resto. Isso só
+    está certo quando $K = 1$.
+  \item Ler \cpp|s[i - k]| com $i < k$. As $K$ primeiras posições não têm
+    anterior e precisam do teste \cpp|i < k| antes do acesso.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:complexidade}, para estimar se uma
+passada cabe no tempo.}
+\testes{os 3 exemplos oficiais e todas as entradas com $N \le 9$, contra uma
+busca em largura pelos conjuntos de lâmpadas acesas. Sem envio ao juiz.}

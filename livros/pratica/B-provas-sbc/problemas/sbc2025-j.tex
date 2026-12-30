@@ -1,0 +1,25 @@
+\dadosproblema{
+  titulo   = {J. João João},
+  fonte    = {Maratona SBC 2025, primeira fase, problema J},
+  url      = {https://codeforces.com/gym/106073/problem/J},
+  nivel    = 1,
+  tecnicas = {elementos distintos},
+  teoria   = {sec:cpp:associativos},
+}
+\begin{enunciado}
+Uma prova precisa de uma questão de cada nível, de $1$ a $4$. Dados os
+níveis de $10$ questões prontas, quantas faltam criar?
+\end{enunciado}
+\begin{dicas}
+  \item Questões repetidas do mesmo nível ajudam?
+  \item Quantos níveis diferentes já aparecem? Que estrutura conta isso
+    sozinha?
+\end{dicas}
+\begin{solucao}
+A resposta é $4$ menos o número de níveis distintos. Um \cpp|set| conta os
+distintos sem nenhum caso especial.
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigo{sbc2025-j.cpp}{J. João João (2025)}
+\end{solucao}

@@ -1,0 +1,154 @@
+\dadoseditorial{
+  titulo   = {Cascading Grid},
+  url      = {https://atcoder.jp/contests/abc472/tasks/abc472_g},
+  pontos   = 600,
+  nivel    = 4,
+  tecnicas = {corte mínimo, seleção de projetos, fluxo máximo},
+}
+
+\begin{enunciado}
+Cada célula de uma grade $H \times W$ tem \texttt{+}, \texttt{-} ou
+\texttt{\#}. Uma operação escolhe uma célula que não seja \texttt{\#} e
+transforma em \texttt{\#} todas as que podem ser alcançadas a partir dela,
+incluindo ela mesma, com passos para a esquerda, para a direita e para
+baixo, sem passar por \texttt{\#}. Podemos fazer quantas operações
+quisermos, inclusive nenhuma. Qual é o maior valor final de (quantidade de
+\texttt{+}) menos (quantidade de \texttt{-})?
+
+\textbf{Limites:} $1 \le H, W \le 30$.
+\end{enunciado}
+
+\begin{dicas}
+\item Esqueça a ordem das operações. Que conjuntos de células podem sobrar
+  no fim?
+\item Se uma célula sobra, o que se pode dizer das vizinhas à esquerda, à
+  direita e acima dela?
+\item Cada \texttt{+} que fica vale $1$, cada \texttt{-} que fica custa $1$,
+  e ficar com uma célula obriga a ficar com outras. Esse é um modelo
+  clássico de corte mínimo.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Passo 1: descrever o que pode sobrar.} Dizemos que $a$
+\emph{derruba} $b$ se $b$ é vizinha de $a$ à esquerda, à direita ou abaixo,
+e nenhuma das duas é \texttt{\#} na grade inicial. Um conjunto de células
+pode ser o que sobra no fim se e só se vale a regra:
+\begin{center}
+  se $b$ sobra e $a$ derruba $b$, então $a$ também sobra.
+\end{center}
+\begin{itemize}
+  \item \emph{A regra é necessária.} Quando uma operação apaga $a$, ela
+    também chega a $b$, a não ser que $b$ já esteja apagada. Nos dois casos,
+    $b$ não sobra.
+  \item \emph{A regra é suficiente.} Dado um conjunto que a respeita,
+    aplicamos a operação em cada célula que queremos apagar e que ainda não
+    foi apagada. Pela regra, uma célula apagada só derruba células que também
+    queremos apagar. A operação nunca atinge uma célula que deve sobrar.
+\end{itemize}
+A ordem das operações sumiu. Resta escolher um conjunto que respeite a
+regra e tenha a maior soma, com \texttt{+} valendo $1$ e \texttt{-} valendo
+$-1$.
+
+\textbf{Passo 2: reconhecer a seleção de projetos.} Cada célula é um
+projeto: manter um \texttt{+} dá lucro $1$, e manter um \texttt{-} custa
+$1$. Os requisitos são ``manter $b$ obriga a manter $a$''. Montamos uma rede
+com fonte $s$ e sumidouro $t$:
+\begin{itemize}
+  \item $s \to v$ com capacidade $1$, para cada \texttt{+};
+  \item $v \to t$ com capacidade $1$, para cada \texttt{-};
+  \item de cada célula para as vizinhas à esquerda, à direita e
+    \emph{acima} que não são \texttt{\#}, com capacidade infinita.
+\end{itemize}
+
+\textbf{Passo 3: por que o corte dá a resposta.} Em um corte, as células do
+lado de $s$ são as mantidas. Uma aresta infinita que saísse desse lado
+custaria demais, então um corte mínimo sempre respeita os requisitos. O
+custo dele é a quantidade de \texttt{+} apagados mais a de \texttt{-}
+mantidos. Logo,
+\[ (\text{\texttt{+} mantidos}) - (\text{\texttt{-} mantidos}) =
+   (\text{total de \texttt{+}}) - (\text{custo do corte}), \]
+e o maior valor é o total de \texttt{+} menos o corte mínimo, que é igual ao
+fluxo máximo.
+
+\textbf{Por que a ideia ingênua falha.} Parece natural aplicar uma operação
+sempre que ela melhora o valor, e parar quando nenhuma melhora. Nesta grade,
+de valor $3 - 4 = -1$, isso não funciona:
+\begin{center}
+\begin{tikzpicture}
+  \foreach \linha [count=\i from 0] in {{-,-,\#,-,-}, {\#,+,+,+,\#}} {
+    \foreach \v [count=\j from 0] in \linha {
+      \node[celula] at (0.8*\j, -0.8*\i) {\texttt{\v}};
+    }
+  }
+\end{tikzpicture}
+\end{center}
+Operar em um dos lados de cima apaga dois \texttt{-} e os três \texttt{+}, e
+o valor cai para $-2$. Operar embaixo deixa $-4$. Nenhuma operação sozinha
+ajuda. Mas operar nos dois lados apaga tudo e deixa $0$, que é a resposta.
+Os três \texttt{+} são perdidos uma vez só, e o corte mínimo enxerga essa
+perda compartilhada.
+
+\begin{exemplo}[segundo exemplo do enunciado]
+A grade e a rede. O \texttt{+} da última linha tem \texttt{\#} dos lados e
+acima, e não exige nada.
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \foreach \linha [count=\i from 0] in {{+,-,-}, {-,\#,-}, {\#,+,\#}} {
+    \foreach \v [count=\j from 0] in \linha {
+      \node[celula] at (0.8*\j - 4.6, -0.8*\i - 0.4) {\texttt{\v}};
+    }
+  }
+  \node[vertice] (s) at (-0.6, -1.2) {$s$};
+  \node[vertice] (a) at (1.4, 0) {\texttt{+}};
+  \node[vertice] (b) at (3.4, 0) {\texttt{-}};
+  \node[vertice] (c) at (5.4, 0) {\texttt{-}};
+  \node[vertice] (d) at (1.4, -1.2) {\texttt{-}};
+  \node[vertice] (e) at (5.4, -1.2) {\texttt{-}};
+  \node[vertice] (f) at (1.4, -2.4) {\texttt{+}};
+  \node[vertice] (t) at (7.4, -1.2) {$t$};
+  \draw[arco, caminho] (s) -- (a);
+  \draw[arco] (s) -- (f);
+  \draw[arco, caminho] (a) to[bend left=15] (b);
+  \draw[arco] (b) to[bend left=15] (a);
+  \draw[arco] (b) to[bend left=15] (c);
+  \draw[arco] (c) to[bend left=15] (b);
+  \draw[arco] (d) -- (a);
+  \draw[arco] (e) -- (c);
+  \draw[arco, caminho] (b) -- (t);
+  \draw[arco] (c) -- (t);
+  \draw[arco] (e) -- (t);
+  \draw[arco] (d) to[bend right=18] (t);
+\end{tikzpicture}
+\end{center}
+O único caminho aumentante sai do \texttt{+} de cima e passa por um
+\texttt{-} (traço grosso). Depois dele, $s$ só chega ao \texttt{+} de baixo,
+que não leva a lugar nenhum. O fluxo é $1$, e a resposta é $2 - 1 = 1$. Ela
+corresponde a apagar as duas primeiras linhas e manter o \texttt{+} isolado.
+\end{exemplo}
+
+\complexidade{\bigO{(HW)^2}}{\bigO{HW}}
+As capacidades que limitam o fluxo são $1$, e ele não passa da menor das
+duas quantidades, a de \texttt{+} e a de \texttt{-}, que é no máximo $450$.
+Cada busca percorre uma rede com $\bigO{HW}$ arestas. Por isso o
+Ford-Fulkerson simples basta, com poucos milhões de passos.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Inverter o sentido das arestas infinitas. A operação desce, mas a
+    obrigação de \emph{manter} sobe.
+  \item Esquecer que apagar tudo é permitido. A resposta nunca é negativa,
+    e o corte já inclui esse caso.
+  \item Ligar células através de um \texttt{\#}. Ele bloqueia o alcance nos
+    três sentidos.
+  \item Escolher a melhor operação de cada vez, sem desfazer. É o erro
+    mostrado acima.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fluxo:corte-minimo}, no trecho sobre seleção de
+projetos, e \apostila{sec:fluxo:conceitos}. Para redes maiores, use
+\apostila{sec:fluxo:dinic}.}
+\testes{os 3 exemplos oficiais, a grade em que nenhuma operação sozinha
+compensa, $20000$ grades com até $12$ células contra a busca em todos os
+estados alcançáveis, e 4 grades $30 \times 30$ com resposta conhecida. Sem
+envio ao juiz.}

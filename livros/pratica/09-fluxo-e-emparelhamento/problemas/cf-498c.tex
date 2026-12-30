@@ -1,0 +1,43 @@
+\dadosproblema{
+  titulo   = {Array and Operations},
+  fonte    = {Codeforces 498C},
+  url      = {https://codeforces.com/problemset/problem/498/C},
+  nivel    = 3,
+  tecnicas = {fluxo bipartido por primo},
+  teoria   = {sec:fluxo:modelagem},
+}
+\begin{enunciado}
+Há um vetor $a_1, \ldots, a_n$ e $m$ pares ``bons'' de índices $(i, j)$,
+sempre com $i + j$ ímpar. Uma operação escolhe um par bom e um inteiro
+$v > 1$ que divide $a_i$ e $a_j$, e divide os dois por $v$. Os pares
+podem ser usados várias vezes. Qual é o maior número de operações?
+Limites: $n, m \le 100$; $a_i \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Dividir por $v$ composto nunca é melhor que dividir por um primo
+  de $v$.
+\item Primos diferentes não interferem: resolva cada primo à parte.
+\item $i + j$ ímpar: um índice é par e o outro, ímpar. Que grafo é
+  esse?
+\end{dicas}
+\begin{solucao}
+Com $v$ composto, trocar por um fator primo de $v$ dá uma operação e
+deixa os números maiores (mais operações possíveis depois); então só
+usamos primos. Cada operação com o primo $p$ gasta uma unidade do
+expoente de $p$ em $a_i$ e uma em $a_j$, e não mexe nos outros primos.
+Para cada primo, o problema é: quantas vezes podemos usar os pares bons
+se o índice $i$ aguenta $e_i$ usos? Como $i + j$ é ímpar, os pares
+ligam índices ímpares a pares: é um grafo bipartido, e a resposta é um
+fluxo máximo (fonte $\to$ ímpar $i$ com capacidade $e_i$; ímpar $\to$
+par pelos pares bons, capacidade infinita; par $j \to$ sorvedouro com
+capacidade $e_j$, \apostila{cod:dinic}). Somamos sobre os primos.
+
+Os primos que importam são os dos $a_i$, achados por divisão até
+$\sqrt{a_i}$: no máximo uns $10$ por número. Para $8, 12, 8$ com os
+pares $(1, 2)$ e $(2, 3)$: o primo $2$ dá fluxo $2$ (limitado pelo
+$2^2$ do $12$), e o primo $3$ dá $0$. A resposta é $2$.
+
+\complexidade{\bigO{n \sqrt{C} + P \cdot \text{fluxo}}}{\bigO{n + m}}
+
+\codigo{cf-498c.cpp}{Array and Operations}
+\end{solucao}

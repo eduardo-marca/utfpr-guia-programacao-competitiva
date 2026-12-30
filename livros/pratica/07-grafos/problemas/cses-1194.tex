@@ -1,0 +1,58 @@
+\dadosproblema{
+  titulo   = {Monsters},
+  fonte    = {CSES 1194},
+  url      = {https://cses.fi/problemset/task/1194},
+  nivel    = 2,
+  tecnicas = {BFS de várias origens; duas BFS},
+  teoria   = {sec:grafos:bfs},
+}
+\begin{enunciado}
+Uma grade $n \times m$ tem paredes, chão, monstros e você. A cada
+passo, você e todos os monstros andam (ou ficam parados) para uma
+célula vizinha nas quatro direções. Os monstros conhecem o seu
+caminho e se movem para pegar você. Encontre um caminho até qualquer
+célula da borda (de onde você sai) que nunca passe por uma célula que
+um monstro possa ocupar no mesmo instante, ou diga que não existe.
+Imprima \texttt{YES}, o tamanho e o caminho (letras \texttt{U},
+\texttt{D}, \texttt{L}, \texttt{R}), ou \texttt{NO}; qualquer caminho
+válido é aceito.
+Limites: $n, m \le 1000$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Quando um monstro pode estar numa célula.} Um monstro chega a
+uma célula $c$ no instante $t$ se e só se a distância dele até $c$
+(andando pelo chão) é no máximo $t$: ele pode ir direto e esperar lá.
+Então o que importa de todos os monstros juntos é um número por
+célula: $d_M(c)$, o menor instante em que \emph{algum} monstro alcança
+$c$. É uma BFS com todas as células de monstro como origens ao mesmo
+tempo, com distância $0$ (\apostila{cod:bfs}): não é preciso uma BFS
+por monstro.
+
+\paragraph{O seu caminho.} Você chega à célula $c$ no instante $t$ com
+segurança se $t < d_M(c)$; no mesmo instante, o monstro já está lá.
+Basta uma segunda BFS, a partir de você, que só entra numa célula
+vizinha se a alcança antes dos monstros. Ela dá o menor instante em
+que você chega a cada célula; chegar mais cedo nunca atrapalha, então
+se alguma célula da borda é alcançada, existe resposta, e o caminho sai
+das direções guardadas na BFS.
+
+\paragraph{Exemplo.} No exemplo do enunciado, você está na linha $1$,
+coluna $4$ (contando de $0$), e há um monstro logo abaixo, na linha $2$.
+O caminho \texttt{RRDDR} passa pelas colunas $5$ e $6$ da linha $1$ e
+desce pela coluna $6$. Esse monstro só chega a essas células subindo
+para a linha $1$ e seguindo pelo mesmo corredor, sempre um passo atrás
+de você: na célula da linha $3$, coluna $6$, você chega no instante $4$
+e ele chegaria no $5$. Os outros dois monstros começam mais à
+esquerda e ficam ainda mais para trás.
+
+\begin{cuidado}
+  Se você começa na borda, a resposta é \texttt{YES} com um caminho de
+  tamanho $0$. E \emph{simular} os monstros passo a passo, movendo cada
+  um, é lento ($\bigO{nm}$ por passo) e difícil de acertar: o que o
+  problema pede depende só de $d_M$.
+\end{cuidado}
+
+\complexidade{\bigO{nm}}{\bigO{nm}}
+
+\codigo{cses-1194.cpp}{Monsters}
+\end{solucao}

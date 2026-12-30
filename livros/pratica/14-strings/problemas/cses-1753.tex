@@ -1,0 +1,34 @@
+\dadosproblema{
+  titulo   = {String Matching},
+  fonte    = {CSES 1753},
+  url      = {https://cses.fi/problemset/task/1753},
+  nivel    = 1,
+  tecnicas = {KMP ou função Z},
+  teoria   = {sec:strings:kmp},
+}
+\begin{enunciado}
+Conte as posições em que o padrão $p$ aparece no texto $t$
+(ocorrências podem se sobrepor).
+Limites: $\abs{t}, \abs{p} \le 10^6$.
+\end{enunciado}
+\begin{dicas}
+\item Comparar o padrão em cada posição é $\bigO{\abs{t}\abs{p}}$.
+\item Quando um caractere não casa, quanto do que já casou pode ser
+  aproveitado?
+\end{dicas}
+\begin{solucao}
+O KMP (\apostila{cod:kmp}) percorre o texto uma vez, mantendo quantos
+caracteres do padrão estão casados; quando um caractere não casa, ou o
+padrão inteiro casou, ele volta para a maior borda do trecho casado em
+vez de recomeçar do zero. O total é $\bigO{\abs{t} + \abs{p}}$. A
+função Z de $p + \texttt{\#} + t$ (\apostila{cod:z}) resolve igual:
+cada posição de $t$ com $z \ge \abs{p}$ é uma ocorrência.
+
+As ocorrências se sobrepõem: \texttt{aa} aparece $4$ vezes em
+\texttt{aaaaa}. Funções como \cpp|string::find| em laço também acham
+todas, mas no pior caso são $\bigO{\abs{t}\abs{p}}$.
+
+\complexidade{\bigO{\abs{t} + \abs{p}}}{\bigO{\abs{p}}}
+
+\codigo{cses-1753.cpp}{String Matching}
+\end{solucao}

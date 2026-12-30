@@ -1,0 +1,58 @@
+\dadosproblema{
+  titulo   = {Snuketoon},
+  fonte    = {AtCoder ABC 217 H},
+  url      = {https://atcoder.jp/contests/abc217/tasks/abc217_h},
+  nivel    = 4,
+  tecnicas = {slope trick; função convexa como estado},
+  teoria   = {sec:dp:slope-trick},
+}
+\begin{enunciado}
+Você começa no ponto $0$ de uma reta e, a cada segundo, anda $1$ para a
+esquerda, anda $1$ para a direita ou fica parado. São $N$ jatos de água. O
+$i$-ésimo acontece no instante $T_i$ e tem um ponto $X_i$ e um lado $D_i$. Se
+você está em $p$ nesse instante: com $D_i = 0$, sofre $X_i - p$ de dano se
+$p < X_i$; com $D_i = 1$, sofre $p - X_i$ se $p > X_i$. Nos outros casos, não
+sofre nada. Qual o menor dano total?
+Limites: $N \le 2 \cdot 10^5$; $1 \le T_1 < T_2 < \cdots < T_N \le 10^9$;
+$\abs{X_i} \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Escreva a DP sem se preocupar com os limites: $f(x)$ é o menor dano até
+  agora, estando em $x$. O que um jato faz com $f$? E a passagem do tempo?
+\item Faça o gráfico de $f$ depois de dois ou três jatos. Que forma ele tem?
+\item Cada jato soma $\max(0, X - x)$ ou $\max(0, x - X)$. Esperar $t$ segundos
+  troca $f(x)$ pelo mínimo de $f$ em $[x - t, x + t]$. As duas operações mantêm
+  a função convexa.
+\item Falta o começo: só $x = 0$ é possível. Que função convexa ``simples''
+  obriga a isso?
+\end{dicas}
+\begin{solucao}
+\paragraph{DP.} Seja $f(x)$ o menor dano até agora, estando em $x$. Entre dois
+jatos separados por $t$ segundos, $f(x) \leftarrow \min_{\abs{d} \le t}
+f(x - d)$. No jato, somamos o dano em função de $x$. A resposta é o mínimo de
+$f$ no fim. As posições vão até $10^9$, e um vetor não serve.
+
+\paragraph{Guloso não resolve.} No exemplo da prova, os jatos são $(1, 0, 3)$,
+$(3, 1, 0)$ e $(4, 0, 6)$. Correr para o ponto sem dano do próximo jato nem
+sempre é o melhor, porque pode deixar você longe do seguinte. A função $f$
+guarda todas as posições ao mesmo tempo.
+
+\paragraph{Slope trick.} O dano de um jato é $\max(0, X - x)$ ou
+$\max(0, x - X)$, e o mínimo na janela só afasta os dois lados do gráfico: a
+parte que desce anda $t$ para a esquerda, e a que sobe, $t$ para a direita.
+São exatamente as operações do \apostila{cod:slope-trick}:
+\cpp|rampa_esq(X)|, \cpp|rampa_dir(X)| e \cpp|desliza(-t, t)|.
+
+\paragraph{Começar em $0$.} Some $(N + 1)\abs{x}$ à função inicial, que é nula.
+Se um caminho começa em $x_0 \ne 0$, desloque-o inteiro para começar em $0$:
+cada jato piora no máximo $\abs{x_0}$, num total de $N \abs{x_0}$, e o custo
+inicial cai $(N + 1) \abs{x_0}$. Logo, algum caminho ótimo começa em $0$, sem
+custo extra. No código, são $N + 1$ chamadas de \cpp|modulo(0)|.
+
+\paragraph{Tamanho dos números.} Ficar parado em $0$ custa no máximo
+$2 \cdot 10^5 \cdot 10^9 = 2 \cdot 10^{14}$, e a resposta cabe em \cpp|ll|.
+
+\complexidade{\bigO{N \log N}}{\bigO{N}}
+
+\codigo{abc217-h.cpp}{Snuketoon}
+\end{solucao}

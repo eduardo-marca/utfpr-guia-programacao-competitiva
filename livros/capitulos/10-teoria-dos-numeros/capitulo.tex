@@ -1,0 +1,896 @@
+% =====================================================================
+%  Capítulo: Teoria dos Números
+%  Códigos:  capitulos/10-teoria-dos-numeros/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Teoria dos Números}
+\label{cap:tn}
+\diretoriocapitulo{10-teoria-dos-numeros}
+
+Teoria dos números aparece em maratonas de duas formas: como o assunto
+principal de um problema (divisores, primos, congruências) e, com muito
+mais frequência, como ferramenta auxiliar: quase todo problema de
+contagem pede a resposta ``módulo $10^9 + 7$'', e para isso é preciso
+saber somar, multiplicar e \emph{dividir} módulo um número.
+
+Este capítulo cobre a divisibilidade e o algoritmo de Euclides (com a
+versão estendida e as equações diofantinas), a aritmética modular com um
+\emph{struct} pronto para uso, o crivo de Eratóstenes e suas variações e
+a fatoração. Em seguida vêm a função phi, o teorema chinês do resto, os
+testes de primalidade e a fatoração rápida (Miller-Rabin e rho de
+Pollard), o logaritmo discreto com as raízes primitivas, as funções
+multiplicativas e a inversão de Möbius e, por fim, a soma de pisos.
+
+\textbf{Pré-requisitos:} a exponenciação rápida do
+\cref{sec:paradigmas:divisao-conquista} e os cuidados com divisão e resto
+de negativos do \cref{sec:cpp:tipos}.
+
+% ---------------------------------------------------------------------
+\section{Divisibilidade, MDC e MMC}
+\label{sec:tn:divisibilidade}
+
+\indexardef{MDC}\indexardef{MMC}\indexardef{Euclides}
+
+Dizemos que $a$ \termo{divide} $b$ ($a \mid b$) se $b = ka$ para algum
+inteiro $k$. O \termo{máximo divisor comum} $\mdc(a, b)$ é o maior
+inteiro que divide ambos, e o \termo{mínimo múltiplo comum}
+$\operatorname{mmc}(a, b)$ é o menor positivo que é múltiplo de ambos.
+Pela fatoração em primos, o MDC usa o \emph{menor} expoente de cada
+primo, e o MMC, o \emph{maior}; daí
+\[
+  \mdc(a, b) \cdot \operatorname{mmc}(a, b) = a \cdot b.
+\]
+
+\begin{ideia}
+  Todo divisor comum de $a$ e $b$ também divide $a - b$ e, portanto,
+  $a \bmod b$. Logo $\mdc(a, b) = \mdc(b, a \bmod b)$, e o problema
+  diminui rapidamente até $\mdc(g, 0) = g$.
+\end{ideia}
+
+\begin{exemplo}[$\mdc(252, 105)$]
+  $\mdc(252, 105) = \mdc(105, 42) = \mdc(42, 21) = \mdc(21, 0) = 21$.
+  Logo $\operatorname{mmc}(252, 105) = 252 \cdot 105 / 21 = 1260$.
+\end{exemplo}
+
+\paragraph{Complexidade.} A cada dois passos, o maior número pelo menos
+cai pela metade: se $b \le a/2$, então $a \bmod b < b \le a/2$; senão,
+$a \bmod b = a - b < a/2$. Assim, o algoritmo de Euclides faz
+$\bigO{\log \min(a, b)}$ passos. O pior caso são números de Fibonacci
+consecutivos.
+
+\codigo[label=cod:mdc]{mdc.cpp}{MDC e MMC}
+
+\complexidade{\bigO{\log \min(a, b)}}{\bigO{\log \min(a, b)} \text{ (recursão)}}
+
+\paragraph{Propriedades úteis.}
+\begin{itemize}
+  \item $\mdc(a, 0) = |a|$ e $\mdc(a, b) = \mdc(a - kb, b)$ para
+    qualquer $k$: o MDC de um vetor não muda se subtrairmos um elemento
+    dos outros. Por exemplo, $\mdc(a_1 + x, \ldots, a_n + x) =
+    \mdc(a_1 + x, a_2 - a_1, \ldots, a_n - a_1)$ (CF \emph{Row GCD}).
+  \item O MDC de um vetor é calculado acumulando:
+    $\mdc(a_1, \ldots, a_n) = \mdc(\mdc(a_1, \ldots, a_{n-1}), a_n)$.
+    O MDC é associativo e idempotente, então também cabe numa
+    \emph{sparse table} (\cref{sec:ed:sparse-table}).
+  \item Os prefixos $\mdc(a_1..a_i)$ assumem no máximo $\bigO{\log
+    \max a}$ valores distintos, pois cada mudança pelo menos divide o
+    valor por 2.
+\end{itemize}
+
+\begin{cuidado}
+  Calcule o MMC como \cpp|a / mdc(a, b) * b|, nessa ordem. Mesmo assim,
+  o MMC de vários números cresce muito rápido e pode estourar
+  \cpp|long long|; use \cpp|__int128| ou pare quando passar de um limite.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Euclides estendido e equações diofantinas}
+\label{sec:tn:euclides-estendido}
+
+\indexardef{Euclides estendido}\indexardef{Bezout@Bézout}\indexardef{equacao diofantina@equação diofantina}
+
+\begin{teorema}[Identidade de Bézout]
+  Para inteiros $a, b$ não ambos nulos, existem inteiros $x, y$ com
+  $ax + by = \mdc(a, b)$. Além disso, $\mdc(a, b)$ é o menor positivo que
+  pode ser escrito na forma $ax + by$.
+\end{teorema}
+
+O \termo{algoritmo de Euclides estendido} encontra $x$ e $y$ junto com o
+MDC. Se $b = 0$, então $a \cdot 1 + 0 \cdot 0 = a$. Senão, a recursão
+devolve $x_1, y_1$ com $b x_1 + (a \bmod b) y_1 = g$. Como $a \bmod b = a
+- \floor{a/b} \cdot b$,
+\[
+  b x_1 + \big(a - \floor{a/b}\, b\big) y_1 = g
+  \quad\Longrightarrow\quad
+  a \cdot y_1 + b \cdot \big(x_1 - \floor{a/b}\, y_1\big) = g,
+\]
+ou seja, $x = y_1$ e $y = x_1 - \floor{a/b}\, y_1$.
+
+\paragraph{Equações diofantinas lineares.} A equação $ax + by = c$ tem
+solução inteira se e somente se $g = \mdc(a, b)$ divide $c$ (todo
+$ax + by$ é múltiplo de $g$; e multiplicando a solução de Bézout por
+$c/g$ obtemos uma solução). Dada uma solução $(x_0, y_0)$, todas as
+outras são
+\[
+  x = x_0 + k \frac{b}{g}, \qquad y = y_0 - k \frac{a}{g}, \qquad k \in \mathbb{Z}.
+\]
+Para encontrar, por exemplo, a solução com o menor $x \ge 0$, ajuste
+$k$ com divisão (\cref{cod:divisao}).
+
+\codigo[label=cod:euclides-estendido]{euclides-estendido.cpp}{Euclides estendido e equação diofantina}
+
+\complexidade{\bigO{\log \min(a, b)}}{\bigO{\log \min(a, b)}}
+
+\begin{exemplo}[$7x + 5y = 3$]
+  O estendido dá $7 \cdot (-2) + 5 \cdot 3 = 1$. Multiplicando por 3:
+  $x_0 = -6$, $y_0 = 9$. As soluções são $x = -6 + 5k$, $y = 9 - 7k$; a
+  com menor $x \ge 0$ é $k = 2$: $(4, -5)$, e de fato $28 - 25 = 3$.
+\end{exemplo}
+
+\begin{cuidado}
+  Os coeficientes de Bézout satisfazem $|x| \le b$ e $|y| \le a$, mas
+  multiplicá-los por $c / g$ pode estourar \cpp|long long|. Use
+  \cpp|__int128| (\cref{cod:int128}) nas contas intermediárias quando
+  $a$, $b$ e $c$ forem grandes.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Aritmética modular}
+\label{sec:tn:modular}
+
+\indexardef{aritmetica modular@aritmética modular}
+
+Escrevemos $a \equiv b \Mod{m}$ quando $m \mid a - b$, isto é, quando
+$a$ e $b$ deixam o mesmo resto na divisão por $m$. Congruências podem ser
+somadas, subtraídas e multiplicadas:
+\begin{align*}
+  (a + b) \bmod m &= \big((a \bmod m) + (b \bmod m)\big) \bmod m, \\
+  (a \cdot b) \bmod m &= \big((a \bmod m) \cdot (b \bmod m)\big) \bmod m,
+\end{align*}
+o que permite reduzir a cada operação e manter os números pequenos. Os
+módulos mais comuns em problemas são $10^9 + 7$ e $998\,244\,353$, ambos
+primos e menores que $2^{30}$: o produto de dois restos cabe em
+\cpp|long long|.
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Em C++, o resto de um negativo é negativo: \cpp|-7 % 3 == -1|.
+      Depois de uma subtração, use \cpp|((x % m) + m) % m|.
+    \item Reduza \emph{antes} de multiplicar: \cpp|a * b % m| com
+      $a, b < m \approx 10^9$ cabe em \cpp|long long|; com $m \approx
+      10^{18}$, use \cpp|__int128|.
+    \item A divisão \emph{não} pode ser feita com \cpp|/|: $(a / b)
+      \bmod m \ne (a \bmod m) / (b \bmod m)$. É preciso o inverso
+      modular.
+  \end{itemize}
+\end{cuidado}
+
+\paragraph{Exponenciação rápida.}
+\indexar{exponenciacao rapida@exponenciação rápida}
+Para $a^e \bmod m$ com $e$ grande, usamos a exponenciação rápida do
+\cref{cod:exponenciacao}: $\bigO{\log e}$ multiplicações.
+
+\subsection{Inverso modular}
+\indexardef{inverso modular}
+
+O \termo{inverso} de $a$ módulo $m$ é um $x$ com $ax \equiv 1 \Mod{m}$;
+dividir por $a$ é multiplicar por $x$. Ele existe se e somente se
+$\mdc(a, m) = 1$, e há duas formas de calculá-lo:
+
+\begin{itemize}
+  \item \textbf{Euclides estendido}: de $ax + my = 1$ vem
+    $ax \equiv 1 \Mod{m}$. Funciona para qualquer $m$, desde que
+    $\mdc(a, m) = 1$.
+  \item \textbf{Pequeno teorema de Fermat}: se $m = p$ é primo,
+    $a^{-1} \equiv a^{p-2} \Mod{p}$, calculado com exponenciação rápida.
+\end{itemize}
+
+\begin{teorema}[Pequeno teorema de Fermat]
+  \indexardef{Fermat (pequeno teorema)}
+  Se $p$ é primo e $p \nmid a$, então $a^{p-1} \equiv 1 \Mod{p}$.
+\end{teorema}
+\begin{proof}
+  Os números $a, 2a, \ldots, (p-1)a$ são distintos módulo $p$ (se
+  $ia \equiv ja$, então $p \mid (i - j)a$ e, como $p \nmid a$, $p \mid
+  i - j$, logo $i = j$) e nenhum é $0$. Então são uma permutação de
+  $1, 2, \ldots, p - 1$ módulo $p$, e multiplicando todos:
+  $a^{p-1} (p-1)! \equiv (p-1)! \Mod{p}$. Como $(p-1)!$ não é múltiplo
+  de $p$, pode ser cancelado.
+\end{proof}
+
+Multiplicando $a^{p-1} \equiv 1$ por $a^{-1}$, obtemos $a^{p-2} \equiv
+a^{-1}$. O teorema também reduz expoentes: $a^e \equiv a^{e \bmod (p-1)}
+\Mod{p}$ quando $p \nmid a$ (CSES \emph{Exponentiation II}).
+
+\paragraph{Inversos de $1$ a $n$ em $\bigO{n}$.} Escrevendo $p = \floor{p
+/ i} \cdot i + (p \bmod i)$ e reduzindo módulo $p$:
+$\floor{p/i} \cdot i \equiv -(p \bmod i)$; multiplicando por
+$i^{-1} \cdot (p \bmod i)^{-1}$ obtemos
+$i^{-1} \equiv -\floor{p/i} \cdot (p \bmod i)^{-1}$, e como
+$p \bmod i < i$, os inversos saem em ordem crescente.
+
+\codigo[label=cod:inverso]{inverso.cpp}{Inverso modular por Euclides estendido e inversos de $1..n$}
+
+\complexidade{\bigO{\log m} \text{ por inverso; } \bigO{n} \text{ para } 1..n}{\bigO{n}}
+
+\subsection{Inteiro modular}
+\indexardef{Mint}
+
+Em problemas com muitas contas módulo um primo, é cômodo ter um tipo que
+reduz automaticamente a cada operação. O \cref{cod:mint} define
+\cpp|Mint|, com as quatro operações, exponenciação e impressão. Basta
+trocar \cpp|ll| por \cpp|Mint| nas variáveis que guardam respostas.
+
+\codigo[label=cod:mint]{mint.cpp}{Inteiro modular (\texttt{Mint})}
+
+\begin{codigocpp}[title={Exemplo de uso do \texttt{Mint}}]
+Mint a = 3, b = 5;
+Mint c = (a + b) * a / b;     // 8 * 3 / 5, com o inverso de 5
+cout << c << ' ' << Mint(2).pow(100) << '\n';
+\end{codigocpp}
+
+\begin{dica}
+  Cada divisão do \cpp|Mint| custa uma exponenciação ($\bigO{\log
+  MOD}$). Num laço quente, pré-calcule os inversos necessários (como os
+  fatoriais inversos do \cref{cap:combinatoria}).
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Crivo de Eratóstenes}
+\label{sec:tn:crivo}
+
+\indexardef{crivo de Eratostenes@crivo de Eratóstenes}\indexardef{primo}
+
+\paragraph{Problema.} Quais números até $n = 10^7$ são primos? Testar
+cada um por divisão até a raiz custa $\bigO{n \sqrt n}$.
+
+\begin{ideia}
+  Em vez de testar cada número, risque os múltiplos de cada primo: o que
+  sobrar sem riscar é primo.
+\end{ideia}
+
+O \termo{crivo de Eratóstenes} percorre $i = 2, 3, \ldots$; se $i$ ainda
+não foi riscado, é primo, e riscamos $i^2, i^2 + i, i^2 + 2i, \ldots$
+(os múltiplos menores que $i^2$ já foram riscados por primos menores).
+Basta ir até $i \le \sqrt n$. O custo é $\sum_{p \le n} n/p =
+\bigO{n \log \log n}$, praticamente linear.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=7.5mm, y=6mm]
+    \node[celula, minimum width=7.5mm, text=black!60] at (0, 0) {1};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (1, 0) {2};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (2, 0) {3};
+    \node[celula, minimum width=7.5mm, text=black!60] (c4) at (3, 0) {4$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (4, 0) {5};
+    \node[celula, minimum width=7.5mm, text=black!60] (c6) at (5, 0) {6$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (6, 0) {7};
+    \node[celula, minimum width=7.5mm, text=black!60] (c8) at (7, 0) {8$_{2}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c9) at (8, 0) {9$_{3}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c10) at (9, 0) {10$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (0, -1) {11};
+    \node[celula, minimum width=7.5mm, text=black!60] (c12) at (1, -1) {12$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (2, -1) {13};
+    \node[celula, minimum width=7.5mm, text=black!60] (c14) at (3, -1) {14$_{2}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c15) at (4, -1) {15$_{3}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c16) at (5, -1) {16$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (6, -1) {17};
+    \node[celula, minimum width=7.5mm, text=black!60] (c18) at (7, -1) {18$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (8, -1) {19};
+    \node[celula, minimum width=7.5mm, text=black!60] (c20) at (9, -1) {20$_{2}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c21) at (0, -2) {21$_{3}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c22) at (1, -2) {22$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (2, -2) {23};
+    \node[celula, minimum width=7.5mm, text=black!60] (c24) at (3, -2) {24$_{2}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c25) at (4, -2) {25$_{5}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c26) at (5, -2) {26$_{2}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c27) at (6, -2) {27$_{3}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c28) at (7, -2) {28$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (8, -2) {29};
+    \node[celula, minimum width=7.5mm, text=black!60] (c30) at (9, -2) {30$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (0, -3) {31};
+    \node[celula, minimum width=7.5mm, text=black!60] (c32) at (1, -3) {32$_{2}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c33) at (2, -3) {33$_{3}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c34) at (3, -3) {34$_{2}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c35) at (4, -3) {35$_{5}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c36) at (5, -3) {36$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (6, -3) {37};
+    \node[celula, minimum width=7.5mm, text=black!60] (c38) at (7, -3) {38$_{2}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c39) at (8, -3) {39$_{3}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c40) at (9, -3) {40$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (0, -4) {41};
+    \node[celula, minimum width=7.5mm, text=black!60] (c42) at (1, -4) {42$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (2, -4) {43};
+    \node[celula, minimum width=7.5mm, text=black!60] (c44) at (3, -4) {44$_{2}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c45) at (4, -4) {45$_{3}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c46) at (5, -4) {46$_{2}$};
+    \node[celula, minimum width=7.5mm, destaque, font=\small\bfseries] at (6, -4) {47};
+    \node[celula, minimum width=7.5mm, text=black!60] (c48) at (7, -4) {48$_{2}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c49) at (8, -4) {49$_{7}$};
+    \node[celula, minimum width=7.5mm, text=black!60] (c50) at (9, -4) {50$_{2}$};
+  \end{tikzpicture}
+  \caption{Crivo até 50. Os destacados são primos; nos compostos, o número
+    pequeno é o primo que os riscou primeiro. Como $7 \le \sqrt{50} < 11$,
+    bastam os primos 2, 3, 5 e 7.}
+  \label{fig:tn:crivo}
+\end{figure}
+
+\subsection{Crivo linear e menor fator primo}
+\indexardef{crivo linear}\indexardef{menor fator primo}
+
+O \termo{crivo linear} calcula, para cada $i \le n$, o \termo{menor fator
+primo} $\mathit{spf}[i]$, marcando cada composto exatamente uma vez. Para
+cada $i$ e cada primo $p \le \mathit{spf}[i]$, o número $i \cdot p$ tem
+menor fator primo $p$. Todo composto $x$ é gerado uma única vez, como
+$x = (x / \mathit{spf}[x]) \cdot \mathit{spf}[x]$, então o custo é
+$\bigO{n}$. Com $\mathit{spf}$, qualquer $x \le n$ é fatorado dividindo
+repetidamente por $\mathit{spf}[x]$, em $\bigO{\log x}$
+(\cref{sec:tn:fatoracao}).
+
+\codigo[label=cod:crivo]{crivo.cpp}{Crivo de Eratóstenes e crivo linear}
+
+\complexidade{\bigO{n \log \log n} \text{ e } \bigO{n}}{\bigO{n}}
+
+\subsection{Crivo segmentado}
+\indexardef{crivo segmentado}
+
+Para os primos num intervalo $[L, R]$ com $R$ até $10^{12}$, mas $R - L$
+pequeno (até $10^7$), não é possível crivar até $R$. Todo composto
+$x \le R$ tem um fator primo $\le \sqrt R \le 10^6$. Então crivamos até
+$\sqrt R$ e, para cada primo $p$ encontrado, riscamos os múltiplos de $p$
+dentro de $[L, R]$, começando no primeiro múltiplo $\ge \max(L, p^2)$.
+
+\codigo[label=cod:crivo-segmentado]{crivo-segmentado.cpp}{Crivo segmentado}
+
+\complexidade{\bigO{(R - L) \log \log R + \sqrt R}}{\bigO{R - L + \sqrt R}}
+
+\begin{dica}
+  \begin{itemize}
+    \item Há $78\,498$ primos até $10^6$ e $664\,579$ até $10^7$; em
+      geral, cerca de $n / \ln n$. O maior intervalo entre primos
+      consecutivos até $10^9$ é menor que 300.
+    \item \cpp|vector<bool>| guarda um bit por posição: um crivo até
+      $10^8$ usa $12{,}5$~MB. Para $10^7$, \cpp|vector<int> spf| usa
+      40~MB; confira o limite de memória.
+  \end{itemize}
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Fatoração e divisores}
+\label{sec:tn:fatoracao}
+
+\indexardef{fatoracao@fatoração}\indexardef{divisores}
+
+\begin{teorema}[Teorema fundamental da aritmética]
+  Todo inteiro $n \ge 2$ se escreve de forma única (a menos da ordem)
+  como $n = p_1^{e_1} p_2^{e_2} \cdots p_k^{e_k}$, com $p_i$ primos
+  distintos e $e_i \ge 1$.
+\end{teorema}
+
+\paragraph{Divisão até $\sqrt n$.} Se $n$ é composto, tem um fator
+$\le \sqrt n$. Tentamos dividir por $d = 2, 3, 4, \ldots$ enquanto
+$d^2 \le n$, removendo cada fator encontrado tantas vezes quantas forem
+possíveis (assim, todo $d$ que divide $n$ nesse momento é primo). Se no
+fim sobrar $n > 1$, ele é um primo maior que a raiz original. Para
+$n \le 10^{12}$, são até $10^6$ divisões.
+
+\paragraph{Com o menor fator primo.} Para fatorar \emph{muitos} números
+até $10^7$, pré-calcule $\mathit{spf}$ com o crivo linear
+(\cref{cod:crivo}) e divida repetidamente por $\mathit{spf}[x]$: cada
+passo pelo menos divide $x$ por 2, então são $\bigO{\log x}$ passos.
+
+\paragraph{Número e soma de divisores.} Todo divisor de
+$n = \prod p_i^{e_i}$ é da forma $\prod p_i^{f_i}$ com $0 \le f_i \le
+e_i$. Logo
+\[
+  d(n) = \prod_i (e_i + 1), \qquad
+  \sigma(n) = \prod_i \big(1 + p_i + p_i^2 + \cdots + p_i^{e_i}\big)
+           = \prod_i \frac{p_i^{e_i + 1} - 1}{p_i - 1}.
+\]
+Por exemplo, $360 = 2^3 \cdot 3^2 \cdot 5$ tem $4 \cdot 3 \cdot 2 = 24$
+divisores, e a soma deles é $15 \cdot 13 \cdot 6 = 1170$.
+
+\paragraph{Enumerar divisores.} Os divisores vêm em pares $(d, n/d)$ com
+$d \le \sqrt n$: percorra $d$ até a raiz e guarde os dois. Para listá-los
+em ordem, junte os pequenos com os grandes invertidos.
+
+\codigo[label=cod:fatoracao]{fatoracao.cpp}{Fatoração, número e soma de divisores, lista de divisores}
+
+\complexidade{\bigO{\sqrt n} \text{ (ou } \bigO{\log n} \text{ com } \mathit{spf}\text{)}}{\bigO{\log n}}
+
+\begin{dica}
+  O número de divisores cresce devagar: nenhum $n \le 10^9$ tem mais de
+  $1344$ divisores, e nenhum $n \le 10^{18}$ tem mais de $103\,680$. Isso
+  justifica algoritmos que percorrem todos os divisores de $n$. Para
+  contar os divisores de todos os números até $n$ de uma vez, use a ideia
+  do crivo: para cada $d$, some 1 em todos os múltiplos de $d$
+  ($\bigO{n \log n}$, pois $\sum n/d = \bigO{n \log n}$).
+\end{dica}
+
+\begin{cuidado}
+  Na divisão até a raiz, use \cpp|d * d <= n| com \cpp|ll|, e não
+  \cpp|d <= sqrt(n)| (erros de ponto flutuante). Para $n$ até $10^{18}$,
+  a divisão até a raiz é lenta demais: é preciso o rho de Pollard
+  (\cref{sec:tn:primalidade}).
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Função phi de Euler}
+\label{sec:tn:phi}
+
+\indexardef{phi de Euler}\indexardef{funcao totiente@função totiente|see{phi de Euler}}
+
+\begin{definicao}
+  A \termo{função phi de Euler} $\varphi(n)$ conta os inteiros
+  $1 \le k \le n$ com $\mdc(k, n) = 1$. Por exemplo, $\varphi(12) = 4$
+  (são 1, 5, 7 e 11) e $\varphi(p) = p - 1$ para $p$ primo.
+\end{definicao}
+
+\begin{teorema}
+  Se $p_1, \ldots, p_k$ são os primos distintos que dividem $n$, então
+  \[
+    \varphi(n) = n \prod_{i=1}^{k} \left(1 - \frac{1}{p_i}\right).
+  \]
+\end{teorema}
+
+\begin{proof}[Ideia da prova]
+  Para uma potência de primo, os números em $[1, p^e]$ que \emph{não}
+  são coprimos com $p^e$ são os múltiplos de $p$, que são $p^{e-1}$;
+  logo $\varphi(p^e) = p^e - p^{e-1} = p^e(1 - 1/p)$. Além disso,
+  $\varphi(ab) = \varphi(a)\varphi(b)$ quando $\mdc(a, b) = 1$: pelo
+  teorema chinês do resto (\cref{sec:tn:crt}), cada $x \bmod ab$
+  corresponde a um par $(x \bmod a, x \bmod b)$, e $x$ é coprimo com
+  $ab$ se e somente se as duas coordenadas são coprimas com $a$ e $b$.
+  Multiplicando sobre as potências de primos de $n$, sai a fórmula.
+\end{proof}
+
+Para um único $n$, fatoramos por divisão até a raiz
+(\cref{sec:tn:fatoracao}) e aplicamos $r \gets r - r/p$ para cada primo
+$p$, o que evita frações. Para todos os valores até $N$, um crivo faz a
+mesma conta: quando $p$ ainda tem $f[p] = p$, ele é primo, e aplicamos
+$f[k] \gets f[k] - f[k]/p$ em todos os seus múltiplos.
+
+\codigo[label=cod:phi]{phi.cpp}{Função phi de Euler e redução de expoentes}
+
+\complexidade{\bigO{\sqrt n} \text{ para um } n;\ \bigO{N \log \log N} \text{ para o crivo}}{\bigO{N}}
+
+\begin{exemplo}[Contagem por MDC]
+  Quantos $1 \le k \le n$ têm $\mdc(k, n) = d$? Escrevendo $k = d k'$,
+  a condição vira $\mdc(k', n/d) = 1$ com $k' \le n/d$: são
+  $\varphi(n/d)$ valores. Somando sobre todos os divisores, obtemos a
+  identidade $\sum_{d \mid n} \varphi(d) = n$. Esse raciocínio resolve
+  CF \emph{Same GCDs}.
+\end{exemplo}
+
+\subsection{Teorema de Euler e redução de expoentes}
+\indexardef{Euler (teorema)}
+
+\begin{teorema}[Euler]
+  Se $\mdc(a, m) = 1$, então $a^{\varphi(m)} \equiv 1 \Mod{m}$.
+\end{teorema}
+
+\begin{proof}
+  É a prova do pequeno teorema de Fermat (\cref{sec:tn:modular}),
+  trocando $1, \ldots, p-1$ pelos $\varphi(m)$ números $r_1, \ldots,
+  r_{\varphi(m)}$ coprimos com $m$: multiplicados por $a$, eles continuam
+  distintos e coprimos com $m$, então são uma permutação dos mesmos
+  valores. Logo $a^{\varphi(m)} \prod r_i \equiv \prod r_i$, e o produto
+  pode ser cancelado por ser coprimo com $m$.
+\end{proof}
+
+Fermat é o caso $m = p$. A consequência prática é a \termo{redução de
+expoentes}: se $\mdc(a, m) = 1$, então $a^e \equiv a^{e \bmod
+\varphi(m)} \Mod{m}$. Isso permite calcular $a^{b^c} \bmod m$ (CSES
+\emph{Exponentiation II}, com $m$ primo): reduza $b^c$ módulo
+$\varphi(m) = m - 1$ primeiro.
+
+\paragraph{Sem a hipótese de coprimos.}
+Quando $\mdc(a, m) \ne 1$, vale o \emph{teorema de Euler generalizado}:
+\[
+  a^e \equiv a^{\varphi(m) + (e \bmod \varphi(m))} \Mod{m}
+  \qquad \text{para } e \ge \log_2 m.
+\]
+A condição sobre $e$ é necessária (para $e$ pequeno, use $e$ direto).
+Como $\varphi(m) \ge \log_2 m$ sempre que $m > 2$, basta usar a forma
+reduzida quando $e \ge \varphi(m)$, que é o que a função
+\cpp|pot_expoente_grande| faz enquanto lê o expoente, dígito a dígito.
+Aplicada repetidamente ($m$, $\varphi(m)$, $\varphi(\varphi(m))$,
+\ldots, que chega a 1 em $\bigO{\log m}$ passos), ela calcula torres de
+potências como $a_1^{a_2^{a_3^{\cdots}}} \bmod m$ (CF \emph{Power Tower}).
+
+\begin{cuidado}
+  A redução é módulo $\varphi(m)$, \emph{não} módulo $m$: calcular
+  $b^c \bmod m$ e usar como expoente é um erro comum. Com $m$ primo,
+  reduza módulo $m - 1$, e lembre que $a \equiv 0$ é um caso à parte.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Teorema chinês do resto}
+\label{sec:tn:crt}
+
+\indexardef{teorema chines do resto@teorema chinês do resto}\indexardef{CRT|see{teorema chinês do resto}}
+
+\paragraph{Problema.} Encontrar $x$ que deixa resto $a_1$ na divisão
+por $m_1$, resto $a_2$ por $m_2$, e assim por diante. Por exemplo,
+$x \equiv 2 \Mod{3}$ e $x \equiv 3 \Mod{5}$ têm a solução $x = 8$, e
+todas as soluções são $8 + 15k$.
+
+\begin{teorema}[Teorema chinês do resto]
+  Se $m_1, \ldots, m_k$ são dois a dois coprimos e $M = m_1 \cdots
+  m_k$, o sistema $x \equiv a_i \Mod{m_i}$ tem exatamente uma solução
+  com $0 \le x < M$.
+\end{teorema}
+
+O teorema diz que trabalhar módulo $M$ é o mesmo que trabalhar
+separadamente com as $k$ coordenadas
+$(x \bmod m_1, \ldots, x \bmod m_k)$. Isso
+é usado em duas direções: \emph{juntar} respostas calculadas módulo
+primos diferentes, e \emph{separar} um módulo composto em potências de
+primos, onde o problema é mais fácil.
+
+\paragraph{Juntando duas congruências.} Com módulos quaisquer, seja
+$g = \mdc(m_1, m_2)$. Queremos $x = a_1 + m_1 k$ com
+$m_1 k \equiv a_2 - a_1 \Mod{m_2}$. Essa é uma equação diofantina
+linear (\cref{sec:tn:euclides-estendido}):
+\begin{itemize}
+  \item se $g \nmid a_2 - a_1$, não há solução;
+  \item senão, com $m_1 p + m_2 q = g$ (Euclides estendido),
+    $k \equiv p \cdot \frac{a_2 - a_1}{g} \Mod{\frac{m_2}{g}}$, e a
+    solução é única módulo $\text{mmc}(m_1, m_2)$.
+\end{itemize}
+Para várias congruências, junte-as uma a uma, começando de
+$x \equiv 0 \Mod{1}$.
+
+\codigo[label=cod:crt]{crt.cpp}{Teorema chinês do resto (módulos quaisquer)}
+
+\complexidade{\bigO{k \log M}}{\bigO{1}}
+
+\begin{cuidado}
+  O produto $m_1 \cdot k$ chega a $\text{mmc}(m_1, m_2)$, que pode passar
+  de $10^{18}$ no meio da conta: o código usa \cpp|__int128| nas
+  multiplicações. O resultado final, no entanto, precisa caber em
+  \cpp|long long|; se o mmc for maior, o problema certamente pede a
+  resposta módulo outro número.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Primalidade e fatoração rápida}
+\label{sec:tn:primalidade}
+
+\indexardef{Miller-Rabin}\indexardef{teste de primalidade}
+
+\paragraph{Problema.} Decidir se $n \le 10^{18}$ é primo. A divisão até
+a raiz faz $10^9$ divisões, lento demais com muitos números.
+
+\paragraph{Teste de Fermat.}
+Pelo pequeno teorema de Fermat, se $a^{n-1} \not\equiv 1 \Mod{n}$ para
+algum $a$, então $n$ é composto; $a$ é uma \emph{testemunha}. O
+contrário não vale: há compostos, os \termoindice[numeros de Carmichael]{números de Carmichael}
+(o menor é $561 = 3 \cdot 11 \cdot 17$), com $a^{n-1} \equiv 1$ para
+todo $a$ coprimo com $n$.
+
+\paragraph{Miller-Rabin.}
+Escreva $n - 1 = d \cdot 2^s$ com $d$ ímpar. Se $n$ é primo, as únicas
+raízes quadradas de 1 módulo $n$ são $\pm 1$. Então, na sequência
+\[
+  a^d,\ a^{2d},\ a^{4d},\ \ldots,\ a^{2^s d} = a^{n-1} \pmod{n},
+\]
+cada termo é o quadrado do anterior, e o último é 1: ou a sequência já
+começa em 1, ou o termo antes do primeiro 1 é $-1$. Se isso falha para
+algum $a$, $n$ é composto. Ao contrário do teste de Fermat, para todo
+composto ímpar pelo menos $3/4$ das bases são testemunhas.
+
+\begin{teorema}
+  Para $n < 2^{64}$, testar as bases $2$, $325$, $9375$, $28178$,
+  $450775$, $9780504$ e $1795265022$ decide a primalidade sem erro.
+\end{teorema}
+
+Esse conjunto de bases foi encontrado por busca computacional
+(J.~Sinclair). Outra opção usual e determinística para 64 bits são os 12
+primeiros primos como bases. Bases que são múltiplas de $n$ são
+puladas; por isso o código trata os primos pequenos antes.
+
+\codigo[label=cod:miller-rabin]{miller-rabin.cpp}{Teste de primalidade de Miller-Rabin (64 bits)}
+
+\complexidade{\bigO{k \log n} \text{ multiplicações de 128 bits}, \text{com } k = 7}{\bigO{1}}
+
+\begin{cuidado}
+  Com $n$ até $10^{18}$, $a \cdot b \bmod n$ estoura \cpp|long long|.
+  Use \cpp|__uint128_t| (como no código) ou a multiplicação lenta por
+  somas, que custa um fator $\log$ a mais.
+\end{cuidado}
+
+\subsection{Rho de Pollard}
+\indexardef{rho de Pollard}\indexardef{Pollard|see{rho de Pollard}}
+
+\paragraph{Problema.} Fatorar $n \le 10^{18}$. A divisão até a raiz
+(\cref{cod:fatoracao}) faz até $10^9$ divisões.
+
+\begin{ideia}
+  Seja $p$ o menor fator primo de $n$ (desconhecido). Gere uma sequência
+  pseudoaleatória $x_{i+1} = x_i^2 + c \bmod n$. Olhada módulo $p$, ela
+  só tem $p$ valores possíveis, então se repete depois de cerca de
+  $\sqrt p$ termos (paradoxo do aniversário). Quando
+  $x_i \equiv x_j \Mod{p}$ com $x_i \neq x_j$, o número $\mdc(|x_i - x_j|,
+  n)$ é um divisor não trivial de $n$, achado sem conhecer $p$.
+\end{ideia}
+
+Como a sequência módulo $p$ é determinada pelo termo anterior, ao se
+repetir ela entra num ciclo (o desenho de um $\rho$, daí o nome). Para
+detectar o ciclo sem guardar os termos, usamos o algoritmo de Floyd:
+uma \emph{tartaruga} $x$ anda um passo por vez e uma \emph{lebre} $y$
+anda dois; dentro do ciclo, a distância entre elas diminui um a cada
+passo, e elas se encontram (módulo $p$) depois de $\bigO{\sqrt p}$
+passos. Como $p \le \sqrt n$, o custo esperado é
+$\bigO{n^{1/4}}$ passos, cerca de $3 \cdot 10^4$ para $n = 10^{18}$.
+
+Dois detalhes deixam o código rápido e robusto: o mdc, mais caro que
+uma multiplicação, é calculado só a cada 40 passos sobre o
+\emph{produto} das diferenças (se algum fator compartilha $p$ com $n$,
+o produto também compartilha); e, se a sequência fechar o ciclo
+módulo $n$ sem achar nada ($x = y$), trocamos a constante $c$. Para
+fatorar por completo, testamos a primalidade com Miller-Rabin e
+aplicamos o rho recursivamente aos dois divisores encontrados.
+
+\codigo[label=cod:pollard]{pollard.cpp}{Fatoração com o rho de Pollard}
+
+\complexidade{\bigO{n^{1/4} \log n} \text{ esperado por fator}}{\bigO{\log n}}
+
+\begin{dica}
+  Para muitos números até $10^7$, o crivo linear com o menor fator
+  primo (\cref{cod:crivo}) é mais simples e mais rápido. O rho vale a
+  pena quando os números passam de $10^{12}$ ou são poucos e grandes.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Logaritmo discreto e raízes primitivas}
+\label{sec:tn:log-discreto}
+
+\subsection{Ordem multiplicativa e raízes primitivas}
+\indexardef{ordem multiplicativa}\indexardef{raiz primitiva}
+
+\begin{definicao}
+  Se $\mdc(a, m) = 1$, a \termo{ordem} de $a$ módulo $m$ é o menor
+  $t > 0$ com $a^t \equiv 1 \Mod{m}$. Uma \termo{raiz primitiva}
+  módulo $m$ é um $g$ de ordem $\varphi(m)$: suas potências
+  $g^0, g^1, \ldots, g^{\varphi(m)-1}$ passam por todos os
+  coprimos com $m$.
+\end{definicao}
+
+Pelo teorema de Euler, $a^{\varphi(m)} \equiv 1$, e as potências de $a$
+se repetem com período igual à ordem; logo a ordem \emph{divide}
+$\varphi(m)$. Isso dá um algoritmo: comece com $t = \varphi(m)$ e,
+para cada primo $q$ que divide $t$, divida $t$ por $q$ enquanto
+$a^{t/q} \equiv 1$. Pela mesma razão, $g$ é raiz primitiva se e só se
+$g^{\varphi(m)/q} \not\equiv 1$ para todo primo $q \mid \varphi(m)$.
+
+\begin{teorema}
+  Existe raiz primitiva módulo $m$ se e somente se $m$ é $1$, $2$, $4$,
+  $p^k$ ou $2p^k$, com $p$ primo ímpar. Em particular, todo primo tem
+  raiz primitiva.
+\end{teorema}
+
+Não há fórmula para uma raiz primitiva, mas a menor é sempre pequena na
+prática (para os primos até $10^9$, poucas dezenas), então testamos
+$g = 1, 2, 3, \ldots$ Para $998244353$, a raiz usual é $3$, o que será
+usado na NTT (\cref{sec:algebra:ntt}).
+
+\subsection{Logaritmo discreto (baby-step giant-step)}
+\indexardef{logaritmo discreto}\indexardef{baby-step giant-step}\indexardef{BSGS|see{baby-step giant-step}}
+
+\paragraph{Problema.} Achar o menor $x \ge 0$ com $a^x \equiv b \Mod{m}$.
+Testar $x = 0, 1, 2, \ldots$ custa $\bigO{m}$.
+
+\begin{ideia}
+  Com $n = \lceil \sqrt m \rceil$, escreva $x = i n + j$ com
+  $0 \le j < n$. A equação vira $a^j \equiv b \cdot (a^{-n})^i$.
+  Guarde numa tabela de hash os $n$ valores $a^j$ (\emph{passos de
+  bebê}) e percorra $i = 0, 1, \ldots, n$ calculando
+  $b \cdot (a^{-n})^i$ (\emph{passos de gigante}) até achar um valor da
+  tabela.
+\end{ideia}
+
+Se existe solução, existe uma menor que $\varphi(m) < m \le n^2$, então
+os $n + 1$ passos de gigante bastam. Para obter o \emph{menor} $x$,
+percorremos $i$ em ordem crescente e guardamos, para cada valor, o
+menor $j$. O custo é $\bigO{\sqrt m}$ operações com a tabela de hash.
+
+Isso exige $\mdc(a, m) = 1$ (para existir $a^{-n}$). Se
+$g = \mdc(a, m) > 1$, para $x \ge 1$ a equação implica $g \mid b$
+(senão, só $x = 0$ pode servir, se $b \equiv 1$), e dividindo tudo por
+$g$ obtemos $\frac{a}{g} a^{x-1} \equiv \frac{b}{g} \Mod{\frac{m}{g}}$:
+uma equação do mesmo tipo com um coeficiente na frente e módulo
+menor. Repetimos até $a$ e o módulo ficarem coprimos (no máximo
+$\log_2 m$ vezes), testando em cada etapa se o $x$ atual já resolve.
+
+\codigo[label=cod:log-discreto]{log-discreto.cpp}{Logaritmo discreto (baby-step giant-step)}
+
+\complexidade{\bigO{\sqrt m}}{\bigO{\sqrt m}}
+
+\paragraph{Raiz $k$-ésima discreta.}
+\indexar{raiz discreta}
+Para resolver $x^k \equiv a \Mod{p}$ com $p$ primo, escreva
+$x = g^y$ com $g$ raiz primitiva: a equação vira $(g^k)^y \equiv a$,
+um logaritmo discreto. Todas as raízes são obtidas somando múltiplos
+de $\frac{p-1}{\mdc(k, p-1)}$ a $y$.
+
+\codigo[label=cod:raiz-primitiva]{raiz-primitiva.cpp}{Ordem multiplicativa, raiz primitiva e raiz $k$-ésima}
+
+\complexidade{\bigO{\sqrt m} \text{ (fatoração de } \varphi(m) \text{)}}{\bigO{\sqrt m}}
+
+\begin{cuidado}
+  Com $m$ até $10^9$, os produtos cabem em \cpp|long long|. Para
+  módulos até $10^{18}$, troque as multiplicações por \cpp|__int128| e
+  a fatoração de $\varphi(m)$ pelo rho de Pollard.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Funções multiplicativas e inversão de Möbius}
+\label{sec:tn:multiplicativas}
+
+\indexardef{funcao multiplicativa@função multiplicativa}\indexardef{Mobius (funcao)@Möbius (função)}\indexardef{inversao de Mobius@inversão de Möbius}
+
+\begin{definicao}
+  Uma função $f$ dos inteiros positivos é \termo{multiplicativa} se
+  $f(1) = 1$ e $f(ab) = f(a) f(b)$ sempre que $\mdc(a, b) = 1$.
+\end{definicao}
+
+Uma função multiplicativa fica determinada pelos valores nas potências
+de primos: $f(p_1^{e_1} \cdots p_k^{e_k}) = f(p_1^{e_1}) \cdots
+f(p_k^{e_k})$. São exemplos $\varphi$ (\cref{sec:tn:phi}), o número de
+divisores $d(n)$ e a soma dos divisores $\sigma(n)$
+(\cref{sec:tn:fatoracao}). Por isso todas podem ser calculadas para
+$1..n$ num crivo linear, que visita cada número a partir do seu menor
+fator primo.
+
+\begin{definicao}
+  A \termo{função de Möbius} é $\mu(1) = 1$, $\mu(n) = 0$ se $n$ tem um
+  fator primo repetido e $\mu(n) = (-1)^k$ se $n$ é produto de $k$
+  primos distintos.
+\end{definicao}
+
+Sua propriedade fundamental é
+\[
+  \sum_{d \mid n} \mu(d) = [n = 1],
+\]
+pois, se $n > 1$ tem $k \ge 1$ primos distintos, os divisores sem
+quadrados se agrupam pelo número $i$ de primos, e
+$\sum_i \binom{k}{i} (-1)^i = 0$. É a inclusão-exclusão
+(\cref{sec:combinatoria:inclusao-exclusao}) sobre os primos de $n$.
+
+\begin{teorema}[Inversão de Möbius]
+  Se $g(n) = \sum_{d \mid n} f(d)$ para todo $n$, então
+  $f(n) = \sum_{d \mid n} \mu(d)\, g(n/d)$.
+\end{teorema}
+
+\paragraph{Como usar.} O truque mais comum é trocar a condição
+$[\mdc(x, y) = 1]$ por $\sum_{d \mid \mdc(x, y)} \mu(d)$ e inverter a
+ordem das somas. Por exemplo, o número de pares $1 \le x, y \le n$ com
+$\mdc(x, y) = 1$ é
+\[
+  \sum_{x, y \le n} \sum_{d \mid x,\, d \mid y} \mu(d)
+  = \sum_{d = 1}^{n} \mu(d) \left\lfloor \frac{n}{d} \right\rfloor^2,
+\]
+pois há $\floor{n/d}$ múltiplos de $d$ até $n$. Do mesmo jeito, contar
+pares coprimos num vetor (Counting Coprime Pairs, CSES) é somar
+$\mu(d) \binom{c_d}{2}$, em que $c_d$ é quantos elementos são múltiplos
+de $d$.
+
+\paragraph{Somas com $\floor{n/i}$.}
+\indexardef{blocos de divisao@blocos de divisão}
+Somas como a acima têm um fator $\floor{n/i}$ que assume poucos
+valores: para $i \le \sqrt n$ há no máximo $\sqrt n$ valores de $i$, e
+para $i > \sqrt n$ o quociente é menor que $\sqrt n$. Os $i$ com o
+mesmo quociente $q = \floor{n/l}$ formam um bloco contínuo $[l, r]$, com
+$r = \floor{n/q}$. Percorrendo os $\bigO{\sqrt n}$ blocos e usando
+somas de prefixo do outro fator (como $\mu$), a soma custa
+$\bigO{\sqrt n}$. O mesmo vale para
+$\sum_{i \le n} d(i) = \sum_{d \le n} \floor{n/d}$ (cada $d$ divide
+$\floor{n/d}$ números até $n$).
+
+\codigo[label=cod:mobius]{mobius.cpp}{Função de Möbius e blocos de $\floor{n/i}$}
+
+\complexidade{\bigO{n} \text{ (crivo)},\ \bigO{\sqrt n} \text{ por soma}}{\bigO{n}}
+
+\begin{exemplo}[Sum of Divisors, CSES]
+  Calcular $\sum_{i \le n} \sigma(i)$ para $n \le 10^{12}$. Trocando a
+  ordem, cada $d$ contribui $d \cdot \floor{n/d}$. Num bloco $[l, r]$
+  com quociente $q$, a contribuição é $q \cdot (l + \cdots + r)$, uma
+  progressão aritmética: $\bigO{\sqrt n}$ no total (com as contas
+  módulo $10^9+7$).
+\end{exemplo}
+
+\begin{cuidado}
+  No laço dos blocos, $r = n / (n / l)$ usa a divisão inteira duas
+  vezes; com $n$ até $10^{12}$, use \cpp|long long| em $l$ e $r$. Ao
+  multiplicar o tamanho do bloco pelo quociente e por somas de prefixo,
+  os produtos passam de $10^{18}$: reduza módulo o primo do problema.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Soma de pisos}
+\label{sec:tn:soma-pisos}
+\indexardef{soma de pisos}\indexardef{floor sum|see{soma de pisos}}
+
+\paragraph{Problema.} Calcule
+\[ S(n, m, a, b) = \sum_{i=0}^{n-1} \floor*{\frac{a i + b}{m}} \]
+com $n$, $m$, $a$ e $b$ até $10^9$, para muitos casos de teste. Somar termo
+a termo é lento, e a parte inteira impede uma fórmula fechada.
+
+\begin{ideia}
+  A soma conta os pontos inteiros sob uma reta. Tire a parte inteira da
+  inclinação e, quando a reta ficar ``deitada'', \emph{troque os eixos}. É
+  o algoritmo de Euclides aplicado a $(a, m)$.
+\end{ideia}
+
+\paragraph{Passo 1: tirar a parte inteira.} Se $a = q m + a'$ e
+$b = r m + b'$, com $0 \le a', b' < m$, cada termo perde $q i + r$:
+\[ S(n, m, a, b) = q \cdot \frac{n(n-1)}{2} + r n + S(n, m, a', b'). \]
+
+\paragraph{Passo 2: trocar os eixos.} Agora $a, b < m$. O termo $i$ conta os
+inteiros $y \ge 1$ com $m y \le a i + b$. Seja
+$h = \floor{(a (n - 1) + b)/m}$ a maior altura. Se $h = 0$, a soma é $0$.
+Senão, conte por \emph{linhas}: na linha $y$, ficam de fora os $i$ com
+$a i < m y - b$, que são $\ceil{(m y - b)/a}$. Escrevendo $y = j + 1$ e
+usando $\ceil{x / a} = \floor{(x - 1)/a} + 1$,
+\[ S(n, m, a, b) = n h - \sum_{j=0}^{h-1} \left(
+     \floor*{\frac{m j + m - b - 1}{a}} + 1 \right)
+   = (n - 1) h - S(h, a, m, m - b - 1). \]
+O par $(m, a)$ virou $(a, m)$, e o próximo passo 1 troca $m$ por
+$m \bmod a$: são os passos de Euclides, $\bigO{\log m}$ no total
+(\cref{sec:tn:divisibilidade}).
+
+\codigo[label=cod:soma-pisos]{soma-pisos.cpp}{Soma de pisos, pontos num triângulo e restos num intervalo}
+
+\complexidade{\bigO{\log m}}{\bigO{1}}
+
+\begin{exemplo}[$S(5, 7, 3, 2)$]
+  Os termos são $\floor{2/7}, \floor{5/7}, \floor{8/7}, \floor{11/7},
+  \floor{14/7} = 0, 0, 1, 1, 2$, com soma $4$. Pelo algoritmo, $h = 2$ e
+  $S = 4 \cdot 2 - S(2, 3, 7, 4)$. Esta última soma
+  $\floor{4/3} + \floor{11/3} = 1 + 3 = 4$, e $8 - 4 = 4$.
+\end{exemplo}
+
+\paragraph{Onde aparece.}
+\begin{itemize}
+  \item \textbf{Pontos inteiros num triângulo:} quantos $x, y \ge 0$ têm
+    $a x + b y \le c$? Para cada $x$ há $\floor{(c - a x)/b} + 1$ valores de
+    $y$; lendo os $x$ de trás para a frente, a inclinação fica positiva. Com
+    $2x + 3y \le 12$, são $19$ pontos.
+  \item \textbf{Restos num intervalo:} $a i + b$ tem resto no máximo $r$
+    módulo $m$ se e somente se somar $m - r - 1$ não muda o quociente. A
+    contagem é a diferença de duas somas de pisos. É assim que se conta, por
+    exemplo, quantos termos de uma progressão têm certo bit ligado.
+  \item \textbf{Inclinação irracional,} como em $\sum \floor{i \sqrt A}$
+    (ABC 488 G): os mesmos dois passos valem, com a inclinação guardada como
+    $(\sqrt A + P)/Q$, em inteiros.
+\end{itemize}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Com $n = a = m = 10^9$, a soma passa de $10^{17}$ e ainda cabe em
+      \cpp|ll|. Com $a$ muito maior que $m$, ela pode estourar: reduza as
+      parcelas módulo o primo do problema, mas nunca $n$, $a$, $b$ ou $h$.
+    \item Para $a$ ou $b$ negativos, o piso não é a divisão do C++, que
+      arredonda para o zero (\cref{sec:cpp:tipos}).
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:tn:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook}, \cite{halim-cp4-2} e \cite{cp-algorithms}.
+
+\begin{problemas}
+  \problema{Exponentiation}{https://cses.fi/problemset/task/1095}{CSES}
+  \problema{T-primes}{https://codeforces.com/problemset/problem/230/B}{Codeforces 230B}
+  \problema{Counting Divisors}{https://cses.fi/problemset/task/1713}{CSES}
+  \problema{Exponentiation II}{https://cses.fi/problemset/task/1712}{CSES}
+  \problema{Row GCD}{https://codeforces.com/problemset/problem/1458/A}{Codeforces 1458A}
+  \problema{Line}{https://codeforces.com/problemset/problem/7/C}{Codeforces 7C}
+  \problema{Same GCDs}{https://codeforces.com/problemset/problem/1295/D}{Codeforces 1295D}
+  \problema{Cigarras Periódicas}{https://judge.beecrowd.com/pt/problems/view/2660}{beecrowd 2660 (SBC 2017)}
+  \problema{Despojados}{https://judge.beecrowd.com/pt/problems/view/2661}{beecrowd 2661 (SBC 2017)}
+  \problema{Counting Coprime Pairs}{https://cses.fi/problemset/task/2417}{CSES}
+\end{problemas}

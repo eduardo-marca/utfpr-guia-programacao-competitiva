@@ -1,0 +1,54 @@
+\dadosproblema{
+  titulo   = {Rectangle Cutting},
+  fonte    = {CSES 1744},
+  url      = {https://cses.fi/problemset/task/1744},
+  nivel    = 2,
+  tecnicas = {DP em duas dimensões sobre o tamanho},
+  teoria   = {sec:dp:fundamentos},
+}
+\begin{enunciado}
+Temos um retângulo $a \times b$. Cada corte divide um retângulo em dois,
+por uma reta paralela a um dos lados, e os lados resultantes continuam
+inteiros. Qual é o menor número de cortes para que todos os pedaços
+sejam quadrados?
+Limites: $a, b \le 500$.
+\end{enunciado}
+\begin{dicas}
+\item Cortar sempre o maior quadrado possível (como no algoritmo de
+  Euclides) não é ótimo. Teste com um retângulo $5 \times 6$.
+\item Depois do primeiro corte, sobram dois retângulos que são
+  resolvidos de forma independente. Qual é o estado?
+\item $dp[i][j]$ = menor número de cortes para um retângulo $i \times
+  j$. Tente todos os cortes horizontais e verticais:
+  $dp[i][j] = 1 + \min(dp[k][j] + dp[i-k][j],\ dp[i][k] + dp[i][j-k])$.
+\end{dicas}
+\begin{solucao}
+\paragraph{O guloso falha.} Cortar sempre o maior quadrado é o que o
+algoritmo de Euclides faria. Em $5 \times 6$, ele corta um quadrado
+$5 \times 5$ e sobra $5 \times 1$, que precisa de mais $4$ cortes: são
+$5$. Cortando primeiro em $2 \times 6$ e $3 \times 6$, o $3 \times 6$
+vira dois quadrados $3 \times 3$ com um corte e o $2 \times 6$ vira três
+$2 \times 2$ com dois: $4$ cortes ao todo. Não há um corte
+``obviamente certo'': precisamos testar todos.
+
+\paragraph{DP.} Depois do primeiro corte, os dois pedaços são
+independentes, e o que importa de cada um é só o seu tamanho. Seja
+$dp[i][j]$ o menor número de cortes para um retângulo $i \times j$.
+Se $i = j$, $dp[i][j] = 0$. Senão, o primeiro corte é horizontal, numa
+altura $k$, ou vertical, numa largura $k$:
+\[
+  dp[i][j] = 1 + \min\Bigl(\min_{k} \bigl(dp[k][j] + dp[i-k][j]\bigr),\;
+                          \min_{k} \bigl(dp[i][k] + dp[i][j-k]\bigr)\Bigr).
+\]
+Os pedaços são menores, então calcular $i$ e $j$ em ordem crescente
+basta. Como cortar em $k$ ou em $i - k$ dá o mesmo par de pedaços, $k$
+só precisa ir até a metade.
+
+\paragraph{Conta.} São $a \cdot b$ estados e até $(a + b)/2$ cortes por
+estado: cerca de $500 \cdot 500 \cdot 500 = 1{,}25 \cdot 10^8$
+operações simples, rápido em C++.
+
+\complexidade{\bigO{a b (a + b)}}{\bigO{a b}}
+
+\codigo{cses-1744.cpp}{Rectangle Cutting}
+\end{solucao}

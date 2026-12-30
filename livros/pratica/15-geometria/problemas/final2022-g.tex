@@ -1,0 +1,62 @@
+\dadosproblema{
+  titulo   = {Gravitational Wave Detector},
+  fonte    = {Final Brasileira 2022, G},
+  url      = {https://codeforces.com/gym/104252/problem/G},
+  nivel    = 4,
+  tecnicas = {soma de Minkowski; ponto em polígono convexo},
+  teoria   = {sec:geometria:minkowski},
+}
+\begin{enunciado}
+Três estações distintas devem ficar alinhadas, com uma delas exatamente no
+meio das outras duas (qualquer uma pode ser a do meio). A primeira fica
+dentro de um polígono convexo $P$, a segunda, dentro de um polígono convexo
+$Q$ (as bordas valem), e a terceira, num de $N$ pontos dados. $P$ e $Q$ não
+têm pontos em comum. Para cada um dos $N$ pontos, diga se ele pode ser o
+local da terceira estação. Os vértices são inteiros, em ordem anti-horária
+e sem três consecutivos alinhados; as duas primeiras estações podem ficar em
+pontos não inteiros.
+Limites: até $10^5$ vértices em cada polígono; $N \le 5 \cdot 10^5$;
+coordenadas até $10^8$ em valor absoluto.
+\end{enunciado}
+\begin{dicas}
+\item Escreva com vetores a condição ``$C$ é o ponto médio de $A$ e $B$''.
+  Faça o mesmo para $A$ no meio e para $B$ no meio.
+\item Isole $C$ (ou $2C$) em cada caso. Que conjunto se obtém quando $A$
+  percorre $P$ e $B$ percorre $Q$?
+\item São somas de Minkowski de polígonos convexos. Basta calculá-las uma
+  vez, e cada ponto vira uma consulta.
+\end{dicas}
+\begin{solucao}
+\paragraph{Três equações.} Sejam $A \in P$, $B \in Q$ e $C$ o ponto dado.
+\begin{itemize}
+  \item $C$ no meio: $2C = A + B$, isto é, $2C \in P + Q$;
+  \item $A$ no meio: $2A = B + C$, isto é, $C = 2A - B \in 2P + (-Q)$;
+  \item $B$ no meio: $C = 2B - A \in 2Q + (-P)$.
+\end{itemize}
+Aqui, $2P$ é $P$ com as coordenadas dobradas, e $-Q$ é o reflexo de $Q$ na
+origem; os dois continuam convexos e em ordem anti-horária (o reflexo na
+origem é uma rotação de $180^\circ$).
+
+\paragraph{As estações são distintas?} Sim, sem teste extra: se duas delas
+coincidissem, as três coincidiriam, por causa do ponto médio, e então
+$A = B$ estaria em $P$ e em $Q$, que não têm ponto em comum.
+
+\paragraph{Algoritmo.} Calcule as três somas de Minkowski
+(\apostila{cod:minkowski}), cada uma com no máximo $2 \cdot 10^5$ vértices.
+Para cada $C$, faça até três testes de ponto em polígono convexo, com busca
+binária (\apostila{cod:poligono}). A borda conta como dentro.
+
+\paragraph{Por que não somar tudo.} O fecho convexo de todas as somas de um
+vértice de $P$ com um de $Q$ daria o mesmo polígono, mas são até $10^{10}$
+somas. Intercalar as arestas faz o mesmo em tempo linear.
+
+\paragraph{Tamanho dos números.} As somas têm coordenadas até $3 \cdot 10^8$
+em valor absoluto, e as diferenças entre dois pontos delas, até $6 \cdot
+10^8$. Um produto vetorial fica abaixo de $2 \cdot (6 \cdot 10^8)^2 = 7{,}2
+\cdot 10^{17}$, que cabe em \cpp|ll|. Trabalhar com $2C$, em vez de dividir
+$A + B$ por $2$, evita frações.
+
+\complexidade{\bigO{M_1 + M_2 + N \log (M_1 + M_2)}}{\bigO{M_1 + M_2 + N}}
+
+\codigo{final2022-g.cpp}{Gravitational Wave Detector}
+\end{solucao}

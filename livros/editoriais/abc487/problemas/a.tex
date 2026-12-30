@@ -1,0 +1,58 @@
+\dadoseditorial{
+  titulo   = {Inch},
+  url      = {https://atcoder.jp/contests/abc487/tasks/abc487_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {condicionais, aritmética inteira},
+}
+
+\begin{enunciado}
+Uma polegada tem exatamente $2{,}54$ cm. Uma pessoa mede $A$ polegadas e
+outra mede $B$ centímetros. Imprima \texttt{A} se a primeira é mais alta e
+\texttt{B} se a segunda é mais alta.
+
+\textbf{Limites:} $1 \le A \le 100$; $1 \le B \le 300$; valores inteiros.
+As duas alturas são sempre diferentes.
+\end{enunciado}
+
+\begin{dicas}
+\item Coloque as duas alturas na mesma unidade.
+\item Dá para escolher uma unidade em que as duas sejam números inteiros?
+\end{dicas}
+
+\bloco{Solução}
+A primeira pessoa mede $2{,}54 \cdot A$ centímetros, e basta comparar com
+$B$. Para não usar números quebrados, multiplicamos os dois lados por
+$100$:
+\[ 2{,}54 \cdot A > B \iff 254 \cdot A > 100 \cdot B. \]
+Agora a conta é toda com inteiros, sem nenhum arredondamento.
+
+\begin{exemplo}[os dois exemplos do enunciado]
+Com $A = 40$ e $B = 123$, comparamos $254 \cdot 40 = 10160$ com
+$12300$: a resposta é \texttt{B}.
+
+Com $A = 67$ e $B = 167$, comparamos $254 \cdot 67 = 17018$ com
+$16700$: a resposta é \texttt{A}.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+A versão com \cpp|double| também funcionaria: quando as alturas são
+diferentes, a diferença é de pelo menos $0{,}01$ cm, muito maior que o
+erro de arredondamento. Ainda assim, passar para inteiros é um bom hábito,
+porque dispensa essa análise.
+
+\begin{erroscomuns}
+  \item Guardar $2{,}54 \cdot A$ numa variável \cpp|int|. Com $A = 40$ e
+    $B = 101$, os $101{,}6$ cm viram $101$, e o programa vê um empate que
+    não existe.
+  \item Imprimir a altura maior em vez da letra.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:tipos} (tipos numéricos) e
+\apostila{sec:geometria:precisao}, sobre os cuidados com ponto
+flutuante.}
+\testes{os 2 exemplos oficiais e todas as entradas válidas, contra a soma
+das alturas unidade por unidade. Sem envio ao juiz.}

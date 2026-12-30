@@ -1,0 +1,43 @@
+\dadosproblema{
+  titulo   = {Prime Multiples},
+  fonte    = {CSES 2185},
+  url      = {https://cses.fi/problemset/task/2185},
+  nivel    = 2,
+  tecnicas = {inclusão-exclusão sobre subconjuntos; estouro},
+  teoria   = {sec:combinatoria:inclusao-exclusao},
+}
+\begin{enunciado}
+Dados $n$ e $k$ primos distintos $a_1, \ldots, a_k$, quantos inteiros
+de $1$ a $n$ são divisíveis por pelo menos um deles?
+Limites: $n \le 10^{18}$; $k \le 20$.
+\end{enunciado}
+\begin{dicas}
+\item Quantos números até $n$ são divisíveis por $a_1$? E por $a_1$ e
+  $a_2$ ao mesmo tempo?
+\item Somar os múltiplos de cada primo conta duas vezes os múltiplos de
+  dois deles. Inclusão-exclusão sobre os $2^k$ subconjuntos.
+\item O produto de um subconjunto pode passar de $10^{18}$ e estourar.
+\end{dicas}
+\begin{solucao}
+Para um subconjunto $S$ dos primos, os números divisíveis por todos os
+primos de $S$ são os múltiplos do produto $\prod_{i \in S} a_i$, e há
+$\floor{n / \prod_S a_i}$ deles. Pela inclusão-exclusão
+(\apostila{sec:combinatoria:inclusao-exclusao}),
+\[
+  \sum_{S \ne \emptyset} (-1)^{\abs{S} + 1} \floor*{\frac{n}{\prod_{i
+  \in S} a_i}}.
+\]
+São $2^{20} \approx 10^6$ subconjuntos, cada um com até $20$
+multiplicações. Para $n = 20$ e primos $2$ e $5$: $10 + 4 - 2 = 12$.
+
+O cuidado está no produto: com primos perto de $10^9$, o produto de
+dois já passa de $10^{18}$ e estoura um \cpp|long long|. Quando o
+produto passa de $n$, nenhum número até $n$ é múltiplo dele, e o
+termo é $0$: a função da apostila (\apostila{cod:inclusao-exclusao})
+testa isso antes de multiplicar, com \cpp|__int128|. Outra forma é
+comparar \cpp|l > n / a| antes de fazer \cpp|l * a|.
+
+\complexidade{\bigO{2^k k}}{\bigO{k}}
+
+\codigo{cses-2185.cpp}{Prime Multiples}
+\end{solucao}

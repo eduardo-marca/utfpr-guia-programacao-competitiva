@@ -1,0 +1,105 @@
+\dadoseditorial{
+  titulo   = {Belt's Can Badge},
+  url      = {https://atcoder.jp/contests/abc490/tasks/abc490_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {programação dinâmica, DP coluna a coluna},
+}
+
+\begin{enunciado}
+Uma alça de bolsa é uma grade de $2$ linhas e $W$ colunas. As seções
+marcadas com um ponto (\texttt{.}) aceitam no máximo um broche cada; as
+marcadas com \texttt{\#} têm uma peça de metal e não aceitam nenhum. Duas seções
+vizinhas na horizontal ou na vertical não podem ter broche ao mesmo tempo.
+Calcule o maior número de broches que cabem na alça.
+
+\textbf{Limites:} $1 \le W \le 2 \cdot 10^5$.
+\end{enunciado}
+
+\begin{dicas}
+\item Quantos broches cabem em uma coluna? Liste as situações possíveis.
+\item Suponha que as primeiras colunas já foram preenchidas. O que você
+  precisa saber sobre elas para decidir a próxima?
+\item Guarde três números: o melhor total quando a última coluna está
+  vazia, tem broche em cima ou tem broche embaixo.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: cada coluna tem três situações.} As duas seções de
+uma coluna são vizinhas, então ela fica vazia, com um broche em cima ou com
+um broche embaixo.
+
+\textbf{Observação 2: só a última coluna importa.} Um broche só atrapalha
+as seções vizinhas. Para decidir a coluna $j$, não interessa como as
+colunas anteriores a $j - 1$ foram preenchidas, e sim qual é a situação da
+coluna $j - 1$ e quantos broches já foram postos.
+
+Isso leva a uma DP. Para cada coluna, guardamos o maior total de broches
+até ela em cada situação: $n$ (nada), $c$ (em cima) e $b$ (embaixo). Ao
+passar para a próxima coluna:
+\begin{align*}
+  n' &= \max(n, c, b), \\
+  c' &= \max(n, b) + 1 \quad \text{se a seção de cima está livre}, \\
+  b' &= \max(n, c) + 1 \quad \text{se a seção de baixo está livre}.
+\end{align*}
+Quando a seção é \texttt{\#}, a situação é impossível e recebe um valor
+muito negativo. No começo, $n = 0$ e as outras duas são impossíveis. A
+resposta é o maior dos três valores depois da última coluna.
+
+A DP está correta porque toda configuração válida cai em exatamente uma das
+três situações em cada coluna, e as transições proíbem só o que o enunciado
+proíbe: dois broches lado a lado na mesma linha.
+
+\textbf{Por que as ideias ingênuas falham.} Testar todos os conjuntos de
+seções custa $2^{2W}$. Já o guloso ``ponha em cima sempre que der, senão
+embaixo'' erra: no exemplo abaixo, ele começa por cima na coluna 1, trava
+a coluna 2 e termina com $2$ broches em vez de $3$.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+A alça é \texttt{..\#} em cima e \texttt{.\#.} embaixo. As seções cinza são
+de metal, e os círculos mostram a solução ótima:
+\begin{center}
+\begin{tikzpicture}
+  \foreach \x/\y in {0/1, 1/1, 0/0, 2/0} \draw (\x, \y) rectangle +(1, 1);
+  \foreach \x/\y in {2/1, 1/0}
+    \draw[fill=black!35] (\x, \y) rectangle +(1, 1);
+  \foreach \x/\y in {0/0, 1/1, 2/0}
+    \draw[very thick, fill=white] (\x + 0.5, \y + 0.5) circle (0.3);
+  \foreach \j in {1, 2, 3} \node[indice] at (\j - 0.5, -0.25) {\j};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabular}{lccc}
+  \toprule
+  & nada & em cima & embaixo \\
+  \midrule
+  Início            & 0 & --- & --- \\
+  Depois da coluna 1 & 0 & 1 & 1 \\
+  Depois da coluna 2 & 1 & 2 & --- \\
+  Depois da coluna 3 & 2 & --- & 3 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Na coluna 2, o valor $2$ vem de $b = 1$ na coluna 1. Na coluna 3, o valor
+$3$ vem de $c = 2$ na coluna 2.
+\end{exemplo}
+
+\complexidade{\bigO{W}}{\bigO{W}}
+A memória é a das strings lidas; a DP usa só três números.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Atualizar as três variáveis no próprio lugar. O novo valor de
+    \cpp|cima| seria usado no cálculo de \cpp|baixo| da mesma coluna.
+  \item Contar um broche por coluna com alguma seção livre. Com
+    \texttt{..} em cima e \texttt{\#\#} embaixo, a resposta é $1$, não $2$.
+  \item Tratar a situação impossível como $0$. Isso permite, na próxima
+    coluna, partir de um broche que não existe.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:dp:fundamentos}. Para grades com mais linhas, a
+mesma ideia vira a DP sobre perfis (\apostila{sec:dp:bitmask}).}
+\testes{os 3 exemplos oficiais, todas as $5460$ alças com $W \le 6$ contra
+a enumeração dos conjuntos de seções e 3 casos com $W = 2 \cdot 10^5$. Sem
+envio ao juiz.}

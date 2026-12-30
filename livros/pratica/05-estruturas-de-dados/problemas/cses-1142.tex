@@ -1,0 +1,54 @@
+\dadosproblema{
+  titulo   = {Advertisement},
+  fonte    = {CSES 1142},
+  url      = {https://cses.fi/problemset/task/1142},
+  nivel    = 2,
+  tecnicas = {pilha monotônica; maior retângulo no histograma},
+  teoria   = {sec:ed:monotonica},
+}
+\begin{enunciado}
+Uma cerca tem $n$ tábuas lado a lado, todas de largura $1$; a tábua $i$
+tem altura $k_i$. Um cartaz retangular será colado na cerca, com os
+lados paralelos às tábuas e sem passar do topo de nenhuma delas. Qual é
+a maior área possível do cartaz?
+Limites: $n \le 2 \cdot 10^5$; $k_i \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Fixando a tábua mais baixa.} Um cartaz que ocupa as tábuas
+seguidas de $l$ a $r$ tem altura no máximo igual à menor delas, $\min(k_l,
+\ldots, k_r)$. Testar
+todos os pares $(l, r)$ é $\bigO{n^2}$, cerca de $2 \cdot 10^{10}$ para
+$n = 2 \cdot 10^5$. A troca de ponto de vista: em vez de fixar o
+intervalo, fixe a tábua $i$ que \emph{limita} a altura. O melhor cartaz
+com altura $k_i$ se estende para a esquerda e para a direita enquanto
+as tábuas forem pelo menos tão altas quanto $k_i$, isto é, até
+antes do primeiro menor de cada lado. O cartaz ótimo tem alguma tábua
+mais baixa, então está entre esses $n$ candidatos.
+
+\paragraph{Os vizinhos menores.} ``O índice do menor anterior'' de
+cada posição é exatamente o que a pilha monotônica calcula em
+$\bigO{n}$ (\apostila{sec:ed:monotonica}); o ``menor seguinte'' é o
+mesmo cálculo no vetor invertido. Com $e_i$ e $d_i$ esses índices
+($-1$ e $n$ quando não existem), o candidato da tábua $i$ tem área
+$k_i \cdot (d_i - e_i - 1)$. A função \cpp|maior_retangulo| da apostila
+faz exatamente isso; a solução só lê a entrada e a chama.
+
+\paragraph{Exemplo.} Alturas $2, 4, 4, 1, 3, 3$. Para a tábua $1$
+(altura $4$), o menor anterior é a tábua $0$ e o menor seguinte é a
+tábua $3$: o cartaz ocupa as tábuas $1$ e $2$, com área $4 \cdot 2 =
+8$. Os outros candidatos dão $2 \cdot 3 = 6$, $1 \cdot 6 = 6$ e $3 \cdot
+2 = 6$; a resposta é $8$.
+
+\begin{cuidado}
+  Com tábuas de mesma altura, um lado deve parar no estritamente menor e
+  o outro pode parar no menor ou igual; os dois lados com ``menor ou
+  igual'' cortariam cartazes. A função da apostila usa ``estritamente
+  menor'' dos dois lados, o que também está certo (só gera candidatos
+  repetidos). A área chega a $2 \cdot 10^5 \cdot 10^9$: use
+  \cpp|long long|.
+\end{cuidado}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1142.cpp}{Advertisement}
+\end{solucao}

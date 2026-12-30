@@ -1,0 +1,43 @@
+\dadosproblema{
+  titulo   = {M. Minas Gerais' walls},
+  fonte    = {Maratona SBC 2025, primeira fase, problema M},
+  url      = {https://codeforces.com/gym/106073/problem/M},
+  nivel    = 2,
+  tecnicas = {busca binária na resposta},
+  teoria   = {sec:fundamentos:busca-binaria},
+}
+\begin{enunciado}
+Um muro tem $n$ trechos com alturas $x_i$. Um reforço de tamanho $k$,
+aplicado no trecho $j$, soma $k$ à altura de $j$, $k - 1$ à de $j - 1$, e
+assim por diante, até somar $1$ à de $j - k + 1$ (o que passar do começo
+do muro é ignorado). Com exatamente um reforço, qual é a maior altura
+mínima possível? Limites: $k \le n \le 10^5$; $x_i \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+  \item Se dá para deixar tudo com altura pelo menos $h$, dá também para
+    alturas menores. O que isso sugere?
+  \item Fixe $h$. Um trecho baixo $i$ precisa de um certo ganho. Em que
+    posições $j$ o reforço dá esse ganho a ele?
+\end{dicas}
+\begin{solucao}
+\paragraph{Testar cada $j$ é caro}, a menos de uma estrutura de dados. Mas
+``a maior altura mínima'' pede busca binária na resposta: se dá para deixar
+tudo com pelo menos $h$, dá também para qualquer altura menor.
+
+\paragraph{O teste.} Fixe $h$. Cada trecho $i$ com $x_i < h$ precisa ganhar
+$h - x_i$. O reforço em $j \ge i$ dá a ele $k - (j - i)$, então $j$ precisa
+satisfazer
+\[
+  i \le j \le i + k - (h - x_i).
+\]
+Cada trecho baixo impõe um intervalo para $j$; o teste passa se a
+interseção de todos não é vazia. Se nenhum trecho é baixo, qualquer $j$
+serve.
+
+\paragraph{Limites da busca.} A altura $1$ sempre serve, e a resposta não
+passa de $10^9 + 10^5$.
+
+\complexidade{\bigO{n \log V}}{\bigO{n}}
+
+\codigo{sbc2025-m.cpp}{M. Minas Gerais' walls (2025)}
+\end{solucao}

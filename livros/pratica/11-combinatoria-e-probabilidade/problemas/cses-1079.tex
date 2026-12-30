@@ -1,0 +1,34 @@
+\dadosproblema{
+  titulo   = {Binomial Coefficients},
+  fonte    = {CSES 1079},
+  url      = {https://cses.fi/problemset/task/1079},
+  nivel    = 1,
+  tecnicas = {fatoriais e inversos pré-calculados},
+  teoria   = {sec:combinatoria:binomiais},
+}
+\begin{enunciado}
+Responda $n$ consultas: o valor de $\binom{a}{b}$ módulo $10^9 + 7$.
+Limites: $n \le 10^5$; $0 \le b \le a \le 10^6$.
+\end{enunciado}
+\begin{dicas}
+\item O triângulo de Pascal até $10^6$ teria $5 \cdot 10^{11}$ entradas.
+\item $\binom{a}{b} = a!/(b!(a - b)!)$; dividir módulo primo é
+  multiplicar pelo inverso.
+\item Pré-calcule $i!$ e $(i!)^{-1}$ para todo $i \le 10^6$. Basta um
+  inverso calculado com exponenciação.
+\end{dicas}
+\begin{solucao}
+Com os fatoriais $f_i = i! \bmod p$ e seus inversos $g_i = (i!)^{-1}
+\bmod p$, cada consulta é $f_a \cdot g_b \cdot g_{a-b}$, em $\bigO{1}$.
+Os inversos saem de trás para frente: $g_N = f_N^{p-2}$ (Fermat) e
+$g_{i-1} = g_i \cdot i$, porque $1/(i-1)! = i/i!$. É exatamente o que
+o \cpp|Comb| da apostila faz (\apostila{cod:binomial}).
+
+Os fatoriais módulo $p$ só servem porque $a < p$: nenhum fatorial é
+múltiplo de $p$, então todos têm inverso. Para $a \ge p$, use Lucas
+(\apostila{cod:lucas}).
+
+\complexidade{\bigO{N + n}}{\bigO{N}}
+
+\codigo{cses-1079.cpp}{Binomial Coefficients}
+\end{solucao}

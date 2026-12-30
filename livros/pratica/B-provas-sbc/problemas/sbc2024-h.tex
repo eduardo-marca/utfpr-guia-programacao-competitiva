@@ -1,0 +1,43 @@
+\dadosproblema{
+  titulo   = {H. Harmônicos Interferentes},
+  fonte    = {Maratona SBC 2024, primeira fase, problema H},
+  url      = {https://codeforces.com/gym/105327/problem/H},
+  nivel    = 3,
+  tecnicas = {busca completa; aritmética modular},
+  teoria   = {sec:paradigmas:busca-completa,sec:tn:modular},
+}
+\begin{enunciado}
+São dadas duas strings binárias, $M$ (até $500$ caracteres) e $N$ (até
+$16$), em que alguns caracteres foram trocados por \texttt{*}; ao todo, no
+máximo $16$ asteriscos. Complete os asteriscos de modo que $N$ divida $M$,
+como números em binário, e imprima $M$. Qualquer resposta serve.
+\end{enunciado}
+\begin{dicas}
+  \item Quantos asteriscos há nas duas strings juntas? Quantas combinações
+    são?
+  \item Fixado $N$, você não precisa de $M$ inteiro, só do resto. Quanto cada
+    bit ligado de $M$ soma a esse resto?
+  \item Como obter o resto de uma escolha de asteriscos a partir de outra com
+    um bit a menos? Que valor de $N$ precisa ser pulado?
+\end{dicas}
+\begin{solucao}
+\paragraph{O limite que importa.} São no máximo $16$ asteriscos nas duas
+strings juntas: $2^{16} = 65\,536$ combinações. O que não dá é recalcular
+$M \bmod N$ do zero, com $500$ bits, em cada uma: seriam mais de
+$3 \cdot 10^7$ passos com divisões, o que ainda passaria, mas dá para fazer
+melhor sem esforço.
+
+\paragraph{Separe as duas escolhas.} Fixe $N$. O resto de $M$ é a soma dos
+restos das potências de $2$ dos bits ligados. Calcule uma vez o resto dos
+bits fixos e o de cada asterisco. Depois, percorra as escolhas $y$ dos
+asteriscos de $M$: o resto de $y$ é o de $y$ sem o menor bit ligado, já
+calculado, mais o desse bit.
+
+\paragraph{Cuidado.} $N = 0$ não divide nada: pule essa escolha. $M = 0$ é
+divisível por qualquer $N$. $M$ não cabe em nenhum tipo inteiro, então só
+guardamos os restos.
+
+\complexidade{\bigO{2^a (|M| + 2^b)} \text{, com } a + b \le 16}{\bigO{2^b}}
+
+\codigo{sbc2024-h.cpp}{H. Harmônicos Interferentes (2024)}
+\end{solucao}

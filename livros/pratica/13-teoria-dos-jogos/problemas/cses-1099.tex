@@ -1,0 +1,40 @@
+\dadosproblema{
+  titulo   = {Stair Game},
+  fonte    = {CSES 1099},
+  url      = {https://cses.fi/problemset/task/1099},
+  nivel    = 2,
+  tecnicas = {Staircase Nim},
+  teoria   = {sec:jogos:variacoes},
+}
+\begin{enunciado}
+Uma escada tem degraus $1, \ldots, n$, o degrau $i$ com $p_i$ bolas.
+Uma jogada escolhe um degrau $k \ne 1$ com bolas e move quantas bolas
+quiser (pelo menos uma) para o degrau $k - 1$. Quem não pode jogar
+perde. Diga quem vence. Há vários casos.
+Limites: soma dos $n$ até $2 \cdot 10^5$; $p_i \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{O degrau 1 é o chão.} Bolas no degrau $1$ não podem mais ser
+movidas. O jogo acaba quando todas as bolas chegam lá.
+
+\paragraph{Só os degraus pares importam.} Olhe só para os degraus
+$2, 4, 6, \ldots$ (a distância ímpar do chão). Mover bolas de um degrau
+par para o ímpar abaixo é exatamente uma jogada de Nim nessas pilhas:
+as bolas ``saem'' do jogo. E mover bolas de um degrau ímpar para o par
+abaixo não ajuda o adversário: quem jogou segue a estratégia do Nim e,
+se o adversário colocou $q$ bolas num degrau par, ele as leva para o
+degrau ímpar logo abaixo, restaurando a posição dos degraus pares. Como
+as bolas sempre descem, isso não pode continuar para sempre
+(\apostila{cod:nim-variacoes}). O jogador da vez vence se e só se o XOR
+de $p_2, p_4, p_6, \ldots$ é diferente de zero.
+
+\paragraph{Exemplo.} Com $0, 2, 1$, o XOR dos degraus pares é $p_2 =
+2$: o primeiro vence, movendo as duas bolas do degrau $2$ para o $1$.
+A posição que sobra, $2, 0, 1$, é perdedora: a única bola fora do chão
+está no degrau $3$, que não conta, e quem a move para o degrau $2$ dá
+ao outro a última jogada.
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\codigo{cses-1099.cpp}{Stair Game}
+\end{solucao}

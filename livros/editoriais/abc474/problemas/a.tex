@@ -1,0 +1,50 @@
+\dadoseditorial{
+  titulo   = {Not X},
+  url      = {https://atcoder.jp/contests/abc474/tasks/abc474_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {aritmética, resto da divisão},
+}
+
+\begin{enunciado}
+Dado um inteiro $X$ entre $1$ e $3$, imprima um inteiro entre $1$ e $3$
+diferente de $X$. Se houver mais de um, qualquer um é aceito.
+
+\textbf{Limites:} $1 \le X \le 3$.
+\end{enunciado}
+
+\begin{dicas}
+\item Sempre há duas respostas certas. Você só precisa de uma regra que
+  nunca devolva o próprio $X$.
+\item Imagine os números $1$, $2$ e $3$ em um círculo. O que acontece se
+  você sempre andar uma posição?
+\end{dicas}
+
+\bloco{Solução}
+Coloque $1$, $2$ e $3$ em um círculo e responda o número seguinte a $X$.
+Como o círculo tem três números, o seguinte nunca é o próprio $X$.
+
+A conta $X \bmod 3 + 1$ faz isso sem nenhum \cpp|if|. Para $X = 1$ e
+$X = 2$, ela dá $X + 1$. Para $X = 3$, o resto é $0$ e a resposta volta
+para $1$.
+
+\begin{exemplo}[os três exemplos do enunciado]
+Para $X = 1$ a conta dá $2$, para $X = 2$ dá $3$ e para $X = 3$ dá $1$. No
+terceiro exemplo, a saída oficial é $2$, mas $1$ também é aceito.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Imprimir $X + 1$ sem tratar o $3$. A resposta $4$ está fora do
+    intervalo.
+  \item Usar $(X + 1) \bmod 3$. Para $X = 2$, o resultado é $0$, também
+    fora do intervalo.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:introducao:lendo-problema}, sobre a leitura do
+enunciado.}
+\testes{as 3 entradas possíveis, que são os 3 exemplos oficiais. O teste
+confere se a resposta é válida. Sem envio ao juiz.}

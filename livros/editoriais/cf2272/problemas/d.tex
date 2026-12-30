@@ -1,0 +1,112 @@
+\dadoseditorial{
+  titulo   = {Connecting the Conflicts},
+  url      = {https://codeforces.com/contest/2272/problem/D},
+  rating   = 1700,
+  nivel    = 3,
+  tecnicas = {árvores, conjunto independente, argumento de troca, construção},
+}
+
+\begin{enunciado}
+Um conjunto independente de uma árvore é um conjunto de vértices sem dois
+ligados por uma aresta. É dada uma floresta com $k$ árvores, e os vértices
+de cada árvore são numerados a partir de $1$. Acrescente $k - 1$ arestas que
+transformem a floresta em uma única árvore, de modo que o maior conjunto
+independente do resultado seja o maior possível.
+
+Imprima as arestas, cada uma no formato $t_1\ v_1\ t_2\ v_2$: o vértice
+$v_1$ da árvore $t_1$ ligado ao vértice $v_2$ da árvore $t_2$. Qualquer
+resposta ótima é aceita.
+
+\textbf{Limites:} até $10^4$ casos de teste; $k \ge 2$; a soma dos $k$ e a
+soma dos números de vértices são, cada uma, no máximo $2 \cdot 10^5$.
+\end{enunciado}
+
+\begin{dicas}
+\item Sejam $\alpha_1, \ldots, \alpha_k$ os tamanhos dos maiores conjuntos
+  independentes de cada árvore. Qual é o melhor resultado imaginável? O que
+  uma aresta nova pode estragar?
+\item Uma aresta nova é inofensiva se uma das pontas não foi escolhida. E
+  se todas as arestas novas usarem a mesma ponta?
+\item Pense em uma folha e no vizinho dela. Qual dos dois vale mais a pena
+  escolher?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{O teto.} A parte de um conjunto independente que cai em cada árvore
+original é independente nela. Logo, o resultado nunca passa de
+$\alpha_1 + \cdots + \alpha_k$.
+
+\textbf{Como não perder nada.} Fixe um conjunto máximo $S_i$ em cada árvore.
+A união deles continua independente enquanto nenhuma aresta nova ligar dois
+vértices escolhidos. Suponha que conhecemos \emph{um} vértice $c$, de
+qualquer árvore, que ficou fora do conjunto dela. Ligamos $c$ a um vértice
+qualquer de cada uma das outras árvores. Toda aresta nova tem $c$ como
+ponta, então nenhuma estraga a união, e o teto é atingido.
+
+\textbf{Onde achar $c$.} Tome uma árvore com pelo menos dois vértices, uma
+folha $f$ e o seu vizinho $c$. \emph{Existe um conjunto máximo sem $c$.} De
+fato, se um conjunto máximo contém $c$, ele não contém $f$. Troque $c$ por
+$f$: o único vizinho de $f$ é $c$, que acabou de sair, então o conjunto
+continua independente e do mesmo tamanho.
+
+\textbf{O caso que sobra.} Se todas as árvores têm um só vértice, não há
+arestas dadas, e o resultado é uma árvore qualquer com $k \ge 2$ vértices.
+Ela tem alguma aresta, então o conjunto tem no máximo $k - 1$ vértices. A
+estrela atinge esse valor, e o mesmo código serve, com qualquer vértice
+como centro.
+
+Não é preciso calcular nenhum $\alpha_i$, nem montar listas de adjacência:
+bastam os graus. Uma aresta com uma ponta de grau $1$ revela a folha e o
+vizinho.
+
+\textbf{Por que a ideia ingênua falha.} Ligar vértices quaisquer, como
+os primeiros de cada árvore, pode juntar dois vértices que fazem parte de todos os conjuntos
+máximos, e aí se perde uma unidade. O exemplo abaixo mostra isso.
+
+\begin{exemplo}[segundo caso do exemplo oficial]
+A árvore 1 é um caminho $2 - 1 - 3$ e a árvore 2 tem um vértice só. Os
+tamanhos são $\alpha_1 = 2$ e $\alpha_2 = 1$, e o teto é $3$. O vértice $2$
+da árvore 1 é folha, e o vizinho dele é $c = 1$. Na figura, os vértices
+cinza são os escolhidos, e a aresta tracejada é a nova.
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \foreach \dx in {0, 6.5} {
+    \node[vertice, destaque] (e) at (\dx, 0) {2};
+    \node[vertice] (c) at (\dx + 1.3, 0) {1};
+    \node[vertice, destaque] (d) at (\dx + 2.6, 0) {3};
+    \draw[aresta] (e) -- (c) -- (d);
+    \ifdim\dx pt=0pt
+      \node[vertice, destaque] (n) at (\dx + 1.3, 1.3) {1};
+      \draw[aresta, dashed] (n) -- (c);
+      \node[rotulo] at (\dx + 1.3, -0.8) {ligar em $1$: tamanho $3$};
+    \else
+      \node[vertice] (n) at (\dx + 2.6, 1.3) {1};
+      \draw[aresta, dashed] (n) -- (d);
+      \node[rotulo] at (\dx + 1.3, -0.8) {ligar em $3$: tamanho $2$};
+    \fi
+  }
+\end{tikzpicture}
+\end{center}
+\end{exemplo}
+
+\complexidade{\bigO{k + \sum n_i}}{\bigO{k + \max n_i}}
+Aqui, $n_i$ é o número de vértices da árvore $i$.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Escolher como centro a folha, e não o vizinho dela.
+  \item Procurar o centro só na primeira árvore, que pode ter um único
+    vértice. Qualquer árvore com aresta serve.
+  \item Ligar a árvore do centro a ela mesma. São $k - 1$ arestas, uma para
+    cada \emph{outra} árvore.
+  \item Parar de ler a entrada ao encontrar o centro. As árvores seguintes
+    precisam ser lidas até o fim.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:dp:arvores} calcula o maior conjunto independente
+de uma árvore. Aqui a troca de $c$ por $f$ dispensa a DP. O argumento de
+troca é o mesmo dos gulosos (\apostila{sec:paradigmas:gulosos}).}
+\testes{o exemplo oficial e 3000 florestas aleatórias com até 6 vértices
+contra todas as formas de completar a árvore, comparando o tamanho do
+conjunto. Sem envio ao juiz.}

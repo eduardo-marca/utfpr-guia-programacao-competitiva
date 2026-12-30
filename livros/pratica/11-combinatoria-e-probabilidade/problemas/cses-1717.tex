@@ -1,0 +1,43 @@
+\dadosproblema{
+  titulo   = {Christmas Party},
+  fonte    = {CSES 1717},
+  url      = {https://cses.fi/problemset/task/1717},
+  nivel    = 2,
+  tecnicas = {desarranjos; recorrência por casos},
+  teoria   = {sec:combinatoria:inclusao-exclusao},
+}
+\begin{enunciado}
+Cada uma de $n$ crianças traz um presente, e os presentes são
+redistribuídos de modo que ninguém receba o próprio. De quantas
+maneiras isso pode ser feito? Responda módulo $10^9 + 7$.
+Limites: $n \le 10^6$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{O que se conta.} São as permutações de $n$ elementos sem
+ponto fixo, os \emph{desarranjos} $D(n)$. Para $n = 4$ são $9$; testar
+as $n!$ permutações só funciona até $n \approx 10$.
+
+\paragraph{Recorrência.} Olhe para quem recebe o presente da criança
+$1$: há $n - 1$ escolhas, digamos a criança $k$. Agora, dois casos,
+conforme o presente de $k$:
+\begin{itemize}
+  \item $k$ recebe o presente de $1$: as duas trocaram presentes, e as
+    outras $n - 2$ formam um desarranjo: $D(n - 2)$ maneiras;
+  \item $k$ não recebe o presente de $1$: pense no presente de $1$
+    como se fosse o ``próprio'' de $k$ (que não pode recebê-lo); as
+    $n - 1$ crianças diferentes de $1$ formam um desarranjo: $D(n - 1)$.
+\end{itemize}
+Então $D(n) = (n - 1)\big(D(n - 1) + D(n - 2)\big)$, com $D(0) = 1$ e
+$D(1) = 0$ (\apostila{cod:inclusao-exclusao}). Para $n = 4$: $D(2) = 1$,
+$D(3) = 2$ e $D(4) = 3(2 + 1) = 9$.
+
+\paragraph{Pela inclusão-exclusão.} Contando as permutações que fixam
+\emph{pelo menos} um conjunto de $k$ posições, $D(n) = \sum_k (-1)^k
+\binom{n}{k}(n - k)! = n! \sum_k (-1)^k / k!$. Daí sai uma curiosidade:
+$D(n)/n!$ tende a $1/e \approx 0{,}368$. Para $n = 9$, já são $133496$
+de $362880$ permutações.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1717.cpp}{Christmas Party}
+\end{solucao}

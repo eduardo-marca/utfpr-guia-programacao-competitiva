@@ -1,0 +1,49 @@
+\dadosproblema{
+  titulo   = {I. Ingredientes Alergênicos},
+  fonte    = {Maratona SBC 2024, primeira fase, problema I},
+  url      = {https://codeforces.com/gym/105327/problem/I},
+  nivel    = 3,
+  tecnicas = {Möbius; crivo de múltiplos},
+  teoria   = {sec:tn:multiplicativas,sec:tn:crivo},
+}
+\begin{enunciado}
+Há $n$ comidas com números $v_i$; os ingredientes de uma comida são os
+fatores primos de $v_i$. Uma pessoa com número $x$ é alérgica aos fatores
+primos de $x$. Para cada uma de $q$ pessoas, quantos conjuntos de comidas
+(inclusive o vazio) não têm nada a que ela seja alérgica, módulo $10^9 +
+7$? Limites: $n, q \le 10^5$; $v_i, x \le 10^6$.
+\end{enunciado}
+\begin{dicas}
+  \item Se $c$ comidas são seguras para a pessoa, quantos conjuntos ela pode
+    comer? Que relação há entre $v_i$ e $x$ nas comidas seguras?
+  \item Contar os múltiplos de $d$ é fácil. Como combinar essas contagens para
+    obter os coprimos com $x$?
+  \item Dá para calcular a resposta de todos os $x$ de uma vez, percorrendo
+    múltiplos como no crivo?
+\end{dicas}
+\begin{solucao}
+\paragraph{Traduza.} A pessoa pode comer as comidas com $\mdc(v_i, x) = 1$.
+Se há $c$ delas, a resposta é $2^c$. Falta contar os coprimos com $x$.
+
+\paragraph{Inclusão-exclusão nos primos de $x$.} Seja $m_d$ o número de
+comidas divisíveis por $d$. Então
+\[
+  c = \sum_{d \mid x} \mu(d) \, m_d,
+\]
+em que $\mu$ é a função de Möbius: ela zera os $d$ com primo repetido e dá
+o sinal dos outros.
+
+\paragraph{Dois crivos.} Calcule $m_d$ percorrendo os múltiplos de $d$ e
+some $\mu(d) \, m_d$ em todos os múltiplos $x$ de $d$. As duas passadas
+custam $V/1 + V/2 + V/3 + \cdots$, que é $\bigO{V \log V}$, e deixam a
+resposta de todo $x$ pronta. Fatorar cada $x$ e percorrer os seus
+subconjuntos de primos (no máximo $2^7$) também passa.
+
+\paragraph{Cuidado.} A comida de número $1$ não tem ingredientes e serve
+para todos. No exemplo, quem tem $x = 1$ pode comer as $6$ comidas: $64$
+conjuntos.
+
+\complexidade{\bigO{V \log V + n + q} \text{, com } V = 10^6}{\bigO{V}}
+
+\codigo{sbc2024-i.cpp}{I. Ingredientes Alergênicos (2024)}
+\end{solucao}

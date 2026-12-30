@@ -1,0 +1,59 @@
+\dadosproblema{
+  titulo   = {Little Girl and Maximum Sum},
+  fonte    = {Codeforces 276C},
+  url      = {https://codeforces.com/problemset/problem/276/C},
+  nivel    = 2,
+  tecnicas = {vetor de diferenças; ordenação},
+  teoria   = {sec:fundamentos:prefixos},
+}
+\begin{enunciado}
+São dados um vetor de $n$ números e $q$ consultas, cada uma um intervalo
+$[l, r]$ de posições. A resposta de uma consulta é a soma dos elementos
+nas posições de $l$ a $r$. Antes das consultas, você pode reordenar o
+vetor como quiser. Qual é o maior valor possível para a soma das
+respostas de todas as consultas?
+Limites: $n, q \le 2 \cdot 10^5$; $1 \le a_i \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Some as $q$ respostas de outro jeito: quantas vezes o número que
+  está na posição $i$ entra no total?
+\item Se a posição $i$ é coberta por $c_i$ consultas, o total é
+  $\sum_i c_i \cdot (\text{valor na posição } i)$. Que valor deve ir
+  para a posição mais coberta?
+\item Calcule todos os $c_i$ de uma vez com um vetor de diferenças: cada
+  consulta soma $1$ em um intervalo.
+\end{dicas}
+\begin{solucao}
+\paragraph{Trocando a ordem da soma.} Em vez de somar consulta por
+consulta, some posição por posição: o elemento na posição $i$ entra no
+total uma vez para cada consulta que cobre $i$. Com $c_i$ o número de
+consultas que cobrem $i$, o total é $\sum_i c_i v_i$, em que $v_i$ é o
+valor colocado na posição $i$.
+
+\paragraph{Como distribuir os valores.} Para maximizar
+$\sum c_i v_i$, o maior valor vai para a posição de maior $c_i$, o
+segundo maior para a segunda, e assim por diante: basta ordenar os $c_i$
+e os $a_i$ e multiplicar na mesma ordem. Se a solução tivesse
+$c_i > c_j$ com $v_i < v_j$, trocar os dois valores aumentaria o total
+em $(c_i - c_j)(v_j - v_i) > 0$; então, no ótimo, as duas sequências
+estão na mesma ordem (desigualdade do rearranjo).
+
+\paragraph{Calculando os $c_i$.} Somar $1$ posição a posição custaria
+$\bigO{nq}$, até $4 \cdot 10^{10}$. Cada consulta é ``some $1$ em
+$[l, r]$'', exatamente o vetor de diferenças
+(\apostila{sec:fundamentos:prefixos}): $d[l] \mathrel{+}= 1$,
+$d[r+1] \mathrel{-}= 1$ e, no fim, $c$ é a soma de prefixos de $d$.
+
+\paragraph{Exemplo.} Com $a = [1, 5, 2, 4]$ e as consultas $[1, 2]$,
+$[2, 4]$ e $[2, 3]$, as coberturas são $c = [1, 3, 2, 1]$. Ordenando,
+$1, 1, 2, 3$ casam com $1, 2, 4, 5$: o total é
+$1 + 2 + 8 + 15 = 26$.
+
+\paragraph{Tamanho.} O total chega a $q \cdot n \cdot \max a_i$ com
+todas as consultas cobrindo tudo: $2 \cdot 10^5 \cdot 2 \cdot 10^5
+\cdot 2 \cdot 10^5 = 8 \cdot 10^{15}$. Use \cpp|long long|.
+
+\complexidade{\bigO{n \log n + q}}{\bigO{n}}
+
+\codigo{cf-276c.cpp}{Little Girl and Maximum Sum}
+\end{solucao}

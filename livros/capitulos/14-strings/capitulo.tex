@@ -1,0 +1,817 @@
+% =====================================================================
+%  Capítulo: Strings
+%  Códigos:  capitulos/14-strings/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Strings}
+\label{cap:strings}
+\diretoriocapitulo{14-strings}
+
+Problemas de strings vão de simples manipulação de texto a algoritmos
+sofisticados de casamento de padrões. A tarefa central é a busca: dadas
+uma string $t$ (o texto) e uma string $p$ (o padrão), encontrar todas as
+ocorrências de $p$ em $t$. A força bruta compara $p$ em cada posição e
+custa $\bigO{|p| \cdot |t|}$; este capítulo mostra três formas de fazer
+isso em tempo linear (hashing, função de prefixo e função Z), cada uma
+com aplicações próprias. As seções seguintes tratam de estruturas mais
+avançadas (trie, Aho-Corasick, suffix array, autômato de sufixos), de
+palíndromos (Manacher e árvore de palíndromos) e terminam com a rotação
+mínima e a fatoração de Lyndon.
+
+\textbf{Pré-requisitos:} \cref{cap:cpp} (\cpp|string| e hashing seguro) e
+aritmética modular (\cref{sec:tn:modular}).
+
+% ---------------------------------------------------------------------
+\section{Fundamentos}
+\label{sec:strings:fundamentos}
+
+\indexardef{string}
+
+Uma \termo{string} $s$ de tamanho $n = |s|$ é uma sequência de caracteres
+$s[0] s[1] \cdots s[n-1]$ de um \termo{alfabeto} $\Sigma$ (por exemplo,
+as 26 letras minúsculas). Escrevemos $s[l..r]$ para o trecho de $l$ a $r$
+(inclusive) e $s[l..r)$ quando $r$ não está incluído.
+
+\begin{definicao}[Terminologia]
+  \indexardef{borda}\indexardef{periodo (string)@período (string)}
+  \begin{itemize}
+    \item Uma \termo{substring} é um trecho contíguo $s[l..r]$; uma
+      \termo{subsequência} é obtida apagando caracteres, sem exigir
+      contiguidade (\cref{sec:dp:classicos}).
+    \item Um \termo{prefixo} é uma substring que começa em 0; um
+      \termo{sufixo}, uma que termina em $n - 1$. São \emph{próprios} se
+      diferentes de $s$.
+    \item Uma \termo{borda} é uma string que é ao mesmo tempo prefixo
+      próprio e sufixo de $s$. As bordas de \texttt{abacaba} são
+      \texttt{a} e \texttt{aba}.
+    \item $s$ tem \termo{período} $d$ ($0 < d \le n$) se
+      $s[i] = s[i + d]$ para todo $i$ válido. Por exemplo,
+      \texttt{abcabca} tem períodos 3, 6 e 7.
+  \end{itemize}
+\end{definicao}
+
+\begin{lema}
+  $s$ tem uma borda de tamanho $b$ se e somente se tem período $n - b$.
+  Em particular, o menor período é $n$ menos o tamanho da maior borda.
+\end{lema}
+\begin{proof}
+  Ter uma borda de tamanho $b$ significa $s[0..b) = s[n-b..n)$, isto é,
+  $s[i] = s[i + (n - b)]$ para $0 \le i < b$, que é exatamente a definição
+  de período $n - b$.
+\end{proof}
+
+\paragraph{Strings em C++.} A comparação \cpp|<| de \cpp|string| é a
+\termo{ordem lexicográfica} (a do dicionário: \texttt{"ab" < "abc" <
+"b"}). As operações mais usadas estão abaixo; lembre que \cpp|substr| e
+\cpp|find| copiam ou percorrem a string e custam $\bigO{n}$ (\cpp|find|
+pode custar $\bigO{|p| \cdot |t|}$ no pior caso).
+
+\begin{codigocpp}[title={Operações comuns com \texttt{string}}]
+string s = "maratona";
+s.substr(2, 3);                 // "rat": a partir de 2, tamanho 3
+s.find("ta");                   // 4 (ou string::npos se não achar)
+s += '!';                       // O(1) amortizado; evite s = s + c
+reverse(all(s));                // inverte
+string linha;
+getline(cin, linha);            // lê a linha inteira (com espaços)
+stringstream ss(linha);         // separa por espaços
+for (string w; ss >> w;) cout << w << '\n';
+int x = stoi("42"); string y = to_string(x);
+\end{codigocpp}
+
+\begin{cuidado}
+  Depois de \cpp|cin >> n|, o \cpp|'\n'| continua no buffer, e o
+  \cpp|getline| seguinte lê uma linha vazia. Chame \cpp|cin.ignore()| (ou
+  um \cpp|getline| extra) antes. Também confira se a entrada pode ter
+  espaços, maiúsculas ou caracteres fora do alfabeto esperado.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Hashing de strings}
+\label{sec:strings:hashing}
+
+\indexardef{hashing de strings}\indexardef{hash polinomial}
+
+\paragraph{Problema.} Responder muitas perguntas ``$s[a..a+L)$ é igual a
+$s[b..b+L)$?''. Comparar caractere a caractere custa $\bigO{L}$ por
+pergunta.
+
+\begin{ideia}
+  Associe a cada string um número (o \emph{hash}) de forma que strings
+  iguais tenham hashes iguais e strings diferentes, com altíssima
+  probabilidade, hashes diferentes. Com hashes de prefixos
+  pré-calculados, o hash de qualquer substring sai em $\bigO{1}$.
+\end{ideia}
+
+O \termo{hash polinomial} de $s$ com base $B$ módulo um primo $M$ é
+\[
+  H(s) = \big(s[0] B^{n-1} + s[1] B^{n-2} + \cdots + s[n-1] B^0\big) \bmod M,
+\]
+tratando cada caractere como um número positivo (o código usa o código
+do caractere mais 1, para que nenhum valha 0). Com os prefixos
+$h[i] = H(s[0..i))$, calculados por $h[i+1] = h[i] \cdot B + s[i]$,
+temos
+\[
+  H(s[l..r)) = h[r] - h[l] \cdot B^{r - l} \pmod M,
+\]
+pois $h[r]$ é $h[l]$ ``deslocado'' de $r - l$ posições mais os termos da
+substring. Com as potências $B^k$ pré-calculadas, cada consulta custa
+$\bigO{1}$.
+
+\paragraph{Colisões.} Duas strings diferentes de tamanho $L$ têm o mesmo
+hash para no máximo $L - 1$ valores de $B$ (a diferença é um polinômio de
+grau $< L$, que tem no máximo $L - 1$ raízes módulo $M$). Com $B$
+aleatório, a probabilidade de uma comparação errar é no máximo $L / M$.
+Com $M = 2^{61} - 1$, mesmo $10^{12}$ comparações de strings de tamanho
+$10^6$ dão probabilidade de erro desprezível. Já com $M \approx 10^9$,
+\emph{paradoxo do aniversário}: entre $10^5$ strings, a chance de duas
+terem o mesmo hash é alta, e é preciso usar dois módulos (\termo{hash
+duplo}\indexar{hash duplo}).
+
+\codigo[label=cod:hashing]{hashing.cpp}{Hash polinomial módulo $2^{61} - 1$}
+
+\complexidade{\bigO{n} \text{ de pré-cálculo}, \bigO{1} \text{ por substring}}{\bigO{n}}
+
+O módulo $2^{61} - 1$ (um primo de Mersenne) permite reduzir o produto
+de 122 bits com deslocamentos e somas em vez de uma divisão
+(\cpp|mulmod|): como $2^{61} \equiv 1$, a parte alta é somada à baixa.
+A base é sorteada na execução, então nenhum teste preparado contra uma
+base fixa funciona (\cref{cod:hash-seguro}).
+
+\paragraph{Aplicações.}
+\begin{itemize}
+  \item \textbf{Busca de padrão}: compare $H(p)$ com o hash de cada
+    janela de tamanho $|p|$ do texto (algoritmo de Rabin-Karp\indexardef{Rabin-Karp}),
+    $\bigO{|p| + |t|}$.
+  \item \textbf{Maior prefixo comum} de dois sufixos, com busca binária
+    no tamanho: $\bigO{\log n}$. Isso permite comparar
+    lexicograficamente duas substrings em $\bigO{\log n}$.
+  \item \textbf{Palíndromos}: $s[l..r)$ é palíndromo se o seu hash é
+    igual ao do trecho correspondente na string invertida.
+  \item \textbf{Substrings distintas de tamanho $L$}: insira os hashes
+    num \cpp|set|. Com busca binária em $L$, encontra a maior substring
+    que se repete.
+\end{itemize}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Hashing é probabilístico; prefira KMP ou Z quando eles
+      resolvem o problema diretamente.
+    \item Nunca use base e módulo fixos e pequenos (como $B = 31$,
+      $M = 10^9 + 7$) em juízes com \emph{hacks} (Codeforces): existem
+      testes feitos para gerar colisões.
+    \item Não use a conversão implícita para \cpp|unsigned long long|
+      sem módulo (``módulo $2^{64}$''): há strings (Thue-Morse) que
+      colidem para qualquer base.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Função de prefixo e KMP}
+\label{sec:strings:kmp}
+
+\indexardef{funcao de prefixo@função de prefixo}\indexardef{KMP}
+
+\begin{definicao}[Função de prefixo]
+  Para cada $i$, $\pi[i]$ é o tamanho da maior borda de $s[0..i]$, isto
+  é, o maior $k < i + 1$ com $s[0..k) = s[i-k+1..i]$.
+\end{definicao}
+
+Para $s = \texttt{aabaaab}$, $\pi = [0, 1, 0, 1, 2, 2, 3]$. Por exemplo,
+$\pi[6] = 3$ porque \texttt{aab} é a maior borda de \texttt{aabaaab}.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \celulas{s}{(0, 0)}{a,a,b,a,a,a,b}
+    \foreach \c [count=\i from 0] in {a,a,b} \node[celula, destaque] at (s-\i) {\c};
+    \foreach \c [count=\i from 4] in {a,a,b} \node[celula, destaque] at (s-\i) {\c};
+    \foreach \v [count=\i from 0] in {0,1,0,1,2,2,3}
+      \node[font=\small] at ($(s-\i) + (0, -1)$) {\v};
+    \node[left=4pt of s-0] {$s$};
+    \node at ($(s-0) + (-0.65, -1)$) {$\pi$};
+    \draw[<->, >={Stealth[length=1.8mm]}] (s-1.north) -- ++(0, 0.35) -|
+      node[near start, above, rotulo] {borda de tamanho $\pi[6] = 3$} (s-5.north);
+  \end{tikzpicture}
+  \caption{Função de prefixo de \texttt{aabaaab}: o prefixo e o sufixo
+    destacados são iguais.}
+  \label{fig:strings:prefixo}
+\end{figure}
+
+\paragraph{Cálculo em $\bigO{n}$.} Duas observações:
+\begin{itemize}
+  \item $\pi[i] \le \pi[i-1] + 1$: retirando o último caractere de uma
+    borda de $s[0..i]$, obtemos uma borda de $s[0..i-1]$.
+  \item As bordas de $s[0..i-1]$, da maior para a menor, são $k_1 =
+    \pi[i-1]$, $k_2 = \pi[k_1 - 1]$, $k_3 = \pi[k_2 - 1]$, \ldots: uma
+    borda de uma borda também é borda.
+\end{itemize}
+Então, para calcular $\pi[i]$, testamos as bordas de $s[0..i-1]$ em
+ordem decrescente, procurando a primeira $k$ que pode ser estendida
+($s[k] = s[i]$). Cada passo do \cpp|while| diminui $k$, e $k$ aumenta no
+máximo 1 por iteração do \cpp|for|; logo, o total de passos é
+$\bigO{n}$.
+
+\paragraph{Busca de padrão (KMP).} O algoritmo de Knuth-Morris-Pratt
+percorre o texto mantendo $k$, o número de caracteres do padrão casados
+com o final do que já foi lido. Ao ler $t[i]$: enquanto o próximo
+caractere do padrão não casar, recue $k$ para $\pi[k-1]$ (a próxima
+borda); se casar, avance $k$. Quando $k = |p|$, há uma ocorrência
+terminando em $i$. O texto nunca é relido, e o custo é
+$\bigO{|p| + |t|}$. Uma alternativa comum é calcular a função de prefixo
+de $p + \texttt{\#} + t$ e procurar as posições com $\pi = |p|$.
+
+\codigo[label=cod:kmp]{kmp.cpp}{Função de prefixo, busca KMP e menor período}
+
+\complexidade{\bigO{|p| + |t|}}{\bigO{|p|}}
+
+\begin{exemplo}[Bordas e períodos]
+  As bordas de $s$ são $\pi[n-1]$, $\pi[\pi[n-1]-1]$, \ldots{} (CSES
+  \emph{Finding Borders}). Pelo lema da \cref{sec:strings:fundamentos},
+  o menor período é $n - \pi[n-1]$, e todos os períodos são $n$ menos o
+  tamanho de cada borda (CSES \emph{Finding Periods}). Se o menor
+  período $d$ divide $n$, $s$ é $s[0..d)$ repetida $n/d$ vezes; senão,
+  $s$ não é repetição de nenhuma string menor.
+\end{exemplo}
+
+\subsection{Autômato KMP}
+\indexardef{automato KMP@autômato KMP}
+
+O laço \cpp|while| do KMP pode ser substituído por uma tabela:
+$\mathit{aut}[k][c]$ é o novo número de caracteres casados depois de ler
+$c$ com $k$ casados. Ela é preenchida em $\bigO{|p| \cdot |\Sigma|}$: se
+$c = p[k]$, avança para $k + 1$; senão, a resposta é a mesma do estado
+$\pi[k-1]$, já calculado.
+
+O autômato é útil em DP sobre strings: ``quantas strings de tamanho $n$
+contêm $p$ como substring?'' (CSES \emph{Required Substring}). O estado
+da DP é (posição, estado do autômato), e cada caractere escolhido leva
+de $k$ para $\mathit{aut}[k][c]$: $\bigO{n \cdot |p| \cdot |\Sigma|}$.
+
+\codigo[label=cod:kmp-automato]{kmp-automato.cpp}{Autômato KMP}
+
+\subsection{Construção de subconjuntos}
+\label{sec:strings:subconjuntos}
+\indexardef{construcao de subconjuntos@construção de subconjuntos}\indexardef{automato@autômato!não determinístico}
+
+\paragraph{Problema.} Quantas strings de tamanho $n$ podem ser formadas
+juntando blocos de uma lista, como \texttt{a}, \texttt{ab} e \texttt{ba}? A
+DP natural, que escolhe o próximo bloco, conta \emph{divisões}, e não
+strings: \texttt{aba} é \texttt{a}+\texttt{ba} e também
+\texttt{ab}+\texttt{a}, e seria contada duas vezes.
+
+\begin{ideia}
+  Leia a string uma letra por vez, acompanhando \emph{todas} as divisões
+  possíveis ao mesmo tempo. O estado da DP é o \emph{conjunto} das situações
+  em que alguma divisão pode estar. Cada string leva a um único conjunto,
+  então é contada uma única vez.
+\end{ideia}
+
+\paragraph{Autômatos.} Um autômato tem estados, e cada letra leva de um
+estado a outro. Ele é \termo{determinístico} (DFA) se cada letra leva a
+exatamente um estado, como o autômato KMP, e \termo{não determinístico}
+(NFA) se pode levar a vários, ou a nenhum. Um NFA aceita uma string se
+\emph{algum} dos seus percursos termina num estado final. Contar strings
+exige um DFA: nele, cada string tem um só percurso.
+
+A \termo{construção de subconjuntos} transforma um NFA num DFA. Os estados
+novos são conjuntos de estados antigos, guardados como máscaras; de um
+conjunto, uma letra leva à união dos destinos dos seus elementos. Um
+conjunto é final se contém algum estado final. Partindo do conjunto inicial,
+uma busca cria só os que são alcançáveis.
+
+\codigo[label=cod:subconjuntos-automato]{subconjuntos-automato.cpp}{Construção de subconjuntos e contagem de strings}
+
+\complexidade{\bigO{D \cdot |\Sigma| \cdot (k + \log D)} \text{ e } \bigO{n D |\Sigma|} \text{ a DP, com } D \text{ conjuntos}}{\bigO{D \cdot |\Sigma|}}
+
+\begin{exemplo}[Blocos \texttt{a}, \texttt{ab} e \texttt{ba}]
+  Os estados do NFA são $0$ (no limite entre dois blocos), $1$ (depois do
+  \texttt{a} de \texttt{ab}) e $2$ (depois do \texttt{b} de \texttt{ba}).
+  Os conjuntos alcançáveis são cinco:
+  \begin{center}\small
+  \begin{tabular}{cccc}
+    \toprule
+    Conjunto & lendo \texttt{a} & lendo \texttt{b} & final? \\
+    \midrule
+    $\{0\}$    & $\{0, 1\}$ & $\{2\}$     & sim \\
+    $\{0, 1\}$ & $\{0, 1\}$ & $\{0, 2\}$  & sim \\
+    $\{2\}$    & $\{0\}$    & $\emptyset$ & não \\
+    $\{0, 2\}$ & $\{0, 1\}$ & $\{2\}$     & sim \\
+    $\emptyset$ & $\emptyset$ & $\emptyset$ & não \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Com $n = 3$, são $4$ strings: \texttt{aaa}, \texttt{aab}, \texttt{aba} e
+  \texttt{baa}. A DP por blocos daria $5$.
+\end{exemplo}
+
+\paragraph{Quantos conjuntos?} Até $2^k$, e há casos em que quase todos
+aparecem: para ``a $t$-ésima letra a partir do fim é \texttt{b}'', um NFA de
+$t + 1$ estados vira um DFA de $2^t$. Mas, na maioria dos problemas, são
+poucos. Antes de descartar a ideia, conte-os com o código.
+
+\begin{dica}
+  O sinal para usar esta técnica é a frase ``quantas strings
+  \emph{diferentes}'' junto com um processo que pode gerar a mesma string de
+  vários jeitos. Com letras fixas ou curingas no texto, faça a DP
+  diretamente sobre as máscaras, posição por posição (ABC 484 G).
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Função Z}
+\label{sec:strings:z}
+
+\indexardef{funcao Z@função Z}
+
+\begin{definicao}[Função Z]
+  Para $i > 0$, $z[i]$ é o tamanho do maior prefixo comum entre $s$ e o
+  sufixo $s[i..]$. Por convenção, $z[0] = 0$.
+\end{definicao}
+
+Para $s = \texttt{aabxaab}$, $z = [0, 1, 0, 0, 3, 1, 0]$: o sufixo
+\texttt{aab} (posição 4) coincide com os 3 primeiros caracteres de $s$.
+
+\begin{ideia}
+  Mantenha o intervalo $[l, r)$ mais à direita já encontrado com
+  $s[l..r) = s[0..r-l)$ (uma \emph{Z-box}). Se $i < r$, o trecho
+  $s[i..r)$ é uma cópia de $s[i-l..r-l)$, cujo valor $z[i-l]$ já é
+  conhecido: começamos de $\min(r - i, z[i - l])$ em vez de 0.
+\end{ideia}
+
+Depois desse valor inicial, comparamos caractere a caractere. Cada
+comparação bem-sucedida além de $r$ aumenta $r$, que só cresce até $n$;
+então o total é $\bigO{n}$.
+
+\codigo[label=cod:z]{z.cpp}{Função Z e busca de padrão}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\paragraph{Busca de padrão.} Calcule a função Z de $p + \texttt{\#} + t$,
+com um separador que não aparece em nenhuma das duas: as posições do
+texto com $z \ge |p|$ são ocorrências (o separador impede que $z$
+ultrapasse $|p|$).
+
+\paragraph{Função Z ou função de prefixo?} As duas resolvem os mesmos
+problemas e podem ser convertidas uma na outra em $\bigO{n}$. A função
+Z é mais direta quando o problema fala em ``prefixo comum com $s$ a
+partir de $i$''; a de prefixo, quando fala em bordas, períodos ou em
+processar o texto caractere a caractere (o autômato). Use a que achar
+mais natural.
+
+\begin{exemplo}[Prefixes and Suffixes, Codeforces 432D]
+  Para cada prefixo de $s$ que também é sufixo, conte quantas vezes ele
+  ocorre em $s$. Os tamanhos dos prefixos que são sufixos são os $L$ com
+  $z[n - L] = L$ (e o próprio $n$). Um prefixo de tamanho $L$ ocorre na
+  posição $i$ se $z[i] \ge L$; com um vetor de contagem dos valores de
+  $z$ e somas de sufixos (\cref{sec:fundamentos:prefixos}), cada
+  resposta sai em $\bigO{1}$.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Trie}
+\label{sec:strings:trie}
+
+\indexardef{trie}\indexardef{arvore de prefixos@árvore de prefixos|see{trie}}
+
+\paragraph{Problema.} Guardar um dicionário de palavras e responder
+rapidamente ``quantas palavras começam com $p$?'' ou ``$w$ está no
+dicionário?''.
+
+\begin{ideia}
+  Uma \termo{trie} é uma árvore enraizada em que cada aresta tem uma
+  letra e cada nó representa o prefixo lido da raiz até ele. Palavras
+  com o mesmo prefixo compartilham o caminho.
+\end{ideia}
+
+Inserir ou buscar uma palavra de tamanho $L$ é descer $L$ arestas:
+$\bigO{L}$, independentemente do tamanho do dicionário. Em cada nó
+guardamos quantas palavras passam por ele (o número de palavras com
+aquele prefixo) e quantas terminam nele. Com alfabeto pequeno, os filhos
+ficam num vetor de tamanho fixo (\cpp|array<int, 26>|); com alfabeto
+grande, num \cpp|map|.
+
+A trie é a base do Aho-Corasick (a seguir) e aparece em DPs sobre
+prefixos: em CSES \emph{Word Combinations}, $dp[i]$ (formas de escrever
+o sufixo que começa em $i$) percorre a trie a partir da posição $i$,
+somando $dp[j]$ sempre que um nó termina uma palavra.
+
+\subsection{Trie binária e XOR máximo}
+\indexardef{trie!binaria@binária (XOR)}
+
+Inteiros escritos em binário, do bit mais alto ao mais baixo, também
+formam uma trie, com 2 filhos por nó. Para maximizar $x \oplus y$ com
+$y$ no conjunto, descemos tentando sempre o bit \emph{oposto} ao de
+$x$: um bit 1 mais alto vale mais que todos os mais baixos juntos, então
+a escolha gulosa é ótima. Com contadores nos nós, remover também é
+fácil (CF \emph{Vasiliy's Multiset}).
+
+\codigo[label=cod:trie]{trie.cpp}{Trie de strings e trie binária para XOR}
+
+\complexidade{\bigO{L} \text{ ou } \bigO{B} \text{ por operação}}{\bigO{\text{total de caracteres} \cdot \Sigma}}
+
+\begin{exemplo}[Maximum Xor Subarray, CSES]
+  O XOR de $a[l..r]$ é $p_{r+1} \oplus p_l$, com $p$ o XOR de prefixo
+  (\cref{sec:fundamentos:prefixos}). Para cada $r$, a melhor escolha de
+  $l$ é o \cpp|max_xor| de $p_{r+1}$ na trie com $p_0, \ldots, p_r$.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Aho-Corasick}
+\label{sec:strings:aho-corasick}
+
+\indexardef{Aho-Corasick}
+
+\paragraph{Problema.} Dados $k$ padrões e um texto, quantas vezes cada
+padrão aparece no texto (CSES \emph{Counting Patterns})? Rodar o KMP
+para cada padrão custa $\bigO{k \cdot |\text{texto}|}$.
+
+\begin{ideia}
+  Generalize o autômato do KMP (\cref{sec:strings:kmp}) para uma trie
+  de padrões: lendo o texto, mantenha o nó da trie que corresponde ao
+  \emph{maior sufixo do texto lido que é prefixo de algum padrão}.
+\end{ideia}
+
+\begin{definicao}
+  O \termo{link de sufixo} de um nó $v$ (que representa a string $w$) é
+  o nó que representa o maior sufixo próprio de $w$ que também está na
+  trie. É o análogo da função de prefixo.
+\end{definicao}
+
+Os links são calculados por BFS (nós mais rasos primeiro): o link do
+filho $u = v + c$ é a transição por $c$ a partir do link de $v$. Na
+mesma BFS, completamos o autômato: quando $v$ não tem filho pela letra
+$c$, a transição $go[v][c]$ copia $go[link(v)][c]$. Assim, cada letra do
+texto é processada com uma única consulta à tabela.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice] (0) at (0, 0) {0};
+    \node[vertice] (a) at (1.6, 0.9) {1};
+    \node[vertice, destaque] (ar) at (3.2, 0.9) {2};
+    \node[vertice] (arm) at (4.8, 0.9) {3};
+    \node[vertice, destaque] (arma) at (6.4, 0.9) {4};
+    \node[vertice] (m) at (1.6, -0.9) {5};
+    \node[vertice, destaque] (ma) at (3.2, -0.9) {6};
+    \node[vertice, destaque] (mar) at (4.8, -0.9) {7};
+    \draw[arco] (0) -- node[peso] {\texttt{a}} (a);
+    \draw[arco] (a) -- node[peso] {\texttt{r}} (ar);
+    \draw[arco] (ar) -- node[peso] {\texttt{m}} (arm);
+    \draw[arco] (arm) -- node[peso] {\texttt{a}} (arma);
+    \draw[arco] (0) -- node[peso] {\texttt{m}} (m);
+    \draw[arco] (m) -- node[peso] {\texttt{a}} (ma);
+    \draw[arco] (ma) -- node[peso] {\texttt{r}} (mar);
+    \draw[arco, dashed] (ma) -- (a);
+    \draw[arco, dashed] (mar) -- (ar);
+    \draw[arco, dashed] (arm) .. controls (6.1, -0.6) and (5.2, -2.6) .. (m);
+    \draw[arco, dashed] (arma) to[out=-110, in=20] (ma);
+  \end{tikzpicture}
+  \caption{Trie dos padrões \texttt{ar}, \texttt{arma}, \texttt{ma} e
+    \texttt{mar}; os nós destacados terminam um padrão. As setas
+    tracejadas são os links de sufixo (os que faltam vão para a raiz):
+    \texttt{arma} (4) aponta para \texttt{ma} (6), que aponta para
+    \texttt{a} (1).}
+  \label{fig:strings:aho}
+\end{figure}
+
+\paragraph{Contando ocorrências.} Se o estado atual é $v$, terminam nesta
+posição do texto todos os padrões que são sufixos de $v$: os que
+terminam em $v$, em $link(v)$, em $link(link(v))$\ldots{} Os links formam
+uma árvore (com raiz no nó 0). Basta marcar quantas vezes cada estado foi
+visitado e somar as marcas de cada subárvore dessa árvore, percorrendo
+a ordem da BFS de trás para frente.
+
+\codigo[label=cod:aho-corasick]{aho-corasick.cpp}{Aho-Corasick com contagem de ocorrências}
+
+\complexidade{\bigO{L \Sigma + |\text{texto}|}}{\bigO{L \Sigma}}
+
+\begin{exemplo}[DP sobre o autômato]
+  Quantas strings de tamanho $n$ não contêm nenhum padrão proibido? Os
+  estados do Aho-Corasick resumem tudo o que importa do que já foi
+  escrito: faça $dp[i][v]$ = número de strings de tamanho $i$ que levam
+  ao estado $v$, proibindo estados que são (ou têm pelo link) fim de
+  padrão. Com $n$ grande, a transição é uma matriz e entra a
+  exponenciação (\cref{sec:algebra:matrizes}).
+\end{exemplo}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Percorrer a cadeia de links a cada posição do texto, para
+      listar os padrões, pode custar $\bigO{|\text{texto}| \cdot k}$
+      (padrões \texttt{a}, \texttt{aa}, \texttt{aaa}, \ldots). Some pela
+      árvore de links, como no código.
+    \item Padrões repetidos são inseridos no mesmo nó: o código guarda
+      uma lista de identificadores por nó.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Suffix array e LCP}
+\label{sec:strings:suffix-array}
+
+\indexardef{suffix array}\indexardef{LCP}\indexardef{Kasai}
+
+\paragraph{Problema.} Quantas substrings distintas tem uma string
+(CSES \emph{Distinct Substrings})? Qual a maior substring que aparece
+pelo menos duas vezes (CSES \emph{Repeating Substring})?
+
+\begin{definicao}
+  O \termo{suffix array} de $s$ é a lista das posições iniciais dos
+  sufixos de $s$, em ordem lexicográfica. O \termo{array LCP} guarda,
+  para cada par de sufixos vizinhos nessa ordem, o tamanho do maior
+  prefixo comum.
+\end{definicao}
+
+Para \texttt{banana}, os sufixos ordenados são \texttt{a}, \texttt{ana},
+\texttt{anana}, \texttt{banana}, \texttt{na}, \texttt{nana}; o suffix
+array é $[5, 3, 1, 0, 4, 2]$ e o LCP é $[1, 3, 0, 0, 2]$.
+
+\paragraph{Construção por duplicação.} Ordenamos os sufixos pelos
+primeiros $1, 2, 4, \ldots$ caracteres. Depois da rodada $k$, cada
+posição tem uma \emph{classe}: o posto do seu bloco de $k$ caracteres.
+O bloco de $2k$ caracteres que começa em $i$ é o par
+$(c[i], c[i + k])$, e ordenar pares de inteiros pequenos é rápido: a
+ordenação por contagem pela segunda coordenada já vem pronta da rodada
+anterior (basta deslocar o vetor em $k$), e uma ordenação estável pela
+primeira completa o serviço. São $\bigO{\log n}$ rodadas de $\bigO{n}$.
+Um caractere sentinela, menor que todos, no fim da string, faz a
+ordenação dos deslocamentos cíclicos coincidir com a dos sufixos.
+
+\paragraph{LCP (Kasai).} Calculamos o LCP de cada sufixo com o
+seguinte na ordem, visitando os sufixos por posição inicial
+($0, 1, 2, \ldots$). Se o sufixo $i$ tem LCP $h$ com o seu vizinho,
+o sufixo $i + 1$ tem LCP pelo menos $h - 1$ com o seu (tire a primeira
+letra dos dois). Então $h$ diminui no máximo 1 por passo e o total de
+comparações é $\bigO{n}$.
+
+\codigo[label=cod:suffix-array]{suffix-array.cpp}{Suffix array, LCP (Kasai) e substrings distintas}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\paragraph{Aplicações.}
+\begin{itemize}
+  \item \textbf{Substrings distintas:} toda substring é prefixo de um
+    sufixo. O sufixo $sa[i]$ contribui com $n - sa[i]$ prefixos, dos
+    quais os primeiros $lcp[i-1]$ já apareceram no sufixo anterior. O
+    total é $\frac{n(n+1)}{2} - \sum lcp$.
+  \item \textbf{Maior substring repetida:} o maior valor do LCP.
+  \item \textbf{Busca de padrão:} as ocorrências de $p$ formam um
+    intervalo contíguo do suffix array, encontrado por busca binária em
+    $\bigO{|p| \log n}$.
+  \item \textbf{LCP de dois sufixos quaisquer:} o mínimo do array LCP
+    entre suas posições no suffix array (RMQ com sparse table,
+    \cref{sec:ed:sparse-table}).
+  \item \textbf{Maior substring comum de $s$ e $t$:} construa o suffix
+    array de $s + \texttt{\#} + t$ e procure o maior LCP entre
+    vizinhos vindos de strings diferentes.
+\end{itemize}
+
+\begin{cuidado}
+  O código usa \cpp|'\0'| como sentinela: a string não pode conter esse
+  caractere. Para vetores de inteiros, comprima os valores para
+  $1..n$ e use 0 como sentinela.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Autômato de sufixos}
+\label{sec:strings:suffix-automaton}
+
+\indexardef{automato de sufixos@autômato de sufixos}\indexardef{suffix automaton|see{autômato de sufixos}}
+
+\paragraph{Problema.} Responder perguntas sobre \emph{todas} as
+substrings de $s$: quantas são distintas, quantas vezes cada padrão
+aparece, qual a maior substring comum com outra string. O suffix array
+responde várias delas; o \termo{autômato de sufixos} responde todas
+com uma construção \emph{online} (letra a letra) e percursos simples.
+
+\begin{definicao}
+  O autômato de sufixos de $s$ é o menor autômato finito
+  determinístico que aceita exatamente os sufixos de $s$. Cada
+  caminho a partir do estado inicial soletra uma substring de $s$, e
+  cada substring corresponde a exatamente um caminho.
+\end{definicao}
+
+\paragraph{Estados.} Para uma substring $u$, seja $\mathrm{fim}(u)$ o
+conjunto de posições de $s$ em que $u$ termina. Substrings com o mesmo
+conjunto $\mathrm{fim}$ levam ao mesmo estado (o autômato não consegue
+distingui-las, nem precisa). Num estado, as substrings são sufixos umas
+das outras e têm todos os tamanhos de um intervalo
+$(\mathit{len}(\mathit{link}(v)), \mathit{len}(v)]$: $\mathit{len}(v)$
+é o tamanho da maior, e o \termo{link de sufixo} aponta para o estado do
+maior sufixo dela que tem um conjunto $\mathrm{fim}$ \emph{maior}. Os
+links formam uma árvore enraizada no estado inicial.
+
+\begin{teorema}
+  Para $|s| = n \ge 2$, o autômato de sufixos tem no máximo $2n - 1$
+  estados; para $n \ge 3$, no máximo $3n - 4$ transições.
+\end{teorema}
+
+\paragraph{Construção.} Ao acrescentar a letra $c$, criamos o estado
+\emph{cur} da string inteira e percorremos, pelos links, os estados dos
+sufixos da string antiga (a partir do último): enquanto um estado $p$
+não tem transição por $c$, ganha uma para \emph{cur}. Se chegarmos ao
+início, o link de \emph{cur} é o estado inicial. Senão, seja $q$ o
+destino de $p$ por $c$:
+\begin{itemize}
+  \item se $\mathit{len}(q) = \mathit{len}(p) + 1$, todas as strings de
+    $q$ são sufixos da nova string, e $q$ é o link de \emph{cur};
+  \item senão, $q$ mistura strings que agora terminam na nova posição
+    (as de tamanho $\le \mathit{len}(p) + 1$) com outras que não; criamos
+    um \emph{clone} de $q$ com $\mathit{len} = \mathit{len}(p) + 1$ e as
+    mesmas transições, redirecionamos para ele as transições por $c$ que
+    iam para $q$ ao longo dos links de $p$, e o clone vira o link de $q$
+    e de \emph{cur}.
+\end{itemize}
+Uma análise amortizada mostra que o total de passos é $\bigO{n}$ (vezes
+o alfabeto, para copiar as transições num \cpp|array|).
+
+\codigo[label=cod:suffix-automaton]{suffix-automaton.cpp}{Autômato de sufixos com aplicações}
+
+\complexidade{\bigO{n \cdot \Sigma}}{\bigO{n \cdot \Sigma}}
+
+\paragraph{Aplicações.}
+\begin{itemize}
+  \item \textbf{Substrings distintas:} cada estado $v$ representa
+    $\mathit{len}(v) - \mathit{len}(\mathit{link}(v))$ substrings, e
+    cada substring está em um único estado: some isso para todos os
+    estados (Distinct Substrings, CSES).
+  \item \textbf{Ocorrências de um padrão:} $|\mathrm{fim}(v)|$ é o
+    número de ocorrências das strings de $v$. Cada estado criado como
+    \emph{cur} contribui uma posição final, que vale também para todos
+    os estados acima dele na árvore de links; somando dos estados mais
+    longos para os mais curtos, obtemos $|\mathrm{fim}|$ de todos. Depois,
+    basta seguir o padrão pelas transições (Counting Patterns, CSES).
+  \item \textbf{Maior substring comum com $t$:} percorra $t$ no
+    autômato de $s$ mantendo o estado e o tamanho casado; sem transição,
+    suba pelos links (encurtando o trecho casado) até haver uma.
+  \item \textbf{$k$-ésima substring em ordem lexicográfica:} o número de
+    caminhos que saem de cada estado (uma DP no DAG das transições,
+    \cref{sec:grafos:topologica}) permite descer escolhendo a letra
+    certa, como na descida da trie (Substring Order I, CSES).
+\end{itemize}
+
+\begin{cuidado}
+  Com \cpp|array<int, 26>| por estado, $2n$ estados com $n = 10^6$
+  ocupam cerca de 200~MB: para alfabetos grandes ou $n$ grande, troque
+  por \cpp|map<char, int>| (mais lento, $\bigO{n \log \Sigma}$).
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Palíndromos}
+\label{sec:strings:palindromos}
+
+\indexardef{Manacher}\indexardef{palindromo@palíndromo}
+
+\paragraph{Problema.} Encontrar a maior substring palíndroma de $s$
+(CSES \emph{Longest Palindrome}) e, mais geralmente, para cada centro,
+o maior palíndromo centrado ali. Expandir a partir de cada centro custa
+$\bigO{n^2}$.
+
+\paragraph{Uma só paridade.} Palíndromos de tamanho par têm centro entre
+duas letras. Para tratar os dois casos juntos, intercalamos um
+separador: $t = \texttt{\#}s_0\texttt{\#}s_1\texttt{\#}\cdots\texttt{\#}$.
+Em $t$, todo palíndromo tem tamanho ímpar e centro numa posição.
+
+\begin{ideia}
+  Mantenha o palíndromo $[l, r]$ que termina mais à direita. Para um
+  centro $i \le r$, o \emph{espelho} $j = l + r - i$ já foi calculado, e
+  o palíndromo em $i$ é pelo menos o de $j$ (limitado à borda $r$).
+  Só então tente expandir.
+\end{ideia}
+
+Toda expansão que passa de $r$ empurra $r$ para a direita, e $r$ só
+cresce, então o total de comparações é $\bigO{n}$.
+
+Com $d[i]$ = raio em $t$ (contando o centro), o palíndromo
+correspondente em $s$ tem $d[i] - 1$ letras e começa em
+$(i - d[i] + 1)/2$.
+
+\codigo[label=cod:manacher]{manacher.cpp}{Algoritmo de Manacher}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\begin{dica}
+  Com o vetor $d$, ``$s[l..r]$ é palíndromo?'' responde em $\bigO{1}$:
+  olhe o raio no centro de $[l, r]$ em $t$ (posição $l + r + 1$) e
+  confira se ele cobre o intervalo. Com hashing
+  (\cref{sec:strings:hashing}) da string e da reversa, o mesmo teste sai
+  com atualizações (CSES \emph{Palindrome Queries}, com uma Fenwick de
+  hashes).
+\end{dica}
+
+\subsection{Árvore de palíndromos}
+\indexardef{arvore de palindromos@árvore de palíndromos}\indexardef{eertree|see{árvore de palíndromos}}\indexardef{palindromic tree|see{árvore de palíndromos}}
+
+Manacher encontra os palíndromos por centro, mas não os palíndromos
+\emph{distintos}: quantos são, quantas vezes cada um aparece, quantos
+terminam em cada posição. A \termo{árvore de palíndromos} (\emph{eertree})
+guarda exatamente os palíndromos distintos de $s$.
+
+\begin{teorema}
+  Acrescentar uma letra ao fim de uma string cria no máximo um
+  palíndromo distinto novo: o maior sufixo palíndromo da nova string.
+  Logo $s$ tem no máximo $|s|$ palíndromos distintos não vazios.
+\end{teorema}
+\begin{proof}
+  Se $P$ é o maior sufixo palíndromo e $Q$ é um sufixo palíndromo mais
+  curto, então $Q$ é sufixo de $P$ e, por simetria, também prefixo de
+  $P$: ele já aparecia antes, terminando numa posição anterior.
+\end{proof}
+
+\paragraph{Estrutura.} Cada nó é um palíndromo $P$, com aresta por $c$
+para o palíndromo $cPc$ e um link para o maior sufixo palíndromo
+próprio de $P$. Há duas raízes: uma de tamanho $-1$ (de onde a aresta
+por $c$ leva ao palíndromo $c$, de tamanho 1) e uma de tamanho 0 (a
+string vazia). Ao acrescentar $s_i$, descemos pelos links a partir do
+maior sufixo palíndromo atual até achar um $P$ com $s_{i - |P| - 1} =
+s_i$; então $s_i P s_i$ é o novo maior sufixo palíndromo. Se ele ainda
+não existe, criamos o nó, e o seu link é encontrado da mesma forma,
+continuando a descida a partir do link de $P$. O total de passos é
+$\bigO{n}$ amortizado, pelo mesmo argumento do KMP: a profundidade do
+nó atual na árvore de links sobe no máximo 1 por letra.
+
+\codigo[label=cod:eertree]{eertree.cpp}{Árvore de palíndromos (eertree)}
+
+\complexidade{\bigO{n}}{\bigO{n \cdot \Sigma}}
+
+\begin{dica}
+  Contando quantas vezes cada nó é o maior sufixo palíndromo e somando
+  ao longo dos links (dos nós mais novos para os mais antigos), obtemos
+  o número de ocorrências de cada palíndromo distinto. A profundidade
+  de um nó na árvore de links é o número de sufixos palíndromos que
+  terminam naquela posição (All Palindromes, CSES).
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Rotação mínima e fatoração de Lyndon}
+\label{sec:strings:outros}
+
+\indexardef{rotacao minima@rotação mínima}\indexardef{Lyndon (palavra)}\indexardef{Duval (algoritmo)}
+
+\paragraph{Problema.} Entre todas as rotações de $s$ (as strings
+$s[i..n) + s[0..i)$), encontrar a menor em ordem lexicográfica (Minimal
+Rotation, CSES). Isso dá uma forma canônica para strings
+\emph{circulares}: duas strings são rotações uma da outra se e só se
+têm a mesma rotação mínima. Comparar as $n$ rotações custa $\bigO{n^2}$.
+
+\paragraph{Rotação mínima em $\bigO{n}$.} Mantenha duas candidatas
+$i < j$ e compare as rotações que começam nelas, letra a letra. Se a
+primeira diferença está no deslocamento $k$ e, digamos, $s[i + k] >
+s[j + k]$, nenhuma rotação que começa em $i, i + 1, \ldots, i + k$
+pode ser a menor: a que começa em $i + t$ perde para a que começa em
+$j + t$, que tem o mesmo prefixo de $k - t$ letras e é menor na
+seguinte. Então $i$ salta para $i + k + 1$. Cada comparação descarta
+posições ou avança $k$, e cada candidata anda no máximo $n$, logo o
+total é $\bigO{n}$.
+
+\begin{definicao}
+  Uma \termo{palavra de Lyndon} é uma string não vazia estritamente
+  menor que todas as suas rotações próprias (equivalentemente, menor que
+  todos os seus sufixos próprios). Exemplos: \texttt{a}, \texttt{ab},
+  \texttt{aab}, \texttt{abb}; \texttt{aa} e \texttt{ba} não são.
+\end{definicao}
+
+\begin{teorema}[Chen-Fox-Lyndon]
+  Toda string se escreve de forma única como $w_1 w_2 \cdots w_k$, com
+  cada $w_i$ uma palavra de Lyndon e $w_1 \ge w_2 \ge \cdots \ge w_k$.
+\end{teorema}
+
+\paragraph{Algoritmo de Duval.} A fatoração é calculada da esquerda para
+a direita em $\bigO{n}$. A partir de $i$, o trecho $s[i..j)$ lido até
+agora tem a forma $w^p w'$, com $w$ de Lyndon e $w'$ prefixo de $w$;
+$k$ aponta a letra de $w$ que deveria vir a seguir. Ao ler $s_j$:
+\begin{itemize}
+  \item se $s_j = s_k$, o padrão continua ($k$ avança);
+  \item se $s_j > s_k$, o trecho inteiro vira uma única palavra de
+    Lyndon (maior), e $k$ volta para $i$;
+  \item se $s_j < s_k$ (ou a string acabou), as $p$ cópias de $w$ são
+    fatores definitivos; recomeçamos depois delas.
+\end{itemize}
+
+\codigo[label=cod:lyndon]{lyndon.cpp}{Fatoração de Lyndon (Duval) e rotação mínima}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\begin{nota}
+  As duas técnicas se ligam: a rotação mínima de $s$ começa no início
+  do último fator de Lyndon de $ss$ que começa antes da posição $n$. O
+  código usa a versão com duas candidatas, mais curta.
+\end{nota}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:strings:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook}, \cite{halim-cp4-2} e \cite{cp-algorithms}.
+
+\begin{problemas}
+  \problema{String Matching}{https://cses.fi/problemset/task/1753}{CSES}
+  \problema{Finding Periods}{https://cses.fi/problemset/task/1733}{CSES}
+  \problema{Password}{https://codeforces.com/problemset/problem/126/B}{Codeforces 126B}
+  \problema{Longest Palindrome}{https://cses.fi/problemset/task/1111}{CSES}
+  \problema{Word Combinations}{https://cses.fi/problemset/task/1731}{CSES}
+  \problema{Maximum Xor Subarray}{https://cses.fi/problemset/task/1655}{CSES}
+  \problema{Distinct Substrings}{https://cses.fi/problemset/task/2105}{CSES}
+  \problema{Finding Patterns}{https://cses.fi/problemset/task/2102}{CSES}
+  \problema{Substring Order I}{https://cses.fi/problemset/task/2108}{CSES}
+\end{problemas}

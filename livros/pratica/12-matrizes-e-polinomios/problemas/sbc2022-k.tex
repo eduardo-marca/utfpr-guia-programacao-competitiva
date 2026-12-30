@@ -1,0 +1,71 @@
+\dadosproblema{
+  titulo   = {Kalel, o Sapo Saltador},
+  fonte    = {SBC 2022, primeira fase, K},
+  url      = {https://codeforces.com/gym/103960/problem/K},
+  nivel    = 4,
+  tecnicas = {recorrência linear; polinômios},
+  teoria   = {sec:algebra:recorrencia},
+}
+\begin{enunciado}
+Um sapo está na primeira de $N$ pedras em linha e quer chegar à última. Há
+$M$ tipos de salto: o tipo $j$ avança $d_j$ pedras e gasta $p_j$ de energia,
+que pode ser zero. De quantas maneiras (sequências de tipos de salto) ele
+chega à pedra $N$ gastando no máximo $K$ de energia no total? Responda módulo
+$10^9$.
+Limites: $N \le 10^9$; $M \le 10^5$; $K \le 400$; $1 \le d_j \le 10$;
+$0 \le p_j \le K$.
+\end{enunciado}
+\begin{dicas}
+\item Ignore a energia. Que recorrência dá o número de maneiras de chegar à
+  pedra $n$? Quantos termos ela tem?
+\item Com a energia, o que é $f(n)$? Pense num vetor com uma contagem para
+  cada gasto, e em como dois gastos se combinam.
+\item Escreva esse vetor como um polinômio em $y$, em que o expoente é a
+  energia. A recorrência continua com $10$ termos, mas os coeficientes são
+  polinômios.
+\item Matrizes $10 \times 10$ de polinômios ainda são caras. O que faz o
+  mesmo com $k^2$ em vez de $k^3$ operações?
+\end{dicas}
+\begin{solucao}
+\paragraph{Sem energia.} Se $c_d$ é o número de tipos que avançam $d$, então
+$f(n) = c_1 f(n-1) + \cdots + c_{10} f(n - 10)$. É uma recorrência linear com
+$10$ termos.
+
+\paragraph{Com energia.} Seja $f(n)$ o polinômio em $y$ cujo coeficiente de
+$y^e$ é o número de maneiras de chegar a $n$ com gasto $e$. Juntar um trecho
+de gasto $a$ com um salto de gasto $b$ dá gasto $a + b$, que é a
+multiplicação de $y^a$ por $y^b$. A recorrência é a mesma, com
+\[ c_d = \sum_{j \,:\, d_j = d} y^{p_j}. \]
+Gastos acima de $K$ nunca voltam a ser válidos, e podemos descartar os termos
+de grau maior que $K$ em todos os produtos.
+
+\paragraph{O que é lento.} A DP direta, por pedra, energia e tamanho do
+salto, faz mais de $10^{12}$ operações. A matriz companheira $10 \times 10$
+com polinômios precisa de $1000$ produtos de polinômios por multiplicação de
+matrizes. O polinômio característico (\apostila{cod:recorrencia}) precisa de
+$100$ para multiplicar e $90$ para reduzir, e é cinco vezes mais rápido.
+
+\paragraph{Conta final.} Um produto truncado tem $401 \cdot 402 / 2 = 80601$
+multiplicações. São cerca de $30$ quadrados, com $190$ produtos cada: perto
+de $4{,}6 \cdot 10^8$ operações simples.
+
+\paragraph{O módulo $10^9$.} Ele não é primo, e muitos números não têm
+inverso. O método só soma e multiplica, então isso não importa. Também não
+daria para usar a NTT diretamente.
+
+\paragraph{Detalhes.} Vários tipos com o mesmo $(d, p)$ são maneiras
+diferentes: some no coeficiente. No produto de polinômios, a soma de $401$
+parcelas de até $10^{18}$ estoura o \cpp|ll|; o código subtrai
+$8 \cdot 10^{18}$, um múltiplo do módulo, sempre que passa desse valor. É
+bem mais barato que um \cpp|%| por parcela.
+
+\paragraph{Exemplo.} Com $N = 5$, $K = 10$ e saltos $1$ (energia $3$), $2$
+(energia $0$) e $3$ (energia $1$), é preciso avançar $4$. As somas são
+$2 + 2$ (energia $0$), $1 + 3$ em $2$ ordens (energia $4$) e $1 + 1 + 2$ em
+$3$ ordens (energia $6$). Quatro saltos de $1$ gastariam $12$. São $6$
+maneiras.
+
+\complexidade{\bigO{D^2 K^2 \log N + M}, \text{ com } D = 10}{\bigO{D K}}
+
+\codigo{sbc2022-k.cpp}{Kalel, o Sapo Saltador}
+\end{solucao}

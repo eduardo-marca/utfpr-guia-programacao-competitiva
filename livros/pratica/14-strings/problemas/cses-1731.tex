@@ -1,0 +1,46 @@
+\dadosproblema{
+  titulo   = {Word Combinations},
+  fonte    = {CSES 1731},
+  url      = {https://cses.fi/problemset/task/1731},
+  nivel    = 2,
+  tecnicas = {DP em sufixos; trie},
+  teoria   = {sec:strings:trie},
+}
+\begin{enunciado}
+Dada uma string $s$ e um dicionário de $k$ palavras distintas, de
+quantas maneiras $s$ pode ser escrita como concatenação de palavras do
+dicionário (cada palavra pode ser usada várias vezes)? Responda módulo
+$10^9 + 7$.
+Limites: $\abs{s} \le 5000$; $k \le 10^5$; soma dos tamanhos das
+palavras até $10^6$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{A DP.} Seja $f(i)$ o número de maneiras de escrever o
+sufixo $s[i..]$. A primeira palavra usada começa em $i$; se ela tem
+tamanho $\ell$, sobram $f(i + \ell)$ maneiras para o resto. Então
+$f(i) = \sum f(i + \abs{w})$ sobre as palavras $w$ que aparecem em $s$
+começando na posição $i$, com $f(n) = 1$.
+
+\paragraph{Achar as palavras.} Testar as $10^5$ palavras em cada uma das
+$5000$ posições é lento. Com o dicionário numa trie
+(\apostila{cod:trie}), as palavras que começam em $i$ aparecem
+descendo pela trie com os caracteres $s[i], s[i + 1], \ldots$: cada nó
+marcado como fim de palavra no caminho é uma palavra que casa. A
+descida para quando o caractere não tem filho, ou no fim de $s$. São
+no máximo $n$ passos por posição, $n^2 = 2{,}5 \cdot 10^7$ no total.
+
+\paragraph{Exemplo.} Para \texttt{ababc} com \texttt{ab},
+\texttt{abab}, \texttt{c}, \texttt{cb}: $f(5) = 1$, $f(4) = 1$
+(\texttt{c}), $f(2) = f(4) = 1$ (\texttt{ab}) e $f(0) = f(2) + f(4) =
+2$ (\texttt{ab} ou \texttt{abab}).
+
+\begin{dica}
+  A trie tem até $10^6$ nós com $26$ filhos cada: cerca de $100$\,MB de
+  \cpp|int|. Cabe no limite deste problema, mas confira a memória antes
+  de usar uma trie com vetores fixos de filhos.
+\end{dica}
+
+\complexidade{\bigO{n^2 + \sum \abs{w}}}{\bigO{26 \sum \abs{w}}}
+
+\codigo{cses-1731.cpp}{Word Combinations}
+\end{solucao}

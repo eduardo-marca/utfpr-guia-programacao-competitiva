@@ -1,0 +1,48 @@
+\dadosproblema{
+  titulo   = {Qual algoritmo de caminho mínimo?},
+  nivel    = 2,
+  tecnicas = {escolha pelo tipo de peso e pelos limites},
+  teoria   = {sec:grafos:menor-caminho},
+}
+\begin{enunciado}
+Para cada situação, escolha o algoritmo e estime o número de operações.
+\begin{enumerate}[label=(\alph*)]
+  \item Grade $1000 \times 1000$; cada passo custa $1$; distância de
+    uma célula a outra.
+  \item Grade em que andar no chão custa $0$ e derrubar uma parede
+    custa $1$; menor número de paredes derrubadas.
+  \item $n = 10^5$, $m = 2 \cdot 10^5$, pesos positivos; distâncias a
+    partir de um vértice.
+  \item $n = 2500$, $m = 5000$, pesos negativos; dizer se há ciclo
+    negativo.
+  \item $n = 500$, $m$ qualquer; $10^5$ perguntas de distância entre
+    pares de vértices.
+  \item $n = 10^5$, $m = 2 \cdot 10^5$, pesos positivos; para cada
+    vértice, a distância até a loja mais próxima ($k$ lojas).
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item Pesos todos iguais, pesos $0$ e $1$, pesos não negativos, pesos
+  quaisquer: cada caso tem o seu algoritmo.
+\item Em (f), $k$ execuções de Dijkstra podem ser lentas. Existe um
+  truque com uma origem só.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item BFS na grade (\apostila{cod:bfs-grid}): $10^6$ células, cada uma
+    com $4$ vizinhos.
+  \item BFS 0-1 (\apostila{cod:bfs01}): aresta de peso $0$ entra na
+    frente do \cpp|deque|, de peso $1$ atrás. Também $\bigO{nm}$ na
+    grade.
+  \item Dijkstra (\apostila{cod:dijkstra}): $\bigO{(n + m)\log n}$,
+    alguns milhões de operações.
+  \item Bellman-Ford (\apostila{cod:bellman-ford}): $nm = 1{,}25 \cdot
+    10^7$.
+  \item Floyd-Warshall (\apostila{cod:floyd}) uma vez, $n^3 = 1{,}25
+    \cdot 10^8$ operações simples, e cada pergunta em $\bigO{1}$.
+  \item Dijkstra com as $k$ lojas como origens, todas com distância
+    $0$ (como a BFS de várias origens do problema Monsters): uma
+    execução só. Rodar Floyd ($10^{15}$) ou um Dijkstra por vértice
+    (cerca de $3{,}4 \cdot 10^{11}$) seria lento demais.
+\end{enumerate}
+\end{solucao}

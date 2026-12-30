@@ -1,0 +1,44 @@
+\dadosproblema{
+  titulo   = {G. Grande Tratado da Bytelândia},
+  fonte    = {Maratona SBC 2023, primeira fase, problema G},
+  url      = {https://codeforces.com/gym/104555/problem/G},
+  nivel    = 3,
+  tecnicas = {fecho convexo com pontos colineares},
+  teoria   = {sec:geometria:fecho-convexo},
+}
+\begin{enunciado}
+São dadas $n$ capitais, pontos distintos do plano. Cada ponto do plano
+pertence à capital mais próxima. Quais reinos têm área infinita? Imprima
+os números em ordem crescente. Limites: $2 \le n \le 10^5$; coordenadas
+inteiras de $0$ a $10^4$.
+\end{enunciado}
+\begin{dicas}
+  \item O problema não pede as regiões, só quais são infinitas. O que
+    significa se afastar para sempre em uma direção e continuar mais perto de
+    $p$?
+  \item Que pontos são os mais distantes em alguma direção?
+  \item E uma capital que está no meio de uma aresta, entre outras duas
+    alinhadas? A sua rotina a descarta?
+\end{dicas}
+\begin{solucao}
+\paragraph{Não é preciso calcular as regiões.} O enunciado descreve um
+diagrama de Voronoi, mas só pergunta quais regiões são ilimitadas. A
+região de $p$ é ilimitada quando existe uma direção em que dá para se
+afastar para sempre continuando mais perto de $p$ que dos outros. Isso
+acontece exatamente quando nenhum outro ponto está mais longe que $p$
+nessa direção, isto é, quando $p$ está na \textbf{borda do fecho
+convexo}.
+
+\paragraph{Pontos no meio de uma aresta contam.} Se três capitais estão
+alinhadas na borda, a do meio tem uma faixa infinita entre as outras duas.
+O fecho da apostila descarta esses pontos; aqui, só tiramos um ponto da
+pilha quando ele vira \emph{estritamente} para o lado errado. No primeiro
+exemplo, com $4$ capitais, todas entram na resposta.
+
+\paragraph{Detalhes.} Com todos os pontos alinhados, as partes de baixo e
+de cima são iguais; o \cpp|set| elimina as repetições e já ordena a saída.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{sbc2023-g.cpp}{G. Grande Tratado da Bytelândia (2023)}
+\end{solucao}

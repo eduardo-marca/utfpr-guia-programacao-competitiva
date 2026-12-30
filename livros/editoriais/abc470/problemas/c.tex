@@ -1,0 +1,85 @@
+\dadoseditorial{
+  titulo   = {Inc, Dec, Xor},
+  url      = {https://atcoder.jp/contests/abc470/tasks/abc470_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {análise amortizada, XOR incremental},
+}
+
+\begin{enunciado}
+Uma sequência $A_1, \ldots, A_N$ começa toda em zero. São dadas $Q$
+consultas, de dois tipos:
+\begin{itemize}
+  \item \texttt{1 x}: some $1$ a $A_x$;
+  \item \texttt{2}: subtraia $1$ de cada $A_i$ que seja pelo menos $1$.
+\end{itemize}
+Depois de cada consulta, imprima o XOR de todos os valores.
+
+\textbf{Limites:} $1 \le N, Q \le 5 \cdot 10^5$; $1 \le x \le N$.
+\end{enunciado}
+
+\begin{dicas}
+\item Se só um valor muda, como atualizar o XOR sem percorrer a sequência?
+\item No tipo 2, os zeros não mudam. Quais índices precisam ser visitados?
+\item Cada visita do tipo 2 desfaz uma soma de $1$. Quantas somas acontecem,
+  no máximo, na execução inteira?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Observação 1: o XOR se atualiza em tempo constante.} Como
+$v \oplus v = 0$, aplicar o XOR com o valor antigo de $A_i$ o remove do
+total. Depois, aplicar o XOR com o valor novo o inclui. São duas operações
+para cada valor que muda.
+
+\textbf{Observação 2: só os positivos mudam no tipo 2.} Guardamos uma lista
+com os índices de valor positivo. Um índice entra na lista quando seu valor
+passa de $0$ para $1$. No tipo 2, percorremos a lista, diminuímos cada valor
+e mantemos só os índices que continuam positivos.
+
+\textbf{Por que isso é rápido.} Uma única consulta do tipo 2 pode visitar
+centenas de milhares de índices, e parece que repetir isso seria caro. Mas
+cada visita diminui um valor em $1$, e nenhum valor fica negativo. Portanto,
+o total de visitas não passa do total de somas feitas pelo tipo 1, que é no
+máximo $Q$. O custo de todas as consultas juntas é $\bigO{Q}$. Essa forma de
+contar, pela soma e não pelo pior caso de cada operação, é a análise
+amortizada.
+
+\textbf{Por que a ideia ingênua falha.} Percorrer os $N$ valores a cada
+consulta do tipo 2 custa até $N \cdot Q = 2{,}5 \cdot 10^{11}$ passos, quase
+todos em posições que valem zero.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+\begin{center}\small
+\begin{tabular}{lccc}
+  \toprule
+  Consulta & $A$ & lista de positivos & XOR \\
+  \midrule
+  \texttt{1 2} & $(0, 1)$ & $2$ & 1 \\
+  \texttt{1 2} & $(0, 2)$ & $2$ & 2 \\
+  \texttt{1 1} & $(1, 2)$ & $2, 1$ & 3 \\
+  \texttt{2} & $(0, 1)$ & $2$ & 1 \\
+  \texttt{2} & $(0, 0)$ & vazia & 0 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Foram três somas e três visitas: duas na quarta consulta e uma na quinta.
+\end{exemplo}
+
+\complexidade{\bigO{N + Q}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Pôr o índice na lista a cada soma. Ele apareceria repetido, e uma
+    única consulta do tipo 2 o diminuiria mais de uma vez.
+  \item Deixar na lista os índices que chegaram a zero. Além de poder
+    torná-los negativos, isso quebra a conta do custo.
+  \item Usar \cpp|endl| em cada linha. São até $5 \cdot 10^5$ linhas, e
+    esvaziar o buffer em todas elas é lento.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:complexidade}, que apresenta a análise
+amortizada, e \apostila{sec:fundamentos:bits}, sobre o XOR.}
+\testes{os 2 exemplos oficiais, 5000 sequências aleatórias de consultas com
+$N \le 8$ contra a simulação direta e 2 casos com $Q = 5 \cdot 10^5$. Sem
+envio ao juiz.}

@@ -1,0 +1,53 @@
+\dadosproblema{
+  titulo   = {New Flight Routes},
+  fonte    = {CSES 1685},
+  url      = {https://cses.fi/problemset/task/1685},
+  nivel    = 4,
+  tecnicas = {componentes fortemente conexas; condensação},
+  teoria   = {sec:grafos:conexidade-forte},
+}
+\begin{enunciado}
+Há $n$ cidades e $m$ voos de mão única. Acrescente o menor número possível
+de voos para que se possa ir de qualquer cidade a qualquer outra. Imprima
+quantos são e quais (qualquer solução ótima serve).
+Limites: $n \le 10^5$; $m \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Dentro de uma componente fortemente conexa não falta nada. O que
+  sobra ao comprimir cada uma num vértice?
+\item No DAG, olhe os vértices em que nada entra e os de que nada sai. Cada
+  voo novo resolve quantos deles, no máximo?
+\item Para atingir esse limite, faça um grande ciclo: de um sumidouro para
+  uma fonte, que alcança outro sumidouro, que vai para outra fonte\ldots
+\item Cuidado com a escolha de qual sumidouro ligar a qual fonte: ela
+  pode formar dois ciclos separados em vez de um.
+\end{dicas}
+\begin{solucao}
+\paragraph{Limite inferior.} Comprima as SCCs. Se sobrou uma só, a resposta
+é $0$. Senão, sejam $f$ o número de fontes e $s$ o de sumidouros do DAG.
+Toda fonte precisa receber um voo, todo sumidouro precisa de um voo que
+saia dele, e um voo resolve no máximo um de cada. São necessários pelo menos
+$\max(f, s)$ voos.
+
+\paragraph{Um emparelhamento descuidado falha.} Com os voos $1 \to 2$,
+$1 \to 3$ e $4 \to 3$, as fontes são $1$ e $4$, e os sumidouros, $2$ e $3$.
+Acrescentar $2 \to 1$ e $3 \to 4$ liga cada sumidouro a uma fonte, mas de
+$4$ não se chega a $1$: a partir de $\{3, 4\}$ não há saída. Já
+$2 \to 4$ e $3 \to 1$ formam o ciclo $1 \to 2 \to 4 \to 3 \to 1$.
+
+\paragraph{Construção.} De cada fonte, uma DFS procura um sumidouro ainda
+não visitado, compartilhando os vértices visitados entre as buscas. Isso dá
+pares $(f_i, t_i)$ em que $f_i$ alcança $t_i$. Ligar $t_i$ a $f_{i + 1}$, em
+círculo, junta todos os pares num único ciclo. As fontes e os sumidouros
+que sobraram são ligados entre si, ou ao ciclo quando só resta um tipo. A
+apostila mostra por que isso basta (\apostila{sec:grafos:conexidade-forte}),
+e o código é o \apostila{cod:conexidade-forte}.
+
+\paragraph{Pilha.} As buscas são recursivas e podem chegar a $10^5$ níveis
+num grafo em forma de caminho. O CSES aceita; num juiz com pilha pequena,
+faça a DFS com pilha explícita.
+
+\complexidade{\bigO{n + m}}{\bigO{n + m}}
+
+\codigo{cses-1685.cpp}{New Flight Routes}
+\end{solucao}

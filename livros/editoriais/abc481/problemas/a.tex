@@ -1,0 +1,42 @@
+\dadoseditorial{
+  titulo   = {Digits of A+B},
+  url      = {https://atcoder.jp/contests/abc481/tasks/abc481_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {aritmética, condicional},
+}
+
+\begin{enunciado}
+Dados dois inteiros $A$ e $B$, diga quantos dígitos tem o número $A + B$.
+
+\textbf{Limites:} $1 \le A, B \le 9$.
+\end{enunciado}
+
+\begin{dicas}
+\item Qual é a menor soma possível? E a maior?
+\item A partir de que valor um número passa a ter dois dígitos?
+\end{dicas}
+
+\bloco{Solução}
+A soma vai de $1 + 1 = 2$ a $9 + 9 = 18$, então ela tem um ou dois dígitos.
+Os números de $10$ a $18$ têm dois, e os menores que $10$ têm um. Basta uma
+comparação: a resposta é $2$ se $A + B \ge 10$ e $1$ caso contrário.
+
+\begin{exemplo}[os três exemplos do enunciado]
+$4 + 9 = 13$ tem $2$ dígitos, $7 + 1 = 8$ tem $1$ e $7 + 3 = 10$ tem $2$.
+O último é o caso de borda.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Escrever \cpp|a + b > 10|. A soma $10$ já tem dois dígitos.
+  \item Esquecer os parênteses em volta do operador \cpp|?:| ao imprimir. O
+    \cpp|<<| tem precedência maior, e o programa nem compila.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:introducao:lendo-problema}, sobre a leitura dos
+limites.}
+\testes{os 3 exemplos oficiais e as 81 entradas possíveis. Sem envio ao juiz.}

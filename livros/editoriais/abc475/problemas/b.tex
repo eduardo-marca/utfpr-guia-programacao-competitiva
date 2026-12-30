@@ -1,0 +1,74 @@
+\dadoseditorial{
+  titulo   = {Change},
+  url      = {https://atcoder.jp/contests/abc475/tasks/abc475_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {aritmética modular, algarismos},
+}
+
+\begin{enunciado}
+Há moedas de $1$, $10$ e $100$ ienes e cédulas de $1000$. Takahashi começa
+sem moedas e com cédulas à vontade, e faz $N$ compras. Na compra $i$, que
+custa $A_i$, ele usa só cédulas, na menor quantidade que cobre o preço, e
+recebe o troco com o menor número possível de moedas. Imprima quantas moedas
+de $1$, de $10$ e de $100$ ele tem no fim, nessa ordem.
+
+\textbf{Limites:} $1 \le N \le 1000$; $1 \le A_i \le 10^5$; valores
+inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item As moedas recebidas são usadas em alguma compra seguinte?
+\item O valor pago é o primeiro múltiplo de $1000$ que não é menor que
+  $A_i$. Como obter o troco com o operador de resto?
+\item O troco é menor que $1000$. O que os três algarismos dele dizem?
+\end{dicas}
+
+\bloco{Solução}
+Takahashi paga sempre com cédulas, então as compras são independentes. Basta
+somar as moedas de cada troco.
+
+\textbf{Valor do troco.} Se $A_i$ não é múltiplo de $1000$, faltam
+$1000 - (A_i \bmod 1000)$ ienes para o próximo múltiplo. Se é, o troco é
+$0$. Um segundo resto junta os dois casos:
+\[ \mathit{troco} = (1000 - A_i \bmod 1000) \bmod 1000. \]
+
+\textbf{Menor número de moedas.} No melhor troco há no máximo nove moedas de
+$1$, pois dez delas podem ser trocadas por uma de $10$. Pelo mesmo motivo,
+há no máximo nove de $10$. Só existe um jeito de formar o troco assim: as
+quantidades são os algarismos da centena, da dezena e da unidade.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+\begin{center}\small
+\begin{tabular}{rrrccc}
+  \toprule
+  $A_i$ & pago & troco & de 1 & de 10 & de 100 \\
+  \midrule
+  1296 & 2000 & 704 & 4 & 0 & 7 \\
+  110 & 1000 & 890 & 0 & 9 & 8 \\
+  1 & 1000 & 999 & 9 & 9 & 9 \\
+  \midrule
+  \multicolumn{3}{r}{total} & 13 & 18 & 24 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Esquecer o segundo resto. Com $A_i = 2000$, a conta daria um troco
+    de $1000$, isto é, dez moedas de $100$ que não existem.
+  \item Imprimir na ordem errada. O enunciado pede primeiro as moedas de
+    $1$ e, por último, as de $100$.
+  \item Somar todos os preços e calcular um troco só. Cada compra é paga
+    separadamente.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:tn:modular}, sobre restos, e
+\apostila{sec:paradigmas:gulosos}, sobre escolhas gulosas.}
+\testes{os 2 exemplos oficiais, todos os preços de $1$ a $10^5$, um por
+vez, e 300 listas aleatórias, contra uma simulação que acha o menor número
+de moedas por programação dinâmica. Sem envio ao juiz.}

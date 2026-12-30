@@ -1,0 +1,46 @@
+\dadosproblema{
+  titulo   = {Road Construction},
+  fonte    = {CSES 1676},
+  url      = {https://cses.fi/problemset/task/1676},
+  nivel    = 1,
+  tecnicas = {DSU com tamanho dos conjuntos},
+  teoria   = {sec:ed:dsu},
+}
+\begin{enunciado}
+Há $n$ cidades e nenhuma estrada. Em seguida, $m$ estradas de mão dupla
+são construídas, uma por vez. Depois de cada construção, imprima o
+número de componentes conexas e o tamanho da maior delas.
+Limites: $n \le 10^5$, $m \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+\item O grafo só ganha arestas, nunca perde. Que estrutura responde
+  bem a ``juntar dois grupos''?
+\item O número de componentes só muda quando a estrada liga duas
+  componentes diferentes. E o tamanho da maior componente nunca
+  diminui.
+\item Use um DSU com o tamanho de cada conjunto. Depois de cada união,
+  a maior componente é o máximo entre a resposta anterior e o tamanho
+  do conjunto que acabou de ser formado.
+\end{dicas}
+\begin{solucao}
+Como as estradas só são acrescentadas, as componentes só se juntam: é o
+cenário do DSU (\apostila{cod:dsu}), que já guarda o número de
+componentes (\cpp|componentes|) e o tamanho de cada conjunto.
+
+Falta a maior componente. Recalculá-la percorrendo todos os conjuntos
+custaria $\bigO{n}$ por estrada, $\bigO{nm}$ no total: lento demais. Mas
+o maior tamanho nunca diminui e só pode mudar quando dois conjuntos se
+juntam; nesse momento o único tamanho novo é o do conjunto formado.
+Então basta guardar a resposta numa variável e, após cada união,
+atualizá-la com o tamanho do novo conjunto.
+
+\complexidade{\bigO{n + m\,\alpha(n)}}{\bigO{n}}
+
+\codigo{cses-1676.cpp}{Road Construction com DSU}
+
+\begin{cuidado}
+  As cidades são numeradas de $1$ a $n$ e o DSU da apostila usa
+  $0, \ldots, n-1$: subtraia um ao ler (ou crie o DSU com $n + 1$
+  elementos e lembre que o elemento $0$ conta como uma componente).
+\end{cuidado}
+\end{solucao}

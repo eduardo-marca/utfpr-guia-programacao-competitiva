@@ -1,0 +1,668 @@
+% =====================================================================
+%  Capítulo: Combinatória e Probabilidade
+%  Códigos:  capitulos/11-combinatoria-e-probabilidade/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Combinatória e Probabilidade}
+\label{cap:combinatoria}
+\diretoriocapitulo{11-combinatoria-e-probabilidade}
+
+Problemas de contagem perguntam ``de quantas formas\ldots?'', e a resposta
+costuma ser enorme, por isso é pedida módulo um primo. Muitas vezes eles
+se resolvem com programação dinâmica (\cref{cap:dp}), mas uma fórmula
+fechada é mais rápida e mais curta, quando existe. Este capítulo começa
+pelos princípios básicos de contagem, apresenta os coeficientes
+binomiais e como calculá-los módulo um primo em $\bigO{1}$, e a técnica
+de \emph{stars and bars} para distribuições. As seções seguintes tratam
+de inclusão-exclusão, sequências notáveis, simetrias e probabilidade.
+
+\textbf{Pré-requisitos:} aritmética modular e inverso modular
+(\cref{sec:tn:modular}).
+
+% ---------------------------------------------------------------------
+\section{Princípios de contagem}
+\label{sec:combinatoria:principios}
+
+\indexardef{principio multiplicativo@princípio multiplicativo}\indexardef{principio aditivo@princípio aditivo}
+
+\paragraph{Princípio aditivo.} Se uma escolha pode ser feita de $a$
+formas \emph{ou} (exclusivamente) de $b$ formas, há $a + b$ formas. Em
+termos de conjuntos disjuntos: $|A \cup B| = |A| + |B|$.
+
+\paragraph{Princípio multiplicativo.} Se uma escolha é feita em etapas,
+com $a$ opções na primeira \emph{e}, para cada uma delas, $b$ opções na
+segunda, há $a \cdot b$ formas. Por exemplo, há $2^n$ subconjuntos de um
+conjunto de $n$ elementos (cada elemento entra ou não) e $26^3 \cdot
+10^4$ placas com 3 letras e 4 dígitos.
+
+\paragraph{Permutações, arranjos e combinações.}
+\indexardef{permutacao@permutação}\indexardef{arranjo}\indexardef{combinacao@combinação}
+\begin{itemize}
+  \item \termo{Permutações} de $n$ elementos distintos (ordenar todos):
+    $n! = n \cdot (n-1) \cdots 1$.
+  \item \termo{Arranjos} (sequências de $k$ elementos distintos escolhidos
+    entre $n$, a ordem importa): $A(n, k) = n (n-1) \cdots (n-k+1) =
+    \frac{n!}{(n-k)!}$.
+  \item \termo{Combinações} (subconjuntos de $k$ elementos, a ordem não
+    importa): cada subconjunto corresponde a $k!$ arranjos, então
+    $\binom{n}{k} = \frac{A(n, k)}{k!} = \frac{n!}{k!\,(n-k)!}$.
+  \item \textbf{Permutações com repetição}: os anagramas de uma palavra
+    com $n$ letras, em que a letra $i$ aparece $k_i$ vezes, são
+    $\frac{n!}{k_1!\, k_2! \cdots k_r!}$ (o \termo{multinomial}): permutar
+    letras iguais entre si não gera anagramas novos. Por exemplo,
+    \texttt{BANANA} tem $\frac{6!}{1!\,3!\,2!} = 60$ anagramas.
+\end{itemize}
+
+Para \emph{listar} todas as permutações (e não só contá-las), use
+\cpp|next_permutation| (\cref{sec:cpp:algoritmos}), que também lida com
+elementos repetidos.
+
+\paragraph{Contagem pelo complemento.} Muitas vezes é mais fácil contar
+o que \emph{não} queremos: o número de senhas de 4 dígitos com pelo
+menos um dígito repetido é $10^4 - A(10, 4) = 10\,000 - 5\,040 = 4\,960$.
+
+\paragraph{Princípio da casa dos pombos.}
+\indexardef{casa dos pombos}
+Se $n + 1$ objetos são distribuídos em $n$ caixas, alguma caixa recebe
+pelo menos dois. É uma ferramenta de \emph{existência}, útil para limitar
+respostas e provar que uma busca termina cedo. Exemplos clássicos:
+entre $n + 1$ prefixos $s_0, s_1, \ldots, s_n$ de um vetor, dois têm o
+mesmo resto módulo $n$, logo sempre existe um subvetor (não vazio) com
+soma divisível por $n$; e uma sequência $x_{i+1} = f(x_i) \bmod m$
+repete um valor em no máximo $m + 1$ passos.
+
+\begin{cuidado}
+  Antes de multiplicar, confira se as etapas são realmente independentes
+  (o número de opções da segunda não pode depender da escolha na
+  primeira) e se cada objeto é contado uma única vez. Conferir a
+  fórmula contra uma força bruta para $n$ pequeno evita muitos
+  \veredito{WA}.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Coeficientes binomiais}
+\label{sec:combinatoria:binomiais}
+
+\indexardef{coeficiente binomial}\indexardef{binomial|see{coeficiente binomial}}
+
+O \termo{coeficiente binomial} $\binom{n}{k}$ conta os subconjuntos de
+tamanho $k$ de um conjunto de tamanho $n$ (e é $0$ se $k < 0$ ou
+$k > n$). Ele aparece no binômio de Newton,
+$(x + y)^n = \sum_k \binom{n}{k} x^k y^{n-k}$, de onde vem o nome.
+
+\paragraph{Triângulo de Pascal.}
+\indexardef{triangulo de Pascal@triângulo de Pascal}
+Separando os subconjuntos que contêm o elemento $n$ dos que não contêm:
+\[
+  \binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}, \qquad
+  \binom{n}{0} = \binom{n}{n} = 1.
+\]
+Essa recorrência só usa somas, então funciona módulo \emph{qualquer}
+$m$, mesmo não primo, em $\bigO{N^2}$ para todos os $n \le N$. É a
+escolha certa para $N$ até alguns milhares. O valor exato de
+$\binom{n}{k}$ cabe em \cpp|long long| para todo $k$ até $n = 66$ (o
+maior é $\binom{66}{33} \approx 7{,}2 \cdot 10^{18}$); a função
+\cpp|binom_exato| o calcula multiplicando e dividindo alternadamente.
+
+\codigo[label=cod:pascal]{pascal.cpp}{Triângulo de Pascal e binomial exato}
+
+\subsection{Binomiais módulo um primo}
+\indexar{coeficiente binomial!módulo primo}\indexardef{fatorial inverso}
+
+Para $n$ até $10^6$ ou $10^7$ e muitas consultas, use a fórmula com
+fatoriais. Com $p$ primo e $n < p$, todo $k!$ é invertível módulo $p$:
+\[
+  \binom{n}{k} \equiv n! \cdot (k!)^{-1} \cdot ((n-k)!)^{-1} \pmod p.
+\]
+Pré-calculamos $\mathit{fat}[i] = i! \bmod p$ e os \termo{fatoriais
+inversos} $\mathit{ifat}[i] = (i!)^{-1} \bmod p$. Em vez de calcular
+cada inverso com exponenciação, calculamos só
+$\mathit{ifat}[N] = \mathit{fat}[N]^{p-2}$ (Fermat,
+\cref{sec:tn:modular}) e voltamos com
+$\mathit{ifat}[i-1] = \mathit{ifat}[i] \cdot i$, pois
+$\frac{1}{(i-1)!} = \frac{i}{i!}$. Cada consulta faz duas
+multiplicações.
+
+\codigo[label=cod:binomial]{binomial.cpp}{Binomiais módulo primo com fatoriais pré-calculados}
+
+\complexidade{\bigO{N + \log p} \text{ de pré-cálculo}, \bigO{1} \text{ por consulta}}{\bigO{N}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item A fórmula exige $n < p$: com $n \ge p$, $n! \equiv 0$ e o
+      inverso não existe. Para $n$ enorme e $p$ pequeno, é preciso o
+      teorema de Lucas.
+    \item Se o módulo não é primo, não há inversos garantidos: use o
+      triângulo de Pascal (ou a fatoração do módulo).
+    \item O tamanho do pré-cálculo deve cobrir o maior $n$ consultado
+      (em \emph{stars and bars}, $n + k - 1$).
+  \end{itemize}
+\end{cuidado}
+
+\paragraph{Identidades úteis.}
+\begin{itemize}
+  \item Simetria: $\binom{n}{k} = \binom{n}{n-k}$.
+  \item Soma de uma linha: $\sum_k \binom{n}{k} = 2^n$; soma alternada:
+    $\sum_k (-1)^k \binom{n}{k} = 0$ para $n \ge 1$.
+  \item Absorção: $k \binom{n}{k} = n \binom{n-1}{k-1}$.
+  \item Coluna (\emph{hockey stick}): $\sum_{i=k}^{n} \binom{i}{k} =
+    \binom{n+1}{k+1}$.
+  \item Vandermonde: $\sum_i \binom{a}{i} \binom{b}{k-i} =
+    \binom{a+b}{k}$ (escolher $k$ entre $a$ homens e $b$ mulheres).
+\end{itemize}
+
+\begin{exemplo}[Close Tuples, Codeforces 1462E2]
+  Contar as triplas de índices $i < j < k$ com $\max - \min \le d$ entre
+  os valores. Ordene o vetor e fixe o \emph{menor} elemento da tripla na
+  posição $i$; com dois ponteiros (\cref{sec:fundamentos:dois-ponteiros}),
+  encontre o último $r$ com $a_r \le a_i + d$. Os outros dois elementos
+  são escolhidos entre as $r - i$ posições seguintes:
+  $\binom{r - i}{2}$. Some sobre $i$.
+\end{exemplo}
+
+\subsection{Teorema de Lucas}
+\indexardef{Lucas (teorema)}
+
+Os fatoriais módulo $p$ só funcionam para $n < p$: a partir daí,
+$n! \equiv 0$ e não existe inverso. Quando o primo é \emph{pequeno} (por
+exemplo, $p = 10007$) e $n$ é enorme, usamos o teorema de Lucas.
+
+\begin{teorema}[Lucas]
+  Sejam $p$ primo, $n = n_k p^k + \cdots + n_1 p + n_0$ e
+  $m = m_k p^k + \cdots + m_0$ escritos na base $p$. Então
+  \[
+    \binom{n}{m} \equiv \prod_{i=0}^{k} \binom{n_i}{m_i} \Mod{p},
+  \]
+  com $\binom{n_i}{m_i} = 0$ quando $m_i > n_i$.
+\end{teorema}
+
+\begin{proof}[Ideia da prova]
+  Módulo $p$, $(1 + x)^p \equiv 1 + x^p$, pois $p$ divide
+  $\binom{p}{j}$ para $0 < j < p$. Logo
+  $(1 + x)^n = \prod_i \big((1 + x)^{p^i}\big)^{n_i} \equiv
+  \prod_i (1 + x^{p^i})^{n_i}$. O coeficiente de $x^m$ à esquerda é
+  $\binom{n}{m}$; à direita, como a escrita de $m$ na base $p$ é única,
+  ele é o produto dos $\binom{n_i}{m_i}$.
+\end{proof}
+
+Cada fator usa fatoriais até $p - 1$, pré-calculados em $\bigO{p}$.
+Um caso particular muito útil: com $p = 2$, $\binom{n}{m}$ é ímpar se e
+somente se todo bit de $m$ também está em $n$, ou seja,
+\cpp|(n & m) == m|.
+
+\codigo[label=cod:lucas]{lucas.cpp}{Binomial módulo primo pequeno (Lucas)}
+
+\complexidade{\bigO{p} \text{ de pré-cálculo}, \bigO{\log_p n} \text{ por consulta}}{\bigO{p}}
+
+\begin{dica}
+  Para um módulo composto \emph{livre de quadrados} (produto de primos
+  distintos, como $m = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 = 2310$),
+  calcule o binomial módulo cada primo com Lucas e junte os resultados
+  com o teorema chinês do resto (\cref{sec:tn:crt}). Módulos com
+  potências de primos exigem uma generalização do teorema, raramente
+  necessária.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Distribuições e stars and bars}
+\label{sec:combinatoria:stars-bars}
+
+\indexardef{stars and bars}\indexardef{estrelas e barras|see{stars and bars}}
+
+\paragraph{Problema.} De quantas formas é possível distribuir $n$ maçãs
+idênticas entre $k$ crianças (CSES \emph{Distributing Apples})? Ou seja,
+quantas soluções inteiras tem $x_1 + x_2 + \cdots + x_k = n$ com
+$x_i \ge 0$?
+
+\begin{ideia}
+  Represente as maçãs como $n$ estrelas e separe as crianças com $k - 1$
+  barras. Cada distribuição é uma sequência de $n + k - 1$ símbolos, e
+  ela fica determinada por quais posições têm barras.
+\end{ideia}
+
+Por exemplo, com $n = 5$ e $k = 3$, a sequência
+$\star\star|\,|\star\star\star$ significa $x_1 = 2$, $x_2 = 0$,
+$x_3 = 3$. Escolher as posições das barras dá
+\[
+  \binom{n + k - 1}{k - 1}
+\]
+soluções. Variações comuns:
+
+\begin{itemize}
+  \item \textbf{Cada $x_i \ge 1$}: dê uma maçã a cada criança antes:
+    $\binom{n - 1}{k - 1}$.
+  \item \textbf{Cada $x_i \ge l_i$}: subtraia os mínimos de $n$ e caia no
+    caso anterior.
+  \item \textbf{Soma $\le n$}: acrescente uma variável de folga
+    $x_{k+1} \ge 0$: $\binom{n + k}{k}$.
+  \item \textbf{Multiconjuntos}: escolher $n$ elementos de $k$ tipos,
+    com repetição, é o mesmo que decidir quantos de cada tipo:
+    $\binom{n + k - 1}{k - 1}$. Por exemplo, sequências
+    \emph{não decrescentes} de tamanho $n$ com valores em $[1, k]$.
+  \item \textbf{Limites superiores} ($x_i \le u_i$): exige
+    inclusão-exclusão (\cref{sec:combinatoria:inclusao-exclusao}).
+\end{itemize}
+
+\subsection{Caminhos em grade}
+\indexar{caminhos em grade}
+
+Os caminhos de $(0, 0)$ a $(a, b)$ andando só para a direita ou para
+baixo têm $a + b$ passos, dos quais $a$ são para baixo: há
+$\binom{a+b}{a}$ caminhos. Se algumas células estão bloqueadas e são
+poucas ($k$ bloqueios, mas grade enorme, como em CSES \emph{Grid Paths
+II}), ordene os bloqueios e seja $f[i]$ o número de caminhos até o
+bloqueio $i$ que \emph{não passam} por nenhum bloqueio anterior. Subtraia
+de todos os caminhos até $i$ aqueles cujo primeiro bloqueio é $j$:
+\[
+  f[i] = \binom{x_i + y_i}{x_i} - \sum_{j:\ x_j \le x_i,\ y_j \le y_i}
+  f[j] \binom{(x_i - x_j) + (y_i - y_j)}{x_i - x_j}.
+\]
+Tratando o destino como o último ``bloqueio'', $f$ dele é a resposta,
+em $\bigO{k^2}$. A função \cpp|caminhos_grade| do \cref{cod:binomial}
+implementa essa recorrência, e o struct \cpp|Comb| também traz
+\cpp|estrelas| e \cpp|multinomial|.
+
+\begin{exemplo}[Two Arrays, Codeforces 1288C]
+  Contar pares de vetores $a$ (não decrescente) e $b$ (não crescente) de
+  tamanho $m$ com valores em $[1, n]$ e $a_i \le b_i$. A sequência
+  $a_1, \ldots, a_m, b_m, \ldots, b_1$ é não decrescente, tem tamanho
+  $2m$ e valores em $[1, n]$; e toda sequência assim gera um par válido.
+  Por \emph{stars and bars}, a resposta é $\binom{2m + n - 1}{n - 1}$.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Princípio da inclusão-exclusão}
+\label{sec:combinatoria:inclusao-exclusao}
+
+\indexardef{inclusao-exclusao@inclusão-exclusão}
+
+\paragraph{Problema.} Quantos números entre 1 e $n$ são divisíveis por
+pelo menos um dos números $a_1, \ldots, a_k$ (CSES \emph{Prime
+Multiples})? Somar $\floor{n / a_i}$ conta duas vezes os múltiplos de
+dois deles, e assim por diante.
+
+\begin{teorema}[Inclusão-exclusão]
+  Para conjuntos finitos $A_1, \ldots, A_k$,
+  \[
+    \Big| \bigcup_{i=1}^{k} A_i \Big|
+    = \sum_{\emptyset \ne S \subseteq \{1..k\}} (-1)^{|S|+1}
+      \Big| \bigcap_{i \in S} A_i \Big|.
+  \]
+\end{teorema}
+
+\begin{proof}
+  Um elemento que pertence a exatamente $t \ge 1$ dos conjuntos é
+  contado, à direita, $\binom{t}{1} - \binom{t}{2} + \binom{t}{3} -
+  \cdots = 1 - (1 - 1)^t = 1$ vez.
+\end{proof}
+
+Com $A_i$ = múltiplos de $a_i$, a interseção de um subconjunto $S$ são
+os múltiplos de $\text{mmc}(S)$, que são $\floor{n / \text{mmc}(S)}$.
+Percorremos os $2^k$ subconjuntos com uma máscara de bits. O
+complemento responde ``quantos não são divisíveis por nenhum''; com os
+primos de $m$, isso conta os números até $n$ coprimos com $m$ (um
+número tem no máximo 15 primos distintos abaixo de $10^{18}$).
+
+\begin{cuidado}
+  O mmc cresce rápido e estoura \cpp|long long|. Quando ele passa de
+  $n$, o termo vale 0: pare de multiplicar (o código testa com
+  \cpp|__int128|).
+\end{cuidado}
+
+\subsection{Desarranjos}
+\indexardef{desarranjo}
+
+Um \termo{desarranjo} é uma permutação sem pontos fixos ($p_i \ne i$
+para todo $i$): é o ``amigo secreto'' em que ninguém tira a si mesmo
+(CSES \emph{Christmas Party}). Por inclusão-exclusão sobre os conjuntos
+$A_i = \{p : p_i = i\}$,
+\[
+  D(n) = \sum_{j=0}^{n} (-1)^j \binom{n}{j} (n - j)!
+       = n! \sum_{j=0}^{n} \frac{(-1)^j}{j!} \approx \frac{n!}{e}.
+\]
+Para calcular, a recorrência é mais simples:
+$D(n) = (n - 1)\big(D(n-1) + D(n-2)\big)$, com $D(0) = 1$ e $D(1) = 0$.
+(O elemento $n$ vai para alguma posição $i$, de $n - 1$ modos; ou $i$
+vai para $n$, e sobram $n - 2$ elementos, ou não vai, e é como se $i$
+tomasse o lugar de $n$ num desarranjo de $n - 1$.)
+
+\subsection{Funções sobrejetoras}
+\indexardef{funcoes sobrejetoras@funções sobrejetoras}
+
+Quantas funções de um conjunto de $n$ elementos num de $k$ elementos
+atingem todos os $k$? Seja $A_j$ o conjunto das funções que não atingem
+$j$. Pela inclusão-exclusão,
+\[
+  \text{sobrejetoras}(n, k) = \sum_{j=0}^{k} (-1)^j \binom{k}{j} (k - j)^n.
+\]
+Isso é $k!\, S(n, k)$, em que $S$ é o número de Stirling de segunda
+espécie (\cref{sec:combinatoria:sequencias}).
+
+\codigo[label=cod:inclusao-exclusao]{inclusao-exclusao.cpp}{Inclusão-exclusão: divisibilidade, coprimos, desarranjos e sobrejeções}
+
+\complexidade{\bigO{2^k k}; \bigO{n} \text{ para os desarranjos}}{\bigO{n}}
+
+\begin{exemplo}[Devu and Flowers, CF 451E]
+  Escolher $s$ flores de $k$ caixas, a caixa $i$ com no máximo $f_i$
+  flores. Sem limites, são $\binom{s + k - 1}{k - 1}$ modos (stars and
+  bars, \cref{sec:combinatoria:stars-bars}). Para cada subconjunto $S$
+  de caixas que \emph{estouram}, retire $f_i + 1$ flores de cada uma
+  antes de distribuir e aplique o sinal $(-1)^{|S|}$: são $2^k$ termos
+  de stars and bars.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Sequências notáveis}
+\label{sec:combinatoria:sequencias}
+
+\indexardef{numeros de Catalan@números de Catalan}
+
+\subsection{Números de Catalan}
+
+$1, 1, 2, 5, 14, 42, 132, \ldots$ O número de Catalan $C_n$ conta, entre
+muitas outras coisas:
+\begin{itemize}
+  \item sequências de $n$ pares de parênteses bem formadas (CSES
+    \emph{Bracket Sequences I});
+  \item árvores binárias com $n$ nós;
+  \item triangulações de um polígono convexo com $n + 2$ lados;
+  \item caminhos em grade de $(0, 0)$ a $(n, n)$, com passos para a
+    direita e para cima, que não passam acima da diagonal.
+\end{itemize}
+
+Fixando o par de parênteses que fecha o primeiro: $(A)B$, em que $A$ tem
+$i$ pares e $B$ tem $n - 1 - i$, obtemos a recorrência
+$C_{n} = \sum_{i=0}^{n-1} C_i C_{n-1-i}$, com $C_0 = 1$.
+
+\begin{teorema}
+  $C_n = \binom{2n}{n} - \binom{2n}{n+1} = \frac{1}{n+1}\binom{2n}{n}$.
+\end{teorema}
+
+\begin{proof}[Prova (princípio da reflexão)]
+  \indexardef{principio da reflexao@princípio da reflexão}
+  Há $\binom{2n}{n}$ caminhos de $(0,0)$ a $(n,n)$. Num caminho
+  \emph{ruim}, que passa acima da diagonal, refletimos em relação à reta
+  $y = x + 1$ o trecho a partir do primeiro ponto acima da diagonal.
+  O caminho passa a terminar em $(n - 1, n + 1)$, e essa reflexão é uma
+  bijeção entre os ruins e \emph{todos} os caminhos até $(n-1, n+1)$,
+  que são $\binom{2n}{n+1}$.
+\end{proof}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.9]
+    \draw[black!30] (0, 0) grid (3, 4);
+    \draw[auxiliar] (0, 0) -- (3, 3) node[pos=0.5, below right, rotulo] {$y = x$};
+    \draw[auxiliar] (-0.4, 0.6) -- (3.2, 4.2) node[right, rotulo] {$y = x + 1$};
+    \draw[caminho] (0, 0) -- (1, 0) -- (1, 2) -- (3, 2) -- (3, 3);
+    \draw[caminho, dashed] (1, 2) -- (1, 4) -- (2, 4);
+    \node[ponto, label={[rotulo]below left:{$(0,0)$}}] at (0, 0) {};
+    \node[ponto, label={[rotulo, label distance=9mm]left:{primeiro ponto ruim}}] at (1, 2) {};
+    \node[ponto, label={[rotulo]right:{$(3,3)$}}] at (3, 3) {};
+    \node[ponto, label={[rotulo]above:{$(2,4)$}}] at (2, 4) {};
+  \end{tikzpicture}
+  \caption{Princípio da reflexão com $n = 3$. O caminho contínuo é ruim:
+    passa acima da diagonal. Refletindo o trecho depois do primeiro ponto
+    ruim (tracejado), ele termina em $(n - 1, n + 1) = (2, 4)$.}
+  \label{fig:combinatoria:reflexao}
+\end{figure}
+
+A mesma reflexão conta sequências de parênteses com um prefixo já
+fixado (CSES \emph{Bracket Sequences II}) e caminhos que não cruzam
+uma reta qualquer paralela à diagonal. Com os fatoriais do
+\cref{cod:binomial}, cada $C_n$ sai em $\bigO{1}$.
+
+\subsection{Números de Stirling e de Bell}
+\indexardef{numeros de Stirling@números de Stirling}\indexardef{numeros de Bell@números de Bell}
+
+\begin{itemize}
+  \item \textbf{Stirling de segunda espécie} $S(n, k)$: modos de
+    particionar $n$ elementos em $k$ blocos não vazios (sem ordem entre
+    os blocos). O elemento $n$ fica sozinho num bloco novo, ou entra num
+    dos $k$ blocos de uma partição dos outros:
+    $S(n, k) = k\,S(n-1, k) + S(n-1, k-1)$.
+  \item \textbf{Stirling de primeira espécie} (sem sinal) $s(n, k)$:
+    permutações de $n$ elementos com exatamente $k$ ciclos. O elemento
+    $n$ forma um ciclo sozinho, ou é inserido depois de um dos $n - 1$
+    outros, num ciclo existente: $s(n, k) = (n-1)\,s(n-1, k) +
+    s(n-1, k-1)$.
+  \item \textbf{Bell} $B_n = \sum_k S(n, k)$: total de partições de um
+    conjunto de $n$ elementos ($1, 1, 2, 5, 15, 52, \ldots$). O
+    \emph{triângulo de Bell} calcula todos até $n$ em $\bigO{n^2}$ só
+    com somas.
+\end{itemize}
+
+\codigo[label=cod:sequencias]{sequencias.cpp}{Catalan, Stirling (1ª e 2ª espécies) e Bell}
+
+\complexidade{\bigO{n^2}}{\bigO{n^2}}
+
+\begin{nota}
+  Os números de Fibonacci ($F_{n} = F_{n-1} + F_{n-2}$) contam, por
+  exemplo, as formas de cobrir uma faixa $1 \times n$ com peças de
+  tamanho 1 e 2. Para $n$ até $10^{18}$, eles saem por exponenciação de
+  matrizes (\cref{sec:algebra:matrizes}).
+\end{nota}
+
+\begin{dica}
+  Quando uma sequência de contagem desconhecida aparece, calcule os
+  primeiros termos por força bruta e procure-os na memória: 1, 2, 5, 14
+  é Catalan; 1, 2, 5, 15, 52 é Bell. (Na prova não há internet para
+  consultar a OEIS.)
+\end{dica}
+
+\subsection{Fórmula de Cayley}
+\indexardef{Cayley (formula)@Cayley (fórmula)}\indexardef{arvores rotuladas@árvores rotuladas}
+
+Quantas árvores diferentes existem com os vértices $1, 2, \ldots, n$
+(\termo{árvores rotuladas})? Para $n = 3$ são 3 (qualquer vértice pode
+ser o do meio), e em geral a resposta é a \termo{fórmula de Cayley}:
+\[
+  n^{n-2}.
+\]
+A prova clássica é uma bijeção com as sequências de $n - 2$ rótulos, o
+\termo{código de Prüfer}\indexardef{Prufer (codigo)@Prüfer (código)}. Para
+obter o código de uma árvore, repita $n - 2$ vezes: remova a folha de menor
+rótulo e anote o vizinho dela. Sobram dois vértices ligados por uma aresta.
+
+Para voltar da sequência à árvore, note que cada vértice aparece no código
+exatamente $\text{grau} - 1$ vezes: ele é anotado uma vez para cada vizinho
+removido antes dele. A sequência dá, então, todos os graus. A menor folha é
+o menor vértice de grau 1, ligado ao primeiro valor do código; descontamos
+essa aresta dos graus e repetimos com o resto. Como toda sequência de
+$n - 2$ rótulos produz uma única árvore, há $n^{n-2}$ árvores.
+
+\begin{exemplo}[Código de uma árvore]
+  Com vértices de 0 a 5 e arestas $0$--$3$, $1$--$3$, $2$--$3$, $3$--$4$ e
+  $4$--$5$: saem as folhas 0, 1 e 2, anotando 3 a cada vez; agora 3 é
+  folha, sai e anota 4. O código é $[3, 3, 3, 4]$. O vértice 3 tem grau 4 e
+  aparece 3 vezes.
+\end{exemplo}
+
+Um ponteiro que só avança encontra as folhas em $\bigO{n}$ no total: se a
+remoção cria uma folha menor que o ponteiro, ela é a próxima a sair; se cria
+uma maior, o ponteiro chegará nela.
+
+\codigo[label=cod:prufer]{prufer.cpp}{Código de Prüfer: da árvore à sequência e de volta}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\begin{dica}
+  Para testar soluções de problemas em árvores, sorteie $n - 2$ valores e
+  use \cpp|arvore_de|: todas as árvores rotuladas saem com a mesma
+  probabilidade. Sortear um pai menor para cada vértice é mais simples, mas
+  gera quase só árvores rasas.
+\end{dica}
+
+Da contagem dos graus no código sai a primeira destas variações úteis:
+\begin{itemize}
+  \item árvores com graus $d_1, \ldots, d_n$ prescritos (com
+    $\sum d_i = 2n - 2$): $\dfrac{(n-2)!}{\prod_i (d_i - 1)!}$;
+  \item florestas com $k$ árvores em que os vértices $1, \ldots, k$
+    ficam em árvores diferentes: $k\,n^{n-k-1}$.
+\end{itemize}
+Para contar as árvores geradoras de um grafo qualquer (não completo),
+use o teorema de Kirchhoff (\cref{sec:algebra:kirchhoff}), que dá
+$n^{n-2}$ no grafo completo.
+
+% ---------------------------------------------------------------------
+\section{Lema de Burnside e contagem de Pólya}
+\label{sec:combinatoria:burnside}
+
+\indexardef{Burnside (lema)}\indexardef{Polya (contagem)@Pólya (contagem)}\indexardef{colares e pulseiras}
+
+\paragraph{Problema.} De quantas formas podemos montar um colar com $n$
+contas e $k$ cores, se dois colares que diferem por uma rotação são
+iguais (Counting Necklaces, CSES)? Há $k^n$ colorações, mas cada
+colar corresponde a várias delas, e não sempre ao mesmo número: o colar
+todo azul aparece uma vez, e um colar sem simetria aparece $n$ vezes.
+Dividir $k^n$ por $n$ não funciona.
+
+\begin{definicao}
+  Um \termo{grupo} de simetrias $G$ é um conjunto de permutações das
+  posições que contém a identidade, a inversa de cada uma e a composição
+  de quaisquer duas. Duas colorações são \emph{equivalentes} se alguma
+  $g \in G$ leva uma na outra; as classes de equivalência são as
+  \termo{órbitas}. Uma coloração $c$ é \emph{fixa} por $g$ se aplicar
+  $g$ não a muda.
+\end{definicao}
+
+\begin{teorema}[Lema de Burnside]
+  O número de órbitas é a média do número de colorações fixas:
+  \[
+    |\text{órbitas}| = \frac{1}{|G|} \sum_{g \in G} |\mathrm{Fix}(g)|.
+  \]
+\end{teorema}
+
+\begin{proof}
+  Conte os pares $(g, c)$ com $g(c) = c$ de duas formas. Somando por
+  $g$, obtemos $\sum_g |\mathrm{Fix}(g)|$. Somando por $c$, cada $c$ é
+  fixa por $|G|/|\text{órbita de } c|$ elementos (as simetrias que levam
+  $c$ a um mesmo elemento da órbita formam conjuntos de tamanhos
+  iguais). Então cada órbita contribui exatamente $|G|$ no total, e a
+  soma é $|G|$ vezes o número de órbitas.
+\end{proof}
+
+\paragraph{Colorações fixas.} Uma permutação $g$ se decompõe em
+\emph{ciclos}; uma coloração é fixa por $g$ se e só se cada ciclo tem
+uma cor só. Logo $|\mathrm{Fix}(g)| = k^{c(g)}$, em que $c(g)$ é o número
+de ciclos. Essa forma, contar colorações pelos ciclos de cada simetria,
+é a \termo{contagem de Pólya}.
+
+\begin{exemplo}[Colares e pulseiras]
+  As simetrias de um colar são as $n$ rotações. A rotação de $i$
+  posições tem $\mdc(i, n)$ ciclos, então há
+  $\frac1n \sum_{i=0}^{n-1} k^{\mdc(i, n)}$ colares. Agrupando os $i$
+  pelo valor $n/\mdc(i, n) = d$ (há $\varphi(d)$ deles,
+  \cref{sec:tn:phi}), a soma vira
+  $\frac1n \sum_{d \mid n} \varphi(d)\, k^{n/d}$, calculada em
+  $\bigO{\sqrt n \log n}$ mesmo com $n = 10^9$. Se o colar também pode
+  ser virado (uma \emph{pulseira}), somamos as $n$ reflexões: com $n$
+  ímpar, cada uma tem $(n+1)/2$ ciclos; com $n$ par, metade tem
+  $n/2 + 1$ ciclos e metade, $n/2$. Para $n = 4$ e $k = 2$: 6 colares e
+  6 pulseiras.
+\end{exemplo}
+
+\codigo[label=cod:burnside]{burnside.cpp}{Lema de Burnside: grupo qualquer, colares e pulseiras}
+
+\complexidade{\bigO{|G| \cdot n} \text{ (grupo explícito)},\ \bigO{\sqrt n \log n} \text{ (colares)}}{\bigO{n}}
+
+\begin{dica}
+  \begin{itemize}
+    \item Para um grupo pequeno dado explicitamente (as 4 rotações de uma
+      grade quadrada, em Counting Grids, CSES), monte cada permutação
+      como um vetor e use a função genérica.
+    \item A divisão por $|G|$ é feita com o inverso modular
+      (\cref{cod:inverso}); o primo não pode dividir $|G|$.
+    \item Se houver restrições (exatamente $a$ contas de uma cor, por
+      exemplo), o lema continua valendo: conte, para cada $g$, as
+      colorações fixas \emph{válidas}, distribuindo as cores entre os
+      ciclos de $g$.
+  \end{itemize}
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Probabilidade e valor esperado}
+\label{sec:combinatoria:probabilidade}
+
+\indexardef{probabilidade}\indexardef{valor esperado}\indexardef{linearidade da esperanca@linearidade da esperança}
+
+Num experimento com resultados \emph{equiprováveis}, a probabilidade de
+um evento é (casos favoráveis) / (casos possíveis), então probabilidade
+discreta é, em grande parte, contagem. O \termo{valor esperado} de uma
+variável $X$ é a média ponderada $E[X] = \sum_x x \cdot P(X = x)$.
+
+\begin{teorema}[Linearidade da esperança]
+  Para quaisquer variáveis $X$ e $Y$ (independentes ou não) e constantes
+  $a$, $b$: $E[aX + bY] = a\,E[X] + b\,E[Y]$.
+\end{teorema}
+
+O ``independentes ou não'' é o que torna o teorema tão útil.
+
+\paragraph{Variáveis indicadoras.}
+\indexardef{variavel indicadora@variável indicadora}
+Para contar o número esperado de ``coisas'' que acontecem, escreva a
+contagem como soma de indicadores $X = \sum_i I_i$, com $I_i = 1$ se a
+coisa $i$ acontece e 0 senão. Então $E[X] = \sum_i P(\text{coisa } i)$.
+
+\begin{exemplo}[Pontos fixos]
+  Numa permutação aleatória de $n$ elementos, o número esperado de
+  pontos fixos é $\sum_i P(p_i = i) = n \cdot \frac1n = 1$, qualquer
+  que seja $n$, embora os eventos $p_i = i$ não sejam independentes.
+\end{exemplo}
+
+\begin{exemplo}[Inversion Probability, CSES]
+  Cada $x_i$ é sorteado em $[1, r_i]$. O número esperado de inversões é
+  a soma, sobre os pares $i < j$, de $P(x_i > x_j)$, que se calcula em
+  $\bigO{1}$: para cada valor $a$ de $x_i$, há $\min(a - 1, r_j)$
+  valores menores para $x_j$.
+\end{exemplo}
+
+\paragraph{Esperança por ``cauda''.}
+Para uma variável com valores inteiros não negativos,
+$E[X] = \sum_{x \ge 1} P(X \ge x)$. Para o máximo de $n$ sorteios em
+$1..k$ (CSES \emph{Candy Lottery}),
+$P(\max \ge x) = 1 - \left(\frac{x-1}{k}\right)^n$, o que é bem mais
+fácil que calcular $P(\max = x)$ diretamente.
+
+\codigo[label=cod:esperanca]{esperanca.cpp}{Esperança: máximo de sorteios e inversões esperadas}
+
+\complexidade{\bigO{k \log n}; \bigO{n^2} \text{ para as inversões}}{\bigO{1}}
+
+\paragraph{Probabilidades módulo primo.}
+Quando a resposta é um racional $p/q$ e o enunciado pede
+$p \cdot q^{-1} \bmod m$ (com $m$ primo, em geral $998244353$ ou
+$10^9 + 7$), faça todas as contas módulo $m$, trocando cada divisão
+pela multiplicação pelo inverso modular (\cref{cod:inverso},
+\cref{cod:mint}). Isso é válido porque as operações de corpo (soma,
+produto, inverso) se comportam igual nos racionais e módulo um primo.
+Para recorrências de esperança com estados, veja a DP com
+probabilidade (\cref{sec:dp:probabilidade}).
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Ao usar \cpp|long double|, imprima com casas suficientes
+      (\cpp|fixed << setprecision(6)| ou o que o enunciado pedir) e
+      cuidado ao arredondar ``meio'' (CSES pede arredondamento
+      específico em alguns problemas).
+    \item $E[XY] = E[X]E[Y]$ só vale com independência, e
+      $E[\max(X, Y)] \ne \max(E[X], E[Y])$ em geral.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:combinatoria:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook} e \cite{halim-cp4-2}. A seção de matemática do CSES~\cite{cses} tem vários problemas de contagem.
+
+\begin{problemas}
+  \problema{Binomial Coefficients}{https://cses.fi/problemset/task/1079}{CSES}
+  \problema{Creating Strings II}{https://cses.fi/problemset/task/1715}{CSES}
+  \problema{Distributing Apples}{https://cses.fi/problemset/task/1716}{CSES}
+  \problema{Grid Paths II}{https://cses.fi/problemset/task/1078}{CSES}
+  \problema{Christmas Party}{https://cses.fi/problemset/task/1717}{CSES}
+  \problema{Bracket Sequences I}{https://cses.fi/problemset/task/2064}{CSES}
+  \problema{Prime Multiples}{https://cses.fi/problemset/task/2185}{CSES}
+  \problema{Lançando Moedas}{https://judge.beecrowd.com/pt/problems/view/2972}{beecrowd 2972 (SBC 2019)}
+  \problema{Game on Tree}{https://codeforces.com/problemset/problem/280/C}{Codeforces 280C}
+\end{problemas}

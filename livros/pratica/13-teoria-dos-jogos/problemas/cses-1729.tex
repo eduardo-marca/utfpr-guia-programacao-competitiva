@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {Stick Game},
+  fonte    = {CSES 1729},
+  url      = {https://cses.fi/problemset/task/1729},
+  nivel    = 1,
+  tecnicas = {posições P e N; DP},
+  teoria   = {sec:jogos:imparciais},
+}
+\begin{enunciado}
+Uma pilha tem palitos, e cada jogada retira $p$ palitos, com $p$ num
+conjunto $P$ dado (que contém o $1$); quem tira o último palito vence.
+Para cada tamanho de $1$ a $n$, diga se o jogador da vez vence
+(\texttt{W}) ou perde (\texttt{L}), jogando os dois da melhor forma.
+Limites: $n \le 10^6$; $\abs{P} \le 100$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{Posições P e N.} Com $0$ palitos o jogador da vez não pode
+jogar: perdeu (o adversário tirou o último). A partir daí, uma posição
+é vencedora (N) se \emph{alguma} jogada leva a uma posição perdedora
+(P) para o adversário, e perdedora se \emph{todas} as jogadas levam a
+posições vencedoras (\apostila{sec:jogos:imparciais}). Como uma jogada
+sempre diminui o número de palitos, basta calcular as posições em
+ordem crescente: uma DP com $n \cdot \abs{P} = 10^8$ passos simples
+(\apostila{cod:posicoes}).
+
+\paragraph{Exemplo.} Com $P = \{1, 3, 4\}$: $1$ é \texttt{W} (tira $1$
+e deixa $0$); $2$ é \texttt{L}, porque a única jogada deixa $1$, que é
+\texttt{W} para o adversário; $3$ e $4$ são \texttt{W} (deixam $0$);
+$5$ e $6$ são \texttt{W} (deixam $2$); $7$ é \texttt{L} (deixa $6$,
+$4$ ou $3$). A resposta para $n = 10$ é \texttt{WLWWWWLWLW}.
+
+\begin{dica}
+  Para jogos de subtração, imprima as primeiras posições e procure um
+  padrão: aqui, as posições \texttt{L} se repetem com período $7$
+  ($2, 7, 9, 14, 16, \ldots$). Quando $n$ chega a $10^{18}$, é o
+  período que resolve.
+\end{dica}
+
+\complexidade{\bigO{n \abs{P}}}{\bigO{n}}
+
+\codigo{cses-1729.cpp}{Stick Game}
+\end{solucao}

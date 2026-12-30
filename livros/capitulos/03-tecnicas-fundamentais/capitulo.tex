@@ -1,0 +1,735 @@
+% =====================================================================
+%  Capítulo: Complexidade e Técnicas Fundamentais
+%  Códigos:  capitulos/03-tecnicas-fundamentais/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Complexidade e Técnicas Fundamentais}
+\label{cap:fundamentos}
+\diretoriocapitulo{03-tecnicas-fundamentais}
+
+Antes de aprender algoritmos sofisticados, é preciso saber estimar se uma
+ideia é rápida o bastante e dominar um pequeno conjunto de técnicas que
+aparecem, sozinhas ou combinadas, em quase todo problema: ordenar, somar
+intervalos com prefixos, percorrer um vetor com dois ponteiros ou com uma
+janela, buscar binariamente a resposta e representar conjuntos com bits.
+Este capítulo apresenta cada uma delas com implementações testadas.
+
+\textbf{Pré-requisitos:} os \cref{cap:introducao,cap:cpp}.
+
+% ---------------------------------------------------------------------
+\section{Análise de complexidade}
+\label{sec:fundamentos:complexidade}
+
+\subsection{Motivação: um problema, três algoritmos}
+
+Considere o problema: \emph{dado um vetor $a$ de $n$ inteiros (positivos ou
+negativos), encontre a maior soma de um subvetor não vazio
+$a[l] + a[l+1] + \cdots + a[r]$.} Para $a = [-1, 2, 4, -3, 5, 2, -5, 2]$, a
+resposta é $10$, do subvetor $[2, 4, -3, 5, 2]$.\indexardef{soma maxima de subvetor@soma máxima de subvetor}
+
+A solução mais direta testa todos os pares $(l, r)$ e soma os elementos
+entre eles: três laços aninhados. Uma melhora simples é perceber que, para
+um $l$ fixo, a soma até $r$ é a soma até $r - 1$ mais $a[r]$: dois laços.
+A melhor solução percorre o vetor uma única vez (algoritmo de Kadane,
+explicado adiante). As três versões estão no \cref{cod:soma-maxima}.
+
+\codigo[label=cod:soma-maxima]{soma-maxima.cpp}{Soma máxima de subvetor em $\mathcal{O}(n^3)$, $\mathcal{O}(n^2)$ e $\mathcal{O}(n)$}
+
+Com $n = 10^5$, a primeira faz cerca de $10^{15}/6$ operações (anos), a
+segunda cerca de $5 \cdot 10^9$ (dezenas de segundos) e a terceira
+$10^5$ (instantânea). A \termo{análise de complexidade} permite fazer essa
+comparação \emph{antes} de programar.
+
+\subsection{Notação assintótica}
+\indexardef{notacao O@notação $\mathcal{O}$}\indexardef{complexidade de tempo}
+
+A \termo{complexidade de tempo} de um algoritmo é o número de operações
+básicas que ele executa em função do tamanho $n$ da entrada, no pior caso.
+Não interessam as constantes nem os termos menores: interessa como o custo
+\emph{cresce}.
+
+\begin{definicao}[Notações assintóticas]
+  Para funções $f, g \colon \N \to \R_{\ge 0}$:
+  \begin{itemize}
+    \item $f(n) = \bigO{g(n)}$ se existem $c > 0$ e $n_0$ tais que
+      $f(n) \le c \cdot g(n)$ para todo $n \ge n_0$ (limite superior);
+    \item $f(n) = \bigOmega{g(n)}$ se existem $c > 0$ e $n_0$ tais que
+      $f(n) \ge c \cdot g(n)$ para todo $n \ge n_0$ (limite inferior);
+    \item $f(n) = \bigTheta{g(n)}$ se valem as duas anteriores.
+  \end{itemize}
+\end{definicao}
+
+Por exemplo, $3n^2 + 10n + 7 = \bigO{n^2}$. Em competição, escrevemos
+$\bigO{\cdot}$ no sentido de ``cresce como'', geralmente o limite justo.
+
+\paragraph{Regras práticas.}
+\begin{itemize}
+  \item Laços em sequência \emph{somam}: um laço de $n$ seguido de outro de
+    $m$ custa $\bigO{n + m}$.
+  \item Laços aninhados \emph{multiplicam}: dois laços de $n$ um dentro do
+    outro custam $\bigO{n^2}$. Isso vale mesmo que o laço interno comece em
+    $i$: $\sum_{i=0}^{n-1}(n - i) = n(n+1)/2 = \bigO{n^2}$.
+  \item Um laço que divide (ou multiplica) a variável por uma constante a
+    cada passo roda $\bigO{\log n}$ vezes.
+  \item Chamadas a funções da STL têm o seu próprio custo
+    (\cref{cap:cpp}): um \cpp|sort| dentro de um laço de $n$ iterações
+    custa $\bigO{n \cdot m \log m}$.
+  \item Algoritmos recursivos são analisados por recorrências
+    (\cref{sec:paradigmas:divisao-conquista}).
+\end{itemize}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Complexidade} & \textbf{Nome} & \textbf{Exemplo} \\
+  \midrule
+  $\bigO{1}$ & constante & acesso a \cpp|v[i]|, fórmula fechada \\
+  $\bigO{\log n}$ & logarítmica & busca binária \\
+  $\bigO{\sqrt{n}}$ & raiz quadrada & testar divisores até $\sqrt n$ \\
+  $\bigO{n}$ & linear & percorrer o vetor, Kadane \\
+  $\bigO{n \log n}$ & & ordenação \\
+  $\bigO{n^2}$, $\bigO{n^3}$ & quadrática, cúbica & laços aninhados \\
+  $\bigO{2^n}$ & exponencial & todos os subconjuntos \\
+  $\bigO{n!}$ & fatorial & todas as permutações \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Estimando o tempo de execução}
+\indexar{limites de complexidade}
+
+Um computador executa da ordem de $10^8$ operações simples por segundo em
+código C++ compilado com otimização. Substituindo o maior $n$ da entrada na
+complexidade, obtemos uma estimativa do número de operações: até cerca de
+$10^8$ por segundo de limite, a solução provavelmente passa; acima de
+$10^9$, quase certamente não. A \cref{tab:limites-introducao}
+(\cpageref{tab:limites-introducao}) resume essa conta: ela diz, olhando
+apenas as restrições, qual complexidade o problema espera.
+
+\begin{dica}
+  A constante escondida importa perto do limite. Acessos sequenciais à
+  memória (percorrer um \cpp|vector|) são muito mais rápidos que acessos
+  aleatórios (\cpp|map|, \cpp|set|, listas de adjacência grandes), e
+  divisões e operações \cpp|%| são mais caras que somas. Uma solução
+  $\bigO{n \log n}$ com $n = 10^6$ e um \cpp|map| pode ser lenta, enquanto
+  a mesma conta com \cpp|sort| em um vetor passa folgada.
+\end{dica}
+
+\paragraph{Complexidade de memória.}
+\indexardef{complexidade de memoria@complexidade de memória}
+Também medimos a memória usada. Um \cpp|int| ocupa 4~bytes e um
+\cpp|long long| 8: um vetor de $10^7$ \cpp|int| usa 40~MB, e uma matriz
+\cpp|int| de $5000 \times 5000$ usa 100~MB. Com o limite típico de
+256~MB, é possível guardar algumas dezenas de milhões de inteiros.
+
+\subsection{Análise amortizada}
+\indexardef{analise amortizada@análise amortizada}
+
+Às vezes uma operação isolada é cara, mas o \emph{total} de uma sequência
+de operações é pequeno. A \termo{análise amortizada} mede o custo médio por
+operação no pior caso de toda a sequência. Já vimos o \cpp|push_back| do
+\cpp|vector| (\cref{sec:cpp:sequenciais}); outro exemplo típico é um laço
+interno que avança um ponteiro que nunca volta: mesmo dentro de um laço
+externo de $n$ iterações, ele anda no máximo $n$ vezes \emph{no total}, e o
+algoritmo é $\bigO{n}$, não $\bigO{n^2}$. É o argumento que justifica os
+dois ponteiros e as janelas deslizantes (\cref{sec:fundamentos:dois-ponteiros,sec:fundamentos:janela}).
+
+\subsection{O algoritmo de Kadane}
+\label{sec:fundamentos:kadane}
+\indexardef{Kadane}
+
+\begin{ideia}
+  Para cada posição $i$, calcule a maior soma de um subvetor que
+  \emph{termina} em $i$. Esse subvetor ou é só $a[i]$, ou é o melhor
+  subvetor que termina em $i-1$ estendido com $a[i]$.
+\end{ideia}
+
+Seja $\mathit{atual}_i$ a maior soma de um subvetor que termina na posição
+$i$. Então $\mathit{atual}_i = \max(a[i],\ \mathit{atual}_{i-1} + a[i])$:
+se a melhor soma terminando em $i-1$ é negativa, vale mais a pena começar
+de novo em $i$. A resposta é o maior $\mathit{atual}_i$. Cada posição é
+processada em $\bigO{1}$, então o algoritmo é $\bigO{n}$; é um primeiro
+exemplo de programação dinâmica (\cref{cap:dp}).
+
+\complexidade{\bigO{n}}{\bigO{1}}
+
+\begin{exemplo}[{Kadane em $a = [-1, 2, 4, -3, 5, 2, -5, 2]$}]
+  \begin{center}
+  \begin{tabular}{@{}l*{8}{r}@{}}
+    \toprule
+    $i$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+    $a[i]$ & $-1$ & 2 & 4 & $-3$ & 5 & 2 & $-5$ & 2 \\
+    $\mathit{atual}_i$ & $-1$ & 2 & 6 & 3 & 8 & \textbf{10} & 5 & 7 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Em $i = 1$, o valor anterior ($-1$) é descartado e começamos de novo. O
+  máximo, $10$, ocorre em $i = 5$.
+\end{exemplo}
+
+\begin{cuidado}
+  Se o problema permite o subvetor \emph{vazio} (soma $0$), inicialize
+  \cpp|melhor = 0|. Com todos os elementos negativos, as duas versões dão
+  respostas diferentes.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Ordenação e aplicações}
+\label{sec:fundamentos:ordenacao}
+\indexardef{ordenacao@ordenação}
+
+Ordenar é a etapa inicial de muitas soluções: depois de ordenar, elementos
+iguais ficam juntos, o menor e o maior estão nas pontas e podemos usar
+busca binária e dois ponteiros. Na prática usamos \cpp|sort| da STL,
+que roda em $\bigO{n \log n}$ (\cref{sec:cpp:algoritmos}). Mesmo assim, vale
+conhecer como algoritmos de ordenação funcionam, pois as suas ideias
+reaparecem em outros problemas.
+
+\subsection{Ordenação por inserção}
+\indexardef{insertion sort}\indexar{ordenacao@ordenação!por inserção}
+
+A \termo{ordenação por inserção} \ingles{insertion sort} mantém o prefixo
+$a[0..i-1]$ ordenado e, a cada passo, insere $a[i]$ na posição correta
+desse prefixo, deslocando para a direita os elementos maiores.
+
+\codigo[label=cod:insertion-sort]{insertion-sort.cpp}{Ordenação por inserção}
+
+No pior caso (vetor em ordem decrescente) ela faz $\bigO{n^2}$
+deslocamentos. Mais precisamente, cada deslocamento desfaz exatamente uma
+\termo{inversão}\indexar{inversao@inversão}, isto é, um par $i < j$ com
+$a[i] > a[j]$; logo o custo é $\bigO{n + I}$, em que $I$ é o número de
+inversões. Ela é rápida para vetores quase ordenados. Ordenações por
+comparação eficientes, como o \emph{merge sort}
+(\cref{sec:paradigmas:divisao-conquista}), atingem $\bigO{n \log n}$, e é
+possível provar que nenhum algoritmo que só compara elementos pode fazer
+menos que $\bigOmega{n \log n}$ comparações no pior caso.
+
+\subsection{Ordenação por contagem}
+\indexardef{counting sort}\indexar{ordenacao@ordenação!por contagem}
+
+Quando os valores são inteiros pequenos, em $[0, M]$, a
+\termo{ordenação por contagem} \ingles{counting sort} escapa do limite
+$\bigOmega{n \log n}$: conta quantas vezes cada valor aparece e reescreve o
+vetor em ordem.
+
+\codigo[label=cod:counting-sort]{counting-sort.cpp}{Ordenação por contagem}
+
+\complexidade{\bigO{n + M}}{\bigO{M}}
+
+\subsection{Ordenação por vários critérios}
+
+Para ordenar por vários critérios, há duas opções: um comparador que
+compara o primeiro critério e, em caso de empate, o seguinte
+(\cref{cod:algoritmos}); ou montar pares e tuplas, que já são comparados
+lexicograficamente. Para ordem decrescente em um critério, negue o valor.
+Muitas vezes também é útil ordenar os \emph{índices} em vez dos valores,
+para não perder a posição original:
+
+\begin{codigocpp}[title={Ordenar índices por valor (e por índice no empate)}]
+vector<int> idx(n);
+iota(all(idx), 0);                          // 0, 1, ..., n-1
+sort(all(idx), [&](int i, int j) {
+    return make_pair(a[i], i) < make_pair(a[j], j);
+});
+\end{codigocpp}
+
+\subsection{Compressão de coordenadas}
+\indexardef{compressao de coordenadas@compressão de coordenadas}
+
+Muitas técnicas indexam vetores pelos \emph{valores} da entrada, o que é
+impossível se eles vão até $10^9$. Se só a \emph{ordem relativa} dos
+valores importa, podemos trocar cada valor pela sua posição entre os
+valores distintos ordenados: $[1000, -5, 42, -5, 7]$ vira
+$[3, 0, 2, 0, 1]$. Essa é a \termo{compressão de coordenadas}: os valores
+passam a estar em $[0, k)$, com $k \le n$ distintos.
+
+\codigo[label=cod:compressao]{compressao.cpp}{Compressão de coordenadas}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+% ---------------------------------------------------------------------
+\section{Somas de prefixo e vetor de diferenças}
+\label{sec:fundamentos:prefixos}
+\indexardef{soma de prefixo}\indexardef{prefix sum|see{soma de prefixo}}
+
+\paragraph{Problema.} Dado um vetor fixo $a$ com $n$ elementos, responda
+$q$ consultas ``qual a soma de $a[l..r]$?''. Somando a cada consulta, o
+custo é $\bigO{n q}$, o que é lento para $n = q = 2 \cdot 10^5$.
+
+\begin{ideia}
+  Pré-calcule $p[i] = a[0] + \cdots + a[i-1]$, a soma dos $i$ primeiros
+  elementos. A soma de $a[l..r]$ é a soma dos $r + 1$ primeiros menos a dos
+  $l$ primeiros: $p[r+1] - p[l]$.
+\end{ideia}
+
+Os \termo{prefixos} são calculados em $\bigO{n}$ por
+$p[0] = 0$ e $p[i+1] = p[i] + a[i]$, e cada consulta é respondida em
+$\bigO{1}$. Usar $p$ com uma posição a mais, com $p[0] = 0$, evita tratar
+$l = 0$ como caso especial.
+
+\begin{exemplo}
+  Para $a = [3, 1, 4, 1, 5]$, temos $p = [0, 3, 4, 8, 9, 14]$. A soma de
+  $a[1..3] = 1 + 4 + 1 = 6$ é $p[4] - p[1] = 9 - 3 = 6$.
+\end{exemplo}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \node[anchor=east] at (-0.5, 0) {$a$};
+    \celulas{a}{(0, 0)}{3, 1, 4, 1, 5}
+    \foreach \i/\v in {1/1, 2/4, 3/1} \node[celula, destaque] at (a-\i) {\v};
+    \node[anchor=east] at (-0.5, -1.4) {$p$};
+    \celulas{p}{(0, -1.4)}{0, 3, 4, 8, 9, 14}
+    \foreach \i/\v in {1/3, 4/9} \node[celula, destaque] at (p-\i) {\v};
+    \draw[decorate, decoration={brace, amplitude=4pt}]
+      ([yshift=1pt]a-1.north west) -- ([yshift=1pt]a-3.north east)
+      node[midway, above=4pt, rotulo] {soma $= 6$};
+    \node[rotulo, anchor=west] at ([xshift=4mm]p-5.east) {$p[4] - p[1] = 9 - 3$};
+  \end{tikzpicture}
+  \caption{A soma de $a[1..3]$ é a diferença de dois prefixos: $p[4]$
+    soma $a[0..3]$ e $p[1]$ soma $a[0..0]$.}
+  \label{fig:fundamentos:prefixos}
+\end{figure}
+
+\paragraph{Prefixos em duas dimensões.}
+\indexar{soma de prefixo!2D}
+Em uma matriz, seja $p[i][j]$ a soma do retângulo com cantos $(0,0)$ e
+$(i-1, j-1)$. Pelo princípio da inclusão e exclusão,
+\[
+  p[i+1][j+1] = a[i][j] + p[i][j+1] + p[i+1][j] - p[i][j],
+\]
+pois o retângulo $p[i][j]$ foi somado duas vezes. Da mesma forma, a soma do
+retângulo de $(x_1, y_1)$ a $(x_2, y_2)$ é
+$p[x_2{+}1][y_2{+}1] - p[x_1][y_2{+}1] - p[x_2{+}1][y_1] + p[x_1][y_1]$.
+
+\paragraph{Vetor de diferenças.}
+\indexardef{vetor de diferencas@vetor de diferenças}
+O problema inverso: muitas operações ``some $v$ a todos os elementos de
+$a[l..r]$'' e, no final, imprima o vetor. A ideia é guardar
+$d[i] = a[i] - a[i-1]$: somar $v$ ao intervalo altera apenas $d[l]$ (que
+aumenta $v$) e $d[r+1]$ (que diminui $v$). No final, $a$ é a soma de
+prefixos de $d$. Cada operação custa $\bigO{1}$ e a reconstrução,
+$\bigO{n}$.
+
+\codigo[label=cod:prefixos]{prefixos.cpp}{Prefixos 1D e 2D, vetor de diferenças e subvetores com soma $x$}
+
+\complexidade{\bigO{n} \text{ de pré-processamento}, \bigO{1} \text{ por consulta}}{\bigO{n}}
+
+\paragraph{Contando subvetores com soma $x$.}
+A função \cpp|contar_soma_x| do \cref{cod:prefixos} combina prefixos com um
+\cpp|map|: um subvetor $a[l..r]$ tem soma $x$ exatamente quando
+$p[r+1] - p[l] = x$, isto é, $p[l] = p[r+1] - x$. Percorrendo $r$ da
+esquerda para a direita e contando quantos prefixos anteriores valem
+$p[r+1] - x$, obtemos a resposta em $\bigO{n \log n}$, mesmo com valores
+negativos.
+
+\paragraph{Outras operações.}
+\indexar{soma de prefixo!XOR}
+A técnica vale para qualquer operação que tenha \emph{inversa}. Para XOR, o
+inverso de uma operação é ela mesma: com $p[i+1] = p[i] \oplus a[i]$, o XOR
+de $a[l..r]$ é \cpp|p[r + 1] ^ p[l]|. Para produtos módulo primo, a
+inversa é o inverso modular (\cref{cap:tn}). Já para mínimo e
+máximo não há inversa, e prefixos não respondem consultas em intervalos
+arbitrários: para isso existem a \emph{sparse table} e a
+\emph{segment tree} (\cref{cap:ed}).
+
+\begin{cuidado}
+  Somas de prefixos crescem rapidamente: com $n = 2 \cdot 10^5$ valores até
+  $10^9$, o total chega a $2 \cdot 10^{14}$. Use \cpp|long long|.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Dois ponteiros}
+\label{sec:fundamentos:dois-ponteiros}
+\indexardef{dois ponteiros}\indexardef{two pointers|see{dois ponteiros}}
+
+\paragraph{Problema.} Dado um vetor \emph{ordenado} e um valor $x$, existem
+dois elementos em posições diferentes com soma $x$? Testar todos os pares é
+$\bigO{n^2}$.
+
+\begin{ideia}
+  Mantenha um ponteiro $i$ no início e outro $j$ no fim. Se
+  $a[i] + a[j] < x$, a soma precisa crescer: avance $i$. Se for maior,
+  recue $j$. Cada passo descarta um elemento para sempre, então há no
+  máximo $n$ passos.
+\end{ideia}
+
+\paragraph{Correção.} Suponha que $a[i] + a[j] < x$. Como o vetor está
+ordenado, $a[i] + a[k] \le a[i] + a[j] < x$ para todo $k \le j$ ainda
+disponível, então $a[i]$ não faz parte de nenhum par válido e pode ser
+descartado. O caso simétrico descarta $a[j]$. Logo, se existe um par, o
+algoritmo o encontra.
+
+A técnica de \termo{dois ponteiros} \ingles{two pointers} aparece em duas
+formas. Na primeira, como acima, os ponteiros vêm das duas pontas em
+direção ao centro. Na segunda, os dois ponteiros andam na mesma direção,
+delimitando um intervalo $[l, r]$: para cada $r$, o menor $l$ válido nunca
+diminui quando $r$ aumenta. Isso acontece sempre que a propriedade é
+\emph{monótona}: se $[l, r]$ é válido, todo intervalo dentro dele também é.
+Por exemplo, com valores não negativos, ``soma $\le S$'' é monótona: tirar
+elementos só diminui a soma.
+
+\codigo[label=cod:dois-ponteiros]{dois-ponteiros.cpp}{Dois ponteiros: par com soma $x$, maior subvetor com soma $\le S$ e 3SUM}
+
+\complexidade{\bigO{n} \text{ (par e subvetor)}, \bigO{n^2} \text{ (3SUM)}}{\bigO{1}}
+
+\paragraph{Complexidade.} Na função \cpp|maior_subvetor_soma_ate|, o laço
+\cpp|while| está dentro do \cpp|for|, mas $l$ só aumenta e nunca passa de
+$n$: no total, o \cpp|while| executa no máximo $n$ vezes. O custo é
+$\bigO{n}$ (análise amortizada).
+
+\paragraph{3SUM.}
+\indexar{3SUM}
+Para decidir se existem três elementos com soma $x$, fixamos o primeiro
+elemento $a[i]$ e procuramos, com dois ponteiros, um par com soma
+$x - a[i]$ no restante do vetor ordenado: $\bigO{n^2}$ no total, em vez de
+$\bigO{n^3}$.
+
+\begin{exemplo}[{Par com soma $x = 10$ em $a = [1, 3, 4, 6, 8, 11]$}]
+  $(i, j) = (0, 5)$: $1 + 11 = 12 > 10$, recua $j$.
+  $(0, 4)$: $1 + 8 = 9 < 10$, avança $i$.
+  $(1, 4)$: $3 + 8 = 11 > 10$, recua $j$.
+  $(1, 3)$: $3 + 6 = 9 < 10$, avança $i$.
+  $(2, 3)$: $4 + 6 = 10$. Encontrado.
+\end{exemplo}
+
+\begin{cuidado}
+  A versão com o intervalo $[l, r]$ só funciona se a propriedade é
+  monótona. Com valores negativos, ``soma $\le S$'' deixa de ser monótona
+  (tirar um elemento negativo aumenta a soma) e a técnica falha; nesse
+  caso, use prefixos (\cref{sec:fundamentos:prefixos}).
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Janela deslizante}
+\label{sec:fundamentos:janela}
+\indexardef{janela deslizante}\indexardef{sliding window|see{janela deslizante}}
+
+Uma \termo{janela deslizante} \ingles{sliding window} é um caso
+particular de dois ponteiros: um intervalo contíguo que se move pelo
+vetor, adicionando um elemento por um lado e removendo pelo outro. Em vez
+de recalcular a informação da janela do zero, a atualizamos.
+
+\begin{itemize}
+  \item \textbf{Tamanho fixo $k$.} Ao avançar, entra $a[i]$ e sai
+    $a[i-k]$. A soma é atualizada em $\bigO{1}$.
+  \item \textbf{Tamanho variável.} Avançamos $r$ e, enquanto a janela
+    viola a condição, avançamos $l$ (como em \cpp|maior_subvetor_soma_ate|).
+    Para condições como ``no máximo $k$ valores distintos'', guardamos a
+    frequência de cada valor na janela.
+  \item \textbf{Mínimo ou máximo da janela.} Não pode ser atualizado em
+    $\bigO{1}$ com uma única variável, pois o elemento que sai pode ser o
+    mínimo. Um \cpp|multiset| com os elementos da janela resolve em
+    $\bigO{\log k}$ por passo; a \emph{fila monotônica}
+    (\cref{sec:ed:monotonica}) resolve em $\bigO{1}$ amortizado.
+\end{itemize}
+
+\codigo[label=cod:janela]{janela.cpp}{Janela deslizante: soma fixa, $k$ distintos e mínimo}
+
+\complexidade{\bigO{n} \text{ (soma)}, \bigO{n \log n} \text{ (as outras duas)}}{\bigO{n}}
+
+\subsection{Os \texorpdfstring{$k$}{k} maiores da janela}
+\label{sec:fundamentos:k-maiores}
+\indexardef{k maiores (soma)@$k$ maiores (soma)}\indexardef{mediana!da janela}
+
+\paragraph{Problema.} Para cada janela de tamanho $w$, calcule a soma dos
+seus $k$ maiores elementos. Um só \cpp|multiset| com a janela não basta:
+achar o $k$-ésimo elemento dele custa $\bigO{k}$ passos.
+
+\begin{ideia}
+  Guarde a janela em \emph{dois} conjuntos: \emph{dentro}, com os $k$
+  maiores, e \emph{fora}, com o resto. Cada mudança na janela move no
+  máximo um elemento de um conjunto para o outro, e a soma de
+  \emph{dentro} é corrigida junto.
+\end{ideia}
+
+O invariante é: \emph{dentro} tem $k$ elementos (ou todos, se houver
+menos de $k$), e nenhum elemento de \emph{fora} é maior que um de
+\emph{dentro}.
+\begin{itemize}
+  \item \textbf{Inserir $x$:} coloque $x$ em \emph{dentro}. Se passou de
+    $k$ elementos, o menor de \emph{dentro} vai para \emph{fora}. Isso
+    serve para qualquer $x$: se ele for pequeno, é ele mesmo que sai.
+  \item \textbf{Remover $x$:} se $x$ está em \emph{fora}, apague-o e
+    pronto. Senão, apague-o de \emph{dentro} e traga para a vaga o maior
+    de \emph{fora}.
+\end{itemize}
+
+\codigo[label=cod:k-maiores]{k-maiores.cpp}{Soma dos $k$ maiores com dois conjuntos; mediana da janela}
+
+\complexidade{\bigO{n \log w}}{\bigO{w}}
+
+\begin{exemplo}[$a = (4, 1, 7, 3, 5)$, $w = 3$, $k = 2$]
+  Na primeira janela, \emph{dentro} é $\{4, 7\}$ e \emph{fora} é $\{1\}$:
+  soma $11$. Entra o $3$: \emph{dentro} vira $\{3, 4, 7\}$ e devolve o $3$.
+  Sai o $4$, que estava \emph{dentro}, e o maior de \emph{fora}, $3$,
+  ocupa a vaga: $\{3, 7\}$, soma $10$. Por fim, entra o $5$ (e o $3$ vai
+  para \emph{fora}) e sai o $1$: $\{5, 7\}$, soma $12$.
+\end{exemplo}
+
+\paragraph{Mediana da janela.} Com $k = \floor{w/2} + 1$, o menor elemento
+de \emph{dentro} é a mediana (a inferior, se $w$ é par): é a função
+\cpp|medianas_janela| (CSES \emph{Sliding Window Median}). Com as somas
+dos dois lados, sai também o custo de igualar a janela à mediana (CSES
+\emph{Sliding Window Cost}; o motivo está em \cref{sec:paradigmas:mediana}).
+
+\begin{cuidado}
+  \cpp|dentro.erase(x)|, com o \emph{valor}, apaga todas as cópias de $x$.
+  Para apagar uma só, passe o iterador: \cpp|dentro.erase(dentro.find(x))|.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Busca binária}
+\label{sec:fundamentos:busca-binaria}
+\indexardef{busca binaria@busca binária}\indexardef{binary search|see{busca binária}}
+
+\subsection{Busca em vetor ordenado}
+
+\begin{ideia}
+  Num vetor ordenado, compare $x$ com o elemento do meio: metade do vetor
+  pode ser descartada. Após $\bigO{\log n}$ passos, sobra um único
+  candidato.
+\end{ideia}
+
+A forma mais útil de busca binária não procura ``$x$ está no vetor?'', e
+sim ``qual é o \emph{primeiro} índice com $a[i] \ge x$?'' (o
+\cpp|lower_bound|). A implementação mantém um \termo{invariante}: a
+resposta está sempre em $[\mathit{lo}, \mathit{hi}]$. Se $a[\mathit{mid}]
+\ge x$, $\mathit{mid}$ é candidato e a resposta está em
+$[\mathit{lo}, \mathit{mid}]$; caso contrário, está em
+$[\mathit{mid} + 1, \mathit{hi}]$. O intervalo diminui a cada passo e o
+laço termina com $\mathit{lo} = \mathit{hi}$.
+
+\subsection{Busca binária na resposta}
+\indexardef{busca binaria@busca binária!na resposta}
+
+A mesma ideia funciona sem vetor algum. Seja $\mathit{ok}(x)$ um predicado
+\termo{monótono}: falso para valores pequenos e verdadeiro a partir de um
+ponto ($\mathtt{F\,F\,F\,F\,V\,V\,V}$). A busca binária encontra o primeiro
+verdadeiro com $\bigO{\log(\mathit{hi} - \mathit{lo})}$ avaliações.
+
+Isso transforma problemas de \emph{otimização} (``qual o menor tempo?'')
+em problemas de \emph{decisão} (``dá para fazer em tempo $T$?''), que
+costumam ser bem mais fáceis.
+
+\begin{exemplo}[Factory Machines, CSES]
+  Há $n$ máquinas; a máquina $i$ fabrica um produto a cada $k_i$ segundos, e
+  todas trabalham em paralelo. Qual o menor tempo para fabricar $t$
+  produtos? Responder diretamente é difícil, mas \emph{decidir} se o tempo
+  $T$ basta é fácil: em $T$ segundos, a máquina $i$ fabrica
+  $\floor{T / k_i}$ produtos, então $T$ basta se
+  $\sum_i \floor{T/k_i} \ge t$. Esse predicado é monótono (mais tempo nunca
+  atrapalha), e a resposta está entre $0$ e $t \cdot \min k_i$ (só a
+  máquina mais rápida já basta). A função \cpp|tempo_minimo| do
+  \cref{cod:busca-binaria} resolve o problema em $\bigO{n \log(t \cdot
+  \min k_i)}$.
+\end{exemplo}
+
+\subsection{Busca em reais}
+\indexar{busca binaria@busca binária!em reais}
+
+Quando a resposta é um número real, não há ``próximo valor''. Em vez de
+parar quando $\mathit{hi} - \mathit{lo} < \varepsilon$ (que pode nunca
+acontecer por erros de arredondamento), fazemos um número fixo de
+iterações: cada uma divide o intervalo por 2, e 100 iterações reduzem
+qualquer intervalo razoável abaixo da precisão do \cpp|double|.
+
+\codigo[label=cod:busca-binaria]{busca-binaria.cpp}{Busca binária: em vetor, na resposta e em reais}
+
+\complexidade{\bigO{\log n} \text{ avaliações do predicado}}{\bigO{1}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item \textbf{Laço infinito.} Com \cpp|mid = (lo + hi) / 2|, a
+      atualização deve ser \cpp|hi = mid| e \cpp|lo = mid + 1|. Usar
+      \cpp|lo = mid| faz o laço parar de progredir quando
+      $\mathit{hi} = \mathit{lo} + 1$.
+    \item \textbf{Limites.} O valor inicial de $\mathit{hi}$ precisa ser
+      uma resposta garantidamente válida, e $\mathit{lo}$ precisa cobrir a
+      menor resposta possível. Limites errados dão respostas erradas sem
+      nenhum aviso.
+    \item \textbf{Overflow no predicado.} Para $T$ grande, somas como
+      $\sum T/k_i$ podem estourar até \cpp|long long|; pare de somar assim
+      que atingir o necessário, como em \cpp|tempo_minimo|.
+    \item \textbf{Negativos.} \cpp|(lo + hi) / 2| arredonda em direção a
+      zero; \cpp|lo + (hi - lo) / 2| é seguro para qualquer sinal.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Busca ternária}
+\label{sec:fundamentos:busca-ternaria}
+\indexardef{busca ternaria@busca ternária}
+
+Uma função $f$ é \termo{unimodal} em $[\mathit{lo}, \mathit{hi}]$ se é
+estritamente crescente até um ponto máximo e estritamente decrescente
+depois dele. Para encontrar o máximo, escolhemos dois pontos
+$m_1 < m_2$ que dividem o intervalo em três partes:
+
+\begin{itemize}
+  \item se $f(m_1) < f(m_2)$, o máximo não pode estar em
+    $[\mathit{lo}, m_1)$: se estivesse, $f$ já estaria decrescendo entre
+    $m_1$ e $m_2$, e teríamos $f(m_1) > f(m_2)$. Descartamos esse terço;
+  \item caso contrário, pelo mesmo argumento, descartamos $(m_2, \mathit{hi}]$.
+\end{itemize}
+
+Cada passo mantém $2/3$ do intervalo, então são necessários
+$\bigO{\log n}$ passos (com base $3/2$). Em reais, fazemos um número fixo
+de iterações; em inteiros, paramos quando restam poucos candidatos e
+testamos todos.
+
+\codigo[label=cod:busca-ternaria]{busca-ternaria.cpp}{Busca ternária em reais e em inteiros}
+
+\complexidade{\bigO{\log n} \text{ avaliações de } f}{\bigO{1}}
+
+\begin{cuidado}
+  A busca ternária exige unimodalidade \emph{estrita}. Se $f$ tem trechos
+  constantes (platôs) fora do máximo, $f(m_1) = f(m_2)$ não diz de que lado
+  está o máximo, e a busca pode descartar a parte errada.
+\end{cuidado}
+
+\begin{dica}
+  Em inteiros, uma alternativa é a busca binária na ``derivada'': o máximo
+  é o primeiro $x$ com $f(x) > f(x+1)$, um predicado monótono para $f$
+  unimodal. Use \cpp|primeiro_verdadeiro| do \cref{cod:busca-binaria} com
+  \cpp|ok(x) = f(x) > f(x + 1)|.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Manipulação de bits}
+\label{sec:fundamentos:bits}
+\indexardef{manipulacao de bits@manipulação de bits}\indexardef{mascara de bits@máscara de bits}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Operador} & \textbf{Nome} & \textbf{Exemplo ($a = 1100_2$, $b = 1010_2$)} \\
+  \midrule
+  \cpp|a & b| & E (AND) & $1000_2$ \\
+  \cpp-a | b- & OU (OR) & $1110_2$ \\
+  \cpp|a ^ b| & OU exclusivo (XOR) & $0110_2$ \\
+  \cpp|~a| & NÃO (complemento) & inverte todos os bits \\
+  \cpp|a << k| & deslocamento à esquerda & $a \cdot 2^k$ \\
+  \cpp|a >> k| & deslocamento à direita & $\floor{a / 2^k}$ para $a \ge 0$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Máscaras como conjuntos.}
+Um inteiro de $n$ bits representa um subconjunto de $\{0, 1, \ldots,
+n-1\}$: o elemento $i$ pertence ao conjunto se o bit $i$ está ligado. Essa
+\termo{máscara de bits} permite operações de conjunto em $\bigO{1}$:
+união é \cpp-|-, interseção é \cpp|&|, diferença simétrica é \cpp|^|, e
+o tamanho é \cpp|__builtin_popcount|. Percorrer todos os inteiros de $0$
+a $2^n - 1$ visita todos os subconjuntos: é a base da busca completa
+(\cref{sec:paradigmas:busca-completa}) e da DP sobre subconjuntos
+(\cref{cap:dp}).
+
+\paragraph{Truques úteis.}
+\begin{itemize}
+  \item \cpp|x & (x - 1)| desliga o bit 1 mais baixo de $x$; $x$ é potência
+    de 2 se $x > 0$ e \cpp|(x & (x - 1)) == 0|.
+  \item \cpp|x & -x| isola o bit 1 mais baixo (usado na árvore de Fenwick,
+    \cref{sec:ed:fenwick}).
+  \item \cpp|(1 << n) - 1| é a máscara com os $n$ bits mais baixos ligados
+    (o conjunto completo).
+  \item $a \oplus a = 0$ e $a \oplus 0 = a$: o XOR de todos os elementos de
+    um vetor em que todos aparecem duas vezes, exceto um, é esse elemento.
+\end{itemize}
+
+\paragraph{Submáscaras.}
+\indexardef{submascara@submáscara}
+Muitas DPs precisam, para cada máscara $m$, percorrer todas as suas
+\termo{submáscaras} $s \subseteq m$. O laço \cpp|s = (s - 1) & m| faz isso
+em ordem decrescente: subtrair 1 de $s$ desliga o bit mais baixo e liga
+todos os bits abaixo dele, e o \cpp|& m| descarta os bits fora de $m$. O
+resultado é a maior submáscara de $m$ menor que $s$.
+
+\codigo[label=cod:bits]{bits.cpp}{Operações com máscaras, subconjuntos e submáscaras}
+
+\begin{proposicao}
+  Percorrer as submáscaras de todas as máscaras de $n$ bits custa
+  $\bigO{3^n}$ no total.
+\end{proposicao}
+\begin{proof}
+  Cada par $(s, m)$ com $s \subseteq m$ corresponde a uma escolha, para cada
+  um dos $n$ elementos, entre três possibilidades: fora de $m$; em $m$ mas
+  não em $s$; em $s$ (e portanto em $m$). Há $3^n$ escolhas.
+\end{proof}
+
+\subsection{Código de Gray}
+\label{sec:fundamentos:gray}
+\indexardef{codigo de Gray@código de Gray}\indexardef{Gray|see{código de Gray}}
+
+\paragraph{Problema.} Queremos visitar todos os $2^n$ subconjuntos, mas
+atualizar a resposta custa caro. Na ordem $0, 1, 2, \ldots$, passar de um
+número ao seguinte pode trocar muitos bits: de $0111$ para $1000$, trocam
+os quatro.
+
+\begin{ideia}
+  O \termo{código de Gray} é uma ordem dos números de $n$ bits em que
+  cada um difere do anterior em \emph{um único bit}. O $i$-ésimo é
+  $g(i) = i \oplus (i \gg 1)$.
+\end{ideia}
+
+Para $n = 3$, a ordem é $000$, $001$, $011$, $010$, $110$, $111$, $101$,
+$100$, ou seja, $0, 1, 3, 2, 6, 7, 5, 4$. O último também difere do
+primeiro em um só bit: a ordem é um ciclo.
+
+\begin{proposicao}
+  $g(i - 1)$ e $g(i)$ diferem só no bit $t$, em que $t$ é a posição do
+  bit 1 mais baixo de $i$. Além disso, $g$ é uma bijeção.
+\end{proposicao}
+\begin{proof}
+  Passar de $i - 1$ para $i$ inverte exatamente os bits $0, \ldots, t$.
+  Então $(i - 1) \oplus i = 2^{t+1} - 1$, e
+  $g(i - 1) \oplus g(i) = (2^{t+1} - 1) \oplus (2^t - 1) = 2^t$.
+  Quanto à bijeção, o bit $j$ de $g(i)$ é o XOR dos bits $j$ e $j + 1$ de
+  $i$. Do mais alto para o mais baixo, cada bit de $i$ é recuperado como
+  o XOR dos bits de $g(i)$ da posição $j$ para cima.
+\end{proof}
+
+A proposição dá um laço muito curto: comece no conjunto vazio e, para
+$i = 1, \ldots, 2^n - 1$, ponha ou tire o elemento $t$. Cada subconjunto
+custa uma única atualização, e o que se mantém (uma soma, um XOR, um
+\cpp|bitset|) nunca é recalculado do zero.
+
+\codigo[label=cod:gray]{gray.cpp}{Código de Gray, sua inversa e subconjuntos por trocas}
+
+\complexidade{\bigO{2^n} \text{ trocas; } \bigO{\log g} \text{ a inversa}}{\bigO{1}}
+
+\begin{dica}
+  O código de Gray também é a resposta de problemas construtivos que pedem
+  ``uma ordem em que vizinhos diferem em um bit'' (CSES \emph{Gray Code}),
+  isto é, um ciclo que passa por todos os vértices do hipercubo.
+\end{dica}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item \cpp|1 << k| é \cpp|int|: para $k \ge 31$ use \cpp|1LL << k|.
+    \item A precedência de \cpp|&|, \cpp-|- e \cpp|^| é \emph{menor} que a
+      de \cpp|==|: \cpp|x & 1 == 0| significa \cpp|x & (1 == 0)|. Use
+      parênteses: \cpp|(x & 1) == 0|.
+    \item Deslocar por um valor maior ou igual ao número de bits do tipo é
+      comportamento indefinido.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:fundamentos:problemas}
+
+\begin{problemas}
+  \problema{Maximum Subarray Sum}{https://cses.fi/problemset/task/1643}{CSES}
+  \problema{Static Range Sum Queries}{https://cses.fi/problemset/task/1646}{CSES}
+  \problema{Forest Queries}{https://cses.fi/problemset/task/1652}{CSES}
+  \problema{Apartments}{https://cses.fi/problemset/task/1084}{CSES}
+  \problema{Sum of Two Values}{https://cses.fi/problemset/task/1640}{CSES}
+  \problema{Go--}{https://judge.beecrowd.com/pt/problems/view/2241}{beecrowd 2241 (SBC 2016)}
+  \problema{Subarray Sums II}{https://cses.fi/problemset/task/1661}{CSES}
+  \problema{Factory Machines}{https://cses.fi/problemset/task/1620}{CSES}
+  \problema{Maratona Brasileira de Comedores de Pipoca}{https://judge.beecrowd.com/pt/problems/view/2973}{beecrowd 2973 (SBC 2019)}
+  \problema{Weakness and Poorness}{https://codeforces.com/problemset/problem/578/C}{Codeforces 578C}
+\end{problemas}

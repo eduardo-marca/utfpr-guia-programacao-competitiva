@@ -1,0 +1,104 @@
+% =====================================================================
+%  Prática — Capítulo: Geometria Computacional
+%  Problemas: pratica/15-geometria/problemas/<id>.tex
+%  Soluções:  pratica/15-geometria/codigos/<id>.cpp (+ .in/.out)
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:geometria}{Geometria Computacional}
+\diretoriopratica{15-geometria}
+
+Este capítulo pratica o \apostila{cap:geometria}. Em geometria, a ideia
+costuma ser simples e o erro mora nos detalhes: pontos colineares,
+vértices na altura do raio, estouro de \cpp|int|, comparação de
+\cpp|double|. Por isso as soluções daqui usam inteiros sempre que a
+entrada é inteira, e cada uma diz qual caso degenerado precisa de
+cuidado. O capítulo começa com um roteiro; depois vêm três problemas
+resolvidos, cinco exercícios com dicas, dois exercícios de papel e a
+lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Antes de codificar}
+\label{sec:pratica:geometria:roteiro}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  esquerda, direita, cruzamento
+    & sinal do produto vetorial
+    & \apostila*{sec:geometria:vetores} \\
+  segmentos que se tocam; distância a uma reta
+    & retas e segmentos
+    & \apostila*{sec:geometria:retas-segmentos} \\
+  área, ponto dentro, pontos inteiros
+    & laço; raio; Pick
+    & \apostila*{sec:geometria:poligonos} \\
+  ``menor região que contém os pontos''
+    & fecho convexo
+    & \apostila*{sec:geometria:fecho-convexo} \\
+  par mais distante; largura
+    & \emph{rotating calipers}
+    & \apostila*{sec:geometria:calipers} \\
+  distância de Manhattan; losangos
+    & rotação de 45 graus
+    & \apostila*{sec:geometria:manhattan} \\
+  dois polígonos convexos: colisão, distância, ponto médio
+    & soma de Minkowski
+    & \apostila*{sec:geometria:minkowski} \\
+  par mais próximo
+    & varredura com \cpp|set|
+    & \apostila*{sec:geometria:par-mais-proximo} \\
+  muitos segmentos ou retângulos
+    & \emph{sweep line}
+    & \apostila*{sec:geometria:varredura} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Checklist de casos degenerados.} Antes de enviar, pergunte:
+há pontos repetidos? Três pontos colineares? Todos os pontos numa reta?
+Segmentos que só se tocam nas pontas? Arestas verticais ou horizontais?
+As contas cabem em \cpp|ll|? Cada problema deste capítulo tem um caso
+desses no caminho.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:geometria:resolvidos}
+
+\resolvido{cses-2192}
+\resolvido{cses-2193}
+\resolvido{cses-2195}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:geometria:exercicios}
+
+\exercicio{cses-2189}
+\exercicio{cf-227a}
+\exercicio{cses-2191}
+\exercicio{cses-2194}
+\exercicio{final2022-g}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:geometria:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-orientacao}
+\exercicio{papel-precisao}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:geometria:lista}
+
+Os problemas do \apostila{cap:geometria} que não foram usados acima,
+por nível. Para os juízes sem \emph{rating}, o nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

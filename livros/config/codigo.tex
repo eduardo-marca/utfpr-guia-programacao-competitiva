@@ -1,0 +1,216 @@
+% =====================================================================
+%  codigo.tex — estilo das listagens de código (pacote listings)
+%
+%  Comandos principais (definidos aqui):
+%    \diretoriocapitulo{07-grafos}   define a pasta de códigos do capítulo
+%    \codigo[opções]{arquivo.cpp}{Legenda}
+%        insere capitulos/<pasta>/codigos/arquivo.cpp numa caixa numerada
+%        opções úteis: label=cod:dijkstra, linerange={5-20}
+%    \codigoarquivo[opções]{caminho/completo.cpp}{Legenda}
+%        mesmo que \codigo, mas com o caminho a partir da raiz do projeto
+%    \begin{codigocpp}[title={Legenda}] ... \end{codigocpp}
+%        trecho curto de código escrito direto no .tex
+%    \cpp|v.push_back(x)|   código C++ em linha
+% =====================================================================
+
+% Números de linha e a seta de quebra de linha não entram no texto copiado
+% do PDF: eles ficam num trecho marcado com texto "real" vazio
+% (ActualText). Assim o código pode ser copiado sem os números, que
+% continuam visíveis. Funciona nos leitores que respeitam ActualText
+% (Acrobat, navegadores, Evince/Okular e outros baseados em poppler).
+% É o mesmo que o pacote accsupp faria (\BeginAccSupp{ActualText={}}),
+% escrito direto: como é usado em cada linha de código, o accsupp deixava
+% cada compilação ~40% mais lenta.
+\ifdefined\pdfliteral
+  \newcommand{\semcopia}[1]{%
+    \pdfliteral{/Span<</ActualText()>>BDC}#1\pdfliteral{EMC}}
+\else
+  \newcommand{\semcopia}[1]{#1}
+\fi
+
+% Acentos e símbolos UTF-8 (listings não lida com UTF-8 nativamente).
+% Incluído por todos os estilos de código com "style=acentos".
+\lstdefinestyle{acentos}{
+  inputencoding=utf8, extendedchars=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {à}{{\`a}}1 {À}{{\`A}}1
+    {â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {Â}{{\^A}}1 {Ê}{{\^E}}1 {Ô}{{\^O}}1
+    {ã}{{\~a}}1 {õ}{{\~o}}1 {Ã}{{\~A}}1 {Õ}{{\~O}}1
+    {ç}{{\c c}}1 {Ç}{{\c C}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+    {ö}{{\"o}}1 {Ö}{{\"O}}1 {ë}{{\"e}}1 {ï}{{\"i}}1 {ñ}{{\~n}}1 {è}{{\`e}}1 {È}{{\`E}}1
+    {≤}{{$\le$}}1 {≥}{{$\ge$}}1 {→}{{$\to$}}1 {←}{{$\leftarrow$}}1
+    {×}{{$\times$}}1 {·}{{$\cdot$}}1 {≠}{{$\ne$}}1 {∞}{{$\infty$}}1
+    {⌊}{{$\lfloor$}}1 {⌋}{{$\rfloor$}}1 {⌈}{{$\lceil$}}1 {⌉}{{$\rceil$}}1
+    {—}{{---}}1 {–}{{--}}1 {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1
+    {°}{{\textdegree}}1,
+}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{corprincipal}\bfseries,
+  keywordstyle=[2]\color{Teal},
+  commentstyle=\color{cornota},
+  stringstyle=\color{cordica},
+  numberstyle=\tiny\color{cornota}\semcopia,
+  numbers=left,
+  numbersep=8pt,
+  xleftmargin=1.6em,
+  tabsize=4,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  postbreak=\mbox{\semcopia{\textcolor{cornota}{$\hookrightarrow$}\space}},
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  morekeywords={constexpr,nullptr,auto,decltype,noexcept,override,
+                final,static_assert,thread_local,alignas,alignof,
+                char16_t,char32_t,concept,requires},
+  morekeywords=[2]{vector,string,pair,map,set,multiset,unordered_map,
+                   unordered_set,queue,priority_queue,stack,deque,array,
+                   bitset,tuple,function,ll,ull,ld,pii,pll,vi,vll},
+  extendedchars=true,
+  inputencoding=utf8,
+  style=acentos,
+}
+
+\lstdefinestyle{cppinline}{
+  style=cpp,
+  basicstyle=\ttfamily,
+  numbers=none,
+  xleftmargin=0pt,
+}
+
+\lstdefinestyle{shell}{
+  language=bash,
+  style=acentos,
+  basicstyle=\ttfamily\small,
+  commentstyle=\color{cornota},
+  stringstyle=\color{cordica},
+  numbers=none,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+}
+
+\lstdefinestyle{makefile}{
+  language=[gnu]make,
+  style=acentos,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{corprincipal}\bfseries,
+  commentstyle=\color{cornota},
+  stringstyle=\color{cordica},
+  numbers=none,
+  tabsize=4,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+}
+
+\lstdefinestyle{texto}{
+  basicstyle=\ttfamily\small,
+  numbers=left, numbersep=8pt, numberstyle=\tiny\color{cornota}\semcopia,
+  xleftmargin=1.6em,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  commentstyle=\color{cornota},
+  morecomment=[l]{"},
+  style=acentos,
+}
+
+\lstset{style=cpp}
+
+% --- Código em linha ------------------------------------------------------
+\newcommand{\cpp}{\lstinline[style=cppinline]}
+
+% --- Pasta de códigos do capítulo atual -----------------------------------
+\newcommand{\dircodigos}{.}
+\newcommand{\diretoriocapitulo}[1]{\renewcommand{\dircodigos}{capitulos/#1/codigos}}
+\newcommand{\diretorioapendice}[1]{\renewcommand{\dircodigos}{apendices/#1/codigos}}
+
+% --- Arquivo anexado ao PDF ----------------------------------------------
+% Na versão digital, o nome do arquivo no título de cada caixa é um anexo
+% do PDF: clicar nele abre (ou salva) o arquivo .cpp original, com a
+% indentação exata. Funciona no Acrobat, no Firefox, no Okular e no
+% Evince; o leitor embutido do Chrome pode ignorar anexos. A versão de
+% impressão não anexa nada.
+% \anexocodigo{caminho}{nome exibido}
+\ifversaoimpressao
+  \newcommand{\anexocodigo}[2]{\nolinkurl{#2}}
+\else
+  \RequirePackage{attachfile2}
+  \newcommand{\anexocodigo}[2]{%
+    \textattachfile[mimetype=text/plain,color=0.2 0.2 0.2,
+      description={Arquivo #2}]{#1}{\faPaperclip\,\nolinkurl{#2}}}
+\fi
+
+% --- Caixas de código -----------------------------------------------------
+\tcbset{
+  estilocodigo/.style={
+    enhanced, breakable,
+    listing engine=listings,
+    listing only,
+    colback=fundocodigo,
+    colframe=bordacodigo,
+    coltitle=corprincipal,
+    colbacktitle=bordacodigo!35,
+    fonttitle=\small\bfseries,
+    boxrule=0.5pt, arc=2pt,
+    left=2pt, right=4pt, top=2pt, bottom=2pt,
+    before skip=0.8em, after skip=0.8em,
+  }
+}
+
+% Código vindo de arquivo (numerado e listado na "Lista de Códigos").
+% \codigobase[opções]{caminho}{legenda}{nome exibido no título}
+\newtcbinputlisting[auto counter, number within=chapter,
+  list inside=loc, list type=figure, crefname={código}{códigos}]
+  {\codigobase}[4][]{%
+  estilocodigo,
+  listing options={style=cpp},
+  listing file={#2},
+  title={Código~\thetcbcounter: #3\hfill\mbox{\mdseries\footnotesize\anexocodigo{#2}{#4}}},
+  list text={#3},
+  #1}
+
+% Caminho a partir da raiz do projeto (o título mostra o caminho inteiro)
+\newcommand{\codigoarquivo}[3][]{\codigobase[#1]{#2}{#3}{#2}}
+
+% Atalho: arquivo da pasta de códigos do capítulo atual (o título mostra
+% só o nome do arquivo)
+\newcommand{\codigo}[3][]{\codigobase[#1]{\dircodigos/#2}{#3}{#2}}
+
+% Script de terminal (bash), Makefile ou arquivo de texto/configuração
+\newcommand{\codigoshell}[3][]{\codigobase[listing options={style=shell},#1]{\dircodigos/#2}{#3}{#2}}
+\newcommand{\codigomake}[3][]{\codigobase[listing options={style=makefile},#1]{\dircodigos/#2}{#3}{#2}}
+\newcommand{\codigotexto}[3][]{\codigobase[listing options={style=texto},#1]{\dircodigos/#2}{#3}{#2}}
+
+% Trecho curto escrito diretamente no .tex (não numerado).
+% Opções do tcolorbox são aceitas, ex.: \begin{codigocpp}[title={Exemplo}]
+\newtcblisting{codigocpp}[1][]{%
+  estilocodigo,
+  listing options={style=cpp},
+  #1}
+
+% Comandos de terminal (fundo escuro)
+\newtcblisting{terminal}[1][]{%
+  estilocodigo,
+  colback=black!85, colframe=black!70,
+  listing options={style=shell,basicstyle=\ttfamily\small\color{white},
+                   keywordstyle=\color{white}, stringstyle=\color{white},
+                   commentstyle=\color{white!65!black}},
+  #1}
+
+% Lista de códigos
+\newcommand{\listadecodigos}{%
+  \tcblistof[\chapter*]{loc}{Lista de Códigos}%
+  \addcontentsline{toc}{chapter}{Lista de Códigos}}

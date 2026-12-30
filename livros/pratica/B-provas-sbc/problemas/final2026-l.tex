@@ -1,0 +1,42 @@
+\dadosproblema{
+  titulo   = {L. Lookout Towers},
+  fonte    = {Final Brasileira 2026, problema L},
+  url      = {https://codeforces.com/gym/106849/problem/L},
+  nivel    = 2,
+  tecnicas = {DP em árvore},
+  teoria   = {sec:dp:arvores},
+}
+\begin{enunciado}
+Em uma árvore de $N$ vértices, alguns têm uma torre. Ache a menor distância
+entre duas torres e quantos pares estão a essa distância. Limite:
+$N \le 2 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Duas torres se encontram no LCA delas. O que cada vértice precisa
+    saber sobre as torres da sua subárvore?
+  \item Junte os filhos um por vez. Se os dois lados têm empates na torre mais
+    próxima, quantos pares aparecem?
+\end{dicas}
+\begin{solucao}
+\paragraph{O que guardar.} Para cada vértice, a distância da torre mais
+próxima dentro da subárvore e quantas torres empatam nela.
+
+\paragraph{Juntar.} Os filhos entram um por vez. Se o que já foi visto em $v$
+tem a torre mais próxima a distância $a$, com $x$ empates, e o filho tem a
+sua a distância $b$ de $v$, com $y$ empates, aparecem $x y$ pares a distância
+$a + b$. Cada par é contado uma única vez, no LCA das duas torres.
+
+\paragraph{Por que as mais próximas bastam.} Suponha que um par ótimo se
+encontra em $v$ e que uma das torres não é a mais próxima no seu lado. Trocar
+por essa mais próxima daria um par menor, o que contradiz o ótimo.
+
+\begin{cuidado}
+  Uma estrela com todas as folhas marcadas tem cerca de $2 \cdot 10^{10}$
+  pares: a contagem precisa de 64 bits. E a árvore pode ser um caminho, com
+  $2 \cdot 10^5$ níveis de recursão. O código usa a ordem da BFS.
+\end{cuidado}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigo{final2026-l.cpp}{L. Lookout Towers (Final 2026)}
+\end{solucao}

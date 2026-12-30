@@ -1,0 +1,65 @@
+\dadosproblema{
+  titulo   = {Hamburgers},
+  fonte    = {Codeforces 371C},
+  url      = {https://codeforces.com/problemset/problem/371/C},
+  nivel    = 2,
+  tecnicas = {busca binária na resposta},
+  teoria   = {sec:fundamentos:busca-binaria},
+}
+\begin{enunciado}
+Uma receita de hambúrguer é uma string com as letras \texttt{B} (pão),
+\texttt{S} (salsicha) e \texttt{C} (queijo), uma letra por ingrediente
+usado. Em casa há $n_B$, $n_S$ e $n_C$ unidades de cada ingrediente; na
+loja, cada unidade custa $p_B$, $p_S$ e $p_C$, e você tem $r$ rublos.
+Quantos hambúrgueres, no máximo, você consegue fazer?
+Limites: receita com até $100$ letras; $1 \le n_*, p_* \le 100$;
+$1 \le r \le 10^{12}$.
+\end{enunciado}
+\begin{dicas}
+\item Simular hambúrguer por hambúrguer pode dar até $10^{12}$ passos.
+  Que pergunta é fácil de responder para um número $x$ fixo?
+\item Para fazer $x$ hambúrgueres, quanto falta comprar de cada
+  ingrediente, e quanto isso custa? Se dá para fazer $x$, dá para fazer
+  $x - 1$?
+\item Busca binária no maior $x$ cujo custo cabe em $r$. Cuidado com o
+  limite superior e com overflow no custo.
+\end{dicas}
+\begin{solucao}
+\paragraph{Decisão.} Seja $c_B$ o número de letras \texttt{B} na
+receita, e da mesma forma $c_S$ e $c_C$. Para $x$ hambúrgueres faltam
+$\max(0,\ x c_B - n_B)$ pães, e o custo total é
+\[
+  \mathit{custo}(x) = \sum_{I \in \{B, S, C\}} \max(0,\ x c_I - n_I)
+  \cdot p_I .
+\]
+Dá para fazer $x$ se $\mathit{custo}(x) \le r$. O custo nunca diminui
+quando $x$ cresce, então o predicado é $\mathtt{V\,V \ldots V\,F\,F
+\ldots}$: procuramos o \emph{último} verdadeiro
+(\apostila{sec:fundamentos:busca-binaria}).
+
+\paragraph{Por que não simular.} Comprar ingrediente por ingrediente até
+acabar o dinheiro funciona, mas com $r = 10^{12}$ e uma receita de uma
+letra que custa $1$ são $10^{12}$ hambúrgueres. A busca binária faz
+cerca de $40$ testes de $\bigO{1}$.
+
+\paragraph{Limites da busca.} $x = 0$ sempre dá. Cada hambúrguer além do
+que o estoque de casa permite custa pelo menos $1$ rublo, e o estoque
+faz no máximo $100$ hambúrgueres; então $x = r + 101$ nunca dá. Com
+$r = 10^{12}$, uma receita \texttt{B}, $n_B = 100$ e $p_B = 1$, a
+resposta é exatamente $10^{12} + 100$.
+
+\paragraph{Overflow.} No teste, $x c_I$ chega a $(10^{12} + 101) \cdot
+100 \approx 10^{14}$, e vezes $p_I \le 100$ dá cerca de $10^{16}$: cabe
+em \cpp|long long|, com folga. Com limites maiores, seria preciso parar
+de somar assim que o custo passasse de $r$.
+
+\paragraph{Busca pelo último verdadeiro.} Com
+\cpp|mid = lo + (hi - lo + 1) / 2| (arredondando para cima), \cpp|lo = mid| quando dá e
+\cpp|hi = mid - 1| quando não dá. Arredondar para baixo aqui faria o
+laço parar de progredir com $\mathit{hi} = \mathit{lo} + 1$. Outra saída
+é procurar o primeiro $x$ que \emph{não} dá e subtrair $1$.
+
+\complexidade{\bigO{|\mathit{receita}| + \log r}}{\bigO{1}}
+
+\codigo{cf-371c.cpp}{Hamburgers}
+\end{solucao}

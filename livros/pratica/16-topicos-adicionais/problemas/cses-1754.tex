@@ -1,0 +1,35 @@
+\dadosproblema{
+  titulo   = {Coin Piles},
+  fonte    = {CSES 1754},
+  url      = {https://cses.fi/problemset/task/1754},
+  nivel    = 1,
+  tecnicas = {invariantes},
+  teoria   = {sec:adicionais:ad-hoc},
+}
+\begin{enunciado}
+Há duas pilhas com $a$ e $b$ moedas. Cada jogada tira uma moeda de uma
+pilha e duas da outra (à sua escolha). Dá para esvaziar as duas
+pilhas? Há até $10^5$ casos.
+Limites: $a, b \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item O que cada jogada faz com $a + b$?
+\item Se uma pilha é muito maior que a outra, a menor acaba antes.
+\end{dicas}
+\begin{solucao}
+Cada jogada tira $3$ moedas no total, então $a + b$ precisa ser múltiplo
+de $3$. Além disso, com $x$ jogadas do tipo ``$2$ de $a$'' e $y$ do
+tipo ``$1$ de $a$'', temos $2x + y = a$ e $x + 2y = b$, logo $x = (2a -
+b)/3$ e $y = (2b - a)/3$, que precisam ser inteiros não negativos: $a
+\le 2b$ e $b \le 2a$. As duas condições juntas bastam, porque dão $x$ e
+$y$ válidos, e as jogadas podem ser feitas em qualquer ordem.
+
+Para $(2, 1)$ e $(3, 3)$: sim. Para $(2, 2)$: a soma $4$ não é múltiplo
+de $3$. Para $(1, 5)$: a soma é $6$, mas $5 > 2 \cdot 1$.
+Invariantes (\apostila{sec:adicionais:ad-hoc}) assim aparecem em muitos
+problemas de ``é possível chegar a\ldots?''.
+
+\complexidade{\bigO{1} \text{ por caso}}{\bigO{1}}
+
+\codigo{cses-1754.cpp}{Coin Piles}
+\end{solucao}

@@ -1,0 +1,29 @@
+% =====================================================================
+%  referencias.tex — o que a Prática Comentada e os Editoriais Comentados
+%  têm em comum: estrelas de dificuldade e citações da apostila.
+%
+%  \nivel{1..4}            estrelas de dificuldade
+%  \apostila{sec:ed:dsu}   "Seção 5.2 da apostila" (sem link: é outro PDF)
+%  \apostila*{sec:ed:dsu}  só "Seção 5.2"
+% =====================================================================
+\makeatletter
+
+% --- Nível de dificuldade ------------------------------------------------
+% Estrelas cheias e vazias: legível em preto e branco.
+\newcommand{\nivel}[1]{{\color{corprincipal}\footnotesize
+  \foreach \ra@i in {1,...,4}{%
+    \ifnum\ra@i>#1\relax\faStar[regular]\else\faStar\fi}}}
+
+% --- Referências para a apostila -----------------------------------------
+% Os rótulos da apostila vêm de apostila-rotulos.aux, na pasta de saída
+% do livro (build/pratica/ ou build/editoriais/; gerado por scripts/rotulos_apostila.sh), com o prefixo "ap-".
+% \apostila*{...}: só "Seção 6.3", sem "da apostila" (tabelas)
+\newcommand{\apostila}{\@ifstar{\ra@apostila{}}{\ra@apostila{~da apostila}}}
+\newcommand{\ra@apostila}[2]{%
+  \def\ra@refs{}%
+  \@for\ra@r:=#2\do{%
+    \ifx\ra@refs\@empty \edef\ra@refs{ap-\ra@r}%
+    \else \edef\ra@refs{\ra@refs,ap-\ra@r}\fi}%
+  \expandafter\cref\expandafter*\expandafter{\ra@refs}#1}
+
+\makeatother

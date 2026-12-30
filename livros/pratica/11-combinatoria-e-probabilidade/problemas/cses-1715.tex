@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {Creating Strings II},
+  fonte    = {CSES 1715},
+  url      = {https://cses.fi/problemset/task/1715},
+  nivel    = 2,
+  tecnicas = {multinomial},
+  teoria   = {sec:combinatoria:binomiais},
+}
+\begin{enunciado}
+Quantas strings distintas podem ser formadas usando todas as letras de
+uma string $s$ (com letras repetidas)? Responda módulo $10^9 + 7$.
+Limites: $\abs{s} \le 10^6$; letras de \texttt{a} a \texttt{z}.
+\end{enunciado}
+\begin{dicas}
+\item Se todas as letras fossem diferentes, seriam $n!$. Quantas vezes
+  cada string aparece entre essas $n!$?
+\item Trocar entre si as cópias de uma mesma letra não muda a string.
+\end{dicas}
+\begin{solucao}
+Rotule as letras repetidas para torná-las distintas: há $n!$
+arrumações. Cada string distinta aparece $c_a! \, c_b! \cdots c_z!$
+vezes entre elas, uma para cada forma de permutar as cópias de cada
+letra entre si. Então a resposta é o multinomial
+\[
+  \frac{n!}{c_a! \, c_b! \cdots c_z!},
+\]
+calculado com os fatoriais inversos (\apostila{cod:binomial}). Para
+\texttt{aabac}: $5!/(3! \cdot 1! \cdot 1!) = 20$.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-1715.cpp}{Creating Strings II}
+\end{solucao}

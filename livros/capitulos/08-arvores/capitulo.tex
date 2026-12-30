@@ -1,0 +1,961 @@
+% =====================================================================
+%  Capítulo: Árvores
+%  Códigos:  capitulos/08-arvores/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Árvores}
+\label{cap:arvores}
+\diretoriocapitulo{08-arvores}
+
+Árvores são os grafos mais comuns em problemas de maratona. Por não
+terem ciclos, há exatamente um caminho entre cada par de vértices, e
+isso permite técnicas muito mais eficientes do que em grafos gerais:
+DPs que combinam subárvores, consultas em caminhos em
+$\bigO{\log n}$ e decomposições que transformam a árvore num vetor.
+
+Começamos pelas propriedades básicas (enraizamento, diâmetro, centro) e
+pelo \emph{Euler tour}, que reduz consultas em subárvores a consultas em
+intervalos. Em seguida vêm o menor ancestral comum (LCA), base de toda
+consulta em caminhos, a árvore de reconstrução de Kruskal, a árvore
+virtual e o algoritmo de Mo em árvores, que respondem consultas sobre conjuntos de vértices e
+caminhos, e duas técnicas de DP e de mesclagem:
+\emph{rerooting} e \emph{small to large}. As decomposições
+\emph{heavy-light} e em centroides vêm em seguida, e o capítulo termina com
+a comparação de árvores: isomorfismo e a busca de uma árvore dentro de
+outra.
+
+\textbf{Pré-requisitos:} BFS e DFS (\cref{sec:grafos:bfs,sec:grafos:dfs}),
+DP em árvores (\cref{sec:dp:arvores}), Fenwick, sparse table e segment
+tree (\cref{cap:ed}) e o binary lifting de grafos funcionais
+(\cref{sec:grafos:funcionais}).
+
+% ---------------------------------------------------------------------
+\section{Propriedades e travessias}
+\label{sec:arvores:propriedades}
+
+\indexardef{arvore@árvore}
+
+\begin{definicao}
+  Uma \termo{árvore} é um grafo conexo e sem ciclos. Com $n$ vértices,
+  isso equivale a ser conexo com $n - 1$ arestas, ou a ter exatamente um
+  caminho simples entre cada par de vértices. Uma \termo{floresta} é um
+  grafo sem ciclos (cada componente é uma árvore).
+\end{definicao}
+
+Escolhendo uma \termo{raiz} $r$, cada vértice $v \ne r$ passa a ter um
+\emph{pai} (o vizinho no caminho até $r$) e os demais vizinhos viram
+\emph{filhos}. A \emph{profundidade} de $v$ é a distância até $r$, e a
+\emph{subárvore} de $v$ é formada por $v$ e todos os seus descendentes.
+
+Uma BFS a partir de $r$ calcula pais e profundidades e produz uma ordem
+em que todo pai aparece antes dos filhos. Percorrendo essa ordem de
+trás para frente, os filhos são processados antes do pai, o que basta
+para calcular tamanhos de subárvore e as DPs do \cref{sec:dp:arvores}
+sem recursão.
+
+\subsection{Diâmetro}
+\indexardef{diametro de arvore@diâmetro de árvore}
+
+O \termo{diâmetro} é o maior caminho entre dois vértices (CSES
+\emph{Tree Diameter}). Ele sai com duas BFS:
+
+\begin{enumerate}
+  \item a partir de um vértice qualquer $x$, encontre o vértice $a$ mais
+    distante;
+  \item a partir de $a$, encontre o mais distante $b$. O caminho $a$--$b$
+    é um diâmetro.
+\end{enumerate}
+
+\begin{teorema}
+  O vértice mais distante de qualquer vértice $x$ é uma ponta de algum
+  diâmetro.
+\end{teorema}
+
+\begin{proof}
+  Seja $u$--$v$ um diâmetro, $a$ o vértice mais distante de $x$ e $c$ o
+  vértice do caminho $u$--$v$ mais próximo de $x$; os caminhos de $x$
+  até $u$ e até $v$ passam por $c$. Como $a$ é o mais distante,
+  \[
+    d(x, c) + d(c, a) \ge d(x, a) \ge d(x, u) = d(x, c) + d(c, u),
+  \]
+  logo $d(c, a) \ge d(c, u)$ e, do mesmo modo, $d(c, a) \ge d(c, v)$. O
+  caminho de $c$ até $a$ sai de $c$ por no máximo um dos lados do
+  caminho $u$--$v$; digamos que não pelo lado de $u$ (senão troque os
+  nomes). Então $u$--$c$--$a$ é um caminho simples de comprimento
+  $d(u, c) + d(c, a) \ge d(u, c) + d(c, v) = d(u, v)$: também é um
+  diâmetro, com ponta $a$.
+\end{proof}
+
+Em árvores com pesos \emph{não negativos} nas arestas, a mesma ideia
+funciona trocando a BFS por uma DFS que soma os pesos. Com pesos
+negativos, use a DP em árvore: o maior caminho que tem $v$ como vértice
+mais alto junta as duas maiores ``alturas'' entre os filhos de $v$.
+
+\subsection{Centro}
+\indexardef{centro de arvore@centro de árvore}
+
+A \termoindice{excentricidade} de $v$ é a maior distância de $v$ a outro
+vértice, e o \termo{centro} é o vértice (ou o par de vértices vizinhos)
+de excentricidade mínima. Como todo vértice tem um vértice mais
+distante numa ponta de um diâmetro, o centro é o meio do diâmetro: um
+vértice se o diâmetro tem comprimento par, dois se ímpar. Enraizar no
+centro minimiza a altura da árvore, o que é útil, por exemplo, para
+testar se duas árvores são isomorfas (\cref{sec:arvores:isomorfismo}).
+
+\codigo[label=cod:arvore]{arvore.cpp}{Enraizamento, distâncias, diâmetro e centro}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+% ---------------------------------------------------------------------
+\section{Euler tour e consultas em subárvores}
+\label{sec:arvores:euler-tour}
+
+\indexardef{Euler tour}\indexardef{linearizacao de arvore@linearização de árvore|see{Euler tour}}
+
+\paragraph{Problema.} Cada vértice tem um valor. Queremos alterar o
+valor de um vértice e consultar a soma dos valores da subárvore de $v$
+(CSES \emph{Subtree Queries}).
+
+\begin{ideia}
+  Numere os vértices na ordem em que uma DFS os visita pela primeira
+  vez ($tin$). Como a DFS visita toda a subárvore de $v$ antes de sair
+  dela, a subárvore ocupa posições \emph{consecutivas}:
+  $[tin[v], tout[v])$, em que $tout[v]$ é o contador ao terminar $v$.
+\end{ideia}
+
+Com isso, a árvore vira um vetor: coloque o valor de $v$ na posição
+$tin[v]$ e use qualquer estrutura de intervalos do \cref{cap:ed}. A
+soma da subárvore de $v$ é a soma do intervalo
+$[tin[v], tout[v] - 1]$. Também ganhamos um teste de ancestralidade em
+$\bigO{1}$: $u$ é ancestral de $v$ se e somente se
+$tin[u] \le tin[v] < tout[u]$.
+
+\codigo[label=cod:euler-tour]{euler-tour.cpp}{Euler tour (linearização da árvore)}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\begin{exemplo}[Path Queries, CSES]
+  Agora queremos a soma dos valores no caminho de $v$ até a raiz. Numa
+  Fenwick com $n + 1$ posições, some $+x_v$ em $tin[v]$ e $-x_v$ em
+  $tout[v]$. A soma do prefixo $[0, tin[u]]$ é a resposta: um ancestral
+  $w$ de $u$ contribui só com $+x_w$ (pois $tout[w] > tin[u]$), enquanto
+  um vértice que não é ancestral e começa antes de $u$ também termina
+  antes, e suas duas parcelas se cancelam. Mudar o valor de $v$ altera
+  duas posições.
+\end{exemplo}
+
+\begin{dica}
+  Consultas \emph{na subárvore} viram consultas em intervalo; consultas
+  \emph{no caminho até a raiz} viram consultas de prefixo com o truque
+  do $\pm$. Para caminhos quaisquer $u$--$v$, combine com o LCA
+  (próxima seção): $f(u) + f(v) - f(\text{lca}) - f(\text{pai(lca)})$
+  para somas.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Menor ancestral comum (LCA)}
+\label{sec:arvores:lca}
+
+\indexardef{LCA}\indexardef{menor ancestral comum|see{LCA}}
+
+\paragraph{Problema.} Dados $u$ e $v$ numa árvore enraizada, qual o
+\termo{menor ancestral comum} (\emph{Lowest Common Ancestor}): o
+ancestral comum de maior profundidade? Com ele, a distância entre $u$ e
+$v$ é
+\[
+  d(u, v) = prof(u) + prof(v) - 2\,prof(\text{lca}(u, v)),
+\]
+e o caminho $u$--$v$ se divide em dois caminhos ``verticais'': de $u$
+subindo até o LCA e de lá descendo até $v$ (CSES \emph{Distance
+Queries}).
+
+\subsection{Binary lifting}
+\indexar{binary lifting!LCA}
+
+Como nos grafos funcionais (\cref{sec:grafos:funcionais}), guarde
+$up[j][v]$, o ancestral $2^j$ de $v$ (a raiz é seu próprio pai). Para o
+LCA de $u$ e $v$:
+
+\begin{enumerate}
+  \item suba o mais profundo até a profundidade do outro (o
+    ``$k$-ésimo ancestral'', pelos bits da diferença);
+  \item se ficaram iguais, esse é o LCA;
+  \item senão, para $j$ do maior para o menor, se
+    $up[j][u] \ne up[j][v]$, suba os dois $2^j$. No fim, $u$ e $v$ são
+    filhos distintos do LCA, que é $up[0][u]$.
+\end{enumerate}
+
+O passo 3 é uma busca binária: os ancestrais comuns formam um
+``prefixo'' do caminho até a raiz, e subimos o máximo possível sem
+entrar nele.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice] (1) at (0, 0) {1};
+    \node[vertice, destaque] (2) at (0, -1) {2};
+    \node[vertice] (3) at (-1.4, -2) {3};
+    \node[vertice] (4) at (1.4, -2) {4};
+    \node[vertice] (5) at (-1.4, -3) {5};
+    \node[vertice] (8) at (1.4, -3) {8};
+    \node[vertice] (6) at (-1.4, -4) {6};
+    \node[vertice] (7) at (-1.4, -5) {7};
+    \draw[aresta] (1) -- (2) -- (3) -- (5) -- (6) -- (7) (2) -- (4) -- (8);
+    \draw[arco, dashed] (7) to[bend left=45] node[left=2pt, rotulo] {passo 1: sobe 2} (5);
+    \draw[arco, dashed] (5) to[bend left=45] node[left=2pt, rotulo] {passo 3: sobe 1} (3);
+    \draw[arco, dashed] (8) to[bend right=45] node[right=2pt, rotulo] {passo 3: sobe 1} (4);
+    \node[rotulo, below=1pt of 7] {$u$};
+    \node[rotulo, below=1pt of 8] {$v$};
+    \node[rotulo, right=2pt of 2] {LCA};
+  \end{tikzpicture}
+  \caption{LCA de $u = 7$ e $v = 8$. O passo 1 iguala as profundidades
+    (7 sobe para 5). No passo 3, o salto de 2 levaria os dois ao mesmo
+    vértice e é recusado; o de 1 leva a 3 e 4, que são diferentes. O LCA
+    é o pai deles, 2.}
+  \label{fig:arvores:lca}
+\end{figure}
+
+\codigo[label=cod:lca]{lca.cpp}{LCA com binary lifting}
+
+\complexidade{\bigO{n \log n} \text{ de pré-processamento}, \bigO{\log n} \text{ por consulta}}{\bigO{n \log n}}
+
+\subsection{Euler tour + RMQ}
+\indexar{LCA!Euler tour + RMQ}
+
+Faça uma DFS anotando o vértice atual ao entrar e \emph{após voltar de
+cada filho}: o tour tem $2n - 1$ posições. Entre a primeira ocorrência
+de $u$ e a primeira de $v$, o tour passa pelo LCA e por nenhum vértice
+mais raso que ele. Logo o LCA é o vértice de menor profundidade nesse
+trecho: uma consulta de mínimo em intervalo, em $\bigO{1}$ com sparse
+table (\cref{sec:ed:sparse-table}).
+
+\codigo[label=cod:lca-rmq]{lca-rmq.cpp}{LCA com Euler tour e sparse table}
+
+\complexidade{\bigO{n \log n} \text{ de pré-processamento}, \bigO{1} \text{ por consulta}}{\bigO{n \log n}}
+
+\begin{dica}
+  Na prova, o binary lifting é a escolha padrão: é curto, dá o
+  $k$-ésimo ancestral de brinde e se estende a agregações no caminho. Use
+  a versão com RMQ quando houver muitas consultas (da ordem de $10^6$ ou
+  mais) e o $\log$ pesar.
+\end{dica}
+
+\subsection{Consultas em caminhos}
+\indexar{binary lifting!agregação em caminhos}
+
+Junto com $up[j][v]$, o binary lifting pode guardar um agregado dos
+$2^j$ passos acima de $v$: o maior peso de aresta, a soma, o mínimo. Ao
+subir, combinamos os agregados dos saltos. Isso responde ``qual a maior
+aresta no caminho $u$--$v$?'' em $\bigO{\log n}$, desde que a árvore não
+mude. Com atualizações, use a decomposição heavy-light
+(\cref{sec:arvores:hld}).
+
+\codigo[label=cod:lca-peso]{lca-peso.cpp}{Binary lifting com maior aresta no caminho}
+
+\begin{exemplo}[Segunda melhor AGM]
+  \indexardef{arvore geradora minima@árvore geradora mínima!segunda melhor}
+  Qual a árvore geradora de menor custo \emph{diferente} da AGM $T$
+  encontrada por Kruskal (\cref{cod:kruskal})? Pode-se mostrar que existe
+  uma segunda melhor que difere de $T$ em uma única troca: adicionar uma
+  aresta $(u, v, w)$ fora de $T$ forma um ciclo com o caminho $u$--$v$
+  de $T$, e retiramos a maior aresta desse caminho. O custo é
+  $\text{custo}(T) + w - \text{maior}(u, v)$, e basta minimizar sobre
+  as arestas fora de $T$.
+\end{exemplo}
+
+\codigo[label=cod:segunda-agm]{segunda-agm.cpp}{Segunda melhor árvore geradora mínima}
+
+\complexidade{\bigO{m \log n}}{\bigO{n \log n + m}}
+
+\begin{exemplo}[Counting Paths, CSES]
+  São dados $m$ caminhos $u_i$--$v_i$, e queremos saber, para cada
+  vértice, quantos caminhos passam por ele. Para cada caminho, some 1 em
+  $u_i$ e em $v_i$, subtraia 1 no LCA e no pai do LCA. A resposta de um
+  vértice é a soma desses valores na sua subárvore (calculada com a
+  ordem BFS de trás para frente): cada caminho conta exatamente nos
+  vértices entre suas pontas e o LCA.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Árvore de reconstrução de Kruskal}
+\label{sec:arvores:reconstrucao-kruskal}
+\indexardef{Kruskal!arvore de reconstrucao@árvore de reconstrução}\indexardef{arvore de reconstrucao de Kruskal@árvore de reconstrução de Kruskal}\indexardef{gargalo (menor peso maximo)@gargalo (menor peso máximo)}
+
+\paragraph{Problema.} Um grafo tem pesos nas arestas. Responda muitas
+consultas dos tipos: ``usando só arestas de peso até $W$, qual é a
+componente de $v$?'' e ``qual o menor $W$ que liga $u$ a $v$?''. A segunda se
+resolve com a maior aresta do caminho na AGM (\cref{cod:lca-peso}), mas a
+primeira pede um \emph{conjunto} de vértices.
+
+\begin{ideia}
+  As componentes que aparecem durante o Kruskal formam uma hierarquia: cada
+  uma nasce da união de duas anteriores. Desenhe essa história como uma
+  árvore. Cada componente de cada momento é uma subárvore dela, e, na ordem
+  das folhas, um intervalo.
+\end{ideia}
+
+\paragraph{Construção.} Comece com uma folha por vértice. Quando o Kruskal
+usa uma aresta de peso $w$ para unir duas componentes, crie um nó de peso $w$
+cujos filhos são as raízes das duas. No fim há até $2n - 1$ nós, e o peso
+nunca diminui de um filho para o pai.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[arvore,
+      level 1/.style={sibling distance=34mm},
+      level 2/.style={sibling distance=18mm},
+      level 3/.style={sibling distance=12mm}, level distance=9mm]
+    \node[noarvore] {$5$}
+      child {node[noarvore, destaque] {$2$}
+        child {node[noarvore] {$1$}
+          child {node[vertice] {0}}
+          child {node[vertice] {2}}}
+        child {node[vertice] {1}}}
+      child {node[noarvore] {$3$}
+        child {node[vertice] {3}}
+        child {node[vertice] {4}}};
+  \end{tikzpicture}
+  \caption{Reconstrução do grafo da \cref{fig:grafos:exemplo}. Os quadrados
+  são uniões, com o peso da aresta; os círculos, os vértices. Com arestas de
+  peso até $4$, a componente do vértice $1$ é a subárvore destacada:
+  $\{0, 1, 2\}$.}
+  \label{fig:arvores:reconstrucao-kruskal}
+\end{figure}
+
+\paragraph{Consultas.}
+\begin{itemize}
+  \item \textbf{Menor $W$ que liga $u$ e $v$:} o peso do LCA das duas folhas,
+    porque é o nó criado no instante em que as componentes se juntaram.
+  \item \textbf{Componente de $v$ com limite $W$:} suba de $v$ enquanto o
+    peso do pai for no máximo $W$. Como os pesos não diminuem na subida,
+    binary lifting acha o último nó. As folhas abaixo dele são a componente.
+\end{itemize}
+Com as folhas numeradas da esquerda para a direita, a componente é um
+intervalo $[l, r)$. Qualquer estrutura sobre vetores (\cref{cap:ed}) responde
+então ``o maior valor na componente'', ``a soma'' ou ``quantos valores
+diferentes''.
+
+\codigo[label=cod:reconstrucao-kruskal]{reconstrucao-kruskal.cpp}{Árvore de reconstrução de Kruskal}
+
+\complexidade{\bigO{m \log m + n \log n} \text{ construção, } \bigO{\log n} \text{ por consulta}}{\bigO{n \log n}}
+
+\begin{dica}
+  \begin{itemize}
+    \item O ``peso'' pode ser o \emph{instante} em que a aresta aparece. Se as
+      arestas só são apagadas, leia as operações de trás para a frente: a
+      última apagada é a primeira a entrar (Codeforces 1416D).
+    \item Para ``arestas de peso \emph{pelo menos} $W$'', troque os sinais.
+    \item Para vértices com peso, use o maior peso dos extremos como peso da
+      aresta.
+  \end{itemize}
+\end{dica}
+
+\begin{cuidado}
+  A árvore tem $2n - 1$ nós: dimensione os vetores com $2n$. E ela pode ter
+  altura $n - 1$ (um grafo em linha com pesos crescentes); por isso o código
+  não usa recursão.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Árvore virtual}
+\label{sec:arvores:virtual}
+
+\indexardef{arvore virtual@árvore virtual}\index{virtual tree|see{árvore virtual}}\index{arvore auxiliar@árvore auxiliar|see{árvore virtual}}
+
+\paragraph{Problema.} Numa árvore com $n$ vértices chegam $q$
+consultas, cada uma com um conjunto de $k_i$ vértices importantes, e a
+soma dos $k_i$ é da ordem de $n$. Para cada consulta, qual o menor
+número de vértices \emph{não} importantes a remover para que nenhum par
+de importantes continue conectado (CF \emph{Kingdom and its Cities})?
+Uma DP na árvore inteira resolve uma consulta em $\bigO{n}$, mas
+$\bigO{nq}$ é demais.
+
+\begin{ideia}
+  A DP só precisa dos vértices importantes e dos pontos onde os
+  caminhos entre eles se ramificam, que são LCAs de pares. A
+  \termo{árvore virtual} (ou árvore auxiliar) tem só esses vértices,
+  no máximo $2k - 1$, e liga cada um ao ancestral mais próximo que
+  também está nela; os trechos sem ramificação viram arestas
+  ``comprimidas''. Rodamos a DP nela, em $\bigO{k}$.
+\end{ideia}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[arvore, level 1/.style={sibling distance=22mm},
+      level 2/.style={sibling distance=12mm},
+      level 3/.style={sibling distance=8mm}]
+    \node[vertice] {0}
+      child {node[vertice] {1}
+        child {node[vertice] {3}
+          child {node[vertice, destaque] {6}}
+          child {node[vertice, destaque] {7}}}
+        child {node[vertice] {4}
+          child {node[vertice, destaque] {8}}}}
+      child {node[vertice] {2}
+        child {node[vertice] {5}
+          child {node[vertice, destaque] {9}}}};
+    \begin{scope}[xshift=6cm, level 1/.style={sibling distance=20mm},
+        level 2/.style={sibling distance=12mm},
+        level 3/.style={sibling distance=8mm}]
+      \node[vertice] {0}
+        child {node[vertice] {1}
+          child {node[vertice] {3}
+            child {node[vertice, destaque] {6}}
+            child {node[vertice, destaque] {7}}}
+          child {node[vertice, destaque] {8}
+            edge from parent node[peso] {2}}}
+        child {node[vertice, destaque] {9}
+          edge from parent node[peso] {2}};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Uma árvore com os vértices importantes 6, 7, 8 e 9 em
+    destaque (à esquerda) e a sua árvore virtual (à direita), com os
+    LCAs 3, 1 e 0. As arestas sem rótulo têm comprimento 1; os
+    vértices 2, 4 e 5 foram comprimidos.}
+  \label{fig:arvores:virtual}
+\end{figure}
+
+A construção usa a ordem $tin$ do Euler tour
+(\cref{sec:arvores:euler-tour}) e o LCA:
+
+\begin{enumerate}
+  \item ordene os importantes por $tin$ e acrescente o LCA de cada par
+    \emph{vizinho} nessa ordem;
+  \item ordene tudo por $tin$ de novo e remova repetições, obtendo
+    $v_0, v_1, \ldots, v_{m-1}$;
+  \item o pai de $v_i$ ($i \ge 1$) na árvore virtual é
+    $\text{lca}(v_{i-1}, v_i)$, e $v_0$ é a raiz.
+\end{enumerate}
+
+\begin{lema}
+  O conjunto do passo 2 é fechado sob LCA, e o pai dado pelo passo 3 é
+  o ancestral de $v_i$ mais próximo dentro do conjunto.
+\end{lema}
+
+\begin{proof}[Ideia da prova]
+  Se $a_1, \ldots, a_k$ estão em ordem de $tin$, o LCA de $a_i$ e $a_j$
+  ($i < j$) é o mais raso dos $\text{lca}(a_t, a_{t+1})$ com
+  $i \le t < j$: é o mesmo argumento do LCA por Euler tour e RMQ. Logo
+  os LCAs de pares vizinhos já incluem os de todos os pares. Para o
+  pai, seja $w = \text{lca}(v_{i-1}, v_i)$, que está no conjunto. Se
+  houvesse um ancestral $u$ de $v_i$ no conjunto, abaixo de $w$, então
+  $u$ não seria ancestral de $v_{i-1}$, e a subárvore de $u$ começaria
+  depois de $v_{i-1}$ e antes de $v_i$ na ordem $tin$: $u$ ficaria entre
+  os dois na lista, absurdo.
+\end{proof}
+
+\codigo[label=cod:arvore-virtual]{arvore-virtual.cpp}{Árvore virtual}
+
+\complexidade{\bigO{k \log n} \text{ por construção}}{\bigO{n \log n} \text{ de pré-processamento}}
+
+\begin{exemplo}[Kingdom and its Cities]
+  Na árvore virtual, uma DP de baixo para cima conta quantos filhos de
+  cada nó ``levam'' um importante até ele (por um caminho ainda não
+  cortado). Num nó importante, cada filho que leva exige um corte (um
+  vértice do caminho comprimido, que não é importante), e o nó passa a
+  levar. Num nó não importante, com dois ou mais filhos que levam,
+  removemos o próprio nó; com exatamente um, ele passa a levar. Se dois
+  importantes são vizinhos na árvore original, a resposta é $-1$. Na
+  \cref{fig:arvores:virtual}, o vértice 3 recebe 6 e 7 e é removido; o
+  1 recebe só o 8 e o 0 recebe o 1 e o 9, e é removido: a resposta
+  é 2.
+\end{exemplo}
+
+\codigo[label=cod:isolar-importantes]{isolar-importantes.cpp}{Árvore virtual: Kingdom and its Cities}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Construa a estrutura de LCA e o Euler tour \emph{uma vez}; por
+      consulta, toque só nos $\bigO{k}$ nós da árvore virtual. Vetores
+      de tamanho $n$ zerados a cada consulta tornam tudo $\bigO{nq}$ de
+      novo.
+    \item Lembre-se das arestas comprimidas: o comprimento de
+      $(p, v)$ é $prof(v) - prof(p)$, e os vértices escondidos nela
+      podem importar (como no corte do exemplo).
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Mo em árvores}
+\label{sec:arvores:mo}
+
+\indexar{Mo (algoritmo)!em arvores@em árvores}
+
+\paragraph{Problema.} Cada vértice tem uma cor. Muitas consultas
+perguntam quantas cores distintas há no caminho de $u$ até $v$ (SPOJ
+\emph{COT2}). Em vetores, o algoritmo de Mo
+(\cref{sec:ed:sqrt}, \cref{cod:mo}) responde isso offline; queremos
+transformar caminhos em intervalos.
+
+Para \emph{subárvores} não há nada novo: a subárvore de $v$ é o
+intervalo $[tin[v], tout[v])$ do Euler tour, e basta rodar o Mo comum
+sobre o vetor linearizado. Caminhos exigem um tour diferente.
+
+\begin{ideia}
+  Faça uma DFS anotando cada vértice duas vezes, ao entrar ($st[v]$) e
+  ao sair ($en[v]$): uma sequência de $2n$ posições. Num trecho da
+  sequência entre dois vértices, quem está fora do caminho aparece duas
+  vezes (entrou e saiu) ou nenhuma, e quem está no caminho aparece uma
+  vez. O Mo mantém o conjunto dos vértices que aparecem um número
+  \emph{ímpar} de vezes na janela: cada passo de ponteiro inverte a
+  presença de um vértice.
+\end{ideia}
+
+Com $st[u] \le st[v]$ e $w = \text{lca}(u, v)$:
+\begin{itemize}
+  \item se $w = u$, os vértices que aparecem uma vez em
+    $[st[u], st[v]]$ são exatamente os do caminho;
+  \item senão, os que aparecem uma vez em $[en[u], st[v]]$ são os do
+    caminho menos $w$, que é incluído à parte antes da resposta e
+    retirado depois.
+\end{itemize}
+
+\begin{exemplo}[A sequência de entradas e saídas]
+  Na árvore com raiz 0, filhos 1 e 2, e com 3 e 4 filhos de 1, a DFS
+  produz a sequência abaixo ($st = 0, 1, 7, 2, 4$ e
+  $en = 9, 6, 8, 3, 5$ para os vértices $0, \ldots, 4$).
+
+  \begin{center}
+    \begin{tikzpicture}
+      \celulas{s}{(0,0)}{0,1,3,3,4,4,1,2,2,0}
+    \end{tikzpicture}
+  \end{center}
+
+  Para $u = 3$ e $v = 2$, o LCA é 0 e o trecho é $[en[3], st[2]] =
+  [3, 7]$, com $3, 4, 4, 1, 2$: o 4 aparece duas vezes e sai, sobram
+  3, 1 e 2, e com o LCA 0 temos o caminho $3, 1, 0, 2$. Para $u = 1$ e
+  $v = 4$, o 1 é o LCA e o trecho $[1, 4]$ tem $1, 3, 3, 4$: sobram 1
+  e 4.
+\end{exemplo}
+
+\codigo[label=cod:mo-arvore]{mo-arvore.cpp}{Mo em árvores (valores distintos em caminhos)}
+
+\complexidade{\bigO{(n + q)\sqrt n + q \log n}}{\bigO{n + q}}
+
+\begin{nota}
+  Como cada passo apenas \emph{inverte} a presença de um vértice, a
+  ordem em que os ponteiros andam não importa aqui (ao contrário do Mo
+  comum): a presença de $x$ é sempre a paridade das suas ocorrências na
+  janela. Use blocos de tamanho $2n / \sqrt q$, pois a sequência tem
+  $2n$ posições.
+\end{nota}
+
+% ---------------------------------------------------------------------
+\section{Rerooting}
+\label{sec:arvores:rerooting}
+
+\indexardef{rerooting}
+
+\paragraph{Problema.} Para cada vértice $v$, calcular a soma das
+distâncias de $v$ a todos os outros (CSES \emph{Tree Distances II}).
+Fazer uma BFS por vértice custa $\bigO{n^2}$.
+
+\begin{ideia}
+  Calcule a DP para uma raiz fixa (de baixo para cima). Depois, ``mova''
+  a raiz de um vértice para um filho e atualize a resposta em
+  $\bigO{1}$, usando o que já se sabe sobre o pai (de cima para baixo).
+\end{ideia}
+
+Para a soma das distâncias, enraíze em 0 e seja $tam[v]$ o tamanho da
+subárvore de $v$. A soma das distâncias de 0 a todos sai numa DP de
+baixo para cima. Ao trocar a raiz do pai $p$ para o filho $v$, os
+$tam[v]$ vértices da subárvore de $v$ ficam 1 mais perto e os outros
+$n - tam[v]$ ficam 1 mais longe:
+\[
+  res[v] = res[p] - tam[v] + (n - tam[v]).
+\]
+
+Nem sempre a troca é tão simples. Para a \emph{excentricidade} (CSES
+\emph{Tree Distances I}), guardamos a maior altura para baixo e
+$sobe[v]$, o maior caminho que sai de $v$ pela aresta do pai. Para o
+filho $v$ de $p$,
+\[
+  sobe[v] = 1 + \max\big(sobe[p],\ \text{maior altura de } p \text{ por
+  um filho} \ne v\big).
+\]
+O ``filho $\ne v$'' é o ponto delicado: guardando os \emph{dois} maiores
+valores entre os filhos de $p$, usamos o segundo quando $v$ é o dono do
+primeiro.
+
+\codigo[label=cod:rerooting]{rerooting.cpp}{Rerooting: soma das distâncias e excentricidade}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\begin{dica}
+  Em geral, a resposta de $p$ ``sem o filho $v$'' é o que o rerooting
+  precisa. Se a operação tem inverso (soma), subtraia a contribuição de
+  $v$. Se não tem (máximo), use os dois maiores ou prefixos e sufixos
+  sobre a lista de filhos.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Small to large (DSU em árvores)}
+\label{sec:arvores:small-to-large}
+
+\indexardef{small to large}\indexardef{DSU em arvores@DSU em árvores|see{small to large}}
+
+\paragraph{Problema.} Cada vértice tem uma cor. Para cada vértice,
+quantas cores distintas há na sua subárvore (CSES \emph{Distinct
+Colors})? Montar um \cpp|set| por vértice copiando os dos filhos custa
+$\bigO{n^2}$ numa árvore em forma de caminho.
+
+\begin{ideia}
+  Para juntar dois conjuntos, insira os elementos do \emph{menor} no
+  \emph{maior}. O vértice herda o conjunto do maior filho sem copiar
+  (com \cpp|swap|, em $\bigO{1}$) e só os menores são percorridos.
+\end{ideia}
+
+\begin{teorema}
+  Com a mesclagem do menor no maior, cada elemento é movido no máximo
+  $\log_2 n$ vezes.
+\end{teorema}
+
+\begin{proof}
+  Quando um elemento é movido, ele estava no conjunto menor, então o
+  conjunto que o contém passa a ter pelo menos o dobro do tamanho
+  anterior. Como nenhum conjunto passa de $n$ elementos, isso acontece no
+  máximo $\log_2 n$ vezes.
+\end{proof}
+
+São $\bigO{n \log n}$ movimentos no total, cada um custando
+$\bigO{\log n}$ num \cpp|set| (ou $\bigO{1}$ esperado num
+\cpp|unordered_set| ou num vetor de contagens).
+
+\codigo[label=cod:small-to-large]{small-to-large.cpp}{Small to large: cores distintas por subárvore}
+
+\complexidade{\bigO{n \log^2 n}}{\bigO{n}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item A resposta de um vértice deve ser lida \emph{antes} de seu
+      conjunto ser mesclado no do pai (depois, ele fica vazio ou passa
+      a ser o do pai).
+    \item O \cpp|swap| de dois \cpp|set| é $\bigO{1}$; copiar
+      (\cpp|s[p] = s[v]|) é linear e destrói a complexidade.
+  \end{itemize}
+\end{cuidado}
+
+A mesma análise vale para \cpp|map| de frequências (``cor mais
+frequente da subárvore'', CF \emph{Lomsat gelral}) e explica por que a
+união por tamanho no DSU (\cref{sec:ed:dsu}) dá árvores de altura
+$\bigO{\log n}$.
+
+% ---------------------------------------------------------------------
+\section{Decomposição heavy-light (HLD)}
+\label{sec:arvores:hld}
+
+\indexardef{heavy-light (decomposicao)@heavy-light (decomposição)}\indexardef{HLD|see{heavy-light (decomposição)}}
+
+\paragraph{Problema.} Cada vértice tem um valor. Intercalar
+atualizações ``mude o valor de $v$'' com consultas ``qual o máximo no
+caminho de $u$ a $v$?'' (Path Queries II, CSES). O Euler tour
+(\cref{sec:arvores:euler-tour}) transforma \emph{subárvores} em
+intervalos, mas um caminho não é um intervalo de nenhuma ordem fixa.
+O binary lifting com máximos (\cref{cod:lca-peso}) responde as
+consultas, mas não aceita atualizações.
+
+\begin{ideia}
+  Em cada vértice, chame de \termo{filho pesado} o filho com a maior
+  subárvore; as arestas até ele são \emph{pesadas} e as demais,
+  \emph{leves}. As arestas pesadas formam \emph{cadeias} disjuntas.
+  Numerando os vértices de modo que cada cadeia ocupe posições
+  consecutivas, um caminho vira uns poucos intervalos, e uma segment
+  tree sobre essa numeração resolve o problema.
+\end{ideia}
+
+\begin{teorema}
+  Todo caminho da raiz até um vértice usa no máximo $\log_2 n$ arestas
+  leves; logo cruza no máximo $\log_2 n + 1$ cadeias.
+\end{teorema}
+\begin{proof}
+  Se $(p, v)$ é leve, a subárvore de $v$ não é a maior entre as dos
+  filhos de $p$, então $\mathit{tam}(v) \le \mathit{tam}(p)/2$
+  (senão ela seria maior que a do filho pesado). Descendo da raiz, cada
+  aresta leve ao menos divide o tamanho por dois, e o tamanho nunca fica
+  menor que 1.
+\end{proof}
+
+\paragraph{Construção.} Uma BFS calcula pais e profundidades; percorrendo
+a ordem da BFS de trás para frente, calculamos os tamanhos e o filho
+pesado de cada vértice. Para numerar, começamos uma cadeia na raiz e
+seguimos os filhos pesados, numerando em sequência; os filhos leves
+encontrados no caminho começam novas cadeias, numeradas depois. Cada
+vértice guarda o \cpp|topo| da sua cadeia. Como cada subárvore é
+numerada por inteiro antes de passar adiante, a subárvore de $v$
+também é um intervalo, $[\mathit{pos}(v), \mathit{pos}(v) +
+\mathit{tam}(v) - 1]$: a HLD faz tudo o que o Euler tour faz.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, every label/.style={rotulo, label distance=0pt}]
+    \node[vertice, label=right:0] (0) at (0, 0) {0};
+    \node[vertice, label=left:1] (1) at (-1.8, -1) {1};
+    \node[vertice, label=right:6] (2) at (1.8, -1) {2};
+    \node[vertice, label=left:2] (3) at (-2.8, -2) {3};
+    \node[vertice, label=right:5] (4) at (-0.9, -2) {4};
+    \node[vertice, label=left:8] (7) at (1.1, -2) {7};
+    \node[vertice, label=right:7] (8) at (2.5, -2) {8};
+    \node[vertice, label=left:4] (5) at (-3.5, -3) {5};
+    \node[vertice, label=right:3] (6) at (-2.1, -3) {6};
+    \draw[aresta, caminho] (0) -- (1) -- (3) -- (6) (2) -- (8);
+    \draw[aresta, dashed] (0) -- (2) (1) -- (4) (3) -- (5) (2) -- (7);
+    \begin{scope}[shift={(4.6, -1.2)}]
+      \celulas{h}{(0, 0)}{0,1,3,6,5,4,2,8,7}
+      \draw[caminho] ($(h-0.north west) + (0, 2pt)$) -- ($(h-3.north east) + (0, 2pt)$);
+      \draw[caminho] ($(h-6.north west) + (0, 2pt)$) -- ($(h-7.north east) + (0, 2pt)$);
+      \node[rotulo, below=12pt of h-4] {vértice em cada posição};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Decomposição heavy-light. Arestas pesadas em traço grosso,
+    leves tracejadas; ao lado de cada vértice, a sua posição. À direita, a
+    numeração como vetor: as cadeias $0, 1, 3, 6$ e $2, 8$ são contíguas,
+    e o caminho de 6 a 8 vira os intervalos $[0, 3]$ e $[6, 7]$.}
+  \label{fig:arvores:hld}
+\end{figure}
+
+\paragraph{Consultas em caminhos.} Enquanto $u$ e $v$ estão em cadeias
+diferentes, sobe o que tem o topo de cadeia mais \emph{fundo}: o trecho
+de $\mathit{pos}(\mathit{topo}(u))$ a $\mathit{pos}(u)$ é um intervalo
+do caminho, e $u$ passa a ser o pai do topo. Quando ficam na mesma
+cadeia, o mais raso dos dois é o LCA, e falta o intervalo entre eles.
+O código chama uma função \cpp|f(l, r)| para cada intervalo, que pode
+consultar ou atualizar a estrutura sobre a numeração.
+
+\codigo[label=cod:hld]{hld.cpp}{Decomposição heavy-light}
+
+\complexidade{\bigO{n} \text{ construção},\ \bigO{\log^2 n} \text{ por operação com segment tree}}{\bigO{n}}
+
+\begin{codigocpp}[title={Path Queries II com a segment tree iterativa (\cref{cod:segtree-iterativa})}]
+HLD h(adj);                        // segment tree de máximo sobre pos
+SegIt<ll> st(n, LLONG_MIN, [](ll x, ll y) { return max(x, y); });
+for (int v = 0; v < n; v++) st.update(h.pos[v], valor[v]);
+st.update(h.pos[v], x);            // atualização: valor de v vira x
+ll r = LLONG_MIN;                  // consulta: máximo no caminho u-v
+h.caminho(u, v, [&](int l, int r2) { r = max(r, st.query(l, r2 + 1)); });
+\end{codigocpp}
+
+\begin{dica}
+  \begin{itemize}
+    \item \textbf{Valores nas arestas:} guarde o peso da aresta
+      $(\mathit{pai}(v), v)$ na posição de $v$ e chame
+      \cpp|caminho(u, v, f, true)|, que pula a posição do LCA (a aresta
+      acima dele não está no caminho).
+    \item Com lazy propagation (\cref{sec:ed:segtree-lazy}), a HLD faz
+      também \emph{atualizações} em caminhos (``some $x$ a todos os
+      vértices do caminho'') e em subárvores, na mesma estrutura.
+    \item Se a operação não é comutativa (por exemplo, compor funções
+      ao longo do caminho), a ordem importa: os trechos do lado de $u$
+      são percorridos subindo e os do lado de $v$, descendo; guarde-os
+      separadamente e combine no fim.
+  \end{itemize}
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Decomposição em centroides}
+\label{sec:arvores:centroide}
+
+\indexardef{centroide}\indexardef{decomposicao em centroides@decomposição em centroides}\indexardef{arvore de centroides@árvore de centroides}
+
+\paragraph{Problema.} Contar os pares de vértices à distância exatamente
+$k$ (Fixed-Length Paths I, CSES). Para uma raiz fixa, é fácil contar os
+caminhos que \emph{passam por ela}: basta combinar as profundidades das
+suas subárvores. O problema são os outros caminhos.
+
+\begin{definicao}
+  Um \termo{centroide} de uma árvore com $n$ vértices é um vértice cuja
+  remoção deixa componentes com no máximo $n/2$ vértices cada.
+\end{definicao}
+
+Toda árvore tem um centroide (e no máximo dois). Para achá-lo,
+comece em qualquer vértice e, enquanto algum vizinho tiver do seu lado
+mais de $n/2$ vértices, ande para esse vizinho; o lado pesado diminui a
+cada passo, então o processo para. Não confunda com o \emph{centro}
+(\cref{sec:arvores:propriedades}), que minimiza distâncias, não tamanhos.
+
+\begin{ideia}
+  Escolha o centroide $c$, resolva os caminhos que passam por $c$ e
+  remova $c$. Os caminhos restantes estão inteiros dentro de algum dos
+  componentes, que são resolvidos recursivamente. Como cada componente
+  tem no máximo metade dos vértices, a recursão tem profundidade
+  $\le \log_2 n$.
+\end{ideia}
+
+Cada vértice aparece em um componente por nível da recursão, e cada
+nível processa seus componentes em tempo linear, então o total é
+$\bigO{n \log n}$ (vezes o custo de combinar os caminhos de cada
+centroide). Nos caminhos com $k$ arestas, para cada subárvore de $c$,
+uma BFS calcula as distâncias até $c$; cada vértice à distância $d$
+forma par com os $\mathit{cnt}[k - d]$ vértices das subárvores
+anteriores (o próprio $c$ conta como distância 0), e só depois a
+subárvore é acrescentada a $\mathit{cnt}$, para não contar pares da
+mesma subárvore, cujo caminho não passa por $c$.
+
+\codigo[label=cod:caminhos-k]{caminhos-k.cpp}{Caminhos de comprimento $k$ por decomposição em centroides}
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\paragraph{Árvore de centroides.} Ligando cada centroide ao centroide
+do nível anterior que o separou, obtemos a \termo{árvore de
+centroides}, de altura $\bigO{\log n}$. Sua propriedade central: para
+quaisquer $u$ e $v$, o caminho entre eles na árvore original passa pelo
+LCA de $u$ e $v$ na árvore de centroides (é o centroide que os separou).
+Assim, toda pergunta sobre caminhos que saem de $v$ pode ser dividida
+entre os $\bigO{\log n}$ ancestrais de $v$ na árvore de centroides,
+desde que cada um guarde a distância até $v$.
+
+\begin{exemplo}[Xenia and Tree, Codeforces 342E]
+  Operações: pintar um vértice de vermelho e perguntar a distância de
+  $v$ ao vértice vermelho mais próximo. Cada centroide $a$ guarda
+  $\mathit{melhor}[a]$, a menor distância de $a$ a um vértice vermelho
+  do seu componente. Pintar $v$ atualiza
+  $\mathit{melhor}[a] \gets \min(\mathit{melhor}[a], d(a, v))$ para os
+  ancestrais $a$ de $v$; a resposta para $v$ é o mínimo de
+  $\mathit{melhor}[a] + d(a, v)$ entre eles. As distâncias $d(a, v)$
+  são calculadas uma vez, na construção, com uma BFS por centroide.
+\end{exemplo}
+
+\codigo[label=cod:centroide]{centroide.cpp}{Árvore de centroides (com o exemplo Xenia and Tree)}
+
+\complexidade{\bigO{n \log n} \text{ construção},\ \bigO{\log n} \text{ por operação}}{\bigO{n \log n}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Dentro de cada componente, nunca atravesse vértices já
+      removidos: todas as buscas testam \cpp|rem[w]|.
+    \item Os tamanhos das subárvores devem ser recalculados em cada
+      componente: os da árvore original não servem depois das remoções.
+    \item O código evita recursão profunda: as buscas são BFS, e a
+      recursão da construção tem profundidade $\bigO{\log n}$.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Isomorfismo de árvores}
+\label{sec:arvores:isomorfismo}
+\indexardef{isomorfismo!de arvores@de árvores}\indexardef{hashing!de arvores@de árvores}
+
+\paragraph{Problema.} Duas árvores têm a mesma forma? Isto é, dá para renomear
+os vértices de uma e obter a outra? Duas árvores assim são
+\termo{isomorfas}. Para grafos gerais não se conhece algoritmo polinomial; para
+árvores, dá em tempo linear.
+
+\begin{ideia}
+  Com raiz, a forma de uma subárvore é o \emph{multiconjunto} das formas dos
+  filhos. Dê um número a cada forma, calculado de baixo para cima a partir
+  dos números dos filhos, sem depender da ordem deles.
+\end{ideia}
+
+\paragraph{Versão exata.} Guarde num \cpp|map| a lista ordenada dos números
+dos filhos. Lista nova recebe um número novo; lista já vista, o mesmo de
+antes. Duas subárvores têm o mesmo número se e somente se são isomorfas. As
+listas somam $n - 1$ elementos, e o custo é $\bigO{n \log n}$.
+
+\paragraph{Versão com hash.} Em vez do \cpp|map|, use
+\[ h(v) = 1 + \sum_{c \text{ filho de } v} g(h(c)) \pmod{2^{64}}, \]
+em que $g$ é uma função que embaralha os bits. A soma não depende da ordem dos
+filhos, e uma boa $g$, com semente aleatória, torna uma colisão
+desprezível (\cref{sec:strings:hashing}).
+
+\paragraph{Sem raiz.} Um isomorfismo leva centro em centro
+(\cref{sec:arvores:propriedades}). Enraíze cada árvore no seu centro. Se há
+dois centros, calcule o hash com cada um e compare os pares ordenados.
+
+\paragraph{Todas as raízes.} Como a soma tem inversa, o rerooting
+(\cref{sec:arvores:rerooting}) dá o hash da árvore inteira com raiz em cada
+vértice $v$. Se $t(p)$ é o do pai de $v$, então $t(p) - g(h(v))$ é o do pai
+sem a subárvore de $v$, e $t(v) = h(v) + g\bigl(t(p) - g(h(v))\bigr)$. Dois
+vértices têm o mesmo $t$ quando algum isomorfismo leva um no outro.
+
+\codigo[label=cod:isomorfismo]{isomorfismo.cpp}{Isomorfismo de árvores: hash e versão exata}
+
+\complexidade{\bigO{n} \text{ com hash, } \bigO{n \log n} \text{ exata}}{\bigO{n}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item A função $g$ é essencial. Com $h(v) = 1 + 2 \sum h(c)$, por exemplo,
+      só contamos vértices por profundidade: uma raiz com dois filhos dá o
+      mesmo valor se os netos se dividem em $3 + 1$ ou em $2 + 2$.
+    \item Comparar só os graus, ou só o diâmetro, também não basta.
+    \item O hash muda a cada execução. Compare valores calculados no mesmo
+      programa; não os escreva no código.
+  \end{itemize}
+\end{cuidado}
+
+\begin{dica}
+  O mesmo hash conta \emph{quantas} subárvores diferentes há (conjunto dos
+  $h(v)$) e testa simetria: uma árvore com raiz é simétrica se os filhos se
+  agrupam em pares de mesmo hash, sobrando no máximo um, também simétrico
+  (Codeforces 1800G).
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Uma árvore dentro de outra}
+\label{sec:arvores:subarvore-isomorfa}
+\indexardef{subarvore isomorfa@subárvore isomorfa}\indexardef{isomorfismo!de subárvore}
+
+\paragraph{Problema.} Dadas uma árvore grande $G$ e uma árvore pequena $P$,
+existe um pedaço conexo de $G$ com exatamente a forma de $P$? (É o F da
+Final Brasileira de 2022.) Em grafos gerais, essa pergunta é NP-completa; em
+árvores, uma DP com emparelhamentos responde em tempo polinomial.
+
+\begin{ideia}
+  Enraíze $P$ e tente encaixar a raiz em cada vértice de $G$. Encaixar $v$
+  em $u$ é dar a \emph{cada filho} de $v$ um vizinho \emph{diferente} de
+  $u$ em que ele também caiba: um emparelhamento bipartido.
+\end{ideia}
+
+\paragraph{Estados.} Seja $\mathit{cabe}(u, p, v)$ verdadeiro se a subárvore
+de $v$ em $P$ cabe em $G$ com $v$ em $u$, sem usar o vizinho $p$ de $u$, de
+onde viemos. Monte um grafo bipartido com os filhos $c$ de $v$ à esquerda e
+os vizinhos $w \ne p$ de $u$ à direita, com aresta quando
+$\mathit{cabe}(w, u, c)$. A resposta é verdadeira se o emparelhamento máximo
+(\cref{sec:fluxo:emparelhamento}) cobre todos os filhos. Vizinhos de $u$
+podem sobrar, porque $G$ pode ter mais vértices. A resposta final é o ``ou''
+de $\mathit{cabe}(u, \text{nenhum}, \text{raiz})$ sobre todo $u$.
+
+\paragraph{Basta uma raiz para $P$.} Se há uma cópia de $P$ em $G$, a raiz
+escolhida está em \emph{algum} vértice $u$ dessa cópia, e testamos todos os
+$u$. Já o ``de onde viemos'' é necessário em $G$, porque o pedaço pode
+crescer em qualquer direção.
+
+\paragraph{Complexidade.} Os pares ($u$, $p$) são $n + 2(n - 1)$, o que dá
+$\bigO{n m}$ estados. Um estado com $d_v$ filhos e $d_u$ vizinhos custa até
+$\bigO{d_v \cdot d_v d_u}$ com Kuhn. Somando sobre todos,
+$\sum_u d_u^2 \cdot \sum_v d_v^2 \le \bigO{n^2 m^2}$, um limite que só seria
+atingido com duas estrelas, e nem nelas: o emparelhamento sai de primeira.
+
+\codigo[label=cod:subarvore-isomorfa]{subarvore-isomorfa.cpp}{Subárvore isomorfa com DP e emparelhamento}
+
+\complexidade{\bigO{n^2 m^2} \text{ no pior caso}}{\bigO{n m}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Um guloso que dá a cada filho o primeiro vizinho em que ele cabe
+      falha: um filho ``fácil'' pode ocupar o único lugar de um filho
+      ``difícil''. É para isso que serve o emparelhamento.
+    \item Aqui, ``subárvore'' é qualquer pedaço conexo. Se o enunciado fala
+      de um vértice com \emph{todos} os descendentes, o problema é outro: o
+      isomorfismo exato, sem sobras (\cref{sec:arvores:isomorfismo}).
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:arvores:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook} e \cite{halim-cp4-2}. A
+seção \emph{Tree Algorithms} do CSES~\cite{cses} cobre quase todo o
+capítulo.
+
+\begin{problemas}
+  \problema{Subordinates}{https://cses.fi/problemset/task/1674}{CSES}
+  \problema{Tree Diameter}{https://cses.fi/problemset/task/1131}{CSES}
+  \problema{Tree Distances II}{https://cses.fi/problemset/task/1133}{CSES}
+  \problema{Company Queries II}{https://cses.fi/problemset/task/1688}{CSES}
+  \problema{Imposto Real}{https://judge.beecrowd.com/pt/problems/view/2666}{beecrowd 2666 (SBC 2017)}
+  \problema{Subtree Queries}{https://cses.fi/problemset/task/1137}{CSES}
+  \problema{Distinct Colors}{https://cses.fi/problemset/task/1139}{CSES}
+  \problema{Linhas de Metrô}{https://judge.beecrowd.com/pt/problems/view/2887}{beecrowd 2887 (SBC 2018)}
+  \problema{Path Queries II}{https://cses.fi/problemset/task/2134}{CSES}
+  \problema{Fixed-Length Paths I}{https://cses.fi/problemset/task/2080}{CSES}
+\end{problemas}

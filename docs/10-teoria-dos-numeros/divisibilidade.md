@@ -1,49 +1,6 @@
 # Divisibilidade, MDC e MMC
 
 <!-- apostila:inicio -->
-
-Dizemos que $a$ **divide** $b$ ($a \mid b$) se $b = ka$ para algum inteiro $k$. O **máximo divisor comum** $\mdc(a, b)$ é o maior inteiro que divide ambos, e o **mínimo múltiplo comum** $\operatorname{mmc}(a, b)$ é o menor positivo que é múltiplo de ambos. Pela fatoração em primos, o MDC usa o *menor* expoente de cada primo, e o MMC, o *maior*; daí
-
-$$
-\mdc(a, b) \cdot \operatorname{mmc}(a, b) = a \cdot b.
-$$
-
-!!! ideia "Ideia principal"
-
-    Todo divisor comum de $a$ e $b$ também divide $a - b$ e, portanto, $a \bmod b$. Logo $\mdc(a, b) = \mdc(b, a \bmod b)$, e o problema diminui rapidamente até $\mdc(g, 0) = g$.
-
-!!! exemplo "Exemplo: $\mdc(252, 105)$"
-
-    $\mdc(252, 105) = \mdc(105, 42) = \mdc(42, 21) = \mdc(21, 0) = 21$. Logo $\operatorname{mmc}(252, 105) = 252 \cdot 105 / 21 = 1260$.
-
-**Complexidade.** A cada dois passos, o maior número pelo menos cai pela metade: se $b \le a/2$, então $a \bmod b < b \le a/2$; senão, $a \bmod b = a - b < a/2$. Assim, o algoritmo de Euclides faz $\bigO{\log \min(a, b)}$ passos. O pior caso são números de Fibonacci consecutivos.
-
-<a id="cod-mdc" class="ancora"></a>
-
-```cpp title="Código 10.1 · MDC e MMC"
---8<-- "10-teoria-dos-numeros/mdc.cpp"
-```
-
-<div class="complexidade" markdown>
-
-**Tempo:** $\bigO{\log \min(a, b)}$
-
-**Memória:** $\bigO{\log \min(a, b)} \text{ (recursão)}$
-
-</div>
-
-**Propriedades úteis.**
-
--   $\mdc(a, 0) = |a|$ e $\mdc(a, b) = \mdc(a - kb, b)$ para qualquer $k$: o MDC de um vetor não muda se subtrairmos um elemento dos outros. Por exemplo, $\mdc(a_1 + x, \ldots, a_n + x) = \mdc(a_1 + x, a_2 - a_1, \ldots, a_n - a_1)$ (CF *Row GCD*).
-
--   O MDC de um vetor é calculado acumulando: $\mdc(a_1, \ldots, a_n) = \mdc(\mdc(a_1, \ldots, a_{n-1}), a_n)$. O MDC é associativo e idempotente, então também cabe numa *sparse table* ([Seção 5.3](../05-estruturas-de-dados/sparse-table.md)).
-
--   Os prefixos $\mdc(a_1..a_i)$ assumem no máximo $\bigO{\log \max a}$ valores distintos, pois cada mudança pelo menos divide o valor por 2.
-
-!!! cuidado "Cuidado"
-
-    Calcule o MMC como `a / mdc(a, b) * b`, nessa ordem. Mesmo assim, o MMC de vários números cresce muito rápido e pode estourar `long long`; use `__int128` ou pare quando passar de um limite.
-
 <!-- apostila:fim -->
 
 ## Exemplos e detalhes

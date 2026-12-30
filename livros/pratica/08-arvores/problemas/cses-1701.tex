@@ -1,0 +1,48 @@
+\dadosproblema{
+  titulo   = {Tree Isomorphism II},
+  fonte    = {CSES},
+  url      = {https://cses.fi/problemset/task/1701},
+  nivel    = 3,
+  tecnicas = {hash de árvores; centro},
+  teoria   = {sec:arvores:isomorfismo},
+}
+\begin{enunciado}
+São dadas duas árvores sem raiz com $n$ vértices cada. Diga se elas são
+isomorfas, isto é, se dá para desenhá-las de modo que fiquem iguais.
+Limites: até $1000$ casos de teste; $2 \le n \le 10^5$, e a soma dos $n$ é no
+máximo $10^5$.
+\end{enunciado}
+\begin{dicas}
+\item Resolva antes a versão com raiz. O que a forma de uma subárvore precisa
+  saber sobre os filhos?
+\item Sem raiz, fixar uma raiz na primeira árvore e testar todas na segunda é
+  lento. Há um vértice que todo isomorfismo é obrigado a respeitar?
+\item O centro de uma árvore é um vértice ou um par de vizinhos.
+\end{dicas}
+\begin{solucao}
+\paragraph{Com raiz.} Duas subárvores são iguais quando os filhos têm as mesmas
+formas, em qualquer ordem. O hash da apostila (\apostila{cod:isomorfismo}) soma
+valores embaralhados dos filhos, e a soma não depende da ordem.
+
+\paragraph{Achar a raiz.} Um isomorfismo preserva distâncias, e por isso leva
+centro em centro. Enraizamos cada árvore no centro, achado com duas buscas
+(\apostila{sec:arvores:propriedades}). Com dois centros, comparamos o par de
+hashes, em ordem crescente.
+
+\paragraph{O que não basta.} As duas árvores com arestas
+$1$--$2$, $1$--$3$, $1$--$4$, $4$--$5$, $5$--$6$ e
+$1$--$2$, $1$--$3$, $3$--$4$, $1$--$5$, $5$--$6$ têm os mesmos graus
+($3, 2, 2, 1, 1, 1$), mas não são isomorfas: na primeira, o vértice de grau $3$
+tem duas folhas vizinhas; na segunda, só uma.
+
+\paragraph{Cuidado com a função.} Somar os hashes dos filhos sem embaralhar
+perde a informação de quem é filho de quem. Uma raiz com dois filhos que têm
+$3$ e $1$ filhos daria o mesmo valor que uma com $2$ e $2$.
+
+\paragraph{Pilha.} Um caminho de $10^5$ vértices derruba uma DFS recursiva em
+alguns juízes. O código percorre a ordem da BFS de trás para a frente.
+
+\complexidade{\bigO{n} \text{ por teste}}{\bigO{n}}
+
+\codigo{cses-1701.cpp}{Tree Isomorphism II}
+\end{solucao}

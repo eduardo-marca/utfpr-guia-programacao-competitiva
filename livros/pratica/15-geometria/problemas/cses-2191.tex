@@ -1,0 +1,33 @@
+\dadosproblema{
+  titulo   = {Polygon Area},
+  fonte    = {CSES 2191},
+  url      = {https://cses.fi/problemset/task/2191},
+  nivel    = 1,
+  tecnicas = {fórmula do laço},
+  teoria   = {sec:geometria:poligonos},
+}
+\begin{enunciado}
+Dado um polígono simples de $n$ vértices inteiros, em ordem, imprima o
+\emph{dobro} da área dele (que é sempre inteiro).
+Limites: $n \le 1000$; coordenadas até $10^9$ em valor absoluto.
+\end{enunciado}
+\begin{dicas}
+\item Divida o polígono em triângulos com um vértice fixo, ou na origem.
+\item Triângulos com sinal: os que ficam fora se cancelam.
+\end{dicas}
+\begin{solucao}
+A fórmula do laço (\apostila{cod:poligono}) soma $p_i \times p_{i+1}$
+sobre as arestas: cada termo é o dobro da área com sinal do triângulo
+formado pela origem e pela aresta, e as partes que ficam fora do
+polígono aparecem com sinais opostos e se cancelam. O resultado é
+positivo se os vértices estão em ordem anti-horária e negativo se
+horária; a resposta é o valor absoluto. Para $(1, 1), (4, 2), (3, 5),
+(1, 4)$, o dobro da área é $16$; na ordem inversa, a soma dá $-16$.
+
+O dobro da área é inteiro e cabe em \cpp|ll|; a área em si pode
+terminar em $.5$. Imprimir o dobro evita ponto flutuante.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cses-2191.cpp}{Polygon Area}
+\end{solucao}

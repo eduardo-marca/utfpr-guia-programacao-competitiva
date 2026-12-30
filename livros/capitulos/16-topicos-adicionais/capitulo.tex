@@ -1,0 +1,671 @@
+% =====================================================================
+%  Capítulo: Tópicos Adicionais
+%  Códigos:  capitulos/16-topicos-adicionais/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Tópicos Adicionais}
+\label{cap:adicionais}
+\diretoriocapitulo{16-topicos-adicionais}
+
+Este capítulo reúne técnicas que não pertencem a um único tema, mas
+aparecem com frequência em maratonas: problemas \emph{interativos}, em
+que o programa conversa com o juiz; técnicas \emph{offline}, que
+reordenam as consultas (busca binária paralela, CDQ); algoritmos
+\emph{aleatorizados}, que trocam uma probabilidade minúscula de erro
+(ou de demora) por código mais simples e rápido; otimizações com
+\cpp|bitset|, que ganham um fator de até 64 em DPs e em grafos;
+estratégias para problemas \emph{ad hoc} e construtivos; e
+otimizações de constante (entrada rápida, memória, pragmas).
+
+\textbf{Pré-requisitos:} busca binária (\cref{sec:fundamentos:busca-binaria}),
+operações com bits (\cref{sec:fundamentos:bits}), hashing
+(\cref{sec:strings:hashing}), Fenwick tree e DSU
+(\cref{cap:ed}) e ordenação topológica
+(\cref{sec:grafos:topologica}).
+
+% ---------------------------------------------------------------------
+\section{Problemas interativos}
+\label{sec:adicionais:interativos}
+
+\indexardef{problema interativo}\indexardef{flush}
+
+Num \termo{problema interativo}, a entrada não está pronta desde o
+início: o programa faz perguntas, e um programa do juiz (o
+\emph{interator}) responde de acordo com a pergunta. O enunciado limita
+o número de perguntas, e o objetivo é descobrir algo escondido dentro
+desse limite.
+
+\paragraph{Flush.} A saída padrão do C++ fica num \emph{buffer} e só é
+enviada quando ele enche. Se a pergunta ficar no buffer, o interator
+não a recebe, não responde, e o programa espera para sempre: o veredito
+é \veredito{TLE} ou \emph{Idleness Limit Exceeded}. Depois de
+\emph{cada} pergunta, esvazie o buffer: \cpp|cout << endl| (que faz o
+flush) ou \cpp|cout.flush()|; em C, \cpp|fflush(stdout)|. O
+\cpp|cin.tie(0)| do template não atrapalha, desde que o flush seja
+explícito.
+
+\begin{ideia}
+  A maioria dos problemas interativos é uma busca: cada resposta corta o
+  espaço de possibilidades. Com respostas de $k$ resultados possíveis e
+  $N$ candidatos, são necessárias pelo menos $\log_k N$ perguntas; o
+  limite do enunciado costuma indicar qual estratégia se espera
+  ($\lceil \log_2 n \rceil$ sugere busca binária; $n + \log n$, uma
+  varredura seguida de uma busca).
+\end{ideia}
+
+\codigo[label=cod:adivinha]{adivinha.cpp}{Problema interativo: adivinhar um número por busca binária}
+
+\paragraph{Adaptatividade.} Em alguns problemas, o interator é
+\emph{adaptativo}: ele não fixa a resposta no início, mas escolhe as
+respostas de modo a ser consistente com o que já disse e a prejudicar o
+programa. A estratégia precisa funcionar no pior caso; estratégias
+aleatorizadas que funcionam ``em média'' podem falhar.
+
+\paragraph{Testando localmente.} Escreva um interator simples (que lê as
+perguntas, responde e confere a resposta final) e ligue os dois
+programas com um pipe nomeado: a saída de um é a entrada do outro.
+
+\codigoshell[label=cod:interagir]{interagir.sh}{Liga solução e interator para testes locais}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Esqueceu o flush? \veredito{TLE}. Leu a resposta errada (por
+      exemplo, $-1$ indicando pergunta inválida) e continuou? Saia
+      imediatamente ao receber um valor de erro.
+    \item Mensagens de depuração vão para \cpp|cerr|, nunca para
+      \cpp|cout|: o interator leria a mensagem como uma pergunta.
+    \item Conte as perguntas no pior caso, incluindo as feitas para
+      ``conferir'' a resposta.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Técnicas offline}
+\label{sec:adicionais:offline}
+
+\indexardef{offline (tecnicas)@offline (técnicas)}
+
+Um problema é \termo{offline} quando todas as consultas podem ser lidas
+antes de responder a primeira. Isso permite reordená-las, agrupá-las ou
+até processá-las ``de trás para frente'', o que muitas vezes troca uma
+estrutura de dados complicada por uma simples. Já vimos dois exemplos:
+o algoritmo de Mo (\cref{cod:mo}) e a conectividade dinâmica com DSU
+com rollback (\cref{cod:conectividade-offline}). Esta seção mostra as
+outras técnicas mais comuns.
+
+\begin{dica}
+  Antes de procurar uma estrutura \emph{online} para um problema, leia o
+  enunciado de novo: se as consultas vêm todas na entrada e nenhuma
+  depende da resposta da anterior, as técnicas desta seção valem. Um
+  enunciado que ``codifica'' cada consulta com a resposta anterior
+  (por exemplo, $l = l' \oplus \text{\emph{última}}$) está proibindo
+  justamente isso.
+\end{dica}
+
+\subsection{Ordenar as consultas}
+\indexar{offline (tecnicas)@offline (técnicas)!ordenar consultas}
+
+\paragraph{Problema.} Quantos valores distintos há em $a[l..r]$, para
+$q$ consultas (Distinct Values Queries, CSES)? Com Mo, o custo é
+$\bigO{(n + q)\sqrt n}$; dá para fazer melhor.
+
+\begin{ideia}
+  Responda as consultas em ordem crescente de $r$. Com o prefixo
+  $a[0..r]$ já visto, marque com 1, para cada valor, apenas a sua
+  \emph{última} ocorrência até $r$. Um valor aparece em $[l, r]$ se e
+  só se a sua última ocorrência até $r$ é $\ge l$: a resposta é a soma
+  das marcas em $[l, r]$, uma consulta de Fenwick.
+\end{ideia}
+
+\codigo[label=cod:distintos-offline]{distintos-offline.cpp}{Valores distintos em intervalos, offline}
+
+\complexidade{\bigO{(n + q) \log n}}{\bigO{n + q}}
+
+O mesmo esquema (ordenar consultas e eventos por uma coordenada e usar
+uma Fenwick na outra) resolve contagens 2D, como ``quantos pontos com
+$x \le X$ e $y \le Y$'': é a varredura da \cref{sec:geometria:varredura}
+aplicada a consultas.
+
+\subsection{Busca binária paralela}
+\indexardef{busca binaria paralela@busca binária paralela}
+
+\paragraph{Problema.} As arestas de um grafo chegam uma a uma. Para
+cada uma de $q$ consultas $(u, v)$, quando $u$ e $v$ ficam conectados
+pela primeira vez? Para \emph{uma} consulta, basta uma busca binária
+no número $k$ de arestas: ``com as $k$ primeiras, $u$ e $v$ estão
+conectados?'' é monótono em $k$, e cada teste reconstrói um DSU em
+$\bigO{m}$. Para $q$ consultas, isso dá $\bigO{q\,m \log m}$.
+
+\begin{ideia}
+  Faça as $q$ buscas binárias \emph{ao mesmo tempo}, em rodadas. Em
+  cada rodada, cada consulta tem um intervalo $[\mathit{lo},
+  \mathit{hi}]$ e quer testar o seu meio. Ordene as consultas pelo meio
+  e percorra as arestas uma única vez, acrescentando-as ao DSU e
+  respondendo cada teste quando o DSU chegar ao seu meio.
+\end{ideia}
+
+Cada rodada custa $\bigO{m + q}$ operações de DSU (mais a ordenação), e
+cada busca termina em $\bigO{\log m}$ rodadas: o total é
+$\bigO{(m + q) \log m}$. A técnica vale sempre que a resposta de cada
+consulta é uma busca binária num ``tempo'' e testar um tempo exige
+\emph{simular} os eventos até ele: simular uma vez por rodada atende
+todas as consultas.
+
+\codigo[label=cod:busca-paralela]{busca-paralela.cpp}{Busca binária paralela com DSU}
+
+\complexidade{\bigO{(m + q) \log m \cdot \alpha(n) + q \log q \log m}}{\bigO{n + m + q}}
+
+\subsection{Divisão e conquista em consultas (CDQ)}
+\indexardef{CDQ}\indexardef{divisao e conquista@divisão e conquista!em consultas|see{CDQ}}
+
+\paragraph{Problema.} Dados $n$ pontos $(a, b, c)$, contar para cada
+um quantos outros são menores ou iguais nas três coordenadas
+(\emph{dominância} em 3D). Em 2D, isso é ordenar por $a$ e usar uma
+Fenwick em $b$; com três coordenadas, uma Fenwick 2D custaria memória
+demais.
+
+\begin{ideia}
+  Ordene por $a$ e divida ao meio. Os pares dentro de cada metade são
+  resolvidos recursivamente. Nos pares com um ponto em cada metade, o
+  da esquerda já tem $a$ menor ou igual: sobram duas coordenadas, e
+  isso é o problema 2D, resolvido com ordenação por $b$ e Fenwick em
+  $c$ em $\bigO{k \log n}$ para $k$ pontos.
+\end{ideia}
+
+Cada nível da recursão processa $n$ pontos, então o total é
+$\bigO{n \log^2 n}$. A técnica, chamada \emph{CDQ} (das iniciais de
+Chen Danqi, que a popularizou), tira uma dimensão de um problema
+\emph{a cada nível de recursão}: a primeira coordenada pode ser também
+o \emph{tempo}, transformando um problema com atualizações e consultas
+intercaladas (``some $v$ no ponto $(x, y)$'' e ``soma no retângulo
+$[0, X] \times [0, Y]$'') num problema estático, em que as atualizações
+da primeira metade do tempo contribuem para as consultas da segunda.
+Pontos iguais precisam de cuidado (todos se dominam mutuamente): o
+código os agrupa antes.
+
+\codigo[label=cod:cdq]{cdq.cpp}{CDQ: dominância em 3D}
+
+\complexidade{\bigO{n \log^2 n}}{\bigO{n}}
+
+\subsection{Processar de trás para frente}
+\indexar{offline (tecnicas)@offline (técnicas)!ordem inversa}
+
+Remoções são mais difíceis que inserções para várias estruturas (o DSU
+não sabe desunir). Se o problema apaga arestas de um grafo e pergunta
+pela conectividade, leia tudo, comece pelo grafo \emph{final} e
+processe as operações ao contrário: cada remoção vira uma inserção no
+DSU, e as respostas são impressas na ordem original. Quando inserções e
+remoções se misturam, o DSU com rollback
+(\cref{cod:conectividade-offline}) resolve.
+
+% ---------------------------------------------------------------------
+\section{Algoritmos aleatorizados}
+\label{sec:adicionais:aleatorizacao}
+
+\indexardef{algoritmo aleatorizado}\indexardef{mt19937}
+
+\paragraph{Gerando números aleatórios.} \cpp|rand()| tem período curto e,
+em alguns compiladores, só gera valores até $32767$. Use o
+\cpp|mt19937_64| (Mersenne Twister de 64 bits) com uma semente que muda
+a cada execução (o relógio): uma semente fixa pode ser explorada por
+testes feitos sob medida (\emph{hacks}). Para um inteiro uniforme em
+$[l, r]$, use \cpp|uniform_int_distribution|; \cpp|rng() % m| tem um
+viés pequeno, irrelevante na prática quando $m$ é pequeno perto de
+$2^{64}$. Para embaralhar, \cpp|shuffle(all(v), rng)|.
+
+Há dois tipos de algoritmo aleatorizado:
+\begin{itemize}
+  \item \termoindice{Las Vegas}: a resposta é sempre correta; o
+    \emph{tempo} é que é aleatório (por exemplo, o quickselect a
+    seguir, ou embaralhar a entrada antes de inserir numa árvore de
+    busca).
+  \item \termoindice{Monte Carlo}: o tempo é garantido, mas a resposta
+    pode estar errada com uma probabilidade pequena, controlada pelo
+    número de repetições (hashing, Miller-Rabin com bases aleatórias,
+    Freivalds).
+\end{itemize}
+
+\subsection{Quickselect}
+\indexardef{quickselect}
+
+Para achar o $k$-ésimo menor elemento, particione em torno de um pivô
+aleatório (menores, iguais, maiores) e continue só na parte que contém
+a posição $k$. Com pivô aleatório, a parte restante tem no máximo
+$\frac34$ do tamanho atual com probabilidade pelo menos $\frac12$ (o
+pivô cai entre o primeiro e o terceiro quartis); então o tamanho cai
+geometricamente e o tempo esperado é $\bigO{n}$. Na STL, \cpp|nth_element| faz o mesmo.
+
+\codigo[label=cod:aleatorio]{aleatorio.cpp}{Gerador aleatório e quickselect}
+
+\complexidade{\bigO{n} \text{ esperado}}{\bigO{1}}
+
+\subsection{Hashing aleatório de conjuntos}
+\indexardef{hashing!de multiconjuntos}
+
+\paragraph{Problema.} Muitas consultas: ``$a[l_1..r_1]$ é uma
+permutação de $a[l_2..r_2]$?'', ou ``$a[l..r]$ é uma permutação de
+$1, 2, \ldots, r - l + 1$?''.
+
+\begin{ideia}
+  Associe a cada valor um número aleatório de 64 bits e represente um
+  multiconjunto pela soma dos números dos seus elementos. Somas são
+  comutativas (a ordem não importa) e saem de somas de prefixos em
+  $\bigO{1}$.
+\end{ideia}
+
+Se os multiconjuntos são diferentes, a diferença das somas é uma
+combinação não nula de números aleatórios independentes, que vale zero
+(mod $2^{64}$) com probabilidade cerca de $2^{-64}$. É o mesmo
+raciocínio do hashing de strings (\cref{sec:strings:hashing}), com
+números aleatórios no lugar das potências da base. Trocando a soma pelo
+XOR, testamos paridades (próxima subseção).
+
+\codigo[label=cod:hash-multiconjunto]{hash-multiconjunto.cpp}{Hash aleatório de multiconjuntos}
+
+\complexidade{\bigO{n \log n} \text{ pré-cálculo}, \bigO{1} \text{ por consulta}}{\bigO{n}}
+
+\begin{exemplo}[Subpermutações]
+  Para saber se $a[l..r]$ é uma permutação de $1, \ldots, k$, com
+  $k = r - l + 1$, compare o hash do trecho com o de
+  $\{1, \ldots, k\}$, que é uma soma de prefixos dos números aleatórios
+  dos valores $1, 2, \ldots$ (CF \emph{The Number of Subpermutations}).
+\end{exemplo}
+
+\subsection{XOR hashing}
+\indexardef{XOR hashing}\indexar{hashing!XOR}
+
+\paragraph{Problema.} Quantos subvetores de $a$ têm todos os valores
+aparecendo um número \emph{par} de vezes? E, num grafo conexo, quantos
+pares de arestas desconectam o grafo quando removidos juntos?
+
+\begin{ideia}
+  Dê a cada valor um número aleatório de 64 bits e represente um
+  trecho pelo XOR dos números dos seus elementos. Como $x \oplus x = 0$,
+  quem aparece um número par de vezes some, e o XOR de um trecho é o
+  XOR de dois prefixos. Logo $a[l..r]$ tem todas as contagens pares se
+  e somente se (com alta probabilidade) os XORs de prefixo em $l - 1$ e
+  em $r$ são iguais: basta contar pares de prefixos iguais.
+\end{ideia}
+
+Para um trecho cujas paridades não são todas pares, o XOR é o de um
+conjunto não vazio de números aleatórios independentes, que vale zero
+com probabilidade $2^{-64}$. Com $n = 10^6$ há cerca de $5 \cdot
+10^{11}$ pares de prefixos, e a chance de alguma colisão ainda é menor
+que $10^{-7}$.
+
+\paragraph{Em grafos.} \indexar{ponte!por XOR hashing}
+Fixe uma árvore geradora (a da BFS serve). Cada aresta fora da árvore
+recebe um número aleatório, e cada aresta da árvore recebe o XOR dos
+números das arestas de fora cujo ciclo fundamental (a aresta mais o
+caminho na árvore) passa por ela. Uma aresta $(u, v)$ de fora passa
+pela aresta da árvore que liga $w$ ao seu pai se e somente se
+exatamente uma das pontas está na subárvore de $w$; então esse rótulo
+é o XOR, na subárvore de $w$, dos números das arestas de fora que
+tocam cada vértice, e uma passada de baixo para cima calcula todos.
+
+\begin{lema}
+  Num grafo conexo, um conjunto de arestas $C$ é um corte (o conjunto
+  das arestas entre $S$ e $V \setminus S$, para algum $S$) se e somente
+  se todo ciclo usa um número par de arestas de $C$. Com os rótulos
+  acima, isso equivale (com alta probabilidade) a o XOR dos rótulos de
+  $C$ ser zero.
+\end{lema}
+
+Em particular, $e$ é ponte se e somente se o seu rótulo é zero, e duas
+arestas $e \ne f$ que não são pontes desconectam o grafo juntas se e
+somente se têm o mesmo rótulo.
+
+\codigo[label=cod:xor-hash]{xor-hash.cpp}{XOR hashing: subvetores com contagens pares e cortes em grafos}
+
+\complexidade{\bigO{n \log n} \text{ (subvetores)}, \bigO{n + m} \text{ (rótulos)}}{\bigO{n + m}}
+
+\begin{exemplo}[Pares de arestas que desconectam]
+  Com $m$ arestas, das quais $b$ são pontes, os pares que contêm uma
+  ponte são $b(m - 1) - \binom{b}{2}$. Some $\binom{c}{2}$ para cada
+  grupo de $c$ arestas com o mesmo rótulo não nulo. Num ciclo simples,
+  todas as arestas têm o mesmo rótulo, e qualquer par desconecta.
+\end{exemplo}
+
+\begin{cuidado}
+  O XOR só enxerga \emph{paridades}: para comparar multiconjuntos, use
+  a soma (\cref{cod:hash-multiconjunto}). Use sempre números de 64 bits
+  e semente do relógio (\cref{cod:aleatorio}); com 32 bits, $10^6$
+  prefixos já colidem com boa probabilidade (paradoxo do aniversário).
+\end{cuidado}
+
+\subsection{Verificação de Freivalds}
+\indexardef{Freivalds}
+
+Verificar se $AB = C$ multiplicando custa $\bigO{n^3}$. Sorteie um
+vetor $x$ com entradas 0 ou 1 e compare $A(Bx)$ com $Cx$: são três
+produtos matriz-vetor, $\bigO{n^2}$. Se $AB \ne C$, a matriz
+$D = AB - C$ tem uma linha $i$ não nula, com $D_{ij} \neq 0$; fixadas
+as outras coordenadas de $x$, no máximo um dos dois valores de $x_j$
+anula $(Dx)_i$. Então cada rodada detecta o erro com probabilidade
+$\ge \frac12$, e $k$ rodadas erram com probabilidade $\le 2^{-k}$.
+
+\codigo[label=cod:freivalds]{freivalds.cpp}{Verificação de produto de matrizes (Freivalds)}
+
+\complexidade{\bigO{k n^2}}{\bigO{n}}
+
+\begin{exemplo}[Elemento frequente por amostragem]
+  ``Existe um valor que aparece em pelo menos metade de $a[l..r]$?''
+  Sorteie $25$ posições do intervalo e, para cada valor sorteado, conte
+  suas ocorrências no intervalo por busca binária na lista de posições
+  daquele valor. Se o valor existe, cada sorteio o encontra com
+  probabilidade $\ge \frac12$, e a chance de errar é $\le 2^{-25}$
+  (CF \emph{Cut and Stick}).
+\end{exemplo}
+
+\begin{dica}
+  Outras ideias aleatorizadas que já apareceram na apostila: hashing de
+  strings com base aleatória (\cref{sec:strings:hashing}), hash
+  resistente para \cpp|unordered_map| (\cref{cod:hash-seguro}) e o
+  gerador de testes do stress testing (\cref{cod:stress-sh}).
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Otimizações com bitset}
+\label{sec:adicionais:bitset}
+
+\indexardef{bitset@\texttt{bitset}!otimizações com}
+
+Um \cpp|bitset<N>| guarda $N$ bits em palavras de 64 bits, e as
+operações \cpp{&}, \cpp{|}, \cpp{^}, \cpp{<<}, \cpp{>>} e \cpp|count()|
+processam 64 bits por instrução. Quando um algoritmo faz a mesma
+operação lógica sobre muitos índices de uma vez, reescrevê-lo com
+\cpp|bitset| divide o tempo por até 64: um $\bigO{n^2}$ com
+$n = 10^5$ ($10^{10}$ operações, lento demais) vira cerca de
+$1{,}6 \cdot 10^8$ operações de palavra.
+
+\paragraph{Somas de subconjuntos.} Na mochila booleana
+(\cref{sec:dp:mochila}), ``a soma $s$ é atingível'' para todos os $s$
+de uma vez é um \cpp|bitset|, e acrescentar o item $x$ é
+\cpp{b |= b << x} (cada soma $s$ gera $s + x$). São $\bigO{nS/64}$
+operações. Se a soma total é $S$, há no máximo $\bigO{\sqrt S}$ valores
+distintos; agrupando repetições (troque três cópias de $v$ por uma de
+$v$ e uma de $2v$, repetidamente, até restarem no máximo duas de cada
+valor), o número de itens cai para $\bigO{\sqrt S}$ e o total para
+$\bigO{S\sqrt S / 64}$.
+
+\paragraph{Alcançabilidade em DAG.} Quantos vértices cada vértice
+alcança (CSES \emph{Reachable Nodes})? O conjunto alcançável de $v$ é
+$\{v\}$ unido aos conjuntos dos sucessores; processando em ordem
+topológica invertida, cada aresta custa uma operação de \cpp{|}. Um
+\cpp|bitset<N>| por vértice gasta $n^2/8$ bytes ($312$ MB para
+$n = 5 \cdot 10^4$). O código processa os destinos em blocos de 64,
+com um \cpp|ull| por vértice: o mesmo tempo, e memória linear.
+
+\codigo[label=cod:bitset]{bitset.cpp}{Somas de subconjuntos e alcançabilidade com bitset}
+
+\complexidade{\bigO{nS/64} \text{ e } \bigO{n(n + m)/64}}{\bigO{S/64} \text{ e } \bigO{n + m}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item O tamanho de um \cpp|bitset| é uma constante de compilação:
+      declare o máximo do enunciado (e cuidado com \cpp|bitset| grande
+      como variável local, que pode estourar a pilha; prefira global).
+    \item \cpp{b << x} descarta os bits que passam de $N$: confira se o
+      tamanho cobre a maior soma que interessa.
+  \end{itemize}
+\end{cuidado}
+
+\begin{exemplo}[Contagem de triângulos]
+  Com a matriz de adjacência em \cpp|bitset|, o número de triângulos
+  que contêm a aresta $uv$ é \cpp{(adj[u] & adj[v]).count()}. Somando
+  sobre as arestas e dividindo por 3, contamos todos os triângulos em
+  $\bigO{n \cdot m / 64}$.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Problemas ad hoc e construtivos}
+\label{sec:adicionais:ad-hoc}
+
+\indexardef{ad hoc}\indexardef{problema construtivo}
+
+Um problema \termo{ad hoc} não se encaixa em nenhuma técnica
+catalogada: a solução sai de uma \emph{observação} específica sobre
+ele. Em maratonas, eles são comuns entre os problemas ``fáceis'' e
+``médios'', e muitas equipes perdem tempo tentando encaixá-los num
+algoritmo conhecido. Não há receita, mas há um repertório de
+estratégias que funciona com frequência: procurar padrões em casos
+pequenos, procurar invariantes, construir a resposta aos poucos e
+simular com cuidado. Esta seção mostra cada uma, com um exemplo.
+
+\begin{dica}
+  Num problema sem técnica aparente: resolva à mão os casos pequenos
+  (e os exemplos do enunciado), escreva uma força bruta, olhe para os
+  extremos (tudo igual, tudo diferente, $n = 1$) e pergunte o que
+  \emph{não muda} quando a operação do enunciado é aplicada.
+\end{dica}
+
+\subsection{Observação de padrões}
+\indexardef{padroes@padrões (observação de)}
+
+Quando a resposta depende só de $n$ (ou de poucos parâmetros), escreva
+uma força bruta, imprima a resposta para $n = 1, 2, \ldots, 30$ e
+procure um padrão: periodicidade, potências de 2, diferenças
+constantes, uma recorrência. O padrão é só uma conjectura: depois,
+prove-o ou, pelo menos, confira a fórmula contra a força bruta em
+muitos valores (o \emph{stress test} da \cref{sec:apendice:stress}).
+
+\begin{exemplo}[Problema de Josephus com $k = 2$]
+  \indexardef{Josephus (problema de)}
+  As pessoas $0, 1, \ldots, n - 1$ estão em círculo; a cada passo,
+  pula-se uma pessoa e a seguinte sai (é o processo do CSES
+  \emph{Josephus Problem I}, que pede a ordem de saída). Quem sobra? Simulando para $n = 1, \ldots, 9$, quem sobra é
+  \[
+    0,\ 0,\ 2,\ 0,\ 2,\ 4,\ 6,\ 0,\ 2.
+  \]
+  A resposta volta a 0 em cada potência de 2 e cresce de 2 em 2 entre
+  elas: com $n = 2^a + L$ e $0 \le L < 2^a$, sobra a pessoa $2L$.
+  Prova: depois que $L$ pessoas saem (as de posição ímpar $1, 3,
+  \ldots, 2L - 1$), restam $2^a$ pessoas e a contagem recomeça na
+  pessoa $2L$; com uma potência de 2, cada volta completa elimina
+  metade das pessoas e a primeira nunca sai.
+\end{exemplo}
+
+Para $k$ qualquer, a observação é uma recorrência: depois que a
+primeira pessoa sai (a de posição $k - 1$), sobram $m - 1$ pessoas e a
+contagem recomeça na posição $k$; renumerando a partir dela, o
+problema é o mesmo com $m - 1$ pessoas, deslocado de $k$. Logo
+$J(1) = 0$ e $J(m) = (J(m - 1) + k) \bmod m$.
+
+\codigo[label=cod:josephus]{josephus.cpp}{Problema de Josephus}
+
+\complexidade{\bigO{n} \text{ (e } \bigO{1} \text{ para } k = 2)}{\bigO{1}}
+
+\subsection{Invariantes e monovariantes}
+\indexardef{invariante}\indexardef{monovariante}
+
+Um \termo{invariante} é uma quantidade que as operações do problema não
+mudam. Ele prova \emph{impossibilidade}: se o estado inicial e o final
+têm valores diferentes, nenhuma sequência de operações leva de um ao
+outro. Os mais comuns são a paridade (de uma soma, de uma contagem, de
+uma permutação), restos módulo um número e somas ou xors de todos os
+elementos. Muitas vezes o invariante também é suficiente: todos os
+estados com o mesmo valor são alcançáveis, e a resposta é só
+comparar.
+
+\begin{definicao}
+  A \termoindice[paridade de uma permutacao]{paridade de uma permutação} é a paridade do número de
+  inversões (pares $i < j$ com $p_i > p_j$). Trocar dois elementos
+  quaisquer muda a paridade.
+\end{definicao}
+
+Contar inversões custa $\bigO{n \log n}$ (\cref{cod:merge-sort}), mas
+há um jeito mais simples: uma permutação com $c$ ciclos (contando os
+pontos fixos) é produto de exatamente $n - c$ trocas, pois cada troca
+de dois elementos do mesmo ciclo o divide em dois. Logo a paridade é
+$(n - c) \bmod 2$.
+
+\begin{exemplo}[Quebra-cabeça de 15]
+  \indexardef{quebra-cabeca de 15@quebra-cabeça de 15}
+  Num tabuleiro $4 \times 4$ com 15 peças e um espaço vazio, cada
+  movimento troca o vazio com uma peça vizinha: muda a paridade da
+  permutação (vendo o vazio como uma peça) e muda em 1 a distância de
+  Manhattan do vazio ao canto inferior direito. A soma das duas
+  paridades é um invariante, e ela é par na configuração resolvida:
+  configurações com soma ímpar são impossíveis. A recíproca também
+  vale (toda configuração com soma par é resolvível), o que o teste do
+  código confere por BFS nos tabuleiros pequenos.
+\end{exemplo}
+
+\codigo[label=cod:paridade]{paridade.cpp}{Paridade de permutação e quebra-cabeça deslizante}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+Um \termo{monovariante} é uma quantidade que muda sempre no mesmo
+sentido (por exemplo, diminui a cada operação). Ele prova que um
+processo \emph{termina}: se a quantidade é um inteiro não negativo e
+diminui a cada passo, o processo para depois de no máximo o seu valor
+inicial em passos. É o argumento por trás de algoritmos que ``repetem
+enquanto houver melhora'' (como a busca local por um corte grande:
+mover um vértice de lado sempre que isso aumenta o corte termina,
+porque o corte é limitado pelo número de arestas).
+
+\subsection{Construções}
+\indexar{problema construtivo}
+
+Num \termo{problema construtivo}, pede-se \emph{um} objeto com certa
+propriedade (uma permutação, uma matriz, um grafo) ou que se diga que
+não existe. Estratégias:
+\begin{itemize}
+  \item \textbf{Casos pequenos e força bruta.} Uma busca exaustiva para
+    $n$ pequeno mostra para quais $n$ há resposta e sugere uma
+    estrutura (``as soluções sempre começam pelos pares'').
+  \item \textbf{Indução.} Construa a resposta para $n$ a partir da de
+    $n - 1$ ou $n - 2$ (acrescentando elementos nas pontas), e cuide
+    dos casos base à parte.
+  \item \textbf{Padrões regulares.} Xadrez (colorir pela paridade de
+    $i + j$), espirais, blocos repetidos, pares e depois ímpares.
+  \item \textbf{Escreva um verificador.} Uma função que confere se a
+    resposta satisfaz a propriedade, para usar no \emph{stress test}:
+    em problemas construtivos, há muitas respostas certas e o
+    verificador substitui a comparação de saídas.
+\end{itemize}
+
+\begin{exemplo}[Permutação sem vizinhos consecutivos]
+  Ordenar $1, \ldots, n$ de modo que elementos vizinhos não difiram de
+  1 (CSES \emph{Permutations}). A força bruta mostra que não há
+  resposta para $n = 2$ e $n = 3$. Para $n \ge 4$, escreva primeiro os
+  pares e depois os ímpares: $2, 4, \ldots, 1, 3, \ldots$ Dentro de cada
+  bloco, vizinhos diferem de 2; na junção, o maior par (pelo menos 4)
+  fica ao lado do 1.
+\end{exemplo}
+
+\subsection{Simulação}
+\indexardef{simulacao@simulação}
+
+Alguns problemas pedem apenas que o processo descrito seja executado.
+A dificuldade é a implementação: ler o enunciado com cuidado,
+escolher uma representação simples do estado e testar os casos de
+borda. Quando o número de passos é enorme ($10^{18}$) mas o número de
+estados possíveis é pequeno, o processo é \emph{eventualmente
+periódico}: guarde em que passo cada estado apareceu; ao rever um
+estado, o período é conhecido e os passos restantes são reduzidos
+módulo ele. Se o estado é um vértice de um grafo funcional, o
+algoritmo de Floyd e o \emph{binary lifting} da
+\cref{sec:grafos:funcionais} fazem o mesmo com menos memória.
+
+\codigo[label=cod:simulacao-ciclo]{simulacao-ciclo.cpp}{Simulação de muitos passos com detecção de ciclo}
+
+\complexidade{\bigO{E \log E}, \text{ com } E \text{ estados distintos visitados}}{\bigO{E}}
+
+\begin{cuidado}
+  Simulações erram nos detalhes: ordem das operações, empates,
+  ``a partir de quem'' a contagem recomeça, índices de 0 ou de 1.
+  Confira cada regra com os exemplos do enunciado, simulando à mão
+  antes de codificar.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Constantes e otimizações de baixo nível}
+\label{sec:adicionais:dicas}
+
+\indexardef{otimizacao de constante@otimização de constante}
+
+A complexidade assintótica decide quase tudo, mas não tudo: dois códigos
+$\bigO{n \log n}$ podem ter tempos que diferem por um fator 10. Na
+prova, só vale a pena mexer na constante quando a solução está
+\emph{correta} e a complexidade é a esperada, mas o tempo está perto do
+limite (estime: cerca de $10^8$ a $10^9$ operações simples por
+segundo, \cref{sec:fundamentos:complexidade}).
+
+\paragraph{Entrada e saída.} É o primeiro suspeito com entradas grandes.
+O template já desliga a sincronização com a \texttt{stdio} e
+desamarra o \cpp|cin| do \cpp|cout| (\cref{sec:apendice:template}); use \cpp|'\n'| em vez de \cpp|endl| (que força
+um flush a cada linha, exceto em interativos). Com milhões de números,
+uma leitura manual por blocos é várias vezes mais rápida.
+
+\indexardef{entrada e saida rapidas@entrada e saída rápidas!com \texttt{fread}}\indexar{fread@\texttt{fread}}
+\codigo[label=cod:rapido]{rapido.cpp}{Leitura rápida de inteiros com fread}
+
+\paragraph{Memória e cache.} Um acesso à memória fora do cache custa
+dezenas de vezes mais que uma operação aritmética. Por isso:
+\begin{itemize}
+  \item percorra matrizes na ordem em que estão na memória (linha a
+    linha em C++): em \cpp|for i, for j, a[i][j]|, nunca
+    \cpp|a[j][i]|; na multiplicação de matrizes, a ordem
+    \cpp|i, k, j| é muito mais rápida que \cpp|i, j, k|;
+  \item prefira vetores contíguos a estruturas com ponteiros
+    (\cpp|vector| a \cpp|list|, vetores de adjacência a \cpp|set|,
+    um vetor ordenado com busca binária a um \cpp|map| estático);
+  \item \cpp|vector<vector<int>>| com muitos vetores pequenos espalha os
+    dados; com o grafo estático, a representação em vetor único
+    (CSR: \cpp|inicio[v]| e \cpp|vizinhos[]|) é mais compacta;
+  \item use o menor tipo que cabe: \cpp|int| em vez de \cpp|long long|
+    em vetores enormes dobra o que cabe no cache.
+\end{itemize}
+
+\paragraph{Alocações.} Criar e destruir vetores dentro de laços (ou em
+cada chamada recursiva) custa caro. Declare-os fora e reutilize-os com
+\cpp|clear()| (que mantém a capacidade), ou use \cpp|reserve| quando o
+tamanho final for conhecido. Num problema com vários casos de teste,
+limpe só o que foi usado (os primeiros $n$ elementos), não o vetor
+inteiro do tamanho máximo.
+
+\paragraph{Estruturas da STL.} \cpp|unordered_map| tem constante alta e
+é vulnerável a entradas adversárias (\cref{sec:cpp:associativos});
+quando as chaves são pequenas, um vetor indexado é muito mais rápido.
+\cpp|set| e \cpp|map| fazem uma alocação por elemento. A recursão
+profunda (DFS em $10^6$ vértices) pode estourar a pilha; as versões
+iterativas (\cref{cod:dfs}) evitam isso.
+
+\paragraph{Pragmas.} \indexardef{pragma}
+As linhas abaixo, no topo do arquivo (antes dos \cpp|#include|), pedem
+ao compilador otimizações agressivas e instruções vetoriais:
+\begin{codigocpp}[title={Pragmas de otimização}]
+#pragma GCC optimize("O3,unroll-loops")
+#pragma GCC target("avx2,bmi,bmi2,popcnt,lzcnt")
+\end{codigocpp}
+Elas ajudam em laços simples sobre vetores (somas, mínimos, contagens),
+que o compilador transforma em operações sobre vários elementos de uma
+vez. Mas o \cpp|target| depende do processador do juiz: se ele não
+tiver AVX2, o programa termina com erro de instrução inválida
+(\veredito{RE}). Use só se souber que o juiz aceita, e teste antes.
+
+\begin{cuidado}
+  Otimizar a constante raramente transforma uma complexidade errada em
+  certa: $\bigO{n^2}$ com $n = 2 \cdot 10^5$ continua lento. Antes de
+  micro-otimizar, confira se não há um $\log$ ou um fator a mais
+  evitável.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:adicionais:problemas}
+
+Para aprofundar, veja \cite{laaksonen-handbook} e \cite{halim-cp4-1}.
+
+\begin{problemas}
+  \problema{Hidden Integer}{https://cses.fi/problemset/task/3112}{CSES}
+  \problema{Two Sets}{https://cses.fi/problemset/task/1092}{CSES}
+  \problema{Coin Piles}{https://cses.fi/problemset/task/1754}{CSES}
+  \problema{Bear and Prime 100}{https://codeforces.com/problemset/problem/679/A}{Codeforces 679A}
+  \problema{Money Sums}{https://cses.fi/problemset/task/1745}{CSES}
+  \problema{Interruptores}{https://judge.beecrowd.com/pt/problems/view/2884}{beecrowd 2884 (SBC 2018)}
+  \problema{Special Permutation}{https://codeforces.com/problemset/problem/1352/G}{Codeforces 1352G}
+  \problema{Cut and Stick}{https://codeforces.com/problemset/problem/1514/D}{Codeforces 1514D}
+  \problema{Meteors}{https://www.spoj.com/problems/METEORS/}{SPOJ METEORS}
+\end{problemas}

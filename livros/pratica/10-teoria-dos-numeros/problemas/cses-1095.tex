@@ -1,0 +1,35 @@
+\dadosproblema{
+  titulo   = {Exponentiation},
+  fonte    = {CSES 1095},
+  url      = {https://cses.fi/problemset/task/1095},
+  nivel    = 1,
+  tecnicas = {exponenciação rápida},
+  teoria   = {sec:tn:modular},
+}
+\begin{enunciado}
+Para cada um de $n$ pares $(a, b)$, calcule $a^b$ módulo $10^9 + 7$,
+considerando $0^0 = 1$.
+Limites: $n \le 2 \cdot 10^5$; $0 \le a, b \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Multiplicar $b$ vezes é $\bigO{b}$: lento. Como calcular $a^{2k}$
+  a partir de $a^k$?
+\item Escreva $b$ em binário: $a^b$ é o produto das potências
+  $a^{2^i}$ dos bits ligados.
+\end{dicas}
+\begin{solucao}
+A exponenciação rápida (\apostila{sec:tn:modular}) percorre os bits de
+$b$, elevando a base ao quadrado a cada passo e multiplicando o
+resultado pela base atual quando o bit é $1$: $\bigO{\log b} \approx
+30$ multiplicações. Reduza módulo $p$ depois de \emph{cada}
+multiplicação; dois valores menores que $p \approx 10^9$ têm produto
+menor que $10^{18}$, que cabe em \cpp|long long|.
+
+O caso $0^0$ sai sozinho: com $b = 0$ o laço não roda e o resultado
+fica $1$. Como teste rápido: pelo pequeno teorema de Fermat, $2^{p-1}
+\equiv 1 \Mod{p}$.
+
+\complexidade{\bigO{n \log b}}{\bigO{1}}
+
+\codigo{cses-1095.cpp}{Exponentiation}
+\end{solucao}

@@ -1,55 +1,6 @@
 # Conceitos e representação
 
 <!-- apostila:inicio -->
-
-Um **grafo** $G = (V, E)$ é formado por um conjunto de **vértices** $V$ e um conjunto de **arestas** $E$, cada uma ligando dois vértices. Usamos $n = |V|$ e $m = |E|$, e numeramos os vértices de $0$ a $n - 1$.
-
-!!! definicao "Definição 7.1 (Vocabulário básico)"
-
-    -   Num grafo **dirigido**, cada aresta $u \to v$ tem sentido; num **não dirigido**, $\{u, v\}$ pode ser percorrida nos dois sentidos.
-
-    -   Num grafo **ponderado**, cada aresta tem um **peso** (comprimento, custo, tempo).
-
-    -   O **grau** de $v$ é o número de arestas incidentes a $v$; em grafos dirigidos, distinguimos grau de entrada e de saída. A soma dos graus é $2m$.
-
-    -   Um **caminho** é uma sequência de vértices ligados por arestas; é *simples* se não repete vértices. Um **ciclo** é um caminho que volta ao início.
-
-    -   Um grafo não dirigido é **conexo** se há caminho entre quaisquer dois vértices. Uma **componente conexa** é um conjunto maximal de vértices conectados entre si.
-
-    -   Uma **árvore** é um grafo conexo sem ciclos (equivalentemente, conexo com $n - 1$ arestas). Um grafo dirigido sem ciclos é um **DAG** (*Directed Acyclic Graph*).
-
-## Representações
-
-<figure class="figura" markdown="span" id="fig-exemplo">
-![Grafo não dirigido ponderado e sua lista de adjacência (pares vizinho, peso). Ele é usado nos exemplos deste capítulo.](../assets/figuras/07-grafos/exemplo.svg){ .diagrama }
-<figcaption markdown="span"><strong>Figura 7.1.</strong> Grafo não dirigido ponderado e sua lista de adjacência (pares {vizinho, peso}). Ele é usado nos exemplos deste capítulo.</figcaption>
-</figure>
-
--   **Lista de adjacência** (`vector<vi> adj(n)`): para cada vértice, a lista dos vizinhos (ou de pares {vizinho, peso}). Usa $\bigO{n + m}$ de memória e percorre os vizinhos de $u$ em $\bigO{\deg u}$. É a representação padrão.
-
--   **Matriz de adjacência** ($n \times n$): `g[u][v]` indica a aresta (ou o seu peso). Testa uma aresta em $\bigO{1}$, mas usa $\bigO{n^2}$ de memória; serve para $n$ até alguns milhares e é a entrada natural de Floyd-Warshall.
-
--   **Lista de arestas** (`vector<tuple<...>>`): todas as arestas num vetor. É o que Kruskal e Bellman-Ford precisam.
-
-```cpp title="Leitura típica de um grafo não dirigido ponderado"
-int n, m;
-cin >> n >> m;
-vector<vector<pair<int, ll>>> adj(n);
-for (int i = 0; i < m; i++) {
-    int u, v; ll w;
-    cin >> u >> v >> w;
-    u--, v--;                         // entrada indexada a partir de 1
-    adj[u].push_back({v, w});
-    adj[v].push_back({u, w});         // omita se o grafo for dirigido
-}
-```
-
-**Grades como grafos.** Muitos problemas dão um mapa (labirinto, tabuleiro). Cada célula livre é um vértice, ligado às vizinhas nas 4 (ou 8) direções. Não é preciso construir o grafo: os vizinhos são gerados na hora com vetores de direção ([Código 7.2](bfs.md#cod-bfs-grid)). Esse é um exemplo de **grafo implícito**; outro comum é o grafo de estados de um quebra-cabeça.
-
-!!! cuidado "Cuidado"
-
-    Confira se os vértices da entrada começam em 0 ou em 1, se pode haver arestas repetidas ou laços ($u = v$), e se o grafo é conexo. Com $n = 10^5$ ou mais, a matriz de adjacência não cabe na memória.
-
 <!-- apostila:fim -->
 
 ## Exemplos e detalhes

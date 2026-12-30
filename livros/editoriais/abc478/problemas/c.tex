@@ -1,0 +1,82 @@
+\dadoseditorial{
+  titulo   = {Sort Subarray},
+  url      = {https://atcoder.jp/contests/abc478/tasks/abc478_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {ordenação, comparação com o resultado final},
+}
+
+\begin{enunciado}
+É dada uma sequência $A$ de $N$ inteiros. Você faz \emph{exatamente uma}
+operação: escolhe $K$ posições consecutivas e ordena os valores delas em
+ordem crescente, sem mexer no resto. Diga se é possível deixar $A$ inteira
+em ordem crescente (valores iguais podem ficar vizinhos).
+
+\textbf{Limites:} $1 \le K < N \le 2 \cdot 10^5$; $1 \le A_i \le N$.
+\end{enunciado}
+
+\begin{dicas}
+\item Se der certo, como fica a sequência no fim? Ela depende do trecho
+  escolhido?
+\item Compare $A$ com essa sequência final. O que precisa acontecer com as
+  posições em que as duas diferem?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{O final é conhecido.} A operação só troca valores de lugar. Se no
+fim tudo está em ordem, a sequência final é $B$, a versão ordenada de $A$.
+
+\textbf{As diferenças precisam caber no trecho.} Sejam $l$ e $r$ a primeira
+e a última posição em que $A$ e $B$ diferem. Fora do trecho escolhido, nada
+muda, então $l$ e $r$ precisam estar dentro dele. Isso exige
+\[ r - l + 1 \le K. \]
+
+\textbf{E isso basta.} Se a condição vale, existe um trecho de tamanho $K$
+que contém $l$ e $r$, porque $K < N$. Fora dele, $A$ já é igual a $B$.
+Como $A$ e $B$ têm os mesmos valores no total, elas também têm os mesmos
+valores dentro do trecho. Em $B$, esses valores estão em ordem, então
+ordenar o trecho de $A$ produz exatamente $B$.
+
+Se $A$ já está ordenada, não há diferença nenhuma, e a resposta é
+\texttt{Yes}: ordenar qualquer trecho não muda nada.
+
+\textbf{Por que a ideia ingênua falha.} Testar cada um dos $N - K + 1$
+trechos, ordenando e conferindo, custa pelo menos $N$ passos por trecho. No
+pior caso, passa de $10^{10}$.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Com $K = 6$, as linhas abaixo comparam $A$ e $B$. As posições diferentes
+estão em negrito.
+\begin{center}\small
+\begin{tabular}{lccccccccc}
+  \toprule
+  Posição & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  \midrule
+  $A$ & 1 & \textbf{4} & 1 & \textbf{4} & \textbf{2} & \textbf{1} & \textbf{3} & 5 & 6 \\
+  $B$ & 1 & \textbf{1} & 1 & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{4} & 5 & 6 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Temos $l = 2$ e $r = 7$, um trecho de tamanho $6 \le K$, e a resposta é
+\texttt{Yes}. A posição $3$ está no meio e não difere, mas isso não ajuda:
+o trecho escolhido é contínuo. Com $K = 5$, a resposta seria \texttt{No}.
+\end{exemplo}
+
+\complexidade{\bigO{N \log N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Contar quantas posições diferem, em vez de medir a distância entre
+    a primeira e a última. No exemplo, são $5$ posições, mas o trecho
+    precisa ter tamanho $6$.
+  \item Procurar só a primeira e a última descida ($A_i > A_{i+1}$). Em
+    $(2, 3, 1)$, a única descida está entre as posições $2$ e $3$, mas as
+    três posições mudam.
+  \item Esquecer a sequência já ordenada, em que $l$ e $r$ não existem.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:ordenacao}, sobre ordenação.}
+\testes{os 3 exemplos oficiais, todas as sequências com $N \le 6$ e valores
+até $\min(N, 4)$, com todo $K$, contra a definição e um caso com
+$N = 2 \cdot 10^5$. Sem envio ao juiz.}

@@ -1,0 +1,45 @@
+\dadosproblema{
+  titulo   = {F. Frangolino ali na mesa},
+  fonte    = {Maratona SBC 2025, primeira fase, problema F},
+  url      = {https://codeforces.com/gym/106073/problem/F},
+  nivel    = 3,
+  tecnicas = {valor esperado; atualização preguiçosa},
+  teoria   = {sec:combinatoria:probabilidade,sec:tn:modular},
+}
+\begin{enunciado}
+Um robô garçom começa na mesa $1$ e recebe $q$ comandos, cada um com um
+número $x$. Com chance $1/2$ ele entende ``vá para a mesa $x$'', e com
+chance $1/2$, ``anote $x$ milanesas na mesa atual''. Para cada uma das $n$
+mesas, qual é o número esperado de milanesas anotadas, módulo $10^9 + 7$?
+Limites: $n, q \le 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Quanto o comando $t$ acrescenta, em média, à mesa $v$? De que
+    probabilidade isso depende?
+  \item Depois de cada comando, a chance de todas as mesas cai pela metade e
+    só uma ganha algo. Como evitar atualizar todas?
+  \item Escreva a chance como $c_v / 2^t$. Enquanto $c_v$ não muda, o que a
+    mesa $v$ acumula é $c_v$ vezes uma soma que não depende dela.
+\end{dicas}
+\begin{solucao}
+\paragraph{Linearidade.} O comando $t$ anota $x_t$ milanesas na mesa $v$
+quando o robô está em $v$ (chance $P_t(v)$) e entende ``anote'' (chance
+$1/2$, independente). O total esperado em $v$ é $\sum_t P_t(v) \cdot x_t /
+2$.
+
+\paragraph{Como $P$ muda.} Depois do comando $t$, a chance de cada mesa cai
+pela metade, e a mesa $x_t$ ganha $1/2$. Fazer isso para todas as mesas
+custa $\bigO{n q}$.
+
+\paragraph{Tire o fator comum.} Escreva $P_t(v) = c_v / 2^t$. Agora
+$c_v$ só muda para a mesa do comando: $c_{x_t}$ aumenta $2^{t+1} / 2 = 2^t$
+(contando os comandos a partir de $t = 0$). Enquanto $c_v$ está parado, a
+mesa $v$ acumula $c_v \sum_t x_t / 2^{t+1}$, uma soma que não depende de
+$v$. Guarde essa soma global em \cpp|s| e, para cada mesa, o valor de
+\cpp|s| na última vez em que ela foi acertada. Acerte a mesa antes de mudar
+$c_v$, e todas no fim.
+
+\complexidade{\bigO{n + q}}{\bigO{n}}
+
+\codigo{sbc2025-f.cpp}{F. Frangolino ali na mesa (2025)}
+\end{solucao}

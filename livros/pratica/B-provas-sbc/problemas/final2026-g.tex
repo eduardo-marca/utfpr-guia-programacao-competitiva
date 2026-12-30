@@ -1,0 +1,30 @@
+\dadosproblema{
+  titulo   = {G. Gratitude Loop},
+  fonte    = {Final Brasileira 2026, problema G},
+  url      = {https://codeforces.com/gym/106849/problem/G},
+  nivel    = 1,
+  tecnicas = {simulação},
+  teoria   = {sec:cpp:sequenciais},
+}
+\begin{enunciado}
+Quando alguém aperta o botão, manda uma mensagem para quem lhe escreveu por
+último ou, se nunca recebeu nada, para a pessoa seguinte (depois da $N$ vem a
+$1$). Dada a ordem dos apertos, diga quantas mensagens cada pessoa recebe.
+Limites: $N, M \le 1000$.
+\end{enunciado}
+\begin{dicas}
+  \item O que você precisa lembrar de cada pessoa para saber a quem ela vai
+    escrever?
+  \item Que valor inicial faz com que quem nunca recebeu nada não seja um caso
+    especial?
+\end{dicas}
+\begin{solucao}
+Guarde um só valor por pessoa: o destinatário do próximo aperto. Ele começa
+como o vizinho seguinte e muda para $s$ quando a pessoa recebe uma mensagem
+de $s$. Assim o caso de quem nunca recebeu nada não precisa de um
+\cpp|if|.
+
+\complexidade{\bigO{N + M}}{\bigO{N}}
+
+\codigo{final2026-g.cpp}{G. Gratitude Loop (Final 2026)}
+\end{solucao}

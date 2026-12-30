@@ -1,0 +1,55 @@
+\dadosproblema{
+  titulo   = {A. Apple Pie},
+  fonte    = {Final Brasileira 2025, problema A},
+  url      = {https://codeforces.com/gym/106178/problem/A},
+  nivel    = 3,
+  tecnicas = {trilha euleriana; paridade; conexidade},
+  teoria   = {sec:grafos:euler},
+}
+\begin{enunciado}
+Uma sequência de números de $1$ a $N$ é boa se cada par de números
+diferentes aparece exatamente uma vez em posições vizinhas, e não há dois
+vizinhos iguais. Dados o começo (com $P$ números) e o fim (com $Q$) de uma
+sequência, com o meio perdido, ela pode ter sido boa? O meio pode ser
+vazio. Limites: $2 \le N \le 1000$; $P, Q \le 5 \cdot 10^5$.
+\end{enunciado}
+\begin{dicas}
+  \item Transforme os números em vértices. O que é cada par de vizinhos? E uma
+    sequência boa?
+  \item Marque o que as duas partes conhecidas já usaram. Que tipo de caminho
+    o meio perdido precisa ser?
+  \item Além dos graus, o que mais precisa valer para esse caminho existir? E
+    se uma das partes for vazia?
+\end{dicas}
+\begin{solucao}
+\paragraph{Traduza.} Os números são vértices, e cada par vizinho é uma
+aresta. Uma sequência boa é uma trilha que usa todas as arestas do grafo
+completo exatamente uma vez.
+
+\paragraph{O que já foi usado.} Marque as arestas das duas partes. Se
+alguma se repete, ou se há dois vizinhos iguais, a resposta é \texttt{N}. O
+que falta é uma trilha pelas arestas restantes, do último número da
+primeira parte, $a$, ao primeiro da segunda, $b$.
+
+\paragraph{Quando ela existe.} Pelo teorema de Euler, as arestas restantes
+precisam estar todas numa componente que contenha $a$ e $b$, e:
+\begin{itemize}
+  \item se $a \ne b$, os vértices de grau ímpar são exatamente $a$ e $b$;
+  \item se $a = b$, não há grau ímpar;
+  \item se uma das partes é vazia, uma ponta é livre: ou não há grau ímpar,
+    ou há dois, e a ponta conhecida é um deles.
+\end{itemize}
+Não é preciso tratar $N$ par separadamente: para $N \ge 4$ par, sobram graus
+ímpares demais, e a regra já responde.
+
+\begin{cuidado}
+  Se nenhuma aresta falta e as duas partes não são vazias, a resposta é
+  \texttt{N}: $a$ e $b$ estão em posições vizinhas, e o par deles
+  precisaria de uma aresta. E a conexidade importa: é possível gastar as
+  arestas em volta de $a$ e deixar o resto isolado.
+\end{cuidado}
+
+\complexidade{\bigO{N^2 + P + Q}}{\bigO{N^2}}
+
+\codigo{final2025-a.cpp}{A. Apple Pie (Final 2025)}
+\end{solucao}

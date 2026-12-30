@@ -1,0 +1,51 @@
+\dadosproblema{
+  titulo   = {Good Subarrays},
+  fonte    = {Codeforces 1398C},
+  url      = {https://codeforces.com/problemset/problem/1398/C},
+  nivel    = 2,
+  tecnicas = {somas de prefixo; contar prefixos iguais},
+  teoria   = {sec:fundamentos:prefixos},
+}
+\begin{enunciado}
+É dada uma sequência de $n$ dígitos (de $0$ a $9$), como uma string. Um
+subvetor (contíguo) é \emph{bom} se a soma dos seus dígitos é igual ao
+seu tamanho. Quantos subvetores bons existem? A entrada tem vários casos
+de teste.
+Limites: a soma dos $n$ de todos os casos é no máximo $10^5$.
+\end{enunciado}
+\begin{dicas}
+\item A condição ``soma igual ao tamanho'' mistura duas coisas que
+  crescem juntas. Dá para escrevê-la como uma soma só?
+\item Um subvetor de tamanho $L$ e soma $S$ é bom quando $S - L = 0$.
+  Isso é a soma de quais números?
+\item Subtraia $1$ de cada dígito: os subvetores bons passam a ser os de
+  soma zero, isto é, pares de prefixos iguais.
+\end{dicas}
+\begin{solucao}
+\paragraph{Uma soma só.} Um subvetor de tamanho $L$ é bom quando
+$\sum (d_i) = L = \sum 1$, ou seja, quando $\sum (d_i - 1) = 0$. Com
+$b_i = d_i - 1$, procuramos os subvetores de $b$ com soma zero.
+
+\paragraph{Prefixos iguais.} A soma de $b[l..r]$ é $p[r+1] - p[l]$, e é
+zero quando os dois prefixos são iguais. Contamos os pares de prefixos
+iguais, como em \cpp|contar_soma_x| com $x = 0$
+(\apostila{cod:prefixos}): para cada novo prefixo, somamos quantos
+anteriores têm o mesmo valor. Os prefixos ficam entre $-n$ e $8n$, então
+um vetor com deslocamento também serviria no lugar do \cpp|map|.
+
+\paragraph{Exemplo.} Para \texttt{11011}, $b = [0, 0, -1, 0, 0]$ e os
+prefixos são $0, 0, 0, -1, -1, -1$: o valor $0$ aparece $3$ vezes e o
+$-1$ também, o que dá $3 + 3 = 6$ subvetores bons. Para
+\texttt{600005}, os prefixos são $0, 5, 4, 3, 2, 1, 5$, e só o par de
+$5$ conta: o subvetor \texttt{00005}, de soma $5$ e tamanho $5$.
+
+\paragraph{Detalhes.} A resposta pode chegar a $\binom{n+1}{2} \approx 5
+\cdot 10^9$ (string só de \texttt{1}): \cpp|long long|. Como há vários
+casos, o \cpp|map| (ou o vetor) é recriado em cada um; limpar um vetor
+de tamanho fixo a cada caso seria lento se houvesse muitos casos
+pequenos.
+
+\complexidade{\bigO{n \log n} \text{ por caso}}{\bigO{n}}
+
+\codigo{cf-1398c.cpp}{Good Subarrays}
+\end{solucao}

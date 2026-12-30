@@ -1,0 +1,93 @@
+% =====================================================================
+%  Prática — Capítulo: Tópicos Adicionais
+%  Problemas: pratica/16-topicos-adicionais/problemas/<id>.tex
+%  Soluções:  pratica/16-topicos-adicionais/codigos/<id>.cpp
+%  Regras de escrita: INSTRUCOES.md
+% =====================================================================
+\capitulopratica{cap:adicionais}{Tópicos Adicionais}
+\diretoriopratica{16-topicos-adicionais}
+
+Este capítulo pratica o \apostila{cap:adicionais}. Os problemas daqui
+não têm um algoritmo só: são construções (``imprima qualquer
+solução''), invariantes, observações que reduzem o caso grande ao
+pequeno, e otimizações de constante com bitset. O método é o de sempre,
+com mais peso na experimentação: escrever uma força bruta, olhar casos
+pequenos e conferir a ideia antes de codificar. O capítulo começa com
+um roteiro; depois vêm três problemas resolvidos, quatro exercícios com
+dicas, dois exercícios de papel e a lista por nível.
+
+% ---------------------------------------------------------------------
+\section{Quando nada se encaixa}
+\label{sec:pratica:adicionais:roteiro}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X l@{}}
+  \toprule
+  \textbf{Sinal} & \textbf{Suspeita} & \textbf{Apostila} \\
+  \midrule
+  o juiz responde perguntas
+    & busca binária; contar consultas
+    & \apostila*{sec:adicionais:interativos} \\
+  muitas consultas, todas conhecidas no início
+    & técnicas offline
+    & \apostila*{sec:adicionais:offline} \\
+  hashing de conjuntos; teste rápido de igualdade
+    & aleatorização
+    & \apostila*{sec:adicionais:aleatorizacao} \\
+  DP de booleanos ou conjuntos, $n$ até $10^4$ ou $10^5$
+    & bitset
+    & \apostila*{sec:adicionais:bitset} \\
+  ``é possível?''; ``imprima qualquer''
+    & invariante; construção
+    & \apostila*{sec:adicionais:ad-hoc} \\
+  $n$ enorme num processo determinístico
+    & achar o ciclo
+    & \apostila*{sec:adicionais:ad-hoc} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Limites estranhos.} Um limite muito diferente dos outros
+(como $n \le 10^6$ e $m \le 10^3$) costuma esconder uma observação: às
+vezes o caso grande é trivial e só o pequeno precisa de algoritmo, como
+no Modulo Sum deste capítulo.
+
+% ---------------------------------------------------------------------
+\section{Problemas resolvidos}
+\label{sec:pratica:adicionais:resolvidos}
+
+\resolvido{cses-1092}
+\resolvido{cses-1745}
+\resolvido{cses-2138}
+
+% ---------------------------------------------------------------------
+\section{Exercícios}
+\label{sec:pratica:adicionais:exercicios}
+
+\exercicio{cses-1754}
+\exercicio{cses-2162}
+\exercicio{cf-1365b}
+\exercicio{cf-577b}
+
+% ---------------------------------------------------------------------
+\section{Exercícios de papel}
+\label{sec:pratica:adicionais:papel}
+
+Sem computador: responda com lápis e papel.
+
+\exercicio{papel-interativo}
+\exercicio{papel-ciclo}
+
+% ---------------------------------------------------------------------
+\section{Lista por nível}
+\label{sec:pratica:adicionais:lista}
+
+Os problemas do \apostila{cap:adicionais} que não foram usados acima,
+por nível. Para os juízes sem \emph{rating}, o nível é uma estimativa.
+
+\input{\dirpratica/lista}
+
+% ---------------------------------------------------------------------
+\dicasesolucoes

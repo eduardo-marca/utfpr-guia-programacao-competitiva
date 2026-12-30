@@ -3,53 +3,6 @@
 <!-- animacao:busca-binaria antes:"## Busca binária na resposta" -->
 
 <!-- apostila:inicio -->
-
-## Busca em vetor ordenado
-
-!!! ideia "Ideia principal"
-
-    Num vetor ordenado, compare $x$ com o elemento do meio: metade do vetor pode ser descartada. Após $\bigO{\log n}$ passos, sobra um único candidato.
-
-A forma mais útil de busca binária não procura “$x$ está no vetor?”, e sim “qual é o *primeiro* índice com $a[i] \ge x$?” (o `lower_bound`). A implementação mantém um **invariante**: a resposta está sempre em $[\mathit{lo}, \mathit{hi}]$. Se $a[\mathit{mid}] \ge x$, $\mathit{mid}$ é candidato e a resposta está em $[\mathit{lo}, \mathit{mid}]$; caso contrário, está em $[\mathit{mid} + 1, \mathit{hi}]$. O intervalo diminui a cada passo e o laço termina com $\mathit{lo} = \mathit{hi}$.
-
-## Busca binária na resposta
-
-A mesma ideia funciona sem vetor algum. Seja $\mathit{ok}(x)$ um predicado **monótono**: falso para valores pequenos e verdadeiro a partir de um ponto ($\mathtt{F\,F\,F\,F\,V\,V\,V}$). A busca binária encontra o primeiro verdadeiro com $\bigO{\log(\mathit{hi} - \mathit{lo})}$ avaliações.
-
-Isso transforma problemas de *otimização* (“qual o menor tempo?”) em problemas de *decisão* (“dá para fazer em tempo $T$?”), que costumam ser bem mais fáceis.
-
-!!! exemplo "Exemplo: Factory Machines, CSES"
-
-    Há $n$ máquinas; a máquina $i$ fabrica um produto a cada $k_i$ segundos, e todas trabalham em paralelo. Qual o menor tempo para fabricar $t$ produtos? Responder diretamente é difícil, mas *decidir* se o tempo $T$ basta é fácil: em $T$ segundos, a máquina $i$ fabrica $\floor{T / k_i}$ produtos, então $T$ basta se $\sum_i \floor{T/k_i} \ge t$. Esse predicado é monótono (mais tempo nunca atrapalha), e a resposta está entre $0$ e $t \cdot \min k_i$ (só a máquina mais rápida já basta). A função `tempo_minimo` do [Código 3.9](#cod-busca-binaria) resolve o problema em $\bigO{n \log(t \cdot \min k_i)}$.
-
-## Busca em reais
-
-Quando a resposta é um número real, não há “próximo valor”. Em vez de parar quando $\mathit{hi} - \mathit{lo} < \varepsilon$ (que pode nunca acontecer por erros de arredondamento), fazemos um número fixo de iterações: cada uma divide o intervalo por 2, e 100 iterações reduzem qualquer intervalo razoável abaixo da precisão do `double`.
-
-<a id="cod-busca-binaria" class="ancora"></a>
-
-```cpp title="Código 3.9 · Busca binária: em vetor, na resposta e em reais"
---8<-- "03-tecnicas-fundamentais/busca-binaria.cpp"
-```
-
-<div class="complexidade" markdown>
-
-**Tempo:** $\bigO{\log n} \text{ avaliações do predicado}$
-
-**Memória:** $\bigO{1}$
-
-</div>
-
-!!! cuidado "Cuidado"
-
-    -   **Laço infinito.** Com `mid = (lo + hi) / 2`, a atualização deve ser `hi = mid` e `lo = mid + 1`. Usar `lo = mid` faz o laço parar de progredir quando $\mathit{hi} = \mathit{lo} + 1$.
-
-    -   **Limites.** O valor inicial de $\mathit{hi}$ precisa ser uma resposta garantidamente válida, e $\mathit{lo}$ precisa cobrir a menor resposta possível. Limites errados dão respostas erradas sem nenhum aviso.
-
-    -   **Overflow no predicado.** Para $T$ grande, somas como $\sum T/k_i$ podem estourar até `long long`; pare de somar assim que atingir o necessário, como em `tempo_minimo`.
-
-    -   **Negativos.** `(lo + hi) / 2` arredonda em direção a zero; `lo + (hi - lo) / 2` é seguro para qualquer sinal.
-
 <!-- apostila:fim -->
 
 ## Exemplos e detalhes

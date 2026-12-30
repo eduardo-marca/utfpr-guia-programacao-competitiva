@@ -1,0 +1,45 @@
+\dadosproblema{
+  titulo   = {Fenwick à mão},
+  nivel    = 2,
+  tecnicas = {simulação da árvore de Fenwick},
+  teoria   = {sec:ed:fenwick},
+}
+\begin{enunciado}
+Use a árvore de Fenwick da apostila (\apostila{cod:fenwick}), com o
+vetor $a = [3, 1, 4, 1, 5, 9, 2, 6]$ (índices $0$ a $7$ na interface,
+$1$ a $8$ no vetor interno \texttt{t}).
+\begin{enumerate}[label=(\alph*)]
+  \item Escreva \texttt{t[1..8]} depois de inserir todos os valores.
+  \item Quais posições de \texttt{t} a chamada \cpp|add(4, v)| altera?
+  \item Quais posições \cpp|soma(7)| lê, e quanto ela devolve?
+  \item Quanto devolve \cpp|lower_bound(10)|? E \cpp|lower_bound(9)|?
+  \item Depois de \cpp|add(2, 5)|, quais valores de \texttt{t} mudam, e
+    para quanto?
+\end{enumerate}
+\end{enunciado}
+\begin{dicas}
+\item A posição $i$ de \texttt{t} guarda a soma dos $i \mathbin{\&} (-i)$
+  elementos que terminam em $i$.
+\item \cpp|add| sobe somando o último bit; \cpp|soma| desce tirando o
+  último bit.
+\end{dicas}
+\begin{solucao}
+\begin{enumerate}[label=(\alph*)]
+  \item \texttt{t} $= [3, 4, 4, 9, 5, 14, 2, 31]$. Por exemplo,
+    \texttt{t[6]} cobre as posições $5$ e $6$ (internas), que valem $5$
+    e $9$; \texttt{t[8]} cobre tudo: $31$.
+  \item O índice $4$ da interface é a posição interna $5$; somando o
+    último bit: $5 \to 6 \to 8$. São as posições $5$, $6$ e $8$.
+  \item Tirando o último bit: $7 \to 6 \to 4 \to 0$. Lê \texttt{t[7]},
+    \texttt{t[6]} e \texttt{t[4]}: $2 + 14 + 9 = 25$, a soma dos sete
+    primeiros elementos.
+  \item As somas de prefixo são $3, 4, 8, 9, 14, \ldots$: o primeiro
+    prefixo $\ge 10$ termina no índice $4$, e o primeiro $\ge 9$, no
+    índice $3$.
+  \item O índice $2$ é a posição interna $3$: $3 \to 4 \to 8$. Mudam
+    \texttt{t[3]} ($4 \to 9$), \texttt{t[4]} ($9 \to 14$) e
+    \texttt{t[8]} ($31 \to 36$).
+\end{enumerate}
+Errar a conversão entre o índice da interface e o interno (o \cpp|i++|
+de \cpp|add|) é a fonte mais comum de erro ao adaptar a Fenwick.
+\end{solucao}

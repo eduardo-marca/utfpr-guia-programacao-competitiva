@@ -1,0 +1,52 @@
+\dadosproblema{
+  titulo   = {Maximal Intersection},
+  fonte    = {Codeforces 1029C},
+  url      = {https://codeforces.com/problemset/problem/1029/C},
+  nivel    = 2,
+  tecnicas = {prefixos e sufixos de máximo e mínimo},
+  teoria   = {sec:paradigmas:busca-completa},
+}
+\begin{enunciado}
+São dados $n$ segmentos $[l_i, r_i]$ na reta. Retire exatamente um
+deles de modo que a interseção dos restantes seja a mais longa
+possível, e imprima esse comprimento (a interseção pode ser vazia ou um
+ponto; nesses casos, o comprimento é $0$).
+Limites: $2 \le n \le 3 \cdot 10^5$; $0 \le l_i \le r_i \le 10^9$.
+\end{enunciado}
+\begin{dicas}
+\item Qual é a interseção de um conjunto de segmentos, em termos dos
+  $l$ e dos $r$?
+\item Tentar retirar cada segmento e recalcular é $\bigO{n^2}$. O que
+  muda quando se retira o segmento $i$?
+\item Sem o segmento $i$, o maior $l$ é o máximo entre o prefixo
+  $0..i-1$ e o sufixo $i+1..n-1$. Pré-calcule esses máximos (e os
+  mínimos dos $r$).
+\end{dicas}
+\begin{solucao}
+\paragraph{Interseção.} A interseção de vários segmentos é
+$[\max l, \min r]$, com comprimento $\max(0, \min r - \max l)$.
+
+\paragraph{Força bruta guiada.} Há só $n$ escolhas (qual segmento
+retirar), então a busca completa
+(\apostila{sec:paradigmas:busca-completa}) é viável, desde que cada
+escolha custe $\bigO{1}$. Sem o segmento $i$, o maior $l$ é o máximo
+de $\max(l_0, \ldots, l_{i-1})$ e $\max(l_{i+1}, \ldots, l_{n-1})$.
+Máximo e mínimo não têm inversa, então não dá para ``tirar'' $l_i$ de
+um máximo total (como se faz com somas); mas prefixos e sufixos de
+máximo, calculados em $\bigO{n}$, resolvem. O mesmo vale para o menor
+$r$.
+
+\paragraph{Outra forma.} Só vale a pena retirar o segmento com o maior
+$l$ ou o com o menor $r$ (retirar qualquer outro não muda a
+interseção). Testar esses dois candidatos também resolve, e é um bom
+argumento para conferir à mão.
+
+\paragraph{Exemplo.} Para $[1, 8]$, $[3, 10]$, $[0, 6]$, $[7, 12]$:
+retirando $[7, 12]$ fica $[3, 6]$, de comprimento $3$; retirando
+$[0, 6]$ fica $[7, 8]$, de comprimento $1$; retirando qualquer dos
+outros dois, a interseção é vazia. Resposta: $3$.
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\codigo{cf-1029c.cpp}{Maximal Intersection}
+\end{solucao}

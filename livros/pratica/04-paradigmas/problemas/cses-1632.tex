@@ -1,0 +1,71 @@
+\dadosproblema{
+  titulo   = {Movie Festival II},
+  fonte    = {CSES 1632},
+  url      = {https://cses.fi/problemset/task/1632},
+  nivel    = 3,
+  tecnicas = {escalonamento de intervalos; guloso com multiset},
+  teoria   = {sec:paradigmas:gulosos},
+}
+\begin{enunciado}
+Um festival exibe $n$ filmes; o filme $i$ começa no instante $a_i$ e
+termina em $b_i$. Um grupo de $k$ amigos vai ao festival, e cada um só
+vê filmes inteiros, um de cada vez (pode começar um filme no instante
+em que outro termina). Qual é o maior número total de filmes vistos,
+somando todos os amigos? Filmes diferentes podem ser vistos por pessoas
+diferentes ao mesmo tempo.
+Limites: $1 \le k \le n \le 2 \cdot 10^5$; $1 \le a_i < b_i \le 10^9$.
+\end{enunciado}
+\begin{solucao}
+\paragraph{O caso $k = 1$.} É o escalonamento de intervalos da apostila
+(\apostila{sec:paradigmas:gulosos}): em ordem de término, pegue cada
+filme que começa depois do fim do último escolhido.
+
+\paragraph{Duas ideias que não funcionam.}
+\begin{itemize}
+  \item \textbf{Rodar o guloso de uma pessoa $k$ vezes}, cada vez com os
+    filmes que sobraram. Com $k = 2$ e os filmes $[1, 5)$, $[2, 4)$,
+    $[4, 8)$ e $[5, 6)$: a primeira pessoa pega $[2, 4)$ e $[5, 6)$, e
+    a segunda só consegue um dos outros dois, que se cruzam. Total $3$,
+    mas $[2, 4), [4, 8)$ para uma pessoa e $[1, 5), [5, 6)$ para a
+    outra dão $4$. A primeira pessoa escolheu sem pensar na segunda.
+  \item \textbf{Dar cada filme a quem ficou livre mais cedo.} Com
+    $k = 2$ e os filmes $[1, 2)$, $[2, 3)$, $[1, 5)$: em ordem de
+    término, $[1, 2)$ vai para a pessoa A, e $[2, 3)$ vai para B, que
+    está livre desde o início. Agora as duas estão ocupadas no instante
+    $1$, e $[1, 5)$ fica de fora: total $2$. Dando $[2, 3)$ para A (que
+    acabou de ficar livre, no instante $2$), sobra B para $[1, 5)$:
+    total $3$.
+\end{itemize}
+
+\paragraph{A regra certa.} Percorra os filmes em ordem de término. Para
+o filme $[a, b)$, entre as pessoas livres a tempo (livres num instante
+$\le a$), dê o filme àquela que ficou livre \emph{mais tarde}; se
+ninguém está livre a tempo, pule o filme. A segunda ideia errada mostra
+por quê: quem ficou livre mais cedo é a pessoa mais ``flexível'', e
+deve ser guardada para filmes que começam cedo.
+
+\paragraph{Por que pegar o filme, se alguém está livre.} Como os filmes
+vêm em ordem de término, o filme atual termina antes de todos os
+próximos. Pelo mesmo argumento de troca do caso $k = 1$, numa solução
+ótima a pessoa escolhida pode trocar o próximo filme dela por este sem
+atrapalhar nada depois. E, entre as pessoas livres, usar a que ficou
+livre mais tarde deixa o conjunto de instantes livres o maior possível
+(elemento a elemento) para o futuro.
+
+\paragraph{Implementação.} Guarde num \cpp|multiset| o instante em que
+cada pessoa fica livre (no começo, $k$ zeros). Para $[a, b)$,
+\cpp|upper_bound(a)| dá o primeiro instante $> a$; o anterior é o
+maior $\le a$. Se não existe, ninguém chega a tempo; senão, troque esse
+instante por $b$.
+
+\paragraph{Exemplo.} Com $k = 2$ e os filmes $[1, 4)$, $[2, 3)$,
+$[3, 6)$, $[4, 7)$, $[5, 8)$ e $[6, 9)$, em ordem de término:
+$[2, 3)$ e $[1, 4)$ ocupam as duas pessoas (livres em $3$ e $4$);
+$[3, 6)$ vai para a livre em $3$; $[4, 7)$, para a livre em $4$;
+$[5, 8)$ não tem ninguém livre a tempo ($6$ e $7$ são depois de $5$);
+$[6, 9)$ vai para a livre em $6$. Resposta: $5$.
+
+\complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\codigo{cses-1632.cpp}{Movie Festival II}
+\end{solucao}

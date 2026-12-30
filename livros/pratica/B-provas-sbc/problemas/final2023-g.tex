@@ -1,0 +1,55 @@
+\dadosproblema{
+  titulo   = {G. GPS on a Flat Earth},
+  fonte    = {Final Brasileira 2023, problema G},
+  url      = {https://codeforces.com/gym/104736/problem/G},
+  nivel    = 3,
+  tecnicas = {distância de Manhattan; rotação de 45 graus},
+  teoria   = {sec:geometria:vetores},
+}
+\begin{enunciado}
+Dadas $N$ torres e a distância de Manhattan exata de cada uma ao usuário, liste
+todas as posições inteiras possíveis. Há pelo menos uma. Limites:
+$N \le 10^5$, coordenadas até $10^4$ e distâncias até $4 \cdot 10^4$.
+\end{enunciado}
+\begin{dicas}
+  \item Os pontos à mesma distância de Manhattan de uma torre formam um
+    losango. Que mudança de coordenadas o transforma em um quadrado de lados
+    paralelos aos eixos?
+  \item A resposta está no contorno do quadrado da primeira torre. Estude um
+    lado de cada vez: o que outra torre deixa passar nele?
+  \item Uma torre deixa passar um intervalo inteiro, no máximo dois pontos ou
+    nada. O que fazer em cada um desses casos?
+\end{dicas}
+\begin{solucao}
+\paragraph{Gire o plano.} Com $u = x + y$ e $v = x - y$, a distância de
+Manhattan vira $\max(\abs{\Delta u}, \abs{\Delta v})$. Os pontos à distância
+$D$ de uma torre formam o contorno de um quadrado de lados paralelos aos
+eixos.
+
+\paragraph{Um lado de cada vez.} A resposta está em um dos quatro lados do
+quadrado da primeira torre. Fixe o lado $u = u_0$ e veja o que cada torre
+$(a, b, d)$ deixa passar nele:
+\begin{itemize}
+  \item se $\abs{u_0 - a} = d$, um \emph{intervalo} de valores de $v$, de
+    $b - d$ a $b + d$;
+  \item se $\abs{u_0 - a} < d$, só os dois pontos $v = b \pm d$;
+  \item se $\abs{u_0 - a} > d$, nada.
+\end{itemize}
+Se todas dão intervalos, a resposta é a interseção deles. Se alguma deixa só
+dois pontos, teste os dois contra todas as torres.
+
+\paragraph{Uma tentativa que falha.} Testar cada ponto do primeiro contorno
+contra todas as torres parece barato, porque quase todos são eliminados logo.
+Mas as torres podem estar todas do mesmo lado do usuário e concordar em um
+segmento longo, e nenhum ponto cai cedo.
+
+\begin{cuidado}
+  Só valem pontos com $u$ e $v$ de mesma paridade, os que correspondem a $x$ e
+  $y$ inteiros. Os cantos do quadrado aparecem em dois lados: tire as
+  repetições.
+\end{cuidado}
+
+\complexidade{\bigO{N + D \log D}}{\bigO{N + D}}
+
+\codigo{final2023-g.cpp}{G. GPS on a Flat Earth (Final 2023)}
+\end{solucao}

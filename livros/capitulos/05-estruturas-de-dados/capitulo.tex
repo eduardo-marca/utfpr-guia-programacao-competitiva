@@ -1,0 +1,1285 @@
+% =====================================================================
+%  Capítulo: Estruturas de Dados
+%  Códigos:  capitulos/05-estruturas-de-dados/codigos/
+%  Regras de escrita e de código: INSTRUCOES.md
+% =====================================================================
+\chapter{Estruturas de Dados}
+\label{cap:ed}
+\diretoriocapitulo{05-estruturas-de-dados}
+
+Muitos problemas pedem para responder, muitas vezes, perguntas sobre um
+conjunto de dados que também muda: ``qual o mínimo deste intervalo?'',
+``estes dois elementos estão no mesmo grupo?'', ``qual a soma deste
+trecho depois de alterar aquele valor?''. Responder cada pergunta do zero
+custa $\bigO{n}$, e com $n$ e $q$ da ordem de $10^5$ isso dá $10^{10}$
+operações. As estruturas deste capítulo organizam os dados de forma que
+cada consulta ou atualização custe $\bigO{\log n}$, $\bigO{1}$ ou quase
+isso.
+
+As seções seguem do mais simples ao mais geral: pilhas e filas
+monotônicas, a estrutura de conjuntos disjuntos (DSU), a \emph{sparse
+table} para vetores estáticos, a árvore de Fenwick e a \emph{segment
+tree}, que resolve a maior parte dos problemas de consultas em intervalos.
+Depois vêm as variações da segment tree (lazy propagation, versões
+dinâmica e persistente, merge, merge sort tree, \emph{beats}), a decomposição em
+raiz quadrada com o algoritmo de Mo e, por fim, a treap, uma árvore de
+busca balanceada que também opera sobre sequências.
+
+\textbf{Pré-requisitos:} \cref{cap:cpp,cap:fundamentos}, em especial somas
+de prefixo, busca binária e manipulação de bits.
+
+% ---------------------------------------------------------------------
+\section{Pilha e fila monotônicas}
+\label{sec:ed:monotonica}
+
+\indexardef{pilha monotonica@pilha monotônica}\indexardef{fila monotonica@fila monotônica}
+
+\paragraph{Problema.} Para cada posição $i$ de um vetor, encontre a
+posição mais próxima à esquerda com valor menor que $a[i]$ (o
+\termo{menor anterior}). Pela força bruta, cada posição percorre o vetor
+para trás: $\bigO{n^2}$ no pior caso.
+
+\begin{ideia}
+  Se $j < k$ e $a[j] \ge a[k]$, então $j$ nunca será a resposta de nenhuma
+  posição depois de $k$: $k$ está mais perto e é menor ou igual. Basta
+  guardar, numa pilha, os candidatos que ainda podem ser resposta; os
+  valores na pilha ficam em ordem crescente.
+\end{ideia}
+
+Ao processar $i$, removemos do topo da pilha todos os índices com valor
+$\ge a[i]$ (eles não servem mais para ninguém). O que sobra no topo é o
+menor anterior de $i$; depois, empilhamos $i$. Cada índice entra e sai da
+pilha no máximo uma vez, então o total é $\bigO{n}$, apesar do
+\cpp|while| dentro do \cpp|for| (análise amortizada,
+\cref{sec:fundamentos:complexidade}). Uma pilha assim, sempre ordenada, é
+chamada de \termo{pilha monotônica}.
+
+\begin{exemplo}[{Menor anterior em $a = [3, 1, 4, 1, 5, 2]$}]
+  \begin{center}
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    $i$ & $a[i]$ & pilha (valores) após processar & resposta \\
+    \midrule
+    0 & 3 & $[3]$ & $-1$ \\
+    1 & 1 & $[1]$ (o 3 sai) & $-1$ \\
+    2 & 4 & $[1, 4]$ & 1 \\
+    3 & 1 & $[1]$ (saem 4 e 1) & $-1$ \\
+    4 & 5 & $[1, 5]$ & 3 \\
+    5 & 2 & $[1, 2]$ (o 5 sai) & 3 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{exemplo}
+
+\paragraph{Maior retângulo em histograma.}
+\indexardef{maior retangulo em histograma@maior retângulo em histograma}
+Dado um histograma com barras de largura 1 e alturas $h_i$, qual o maior
+retângulo contido nele? O maior retângulo tem a altura de alguma barra
+$i$ e se estende para os lados enquanto as barras forem pelo menos tão
+altas quanto $h_i$: do menor anterior até o menor seguinte (exclusive).
+Calculando os dois com pilhas monotônicas (o menor seguinte é o menor
+anterior do vetor invertido), a resposta sai em $\bigO{n}$.
+
+\paragraph{Mínimo em janela deslizante.}
+A mesma ideia resolve o mínimo de cada janela de tamanho $k$
+(\cref{sec:fundamentos:janela}) em $\bigO{n}$: usamos um \cpp|deque| de
+índices com valores crescentes. Novos elementos entram por trás,
+removendo os maiores ou iguais; a frente é o mínimo da janela e sai quando
+fica fora dela. Essa estrutura é a \termo{fila monotônica}.
+
+\codigo[label=cod:monotonica]{monotonica.cpp}{Pilha e fila monotônicas}
+
+\complexidade{\bigO{n}}{\bigO{n}}
+
+\begin{dica}
+  Variações: ``maior anterior'' (troque \cpp|>=| por \cpp|<=|), ``menor
+  ou igual anterior'' (troque \cpp|>=| por \cpp|>|) e ``menor seguinte''
+  (percorra da direita para a esquerda). Pense sempre em quais
+  candidatos podem ser descartados para sempre.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Union-Find (DSU)}
+\label{sec:ed:dsu}
+
+\indexardef{DSU}\indexardef{union-find|see{DSU}}\indexardef{conjuntos disjuntos|see{DSU}}
+
+\paragraph{Problema.} Há $n$ cidades e, uma a uma, estradas são
+construídas. Depois de cada construção, quantas componentes conexas
+existem? E duas cidades dadas estão ligadas? Refazer uma busca no grafo a
+cada estrada custa $\bigO{n + m}$ por operação.
+
+A estrutura \termo{Union-Find}, ou \termo{DSU} \ingles{Disjoint Set Union},
+mantém uma partição de $\{0, \ldots, n-1\}$ em conjuntos disjuntos com
+duas operações: \emph{find}$(x)$, que devolve o representante do conjunto
+de $x$, e \emph{unir}$(a, b)$, que junta os conjuntos de $a$ e $b$. Dois
+elementos estão no mesmo conjunto se e somente se têm o mesmo
+representante.
+
+\begin{ideia}
+  Cada conjunto é uma árvore em que cada elemento aponta para um pai; o
+  representante é a raiz. Para unir, basta pendurar uma raiz na outra.
+\end{ideia}
+
+Sem cuidados, as árvores podem virar caminhos longos e \emph{find} custa
+$\bigO{n}$. Duas otimizações resolvem isso:
+
+\begin{itemize}
+  \item \textbf{União por tamanho:} pendure sempre a árvore \emph{menor}
+    na maior. Um elemento só desce um nível quando o tamanho do seu
+    conjunto pelo menos dobra, então a altura é $\bigO{\log n}$.
+  \item \textbf{Compressão de caminho:} ao fazer \emph{find}$(x)$, faça
+    todos os elementos do caminho apontarem diretamente para a raiz.
+\end{itemize}
+
+Com as duas, uma sequência de $m$ operações custa
+$\bigO{m \, \alpha(n)}$, em que $\alpha$ é a inversa da função de
+Ackermann, que não passa de 4 para qualquer $n$ imaginável: na prática,
+cada operação é constante.
+
+\codigo[label=cod:dsu]{dsu.cpp}{Union-Find com compressão de caminho e união por tamanho}
+
+\complexidade{\bigO{\alpha(n)} \text{ amortizado por operação}}{\bigO{n}}
+
+\begin{cuidado}
+  A versão recursiva de \cpp|find| tem profundidade igual à altura da
+  árvore, que é $\bigO{\log n}$ graças à união por tamanho. Sem a união
+  por tamanho, a recursão pode chegar a profundidade $n$ e estourar a
+  pilha.
+\end{cuidado}
+
+\paragraph{DSU com informações extras.}
+\indexar{DSU!com paridade}
+Como cada conjunto tem um representante, é fácil guardar dados do
+conjunto inteiro na raiz: tamanho (como em \cref{cod:dsu}), soma, mínimo,
+número de arestas etc., combinando os dados das duas raízes em
+\emph{unir}. Também é possível guardar informações \emph{relativas} de
+cada elemento ao seu pai. Um exemplo importante é a \termo{paridade}: com
+ela, o DSU responde se dois elementos estão ``do mesmo lado'' e detecta
+contradições em restrições como ``$a$ e $b$ estão em lados opostos'', o
+que equivale a testar, enquanto as arestas chegam, se um grafo continua
+bipartido. Na compressão de caminho, a paridade de $x$ até a raiz é o XOR
+das paridades no caminho.
+
+\codigo[label=cod:dsu-paridade]{dsu-paridade.cpp}{DSU com paridade}
+
+\begin{exemplo}[Road Construction, CSES]
+  São construídas $m$ estradas; depois de cada uma, imprima o número de
+  componentes e o tamanho da maior. Com o DSU, \cpp|componentes| já é
+  mantido em \cpp|unir|, e o maior tamanho só pode crescer, então basta
+  atualizá-lo com \cpp|tamanho(a)| depois de cada união:
+  $\bigO{m \, \alpha(n)}$ no total.
+\end{exemplo}
+
+\subsection{DSU com rollback}
+\indexardef{DSU!com rollback}\indexardef{rollback|see{DSU com rollback}}
+
+Algumas técnicas precisam \emph{desfazer} uniões: uma busca que tenta
+uma escolha e volta atrás, ou um processamento offline em que arestas
+existem só durante um intervalo de tempo. Com a compressão de caminho,
+desfazer é difícil (ela altera muitos ponteiros). Sem ela, cada união
+altera só o pai de uma raiz e o tamanho de outra: basta guardar essas
+mudanças numa pilha e, para voltar a um momento anterior, desempilhar e
+restaurar. A união por tamanho continua garantindo altura
+$\bigO{\log n}$, então \emph{find} custa $\bigO{\log n}$.
+
+\codigo[label=cod:dsu-rollback]{dsu-rollback.cpp}{DSU com rollback}
+
+\complexidade{\bigO{\log n} \text{ por operação; desfazer } \bigO{1} \text{ por união}}{\bigO{n}}
+
+\paragraph{Conectividade dinâmica offline.}
+\indexardef{conectividade dinamica offline@conectividade dinâmica offline}
+Arestas são inseridas e removidas, e após cada evento queremos o número
+de componentes (CSES \emph{Dynamic Connectivity}). O DSU não sabe
+remover, mas, conhecendo todos os eventos de antemão, sabemos o
+intervalo de tempo $[i, j]$ em que cada aresta existe. Construímos uma
+segment tree sobre os instantes $0, \ldots, q - 1$ e guardamos cada
+aresta nos $\bigO{\log q}$ nós que cobrem o seu intervalo
+(\cref{sec:ed:segtree}). Uma DFS nessa árvore une as arestas do nó ao
+entrar e as desfaz ao sair; numa folha $t$, o DSU contém exatamente as
+arestas vivas no instante $t$. Como exercício, acrescente ao
+DSU com rollback a paridade do \cref{cod:dsu-paridade} (sem compressão
+de caminho, a paridade até a raiz é o XOR ao subir): a mesma técnica
+passa a testar se o grafo continua bipartido após cada evento (CF
+\emph{Bipartite Checking}).
+
+\codigo[label=cod:conectividade-offline]{conectividade-offline.cpp}{Conectividade dinâmica offline com DSU com rollback}
+
+\complexidade{\bigO{(n + q) \log q \log n}}{\bigO{n + q \log q}}
+
+% ---------------------------------------------------------------------
+\section{Sparse table}
+\label{sec:ed:sparse-table}
+
+\indexardef{sparse table}\indexardef{RMQ}
+
+\paragraph{Problema.} Dado um vetor \emph{fixo}, responda muitas
+consultas ``qual o mínimo de $a[l..r]$?'' (\termo{RMQ}, \emph{range
+minimum query}). Prefixos não funcionam, pois o mínimo não tem operação
+inversa (\cref{sec:fundamentos:prefixos}).
+
+\begin{ideia}
+  Pré-calcule o mínimo de todos os intervalos cujo tamanho é uma potência
+  de 2. Qualquer intervalo $[l, r]$ é coberto por \emph{dois} desses
+  blocos, que podem se sobrepor: o que começa em $l$ e o que termina em
+  $r$, ambos de tamanho $2^k$ com $k = \floor{\log_2(r - l + 1)}$.
+\end{ideia}
+
+Seja $t[k][i]$ o mínimo de $a[i .. i + 2^k - 1]$. Então $t[0][i] = a[i]$ e
+$t[k][i] = \min(t[k-1][i],\ t[k-1][i + 2^{k-1}])$: um bloco de tamanho
+$2^k$ é a união de dois blocos de tamanho $2^{k-1}$. A tabela tem
+$\bigO{n \log n}$ posições, cada uma calculada em $\bigO{1}$. A consulta
+usa dois blocos sobrepostos, o que não altera o mínimo: uma operação com
+$x \circ x = x$ é chamada \termo{idempotente}\indexar{idempotente}.
+
+\codigo[label=cod:sparse-table]{sparse-table.cpp}{Sparse table para mínimo em intervalo}
+
+\complexidade{\bigO{n \log n} \text{ de construção}, \bigO{1} \text{ por consulta}}{\bigO{n \log n}}
+
+\begin{exemplo}[Consulta $l = 2$, $r = 8$]
+  O intervalo tem $7$ elementos; $k = \floor{\log_2 7} = 2$. Os blocos
+  são $[2, 5]$ e $[5, 8]$, ambos de tamanho 4, que cobrem $[2, 8]$
+  (o elemento 5 aparece nos dois). A resposta é
+  $\min(t[2][2], t[2][5])$.
+\end{exemplo}
+
+\begin{cuidado}
+  A sparse table só serve para vetores \emph{estáticos}: uma alteração
+  pode invalidar $\bigO{n}$ posições da tabela. Para somas (que não são
+  idempotentes), os dois blocos sobrepostos contariam elementos duas
+  vezes; use prefixos ou, com atualizações, Fenwick e segment tree.
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Árvore de Fenwick (BIT)}
+\label{sec:ed:fenwick}
+
+\indexardef{Fenwick tree}\indexardef{BIT|see{Fenwick tree}}\indexardef{arvore de Fenwick@árvore de Fenwick|see{Fenwick tree}}
+
+\paragraph{Problema.} Um vetor sofre atualizações pontuais
+(``some $v$ a $a[i]$'') intercaladas com consultas de soma em intervalos.
+Com prefixos, cada atualização custa $\bigO{n}$; sem eles, cada consulta
+custa $\bigO{n}$.
+
+A \termo{árvore de Fenwick}, ou \termo{BIT} \ingles{Binary Indexed Tree},
+faz as duas operações em $\bigO{\log n}$ com um vetor $t$ do mesmo tamanho
+que $a$ e um código de poucas linhas.
+
+\begin{ideia}
+  Com índices a partir de 1, a posição $t[i]$ guarda a soma de um bloco
+  de $a$ que termina em $i$ e cujo tamanho é o \emph{menor bit ligado} de
+  $i$, \cpp|i & -i|. Um prefixo qualquer é a união de $\bigO{\log n}$
+  desses blocos, e cada posição de $a$ pertence a $\bigO{\log n}$ blocos.
+\end{ideia}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lcccccccc@{}}
+  \toprule
+  $i$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+  $i$ em binário & 0001 & 0010 & 0011 & 0100 & 0101 & 0110 & 0111 & 1000 \\
+  \cpp|i & -i| & 1 & 2 & 1 & 4 & 1 & 2 & 1 & 8 \\
+  $t[i]$ guarda & $a_1$ & $a_{1..2}$ & $a_3$ & $a_{1..4}$ & $a_5$ & $a_{5..6}$ & $a_7$ & $a_{1..8}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=9mm, y=5.5mm]
+    \draw[fill=white] (0.08, 0.1) rectangle (0.92, 0.9);
+    \node[font=\scriptsize] at (0.5, 0.5) {$t[1]$};
+    \draw[fill=white] (0.08, 1.1) rectangle (1.92, 1.9);
+    \node[font=\scriptsize] at (1.0, 1.5) {$t[2]$};
+    \draw[fill=white] (2.08, 0.1) rectangle (2.92, 0.9);
+    \node[font=\scriptsize] at (2.5, 0.5) {$t[3]$};
+    \draw[fill=white, destaque] (0.08, 2.1) rectangle (3.92, 2.9);
+    \node[font=\scriptsize] at (2.0, 2.5) {$t[4]$};
+    \draw[fill=white] (4.08, 0.1) rectangle (4.92, 0.9);
+    \node[font=\scriptsize] at (4.5, 0.5) {$t[5]$};
+    \draw[fill=white, destaque] (4.08, 1.1) rectangle (5.92, 1.9);
+    \node[font=\scriptsize] at (5.0, 1.5) {$t[6]$};
+    \draw[fill=white, destaque] (6.08, 0.1) rectangle (6.92, 0.9);
+    \node[font=\scriptsize] at (6.5, 0.5) {$t[7]$};
+    \draw[fill=white] (0.08, 3.1) rectangle (7.92, 3.9);
+    \node[font=\scriptsize] at (4.0, 3.5) {$t[8]$};
+    \foreach \i in {1,...,8}
+      \node[celula, minimum width=9mm] at (\i-0.5, -0.8) {$a_{\i}$};
+  \end{tikzpicture}
+  \caption{Blocos da árvore de Fenwick com 8 elementos: $t[i]$ guarda a
+    soma das posições sob o seu bloco. Os destacados, $t[4]$, $t[6]$ e
+    $t[7]$, formam o prefixo até 7.}
+  \label{fig:ed:fenwick}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Soma do prefixo} $a_1 + \cdots + a_i$: some $t[i]$ e
+    passe para o bloco anterior, \cpp|i -= i & -i|, que desliga o menor
+    bit de $i$. Por exemplo, o prefixo até 7 é $t[7] + t[6] + t[4]$.
+  \item \textbf{Atualização} de $a_i$: some $v$ em $t[i]$ e em todos os
+    blocos que contêm $i$, visitados com \cpp|i += i & -i|. Por exemplo,
+    alterar $a_5$ atualiza $t[5]$, $t[6]$ e $t[8]$.
+\end{itemize}
+
+Os dois laços mudam um bit por passo, então fazem $\bigO{\log n}$
+iterações. O \cref{cod:fenwick} oferece índices a partir de 0 na
+interface e converte internamente.
+
+\codigo[label=cod:fenwick]{fenwick.cpp}{Árvore de Fenwick}
+
+\complexidade{\bigO{\log n} \text{ por operação}}{\bigO{n}}
+
+\paragraph{Busca do $k$-ésimo elemento.}
+\indexar{Fenwick tree!busca do k-ésimo}
+Se o vetor guarda contagens (por exemplo, $a[x] = 1$ se o valor $x$ está
+num conjunto), a busca pelo menor $i$ com prefixo $\ge k$ encontra o
+$k$-ésimo menor elemento do conjunto. Em vez de uma busca binária sobre
+\cpp|soma| ($\bigO{\log^2 n}$), a função \cpp|lower_bound| desce pelos
+bits, do mais alto ao mais baixo: se o bloco seguinte ainda não alcança
+$k$, ele é inteiramente pulado. Isso custa $\bigO{\log n}$ e funciona
+como um \cpp|ordered_set| (\cref{sec:cpp:pbds}) para valores pequenos ou
+comprimidos (\cref{sec:fundamentos:ordenacao}).
+
+\begin{exemplo}[Contagem de inversões com Fenwick]
+  Percorra o vetor da esquerda para a direita; para cada $a[j]$, conte
+  quantos valores já vistos são maiores que ele
+  (\cpp|j - f.soma(a[j] + 1)|) e depois faça \cpp|f.add(a[j], 1)|. Com
+  valores comprimidos em $[0, n)$, isso conta as inversões em
+  $\bigO{n \log n}$, como o merge sort do \cref{cod:merge-sort}.
+\end{exemplo}
+
+\paragraph{Atualização em intervalo.}
+\indexar{Fenwick tree!atualização em intervalo}
+Para ``some $v$ a $a[l..r]$'' com consultas \emph{pontuais}, use uma BIT
+sobre o vetor de diferenças (\cref{sec:fundamentos:prefixos}):
+\cpp|add(l, v)|, \cpp|add(r + 1, -v)|, e o valor de $a[i]$ é a soma do
+prefixo até $i$. Para atualizações \emph{e} consultas em intervalo, note
+que, depois de somar $v$ em $[l, r]$, o prefixo $p(i) = a_0 + \cdots +
+a_{i-1}$ aumenta $v \cdot (i - l)$ para $l \le i \le r+1$ e
+$v \cdot (r + 1 - l)$ depois. Isso é uma função linear de $i$, e
+guardamos os seus coeficientes em duas BITs.
+
+\codigo[label=cod:fenwick-intervalo]{fenwick-intervalo.cpp}{Fenwick com atualização e consulta em intervalo}
+
+\paragraph{Fenwick 2D.}
+\indexar{Fenwick tree!2D}
+A mesma estrutura funciona em duas dimensões, com um laço dentro do
+outro: soma em retângulos com atualização pontual em
+$\bigO{\log n \log m}$.
+
+\codigo[label=cod:fenwick-2d]{fenwick-2d.cpp}{Fenwick 2D}
+
+\begin{dica}
+  Prefira a Fenwick quando a operação tem inversa (soma, XOR) e o
+  problema não pede mais do que soma de prefixo e atualização pontual: é
+  mais curta e mais rápida que a segment tree. Para mínimo, máximo ou
+  operações mais complexas, use a segment tree.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Árvore de segmentos (segment tree)}
+\label{sec:ed:segtree}
+
+\indexardef{segment tree}\indexardef{arvore de segmentos@árvore de segmentos|see{segment tree}}
+
+\paragraph{Problema.} Um vetor sofre atribuições pontuais
+(``$a[i] \gets v$'') intercaladas com consultas sobre intervalos: soma,
+mínimo, máximo, ou combinações mais elaboradas.
+
+\begin{ideia}
+  Organize o vetor numa árvore binária: cada nó representa um intervalo e
+  guarda a resposta para ele; os filhos dividem o intervalo do pai ao
+  meio, e as folhas são os elementos. Qualquer intervalo é a união de
+  $\bigO{\log n}$ nós, e alterar um elemento muda apenas os $\bigO{\log
+  n}$ nós no caminho até a raiz.
+\end{ideia}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[arvore, every node/.style={noarvore},
+      level 1/.style={sibling distance=48mm},
+      level 2/.style={sibling distance=24mm},
+      level 3/.style={sibling distance=12mm}]
+    \node {[0,7]\\24}
+      child { node {[0,3]\\9}
+        child { node {[0,1]\\4} child { node {5} } child { node {$-1$} } }
+        child { node[destaque] {[2,3]\\5} child { node {3} } child { node {2} } } }
+      child { node {[4,7]\\15}
+        child { node[destaque] {[4,5]\\10} child { node {4} } child { node {6} } }
+        child { node {[6,7]\\5} child { node[destaque] {1} } child { node {4} } } };
+  \end{tikzpicture}
+  \caption{Segment tree de soma para $a = [5, -1, 3, 2, 4, 6, 1, 4]$.
+    Cada nó mostra o seu intervalo e a soma. A consulta $[2, 6]$ usa os
+    três nós destacados: $5 + 10 + 1 = 16$.}
+  \label{fig:segtree}
+\end{figure}
+
+\paragraph{Consulta.} Para consultar $[q_l, q_r]$ a partir de um nó com
+intervalo $[l, r]$: se os intervalos são disjuntos, devolva o elemento
+neutro (0 para soma); se $[l, r]$ está contido na consulta, devolva o
+valor do nó; senão, desça para os dois filhos e combine as respostas. Em
+cada nível da árvore, no máximo dois nós são ``parcialmente cobertos'' e
+continuam descendo, então a consulta visita $\bigO{\log n}$ nós.
+
+\paragraph{Atualização.} Desça até a folha $i$, troque o valor e, na
+volta da recursão, recalcule cada nó a partir dos filhos.
+
+\paragraph{Armazenamento.} A raiz é o nó 1, e os filhos do nó $x$ são
+$2x$ e $2x + 1$. Com $n$ folhas, índices até $4n$ bastam.
+
+\codigo[label=cod:segtree]{segtree.cpp}{Segment tree recursiva}
+
+\complexidade{\bigO{n} \text{ de construção}, \bigO{\log n} \text{ por operação}}{\bigO{n}}
+
+A segment tree funciona com qualquer operação \termo{associativa}
+\indexar{associatividade}, isto é, com $(x \circ y) \circ z = x \circ (y
+\circ z)$, e um elemento neutro: soma, mínimo, máximo, MDC, produto de
+matrizes, e também nós com várias informações. Por exemplo, para a maior
+soma de subvetor de um intervalo (CSES \emph{Subarray Sum Queries}), cada
+nó guarda a soma total, o melhor prefixo, o melhor sufixo e a melhor
+resposta; a combinação de dois nós calcula os quatro valores do pai. A
+\cref{sec:ed:segtree-adaptar} mostra como montar nós assim para cada
+problema.
+
+\paragraph{Versão iterativa.}
+\indexar{segment tree!iterativa}
+Uma implementação sem recursão guarda as folhas em $t[n..2n-1]$ e os nós
+internos em $t[1..n-1]$, com os filhos de $i$ em $2i$ e $2i+1$; funciona
+para qualquer $n$, não só potências de 2. A atualização sobe da folha até
+a raiz. A consulta em $[l, r)$ sobe com dois ponteiros: quando $l$ é
+filho direito (ímpar), o nó $l$ entra na resposta e $l$ passa para a
+direita; simetricamente para $r$. O \cref{cod:segtree-iterativa} é
+genérico: recebe o tipo, o neutro e a operação, e mantém a ordem dos
+operandos, o que permite operações não comutativas.
+
+\codigo[label=cod:segtree-iterativa]{segtree-iterativa.cpp}{Segment tree iterativa e genérica}
+
+\begin{codigocpp}[title={Uso da segment tree iterativa para máximo}]
+SegIt<ll> s(n, LLONG_MIN, [](ll a, ll b) { return max(a, b); });
+for (int i = 0; i < n; i++) s.t[n + i] = a[i];
+s.build();
+s.update(3, 10);              // a[3] = 10
+ll m = s.query(2, 6);         // máximo de a[2..5]
+\end{codigocpp}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item A versão iterativa usa intervalo \emph{semiaberto}
+      $[l, r)$; a recursiva, fechado $[l, r]$. Misturar as convenções é
+      fonte comum de erro.
+    \item O elemento neutro precisa ser neutro de verdade: para mínimo,
+      \cpp|LLONG_MAX| (ou um valor maior que qualquer elemento), não $0$.
+    \item O \cpp|function| da versão genérica tem um custo pequeno por
+      chamada; se o tempo estiver apertado, troque-o pela operação
+      escrita diretamente.
+  \end{itemize}
+\end{cuidado}
+
+\subsection{Descida na segment tree}
+\indexardef{segment tree!descida}
+
+Perguntas como ``qual a primeira posição $i \ge l$ com $a[i] \ge x$?''
+poderiam ser respondidas com busca binária sobre consultas de máximo,
+em $\bigO{\log^2 n}$. A própria árvore permite fazer melhor: descendo a
+partir da raiz, um nó cujo máximo é menor que $x$ (ou que está todo
+antes de $l$) é descartado inteiro; caso contrário, tentamos primeiro o
+filho esquerdo e só depois o direito. Só os nós no caminho até a
+resposta e os $\bigO{\log n}$ nós da borda esquerda da consulta são
+explorados até o fim, então o custo é $\bigO{\log n}$.
+
+\codigo[label=cod:segtree-descida]{segtree-descida.cpp}{Descida na segment tree de máximo}
+
+\complexidade{\bigO{\log n}}{\bigO{n}}
+
+\begin{exemplo}[Hotel Queries, CSES]
+  Cada grupo de turistas ocupa o primeiro hotel com pelo menos $r$
+  quartos livres. Com \cpp|primeiro(0, r)| encontramos o hotel e com
+  \cpp|update| diminuímos os quartos livres: $\bigO{\log n}$ por grupo.
+  A mesma ideia, numa árvore de somas, encontra a $k$-ésima posição com
+  valor 1 (como \cpp|lower_bound| da Fenwick, \cref{cod:fenwick}).
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Propagação preguiçosa (lazy propagation)}
+\label{sec:ed:segtree-lazy}
+
+\indexardef{lazy propagation}\indexardef{propagacao preguicosa@propagação preguiçosa|see{lazy propagation}}
+
+\paragraph{Problema.} Somar $v$ a todos os elementos de $a[l..r]$ (ou
+atribuir $v$ a todos eles), intercalado com consultas de soma ou mínimo
+em intervalos. Atualizar cada folha custaria $\bigO{n}$ por operação.
+
+\begin{ideia}
+  Uma atualização em intervalo atinge os mesmos $\bigO{\log n}$ nós que
+  uma consulta. Em cada um deles, atualizamos o valor do nó e deixamos
+  uma \emph{marca} dizendo ``os seus filhos ainda precisam receber esta
+  operação''. A marca só é empurrada para baixo quando alguém precisar
+  descer por aquele nó.
+\end{ideia}
+
+Para isso, cada nó guarda, além do valor, uma marca pendente. Duas
+funções resumem tudo:
+
+\begin{itemize}
+  \item \cpp|aplica(no, marca)|: aplica a operação ao nó \emph{inteiro}
+    (sem descer) e compõe a marca com a que ele já tinha. Para somar $v$
+    num nó com $k$ elementos, a soma aumenta $k v$ e o mínimo aumenta $v$.
+  \item \cpp|desce(no)|: aplica a marca do nó aos dois filhos e a zera.
+    É chamada antes de descer, tanto na atualização quanto na consulta.
+\end{itemize}
+
+\paragraph{Composição de operações.}
+\indexar{lazy propagation!composição de operações}
+O ponto delicado é compor uma marca nova com uma marca antiga. Para
+somas, basta somar os valores. Com atribuição \emph{e} soma, representamos
+a marca como ``atribua $x$ (se houver atribuição) e depois some $d$'':
+uma atribuição nova apaga tudo o que havia (vira ``atribua $x'$, some
+0''), e uma soma nova só aumenta $d$. Em geral, a marca precisa ser uma
+família de funções \emph{fechada por composição} (a composição de duas
+marcas é outra marca) e que possa ser aplicada ao valor agregado de um
+nó sem conhecer os elementos individuais.
+
+\codigo[label=cod:segtree-lazy]{segtree-lazy.cpp}{Segment tree com lazy: soma e atribuição em intervalo}
+
+\complexidade{\bigO{\log n} \text{ por operação}}{\bigO{n}}
+
+\begin{exemplo}[Polynomial Queries, CSES]
+  A atualização soma $1, 2, \ldots, r - l + 1$ a $a[l..r]$ (uma
+  progressão aritmética). A marca guarda o primeiro termo e a razão,
+  $(p, d)$; aplicada a um nó com $k$ elementos, a soma aumenta
+  $kp + d\,k(k-1)/2$. Ao descer, o filho direito recebe
+  $(p + d \cdot k_{\text{esq}},\ d)$. Duas progressões se compõem somando
+  primeiros termos e razões.
+\end{exemplo}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Esquecer \cpp|desce| na consulta dá respostas erradas só
+      depois de certas sequências de operações: teste contra força
+      bruta.
+    \item A ordem importa na composição: ``some e depois atribua'' é
+      diferente de ``atribua e depois some''.
+    \item Os vetores de nós e de marcas têm tamanho $4n$; com marcas
+      grandes, a memória pode pesar.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Como adaptar a segment tree a um problema}
+\label{sec:ed:segtree-adaptar}
+
+\indexardef{segment tree!como adaptar}
+
+\paragraph{Problema.} Na prova, quase nenhuma segment tree é ``de soma''
+ou ``de mínimo''. O enunciado pede a maior soma de um subvetor, se um
+trecho de uma string é palíndromo ou o resultado de aplicar várias
+funções seguidas, e o trabalho está em descobrir \emph{o que guardar em
+cada nó}. O código da árvore quase não muda: muda só o nó.
+
+\begin{ideia}
+  A segment tree precisa de duas coisas: um \emph{resumo} de tamanho
+  fixo de cada trecho (o nó) e um jeito de calcular o resumo de dois
+  trechos vizinhos a partir dos resumos de cada um (a junção). Com lazy,
+  precisa também de uma \emph{marca} que atualize um resumo sem olhar
+  os elementos do trecho e de um jeito de juntar duas marcas.
+\end{ideia}
+
+\begin{definicao}[Monoide]
+  \indexardef{monoide}
+  Um \termo{monoide} é um conjunto com uma operação $\circ$ associativa,
+  $(a \circ b) \circ c = a \circ (b \circ c)$, e um elemento neutro $e$,
+  com $e \circ a = a \circ e = a$. Os nós de uma segment tree, com a
+  junção, formam um monoide; a operação \emph{não} precisa ser
+  comutativa.
+\end{definicao}
+
+\subsection{A receita sem lazy}
+
+Para montar o nó, responda a quatro perguntas, nesta ordem:
+
+\begin{enumerate}
+  \item \textbf{O que o nó guarda?} Comece pela resposta da consulta e
+    tente juntar dois trechos usando só ela. Se faltar informação,
+    acrescente um campo e tente de novo, até a junção ficar fechada
+    (ela só usa campos que o próprio nó guarda).
+  \item \textbf{Como juntar?} A função \cpp|junta(a, b)| recebe o
+    trecho da esquerda em \cpp|a| e o da direita em \cpp|b|. Ela precisa
+    ser associativa; a ordem dos argumentos importa quando a operação
+    não é comutativa, e as duas implementações deste capítulo a
+    respeitam.
+  \item \textbf{Qual é o neutro?} É o resumo de um trecho vazio. A
+    consulta o devolve para os nós fora do intervalo. Se ele não existir
+    de forma natural, use valores ``infinitos'' ou um campo que marque o
+    nó como vazio.
+  \item \textbf{Como fica uma folha?} O resumo de um único elemento.
+\end{enumerate}
+
+Sem atualizações em intervalo, a segment tree iterativa
+(\cref{cod:segtree-iterativa}) já é genérica: basta passar o tipo do nó,
+o neutro e a junção.
+
+\begin{exemplo}[Maior soma de subvetor com atualizações]
+  \indexar{soma maxima de subvetor@soma máxima de subvetor}
+  Queremos a maior soma de um subvetor de $a[l..r]$ (o vazio vale 0),
+  com trocas de elementos. Só a resposta não basta: o melhor subvetor
+  da junção pode atravessar o meio, começando num sufixo do trecho da
+  esquerda e terminando num prefixo do da direita. Guardamos, então, o
+  melhor prefixo e o melhor sufixo. Para calcular o melhor prefixo da
+  junção, precisamos ainda da soma total da esquerda (o prefixo pode
+  ocupá-la inteira e continuar na direita). Com os quatro campos, a
+  junção fecha. É o \cref{cod:segtree-subvetor}, que resolve o
+  \emph{Subarray Sum Queries} do CSES em $\bigO{\log n}$ por operação; o
+  algoritmo de Kadane (\cref{sec:fundamentos:kadane}) faz o mesmo para
+  um vetor fixo, em $\bigO{n}$.
+\end{exemplo}
+
+\codigo[label=cod:segtree-subvetor]{segtree-subvetor.cpp}{Nó da maior soma de subvetor}
+
+\begin{codigocpp}[title={Uso com a segment tree iterativa}]
+SegIt<NoSub> s(n, NoSub(), [](NoSub a, NoSub b) { return junta(a, b); });
+for (int i = 0; i < n; i++) s.t[n + i] = folha_sub(a[i]);
+s.build();
+s.update(i, folha_sub(v));          // a[i] = v
+ll r = s.query(l, r + 1).melhor;    // maior soma em a[l..r]
+\end{codigocpp}
+
+\begin{exemplo}[Parênteses balanceados]
+  \indexardef{parenteses balanceados@parênteses balanceados}
+  Num trecho de parênteses, cancele repetidamente um \texttt{(} com o
+  \texttt{)} que o fecha. Sobra algo da forma
+  \texttt{)))...(((}: uns \texttt{)} que nunca serão casados e uns
+  \texttt{(} que ainda podem casar com algo à direita. Ao juntar $a$ e
+  $b$, os \texttt{(} que sobraram em $a$ casam com os \texttt{)} que
+  sobraram em $b$: são $k = \min(\text{abre}_a, \text{fecha}_b)$ pares
+  novos. O nó guarda pares, \texttt{(} e \texttt{)} soltos
+  (\cref{cod:segtree-parenteses}), e a maior subsequência balanceada de
+  um trecho tem tamanho $2 \cdot \text{pares}$ (\emph{Sereja and
+  Brackets}, Codeforces 380C).
+\end{exemplo}
+
+\codigo[label=cod:segtree-parenteses]{segtree-parenteses.cpp}{Nó dos parênteses balanceados}
+
+\begin{exemplo}[Palíndromos com trocas de caracteres]
+  \indexar{hashing de strings!com atualizações}\indexar{palindromo@palíndromo}
+  O hash polinomial do \cref{cod:hashing} é calculado com prefixos e não
+  aceita trocas. Na segment tree, o hash de um trecho é $h = \sum s_i
+  B^{len - 1 - i}$, e o da junção é $h_a B^{len_b} + h_b$: o nó guarda o
+  hash e $B^{len}$. Para testar se um trecho é palíndromo, guardamos
+  também o hash da string ao contrário, $h^R$, que junta na ordem
+  inversa ($h^R_b B^{len_a} + h^R_a$); o trecho é palíndromo se
+  $h = h^R$ (com alta probabilidade). É o \cref{cod:segtree-hash}, que
+  resolve o \emph{Palindrome Queries} do CSES.
+\end{exemplo}
+
+\codigo[label=cod:segtree-hash]{segtree-hash.cpp}{Nó do hash com trocas e palíndromos}
+
+\subsection{A receita com lazy}
+
+Com atualizações em intervalo, a marca da
+\cref{sec:ed:segtree-lazy} representa uma função $f$ aplicada a
+\emph{cada elemento} do trecho. Mais quatro perguntas:
+
+\begin{enumerate}
+  \setcounter{enumi}{4}
+  \item \textbf{O que a marca representa?} Os parâmetros de $f$:
+    ``some $v$'', ``atribua $v$'', ``multiplique por $b$ e some $c$''.
+  \item \textbf{Como aplicá-la ao nó?} A função \cpp|aplica(x, m, len)|
+    calcula o novo resumo de um trecho de \cpp|len| elementos usando só
+    o resumo antigo. Somar $v$ a todos os elementos aumenta a soma em
+    $v \cdot len$ e o mínimo em $v$. Se o resumo não basta, acrescente
+    campos ao nó; se nenhum resumo de tamanho fixo basta (como para
+    ``$a_i \gets \min(a_i, x)$'' com soma), a lazy comum não serve
+    (veja a \emph{segment tree beats}, \cref{sec:ed:segtree-avancada}).
+  \item \textbf{Como compor?} \cpp|compoe(nova, velha)| devolve a marca
+    de ``aplique a velha e depois a nova''. O resultado precisa ser uma
+    marca do mesmo tipo: a família de funções é \emph{fechada por
+    composição}.
+  \item \textbf{Qual é a identidade?} A marca que não faz nada, usada
+    como valor inicial.
+\end{enumerate}
+
+Para que a resposta esteja certa, aplicar a marca ao resumo precisa dar
+o mesmo que aplicá-la a cada elemento e resumir depois:
+$f(\text{junta}(a, b)) = \text{junta}(f(a), f(b))$. Somar $v$ e tirar o
+mínimo comutam; somar $v$ e tirar o MDC, não.
+
+O \cref{cod:segtree-generica} recebe o nó e a marca como parâmetros:
+para cada problema, escrevemos só os dois \cpp|struct|s e as três
+funções \cpp|junta|, \cpp|aplica| e \cpp|compoe|, sem tocar na árvore.
+O vetor \cpp|pend| diz se o nó tem uma marca a empurrar, para que a
+marca identidade nunca precise ser comparada.
+\indexar{lazy propagation!genérica}
+
+\codigo[label=cod:segtree-generica]{segtree-generica.cpp}{Segment tree genérica com lazy}
+
+\complexidade{\bigO{\log n} \text{ chamadas de } \text{junta}, \text{aplica} \text{ e } \text{compoe} \text{ por operação}}{\bigO{n}}
+
+\begin{exemplo}[Funções afins em intervalo e soma]
+  \indexardef{lazy propagation!função afim}
+  A atualização troca cada $a_i$ de $a[l..r]$ por $b \cdot a_i + c$, e a
+  consulta pede a soma (\emph{Range Affine Range Sum}, Library Checker).
+  A marca é o par $(b, c)$, e a identidade é $(1, 0)$. Aplicada a um nó
+  de soma $s$ com $len$ elementos, a soma vira $\sum (b a_i + c) = b s +
+  c \cdot len$. Para compor, aplicamos a velha e depois a nova:
+  $b_1(b_2 x + c_2) + c_1 = (b_1 b_2) x + (b_1 c_2 + c_1)$
+  (\cref{cod:segtree-afim}). A atribuição ($b = 0$) e a soma ($b = 1$)
+  são casos particulares; a segment tree do \cref{cod:segtree-lazy} é
+  uma versão especializada dessa ideia.
+\end{exemplo}
+
+\codigo[label=cod:segtree-afim]{segtree-afim.cpp}{Nó e marca de funções afins com soma}
+
+\begin{codigocpp}[title={Uso da segment tree genérica}]
+vector<NoAfim> f(n);
+for (int i = 0; i < n; i++) f[i] = {a[i] % MODA};
+SegGen<NoAfim, MarcaAfim> s(f);
+s.atualiza(l, r, {b, c});          // a[i] = b * a[i] + c em a[l..r]
+ll soma = s.consulta(l, r).soma;
+\end{codigocpp}
+
+\begin{exemplo}[Mínimo e quantas vezes ele aparece]
+  Com somas em intervalo, queremos o mínimo de $a[l..r]$ e quantos
+  elementos o atingem. O nó guarda o par $(m, c)$; a junção fica com o
+  menor $m$ e, se os dois forem iguais, soma os $c$. Somar $v$ ao trecho
+  só muda $m$. Um uso clássico: com $a_i$ contando quantos intervalos
+  cobrem a posição $i$, o número de posições descobertas é $c$ quando
+  $m = 0$ (é a ideia da união de retângulos, \cref{cod:uniao-retangulos}).
+\end{exemplo}
+
+\codigo[label=cod:segtree-minimo-contagem]{segtree-minimo-contagem.cpp}{Nó e marca do mínimo com contagem}
+
+\subsection{Sobre posições ou sobre valores}
+\indexar{segment tree!sobre valores}
+
+Até aqui, a folha $i$ representa a posição $i$ do vetor. Muitas vezes é
+melhor indexar a árvore pelos \emph{valores}: a folha $x$ conta quantos
+elementos valem $x$. Assim, ``quantos elementos estão entre $x$ e
+$y$'' é uma consulta de soma, e o $k$-ésimo menor sai por descida
+(\cref{cod:segtree-descida}). Com valores grandes, comprima-os antes
+(\cref{cod:compressao}). Também é comum processar os elementos numa
+ordem escolhida (por posição, por valor ou por tempo) e usar a árvore
+sobre a outra coordenada, como na contagem de inversões e na DP de
+maior subsequência crescente com segment tree.
+
+A \cref{tab:ed:segtree-receitas} resume as adaptações mais frequentes.
+
+\begin{table}[ht]
+  \centering\small
+  \input{capitulos/05-estruturas-de-dados/tabelas/segtree-receitas}
+  \caption{Receitas de segment tree: o que o nó guarda, como juntar e,
+    com lazy, como a marca age e se compõe ($len$ é o tamanho do
+    trecho).}
+  \label{tab:ed:segtree-receitas}
+\end{table}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Teste a junção com o neutro: \cpp|junta(No(), x)| precisa
+      devolver \cpp|x|. Um mínimo com neutro 0 ou um prefixo com neutro
+      $-\infty$ somado a algo dão erros difíceis de ver.
+    \item Com operação não comutativa (composição de funções, produto de
+      matrizes, hash), troque a ordem e a resposta muda: \cpp|junta(a, b)|
+      sempre tem \cpp|a| à esquerda.
+    \item Em \cpp|compoe(nova, velha)|, a velha é aplicada primeiro.
+    \item Se \cpp|aplica| precisa do tamanho do trecho, use o
+      \cpp|len| recebido; não o guarde só nas folhas.
+    \item Um neutro com valores ``infinitos'' (como em \cpp|NoMin|) só
+      é seguro se nenhuma conta for feita com ele: \cpp|aplica| nunca o
+      recebe, mas \cpp|junta| recebe.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Variações da segment tree}
+\label{sec:ed:segtree-avancada}
+
+A estrutura recursiva da \cref{sec:ed:segtree} se adapta a situações em
+que o vetor é grande demais para caber na memória, em que precisamos
+consultar versões antigas dos dados ou em que cada nó deve guardar mais
+do que um número. Esta seção mostra as variações mais comuns.
+
+\subsection{Segment tree dinâmica}
+\indexardef{segment tree!dinâmica}\indexardef{segment tree!esparsa|see{segment tree, dinâmica}}
+
+\paragraph{Problema.} Somar valores em posições de $0$ a $10^9$ e
+consultar somas em intervalos, \emph{online} (sem conhecer as operações
+antes). Um vetor de $4 \cdot 10^9$ nós não cabe na memória, e a
+compressão de coordenadas (\cref{cod:compressao}) exige conhecer
+todas as posições de antemão.
+
+\begin{ideia}
+  Só os nós no caminho até uma posição atualizada têm valor diferente de
+  zero. Criamos cada nó apenas quando uma atualização passa por ele;
+  um filho inexistente representa um intervalo todo de zeros.
+\end{ideia}
+
+Cada nó guarda os índices dos filhos num vetor de nós (0 é o nó nulo),
+em vez de usar a numeração $2i$, $2i+1$. Uma atualização cria no máximo
+$\lceil \log_2(\mathit{hi} - \mathit{lo} + 1) \rceil + 1$ nós, então $q$
+operações usam $\bigO{q \log C}$ nós, em que $C$ é o tamanho do
+intervalo de posições.
+
+\codigo[label=cod:segtree-dinamica]{segtree-dinamica.cpp}{Segment tree dinâmica (posições até $10^9$)}
+
+\complexidade{\bigO{\log C} \text{ por operação}}{\bigO{q \log C}}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Com o vetor \cpp|t| crescendo durante a recursão, referências
+      como \cpp|t[no]| podem ficar inválidas depois de um
+      \cpp|push_back|. Por isso o código guarda o novo índice numa
+      variável antes de atribuí-lo (ou chame \cpp|t.reserve| no início).
+    \item Se todas as posições forem conhecidas antes (problema
+      \emph{offline}), a compressão de coordenadas com uma segment tree
+      comum é mais simples e mais rápida.
+  \end{itemize}
+\end{cuidado}
+
+\subsection{Segment tree persistente}
+\indexardef{segment tree!persistente}\indexardef{persistencia@persistência}
+
+\paragraph{Problema.} Uma estrutura é \termo{persistente} quando, após
+cada atualização, a versão anterior continua disponível para consultas
+(e até para novas atualizações). Exemplo: Range Queries and Copies
+(CSES) pede para copiar um vetor inteiro e alterar a cópia, mantendo
+todas as versões.
+
+\begin{ideia}
+  Uma atualização pontual muda só os $\bigO{\log n}$ nós do caminho da
+  raiz até a folha. Em vez de alterá-los, criamos cópias deles; as
+  cópias apontam para os filhos antigos que não mudaram. A nova raiz
+  representa a nova versão, e as raízes antigas continuam válidas.
+\end{ideia}
+
+Assim, cada versão é identificada pelo índice da sua raiz, e versões
+diferentes compartilham a maior parte dos nós. A versão vazia é o nó 0,
+cujos filhos são ele mesmo: ele representa uma árvore inteira de zeros
+sem gastar memória.
+
+\codigo[label=cod:segtree-persistente]{segtree-persistente.cpp}{Segment tree persistente (com $k$-ésimo menor)}
+
+\complexidade{\bigO{\log n} \text{ por operação}}{\bigO{n + q\log n}}
+
+\paragraph{$k$-ésimo menor em um intervalo.}
+\indexar{k-esimo menor@$k$-ésimo menor!em intervalo}
+A aplicação mais conhecida: dado um vetor fixo, responder ``qual o
+$k$-ésimo menor valor de $a[l..r]$?''. Comprima os valores para
+$0..m-1$ e crie as versões de \emph{prefixo}: a versão $i$ conta,
+para cada valor, quantas vezes ele aparece em $a[0..i-1]$ (a versão
+$i+1$ é a versão $i$ com um \cpp|add(c, 1)| no valor comprimido $c$ de
+$a[i]$). A diferença entre as versões $r+1$ e $l$ conta os valores de
+$a[l..r]$, nó a nó. Descendo pelas duas árvores ao mesmo tempo, como
+na descida da \cref{sec:ed:segtree}, vamos para a esquerda se a
+diferença no filho esquerdo for maior que $k$, e para a direita
+(descontando-a de $k$) caso contrário.
+
+\begin{codigocpp}[title={$k$-ésimo menor de $a[l..r]$ com versões de prefixo}]
+vll vals = a;                      // compressão de coordenadas
+sort(all(vals)), vals.erase(unique(all(vals)), vals.end());
+SegPersistente st(sz(vals));
+vi raiz = {0};                     // raiz[i]: versão com a[0..i-1]
+for (int i = 0; i < n; i++) {
+    int c = lower_bound(all(vals), a[i]) - vals.begin();
+    raiz.push_back(st.add(raiz[i], c, 1));
+}
+ll kesimo = vals[st.kth(raiz[l], raiz[r + 1], k)];  // k a partir de 0
+\end{codigocpp}
+
+\begin{dica}
+  O mesmo truque das versões de prefixo responde ``quantos valores de
+  $a[l..r]$ estão em $[x, y]$?'' em $\bigO{\log n}$, \emph{online}:
+  \cpp|query(raiz[r+1], x, y) - query(raiz[l], x, y)| (com $x, y$
+  comprimidos).
+\end{dica}
+
+\subsection{Merge de segment trees}
+\label{sec:ed:segtree-merge}
+\indexardef{segment tree!merge}
+
+\paragraph{Problema.} Cada vértice de uma árvore tem um valor. Para cada
+vértice, qual é o $k$-ésimo menor valor da sua subárvore? Precisamos juntar
+os conjuntos dos filhos, e o conjunto junto ainda tem de responder a
+consultas de ordem.
+
+\begin{ideia}
+  Represente cada conjunto por uma segment tree dinâmica \emph{sobre os
+  valores}, com a contagem em cada nó. Para juntar duas, percorra-as ao
+  mesmo tempo: onde só uma tem nó, aproveite a subárvore dela inteira, sem
+  copiar.
+\end{ideia}
+
+A função \cpp|junta(a, b)| tem três casos: se um dos nós não existe,
+devolve o outro; se os dois existem, soma as contagens em $a$ e junta os
+filhos dois a dois. As duas árvores precisam cobrir o mesmo intervalo de
+valores, para que os nós correspondam.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[arvore, level distance=9mm,
+      level 1/.style={sibling distance=16mm},
+      level 2/.style={sibling distance=8mm},
+      every node/.style={noarvore, minimum width=6mm}]
+    \node {2} child {node {1} child {node {1}} child[missing]}
+              child {node {1} child {node {1}} child[missing]};
+    \node[draw=none] at (2.1, -0.9) {$+$};
+    \begin{scope}[xshift=4.2cm]
+      \node {2} child[missing]
+                child {node {2} child {node {1}} child {node {1}}};
+    \end{scope}
+    \node[draw=none] at (6.3, -0.9) {$=$};
+    \begin{scope}[xshift=8.4cm]
+      \node[destaque] {4} child {node {1} child {node {1}} child[missing]}
+                child {node[destaque] {3} child {node[destaque] {2}} child {node {1}}};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Junção de $\{0, 2\}$ com $\{2, 3\}$, sobre os valores de 0 a 3.
+    Só os nós destacados existiam nas duas árvores e deram trabalho; os
+    outros foram aproveitados.}
+  \label{fig:ed:segtree-merge}
+\end{figure}
+
+\begin{teorema}
+  Começando com $m$ conjuntos de um elemento, qualquer sequência de junções
+  custa, no total, $\bigO{m \log C}$, em que $C$ é o número de valores.
+\end{teorema}
+\begin{proof}
+  As $m$ árvores iniciais têm, juntas, $\bigO{m \log C}$ nós. Cada chamada
+  em que os dois nós existem elimina um deles (o de $b$ nunca mais é usado),
+  e cada uma dessas faz no máximo duas chamadas que param na hora.
+\end{proof}
+
+\codigo[label=cod:segtree-merge]{segtree-merge.cpp}{Merge de segment trees e $k$-ésimo menor da subárvore}
+
+\complexidade{\bigO{m \log C} \text{ para todas as junções}}{\bigO{m \log C}}
+
+\begin{dica}
+  \begin{itemize}
+    \item Compare com o \emph{small to large}
+      (\cref{sec:arvores:small-to-large}): lá, cada elemento é reinserido
+      até $\log n$ vezes, com custo total $\bigO{n \log^2 n}$. O merge tira
+      um logaritmo e mantém a segment tree pronta para consultas.
+    \item O nó pode guardar qualquer resumo que se combine a partir dos
+      filhos: depois das duas chamadas, recalcule-o. Só a folha precisa de
+      uma regra própria para juntar dois valores.
+  \end{itemize}
+\end{dica}
+
+\begin{cuidado}
+  A junção \emph{destrói} $a$ e $b$. Responda às consultas sobre um filho
+  antes de juntá-lo ao pai. Para manter as versões antigas, crie um nó novo
+  em vez de alterar $a$, como na versão persistente.
+\end{cuidado}
+
+\subsection{Merge sort tree}
+\indexardef{merge sort tree}
+
+\paragraph{Problema.} Para um vetor fixo, responder muitas consultas
+``quantos elementos de $a[l..r]$ são $\le x$?''.
+
+\begin{ideia}
+  Cada nó da segment tree guarda o seu intervalo \emph{ordenado}. Os
+  vetores dos nós são exatamente os passos do merge sort
+  (\cref{cod:merge-sort}): o de um nó é a intercalação dos vetores
+  dos filhos. Uma consulta se decompõe nos $\bigO{\log n}$ nós de sempre
+  e, em cada um, uma busca binária conta os elementos $\le x$.
+\end{ideia}
+
+Cada nível da árvore guarda os $n$ elementos uma vez, então a memória é
+$\bigO{n \log n}$. A consulta custa $\bigO{\log^2 n}$: $\bigO{\log n}$
+nós, cada um com uma busca binária.
+
+\codigo[label=cod:merge-sort-tree]{merge-sort-tree.cpp}{Merge sort tree}
+
+\complexidade{\bigO{\log^2 n} \text{ por consulta}}{\bigO{n \log n}}
+
+\begin{nota}
+  A merge sort tree é mais simples de escrever que a versão persistente,
+  e responde também ``quantos valores em $[x, y]$'' (duas contagens).
+  Para o $k$-ésimo menor ela precisa de uma busca binária no valor por
+  fora, em $\bigO{\log^3 n}$; aí a persistente é melhor. Se as
+  consultas puderem ser respondidas \emph{offline}, ordenar consultas e
+  valores e usar uma Fenwick (\cref{sec:ed:fenwick}) costuma ser a
+  solução mais rápida.
+\end{nota}
+
+\subsection{Segment tree beats}
+\indexardef{segment tree!beats}
+
+\paragraph{Problema.} Operações \cpp|chmin(l, r, x)| (fazer
+$a[i] \gets \min(a[i], x)$ para $l \le i \le r$) intercaladas com
+consultas de soma. A lazy propagation não funciona diretamente: para
+atualizar a soma de um nó, precisaríamos saber quantos elementos dele
+são maiores que $x$.
+
+\begin{ideia}
+  Cada nó guarda o máximo $\mathit{mx}_1$, o segundo maior valor
+  \emph{distinto} $\mathit{mx}_2$ e quantas vezes o máximo aparece.
+  Se $\mathit{mx}_2 < x < \mathit{mx}_1$, o \cpp|chmin| só altera as
+  cópias do máximo, e a soma diminui $(\mathit{mx}_1 - x) \cdot
+  \mathit{cnt}$: o nó é atualizado inteiro, como na lazy. Se
+  $x \le \mathit{mx}_2$, continuamos descendo.
+\end{ideia}
+
+A marca pendente de um nó é o próprio $\mathit{mx}_1$: ao descer, cada
+filho cujo máximo é maior que o do pai recebe um \cpp|chmin| com o
+máximo do pai. Descer quando $x \le \mathit{mx}_2$ parece caro, mas
+cada descida dessas diminui o número de valores distintos no nó; uma
+análise amortizada (com o número total de valores distintos nos nós
+como potencial) mostra que o custo total é $\bigO{(n + q)\log n}$. Essa
+técnica, chamada de \emph{segment tree beats}, foi apresentada por Ji
+Ruyi e generaliza-se para outras operações (com somas em intervalo, por
+exemplo, a análise dá $\bigO{\log^2 n}$ amortizado).
+
+\codigo[label=cod:segtree-beats]{segtree-beats.cpp}{Segment tree beats (chmin, soma e máximo)}
+
+\complexidade{\bigO{\log n} \text{ amortizado por operação}}{\bigO{n}}
+
+\begin{dica}
+  A mesma ideia (``desça só enquanto a operação não puder ser aplicada
+  ao nó inteiro'') resolve operações como $a[i] \gets a[i] \bmod x$ ou
+  $a[i] \gets \floor{\sqrt{a[i]}}$ em intervalos: guarde o máximo e pare
+  de descer quando ele for menor que $x$ (ou $\le 1$). Cada elemento só
+  pode ser reduzido $\bigO{\log a[i]}$ vezes.
+\end{dica}
+
+% ---------------------------------------------------------------------
+\section{Decomposição em raiz quadrada e algoritmo de Mo}
+\label{sec:ed:sqrt}
+
+\indexardef{decomposicao em raiz quadrada@decomposição em raiz quadrada}\indexardef{sqrt decomposition|see{decomposição em raiz quadrada}}
+
+\begin{ideia}
+  Divida o vetor em blocos de tamanho $B \approx \sqrt n$. Uma operação
+  em $[l, r]$ trata individualmente os elementos das pontas (no máximo
+  $2B$) e trata cada bloco inteiro de uma vez (no máximo $n / B$ blocos).
+  Com $B = \sqrt n$, isso custa $\bigO{\sqrt n}$.
+\end{ideia}
+
+Cada bloco guarda um resumo (a soma, o mínimo, uma tabela de
+frequências\ldots) e, se houver atualizações em intervalo, uma marca
+pendente, como na lazy propagation, mas com apenas dois níveis. A
+técnica é menos eficiente que a segment tree, mas é muito flexível:
+funciona com resumos que não se combinam bem (por exemplo, ``quantos
+elementos do bloco são $\le x$?'', com cada bloco ordenado) e é fácil de
+escrever corretamente.
+
+\codigo[label=cod:sqrt]{sqrt.cpp}{Decomposição em raiz quadrada com soma em intervalo}
+
+\complexidade{\bigO{\sqrt n} \text{ por operação}}{\bigO{n}}
+
+\begin{dica}
+  O tamanho ótimo do bloco depende do custo das duas partes. Se tratar
+  um bloco inteiro custa $\bigO{\log n}$ (busca binária no bloco
+  ordenado), o equilíbrio é $B \approx \sqrt{n \log n}$. Na dúvida,
+  teste alguns valores de $B$ com uma entrada máxima.
+\end{dica}
+
+\subsection{Blocos sobre as operações}
+\label{sec:ed:sqrt-operacoes}
+\indexardef{decomposicao em raiz quadrada@decomposição em raiz quadrada!sobre as operações}
+
+\paragraph{Problema.} (Codeforces 342E, \emph{Xenia and Tree}) Numa árvore,
+pinte vértices de vermelho e responda, a qualquer momento, a que distância
+$v$ está do vermelho mais próximo. Há dois extremos ruins: refazer tudo com
+uma BFS a cada pintura custa $\bigO{n}$ por pintura; comparar $v$ com cada
+vermelho custa $\bigO{q}$ por consulta.
+
+\begin{ideia}
+  Em vez de dividir o vetor, divida a \emph{sequência de operações} em
+  blocos de $B$. Refaça a resposta de todos uma vez por bloco e, dentro do
+  bloco, corrija a resposta com as poucas mudanças \emph{pendentes}.
+\end{ideia}
+
+São necessárias duas peças, ambas simples:
+\begin{enumerate}
+  \item um jeito de recalcular tudo do zero, em tempo $R$ (aqui, a BFS com
+    várias origens, $\bigO{n}$);
+  \item um jeito de medir o efeito de \emph{uma} mudança sobre \emph{uma}
+    consulta, em tempo $c$ (aqui, a distância entre dois vértices, em
+    $\bigO{1}$ com o \cref{cod:lca-rmq}, do \cref{cap:arvores}).
+\end{enumerate}
+Cada consulta olha no máximo $B$ pendentes, e há no máximo $q / B$
+recálculos. O custo é $\bigO{q B c + \frac{q}{B} R}$, e o equilíbrio é
+$B \approx \sqrt{R / c}$. No exemplo, $B \approx \sqrt n$.
+
+\codigo[label=cod:blocos-operacoes]{blocos-operacoes.cpp}{Blocos sobre as operações: vermelho mais próximo numa árvore}
+
+\complexidade{\bigO{n \log n + q \sqrt n}}{\bigO{n \log n}}
+
+\begin{dica}
+  A árvore de centroides resolve esse problema em $\bigO{\log n}$ por
+  operação (\cref{cod:centroide}), mas exige uma ideia específica. Os blocos
+  sobre as operações são o plano B quando as duas peças são fáceis e não
+  aparece uma estrutura que junte atualização e consulta: num DAG em que o
+  valor de um vértice muda, por exemplo, o efeito sobre outro é o número de
+  caminhos entre eles (H da Final Brasileira de 2024).
+\end{dica}
+
+\begin{cuidado}
+  O recálculo é uma passada linear sobre a memória, e a constante dele é
+  diferente da constante da varredura dos pendentes. Meça os dois e ajuste $B$; não
+  é preciso que seja exatamente $\sqrt n$.
+\end{cuidado}
+
+\subsection{Algoritmo de Mo}
+\indexardef{Mo (algoritmo)}
+
+\paragraph{Problema.} Muitas consultas ``quantos valores distintos há
+em $a[l..r]$?'' sobre um vetor fixo. Não há estrutura simples que
+combine respostas de intervalos, mas, dada a resposta de $[l, r]$, é
+fácil obter a de $[l, r + 1]$ ou $[l + 1, r]$: basta manter a
+frequência de cada valor e o número de valores com frequência positiva.
+
+\begin{ideia}
+  Responda as consultas \emph{offline}, numa ordem que faça os dois
+  ponteiros andarem pouco no total: agrupe as consultas pelo bloco de
+  $l$ (blocos de tamanho $B$) e, dentro de cada bloco, ordene por $r$.
+\end{ideia}
+
+Dentro de um bloco, $r$ só cresce (no máximo $n$ passos por bloco, $n^2
+/ B$ no total) e $l$ anda no máximo $B$ por consulta ($qB$ no total).
+Com $B = n / \sqrt q$, o total é $\bigO{n \sqrt q}$ chamadas de
+\cpp|add|/\cpp|rem|; com $q \approx n$, $\bigO{n \sqrt n}$. Alternar o
+sentido de $r$ entre blocos pares e ímpares evita que $r$ volte ao
+início a cada bloco e costuma cortar o tempo pela metade.
+
+\codigo[label=cod:mo]{mo.cpp}{Algoritmo de Mo (valores distintos em intervalos)}
+
+\complexidade{\bigO{(n + q)\sqrt n} \text{ chamadas de add/rem}}{\bigO{n + q}}
+
+\begin{cuidado}
+  Ao mover os ponteiros, primeiro \emph{aumente} a janela e só depois
+  a diminua. Na ordem inversa, a janela pode ficar ``negativa''
+  ($L > R + 1$) e \cpp|rem| é chamado em elementos que não estão nela.
+\end{cuidado}
+
+Em árvores, o Mo responde consultas em subárvores (pelo Euler tour) e em
+caminhos (com uma sequência de entradas e saídas): veja a
+\cref{sec:arvores:mo}.
+
+\paragraph{Mo com atualizações.}
+\indexar{Mo (algoritmo)!com atualizações}
+Se há também atribuições $a[p] \gets x$, acrescentamos uma terceira
+coordenada: o tempo $t$ (quantas atualizações valem para a consulta).
+Mover $t$ aplica ou desfaz uma atualização (se a posição estiver na
+janela, remove o valor antigo e adiciona o novo). Ordenando por bloco de
+$l$, bloco de $r$ e $t$, com blocos de tamanho $n^{2/3}$, o total é
+$\bigO{n^{5/3}}$ passos para $q \approx n$.
+
+\codigo[label=cod:mo-atualizacoes]{mo-atualizacoes.cpp}{Algoritmo de Mo com atualizações}
+
+% ---------------------------------------------------------------------
+\section{Treap}
+\label{sec:ed:treap}
+
+\indexardef{treap}\indexardef{arvore binaria de busca@árvore binária de busca!balanceada}
+
+Uma \termo{árvore binária de busca} (ABB) guarda chaves de forma que,
+em cada nó, as chaves da subárvore esquerda são menores e as da direita
+são maiores. Buscas, inserções e remoções custam a altura da árvore,
+que pode chegar a $n$ se as chaves chegarem em ordem. O \cpp|set| da
+STL é uma ABB balanceada (rubro-negra), mas não permite consultas como
+``qual a $k$-ésima menor chave?'' (para isso há o \cpp|ordered_set|,
+\cref{sec:cpp:pbds}) nem operações em sequências, como inverter ou
+recortar um trecho. A \termo{treap} é uma ABB balanceada curta o
+bastante para ser escrita na prova e fácil de adaptar.
+
+\begin{ideia}
+  Cada nó recebe, além da chave, uma \emph{prioridade} aleatória. A
+  árvore é uma ABB nas chaves e um \emph{heap} nas prioridades (o pai
+  tem prioridade maior que os filhos). Para um conjunto de pares
+  (chave, prioridade) há uma única árvore assim: a mesma que
+  inserir as chaves em ordem decrescente de prioridade numa ABB comum.
+  Como essa ordem é aleatória, a altura é $\bigO{\log n}$ esperada.
+\end{ideia}
+
+\paragraph{Split e merge.}
+\indexar{treap!split e merge}
+Todas as operações são feitas com duas funções recursivas:
+\begin{itemize}
+  \item \cpp|split(u, x)| separa a árvore $u$ em duas: as chaves $< x$ e
+    as chaves $\ge x$. Se a chave da raiz é $< x$, a raiz e sua
+    subárvore esquerda ficam na primeira parte, e separamos
+    recursivamente a subárvore direita; o caso contrário é simétrico.
+  \item \cpp|merge(a, b)| junta duas árvores, supondo que todas as
+    chaves de $a$ são menores que as de $b$. A raiz com maior
+    prioridade vira a raiz do resultado, e a outra árvore é juntada
+    recursivamente ao filho adequado.
+\end{itemize}
+Ambas descem um caminho da árvore, então custam $\bigO{\log n}$
+esperado. Com elas, inserir $x$ é separar em $< x$ e $\ge x$ e juntar
+as três partes com o novo nó no meio; apagar é separar as cópias de
+$x$ (as chaves em $[x, x+1)$) e juntar o resto. Cada nó guarda o
+tamanho da sua subárvore, o que permite contar as chaves menores que
+$x$ e achar a $k$-ésima menor descendo pela árvore.
+
+\codigo[label=cod:treap]{treap.cpp}{Treap (multiconjunto com $k$-ésimo e contagem)}
+
+\complexidade{\bigO{\log n} \text{ esperado por operação}}{\bigO{n}}
+
+\subsection{Treap implícita}
+\indexardef{treap!implícita}
+
+\paragraph{Problema.} Manter uma sequência com operações como
+``recorte o trecho $a[l..r]$ e cole-o no fim'' (Cut and Paste, CSES),
+``inverta $a[l..r]$'' ou ``some $v$ a $a[l..r]$'', além de inserções e
+remoções em qualquer posição, todas em $\bigO{\log n}$.
+
+\begin{ideia}
+  Use a \emph{posição} do elemento como chave. Ela não é guardada (mudaria
+  a cada inserção): é \emph{implícita}, igual ao número de nós à
+  esquerda do nó no percurso em ordem, que sai dos tamanhos das
+  subárvores. \cpp|split(u, k)| separa os $k$ primeiros elementos do
+  resto.
+\end{ideia}
+
+Para operar num trecho $[l, r]$, separamos a sequência em três partes
+(antes, trecho, depois), operamos na raiz do trecho e juntamos de novo.
+Operações em todo o trecho usam marcas preguiçosas, como na lazy
+propagation (\cref{sec:ed:segtree-lazy}): para \emph{inverter}, trocamos
+os filhos da raiz e marcamos que os filhos ainda precisam ser
+invertidos; a marca desce (\cpp|desce|) sempre que \cpp|split| ou
+\cpp|merge| passam pelo nó. Recortar e colar é só separar e juntar em
+outra ordem.
+
+\codigo[label=cod:treap-implicita]{treap-implicita.cpp}{Treap implícita (inserir, apagar, inverter, somar)}
+
+\complexidade{\bigO{\log n} \text{ esperado por operação}}{\bigO{n}}
+
+\begin{exemplo}[Cut and Paste, CSES]
+  Para recortar $a[l..r]$ e colá-lo no fim: \cpp|split| em
+  $(A, B)$ com os $l$ primeiros, \cpp|split| de $B$ em $(M, C)$ com
+  $r - l + 1$ elementos, e \cpp|raiz = merge(A, merge(C, M))|.
+\end{exemplo}
+
+\begin{cuidado}
+  \begin{itemize}
+    \item Toda função que olha os filhos de um nó (\cpp|split|,
+      \cpp|merge|, percursos) precisa chamar \cpp|desce| antes, e toda
+      função que muda os filhos precisa chamar \cpp|atualiza| depois.
+    \item A treap é rápida assintoticamente, mas tem constante alta
+      (recursão, acessos aleatórios à memória). Para $n$ e $q$ até
+      $2 \cdot 10^5$ ela costuma passar; se só houver consultas de
+      ordem num conjunto, prefira o \cpp|ordered_set| ou uma Fenwick
+      com compressão.
+  \end{itemize}
+\end{cuidado}
+
+% ---------------------------------------------------------------------
+\section{Problemas recomendados}
+\label{sec:ed:problemas}
+
+Para aprofundar, veja os capítulos de estruturas de dados de \cite{laaksonen-handbook} e \cite{halim-cp4-1}, a análise do Union-Find em \cite{clrs} e as explicações de \cite{cp-algorithms}.
+
+\begin{problemas}
+  \problema{Nearest Smaller Values}{https://cses.fi/problemset/task/1645}{CSES}
+  \problema{Static Range Minimum Queries}{https://cses.fi/problemset/task/1647}{CSES}
+  \problema{Dynamic Range Sum Queries}{https://cses.fi/problemset/task/1648}{CSES}
+  \problema{Range Updates and Sums}{https://cses.fi/problemset/task/1735}{CSES}
+  \problema{Road Construction}{https://cses.fi/problemset/task/1676}{CSES}
+  \problema{Hotel Queries}{https://cses.fi/problemset/task/1143}{CSES}
+  \problema{Subarray Sum Queries}{https://cses.fi/problemset/task/1190}{CSES}
+  \problema{Distinct Values Queries}{https://cses.fi/problemset/task/1734}{CSES}
+  \problema{Cortador de Pizza}{https://judge.beecrowd.com/pt/problems/view/2878}{beecrowd 2878 (SBC 2018)}
+  \problema{Acordes Intergaláticos}{https://judge.beecrowd.com/pt/problems/view/2658}{beecrowd 2658 (SBC 2017)}
+\end{problemas}
