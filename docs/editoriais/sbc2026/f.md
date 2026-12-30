@@ -13,6 +13,18 @@ description: "Editorial em português de Flor, da Primeira fase de 2026."
 
 Uma função $f$, de inteiros positivos em inteiros positivos, é estritamente crescente e satisfaz $f(f(n)) = 3n$ e $f(n) > n$. Dado $N \le 10^7$, calcule $f(N)$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Quanto vale $f(1)$? Use as três condições e depois monte a tabela até $10$.
+
+??? dica "Dica 2"
+
+    Em que pontos a função passa a crescer de $3$ em $3$? E onde ela volta a crescer de $1$ em $1$? Compare com as potências de $3$.
+
 ## Solução
 
 **Os primeiros valores.** Se $f(1) = a$, então $f(a) = 3$. Como $f(a) \ge a + 1$, temos $a \le 2$, e portanto $f(1) = 2$ e $f(2) = 3$. Continuando à mão:

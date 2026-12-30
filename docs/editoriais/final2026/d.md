@@ -13,6 +13,18 @@ description: "Editorial em português de Divine Lights, da Final Brasileira de 2
 
 São $N$ lâmpadas, acesas ou apagadas, e $N$ dias. No dia $i$, todas trocam de estado, menos a lâmpada $i$. Diga o menor e o maior número de lâmpadas acesas no fim de um dia. **Limite:** $N \le 2 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Você precisa saber quais lâmpadas estão acesas, ou só quantas?
+
+??? dica "Dica 2"
+
+    Se todas trocassem, a quantidade passaria de $x$ para $N - x$. Que correção a lâmpada $i$ traz, e como saber o estado dela no dia $i$?
+
 ## Solução
 
 Simular custa $\bigO{N^2}$, mas só a *quantidade* $x$ de acesas importa. Se todas trocassem, ela viraria $N - x$. A lâmpada $i$ não troca, e isso corrige a conta em $1$: soma um se ela está acesa e tira um se está apagada.

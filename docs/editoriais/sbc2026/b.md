@@ -13,6 +13,22 @@ description: "Editorial em português de Sequências, da Primeira fase de 2026."
 
 São dados $N$ intervalos $[L_i, R_i]$, numa ordem fixa. De quantas formas dá para escolher um inteiro $x_i$ em cada um, com $x_1 < x_2 < \cdots < x_N$? Responda módulo $10^9 + 7$. **Limites:** $N \le 300$; $1 \le L_i \le R_i \le 10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Se os valores fossem pequenos, que DP você faria? O valor exato de $x_i$ importa, ou só em quais intervalos ele está?
+
+??? dica "Dica 2"
+
+    Os extremos dos intervalos dividem a reta em poucos trechos. Dentro de um trecho, que índices podem cair juntos?
+
+??? dica "Dica 3"
+
+    Se $k$ índices seguidos caem em um trecho com $t$ valores, de quantas formas dá para escolhê-los? Como calcular isso com $t$ até $10^9$ e $k$ pequeno?
+
 ## Solução
 
 **A DP direta** guarda quantas escolhas terminam em cada valor e custa $N$ vezes o maior valor: impossível com $10^9$. Mas o valor exato importa pouco. O que importa é em quais intervalos ele está.

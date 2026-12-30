@@ -13,6 +13,22 @@ description: "Editorial em português de Analyzing Contracts, da Final Brasileir
 
 Fornecedores têm dia inicial $S_i$ crescente e preço $P_i$ decrescente. Clientes $(E, R)$ chegam ao longo do tempo. Cada consulta pede, para um fornecedor, o maior $(R - P_i)(E - S_i + 1)$ entre os clientes já presentes, ou zero. **Limites:** $N, Q \le 2 \cdot 10^5$ e valores até $10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Fixe dois clientes e varie o fornecedor. O que acontece com a diferença entre os dois lucros quando $i$ cresce?
+
+??? dica "Dica 2"
+
+    Se um cliente ultrapassa o outro no máximo uma vez, que estrutura guarda o melhor deles em cada posição, mesmo sem as funções serem retas?
+
+??? dica "Dica 3"
+
+    Quando os dois fatores são negativos, o produto fica positivo e engana. Em que intervalo de fornecedores cada cliente dá lucro de verdade?
+
 ## Solução
 
 **Cada cliente é uma função de $i$.** A diferença entre os lucros de dois clientes, com o mesmo fornecedor, perde o termo $P_i S_i$:

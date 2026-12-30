@@ -13,6 +13,22 @@ description: "Editorial em português de Emergency Rations, da Final Brasileira 
 
 Há um conjunto de caixas com rações. Num dia, ou se esvazia uma caixa, ou se tira uma ração de cada caixa não vazia. Depois de cada uma de $Q$ mudanças (entra ou sai uma caixa com $c$ rações), diga em quantos dias, no mínimo, dá para esvaziar tudo. **Limites:** $Q \le 3 \cdot 10^5$; $c \le 10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    A ordem dos dias importa? Fixe quantos dias são do tipo que tira uma ração de cada caixa.
+
+??? dica "Dica 2"
+
+    Com $t$ desses dias, quantos dias a mais são necessários? Que valores de $t$ vale a pena testar?
+
+??? dica "Dica 3"
+
+    Quando entra uma caixa com $c$ rações, a conta de quais $t$ muda? Que estrutura faz isso e devolve o mínimo?
+
 ## Solução
 
 **Fixe os dias coletivos.** Se em $t$ dias se tira uma ração de cada caixa, as que têm até $t$ rações se esvaziam sozinhas, e cada uma das outras precisa de um dia só para ela. A ordem não importa. A resposta é

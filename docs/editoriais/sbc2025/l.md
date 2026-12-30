@@ -13,6 +13,22 @@ description: "Editorial em português de LLMs, da Primeira fase de 2025."
 
 Implemente um previsor de palavras. O dicionário tem $n$ palavras, cada uma com um vetor inteiro $(x, y)$; há também um texto de $m$ palavras. Dada uma frase, tome as suas últimas $k$ palavras e ache todas as ocorrências desse trecho no texto. As palavras que vêm logo depois são as candidatas (as que não estão no dicionário valem $(0, 0)$). A previsão é a palavra $d$ do dicionário com a maior soma dos produtos escalares com as candidatas; no empate, a primeira do dicionário. Sem candidatas, repita com $k - 1$; se $k$ chega a $0$, a previsão é `*`. **Limites:** $n, m \le 1000$; até $10$ frases de até $8$ palavras; $k \le 5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Não há truque escondido: separe a tarefa em funções pequenas. O que muda quando nenhuma ocorrência gera candidata?
+
+??? dica "Dica 2"
+
+    Em vez de um produto escalar por candidata, dá para fazer um só por palavra do dicionário?
+
+??? dica "Dica 3"
+
+    Confira os casos de borda: uma ocorrência no fim do texto, candidatas que valem $(0, 0)$ e pontuações negativas.
+
 ## Solução
 
 **Não há truque**, e é por isso que o problema assusta mais do que devia: o desafio é ler com calma e implementar sem erro. Bom para quem gosta de código organizado enquanto os colegas pensam nos outros.

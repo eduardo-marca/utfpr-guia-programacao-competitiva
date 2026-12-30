@@ -13,6 +13,22 @@ description: "Editorial em português de Escape Plan, da Final Brasileira de 202
 
 Em uma árvore com arestas dirigidas da raiz $1$ para as folhas, cada folha $s$ deve ganhar uma aresta para um ancestral $e(s)$. Os destinos têm de ser diferentes, e toda folha deve conseguir chegar à raiz. Dê uma solução ou diga que não existe. **Limite:** $N \le 5 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Olhe para a subárvore de um vértice $v$. O que é preciso para conseguir sair dela?
+
+??? dica "Dica 2"
+
+    Processe a árvore das folhas para a raiz. Quando $v$ pode receber uma das folhas que ainda não têm destino?
+
+??? dica "Dica 3"
+
+    Quantas folhas precisam continuar subindo, no mínimo? Faz diferença qual delas você usa em $v$?
+
 ## Solução
 
 **O que significa chegar à raiz.** Tome a subárvore de um nó $v \ne 1$. Para sair dela, é preciso que alguma folha de dentro tenha destino *acima* de $v$. Isso também basta: da folha se sobe a $e(s)$, dali se desce até a folha que escapa da subárvore de $e(s)$, e assim por diante até a raiz.

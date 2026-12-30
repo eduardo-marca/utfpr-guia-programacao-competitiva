@@ -13,6 +13,22 @@ description: "Editorial em português de Harmônicos Interferentes, da Primeira 
 
 São dadas duas strings binárias, $M$ (até $500$ caracteres) e $N$ (até $16$), em que alguns caracteres foram trocados por `*`; ao todo, no máximo $16$ asteriscos. Complete os asteriscos de modo que $N$ divida $M$, como números em binário, e imprima $M$. Qualquer resposta serve.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Quantos asteriscos há nas duas strings juntas? Quantas combinações são?
+
+??? dica "Dica 2"
+
+    Fixado $N$, você não precisa de $M$ inteiro, só do resto. Quanto cada bit ligado de $M$ soma a esse resto?
+
+??? dica "Dica 3"
+
+    Como obter o resto de uma escolha de asteriscos a partir de outra com um bit a menos? Que valor de $N$ precisa ser pulado?
+
 ## Solução
 
 **O limite que importa.** São no máximo $16$ asteriscos nas duas strings juntas: $2^{16} = 65\,536$ combinações. O que não dá é recalcular $M \bmod N$ do zero, com $500$ bits, em cada uma: seriam mais de $3 \cdot 10^7$ passos com divisões, o que ainda passaria, mas dá para fazer melhor sem esforço.

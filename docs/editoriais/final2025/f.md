@@ -13,6 +13,18 @@ description: "Editorial em português de Fuzzy Factorization, da Final Brasileir
 
 Dado $X \le 10^{1000}$, imprima a fatoração em primos de algum $Y$ com $|X - Y| \le 10^{-9} X$ e com todos os primos até $10^{18}$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Você não precisa fatorar $X$, só um número próximo. Que números enormes são fáceis de fatorar?
+
+??? dica "Dica 2"
+
+    Se você escrever $Y = a \cdot 2^e$, com $a$ sendo a parte inteira de $X / 2^e$, qual é o erro relativo? De que tamanho $a$ precisa ser?
+
 ## Solução
 
 **Escolha um $Y$ fácil.** Fatorar $X$ é impossível, mas um número da forma $a \cdot 2^e$ se fatora assim que $a$ é pequeno. Tome $a = \floor{X / 2^e}$. O que se perde é menos que $2^e$, e o erro relativo é menor que $\frac{2^e}{a \cdot 2^e} = \frac{1}{a}$.

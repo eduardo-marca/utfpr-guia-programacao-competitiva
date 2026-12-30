@@ -13,6 +13,22 @@ description: "Editorial em português de Displaying Decimals, da Final Brasileir
 
 São dados $N$ inteiros. Sorteiam-se $i$ e $j$, de forma independente, e o quociente $A_i / A_j$ é escrito em decimal, com o período aparecendo uma única vez. Qual é o número esperado de dígitos? Responda módulo $998244353$. **Limites:** $N, A_i \le 10^5$. Por exemplo, $41/4 = 10{,}25$ tem $4$ dígitos, e $3/14 = 0{,}2\overline{142857}$ tem $8$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Conte separadamente os dígitos antes e depois da vírgula. De que depende cada parte?
+
+??? dica "Dica 2"
+
+    Com a fração reduzida, os fatores $2$ e $5$ do denominador dão as casas antes do período. O que dá o tamanho do período?
+
+??? dica "Dica 3"
+
+    Falta contar, para cada denominador, quantos numeradores levam a cada denominador reduzido. Que função transforma *múltiplo de* em *MDC exatamente igual a*?
+
 ## Solução
 
 **Separe a parte inteira.** O número de dígitos dela é $1$ mais a quantidade de potências $10^k$, com $k \ge 1$, tais que $A_i \ge 10^k A_j$. Para cada denominador são no máximo $5$ somas de prefixos sobre a contagem de valores.

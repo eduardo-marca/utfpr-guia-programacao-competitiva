@@ -13,6 +13,18 @@ description: "Editorial em português de Forward and Backward, da Final Brasilei
 
 Dado $N \le 10^{12}$, liste em ordem todas as bases de $2$ a $N$ em que $N$ é palíndromo, ou diga que não há.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Até que base vale a pena converter $N$ diretamente? Quantos dígitos $N$ tem nas bases maiores que $\sqrt{N}$?
+
+??? dica "Dica 2"
+
+    Escreva um palíndromo de dois dígitos iguais a $a$ na base $b$. O que $a$ é de $N$?
+
 ## Solução
 
 **Bases pequenas.** Até $\sqrt{N}$ são no máximo $10^6$ bases: converta $N$ em cada uma. Nas maiores delas, $N$ tem três ou quatro dígitos, e a conversão é barata.

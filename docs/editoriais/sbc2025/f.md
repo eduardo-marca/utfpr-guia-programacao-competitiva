@@ -13,6 +13,22 @@ description: "Editorial em português de Frangolino ali na mesa, da Primeira fas
 
 Um robô garçom começa na mesa $1$ e recebe $q$ comandos, cada um com um número $x$. Com chance $1/2$ ele entende “vá para a mesa $x$”, e com chance $1/2$, “anote $x$ milanesas na mesa atual”. Para cada uma das $n$ mesas, qual é o número esperado de milanesas anotadas, módulo $10^9 + 7$? **Limites:** $n, q \le 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Quanto o comando $t$ acrescenta, em média, à mesa $v$? De que probabilidade isso depende?
+
+??? dica "Dica 2"
+
+    Depois de cada comando, a chance de todas as mesas cai pela metade e só uma ganha algo. Como evitar atualizar todas?
+
+??? dica "Dica 3"
+
+    Escreva a chance como $c_v / 2^t$. Enquanto $c_v$ não muda, o que a mesa $v$ acumula é $c_v$ vezes uma soma que não depende dela.
+
 ## Solução
 
 **Linearidade.** O comando $t$ anota $x_t$ milanesas na mesa $v$ quando o robô está em $v$ (chance $P_t(v)$) e entende “anote” (chance $1/2$, independente). O total esperado em $v$ é $\sum_t P_t(v) \cdot x_t / 2$.

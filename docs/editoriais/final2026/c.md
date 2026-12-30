@@ -13,6 +13,22 @@ description: "Editorial em português de Clumsy Courier, da Final Brasileira de 
 
 Conte os caminhos de $(1, 1)$ a $(R, C)$ em uma grade com exatamente $U$ passos para cima e $L$ para a esquerda, sem sair da grade e podendo repetir cruzamentos. Responda módulo $998\,244\,353$. **Limites:** $R, C, U, L \le 2000$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Um passo vertical muda alguma coisa no movimento horizontal?
+
+??? dica "Dica 2"
+
+    Conte os caminhos em cada eixo separadamente. De quantas formas um caminho vertical e um horizontal podem ser intercalados?
+
+??? dica "Dica 3"
+
+    Em um eixo, o total de passos é fixo. Que estado basta para contar os caminhos que não saem da grade?
+
 ## Solução
 
 **Separe os eixos.** Os passos verticais não mudam a coluna, nem os horizontais a linha. Um caminho na grade é um caminho vertical com $a = R - 1 + 2U$ passos, um horizontal com $b = C - 1 + 2L$ passos e a escolha de como intercalar os dois:

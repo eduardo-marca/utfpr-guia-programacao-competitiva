@@ -13,6 +13,22 @@ description: "Editorial em português de How many teams?, da Primeira fase de 20
 
 Cada um de $n$ alunos tem um subconjunto de $k$ habilidades. Para cada uma de $m$ consultas, um conjunto $s$ de habilidades, quantos trios de alunos têm união exatamente igual a $s$? **Limites:** $n \le 10^5$; $k \le 20$; $m \le 5 \cdot 10^4$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Contar os trios com união *exatamente* $s$ é difícil. E com união *contida* em $s$?
+
+??? dica "Dica 2"
+
+    Como calcular, para todos os conjuntos $s$ de uma vez, quantos alunos têm habilidades contidas em $s$?
+
+??? dica "Dica 3"
+
+    Você tem a soma sobre os subconjuntos. Como desfazê-la para voltar ao *exatamente*?
+
 ## Solução
 
 **“Exatamente” é difícil, “no máximo” é fácil.** A união do trio está contida em $s$ quando os três alunos têm habilidades contidas em $s$. Se $f(s)$ é o número desses alunos, há $\binom{f(s)}{3}$ trios.

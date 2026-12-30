@@ -13,6 +13,22 @@ description: "Editorial em português de Clean Streets, da Final Brasileira de 2
 
 É preciso limpar $S$ ruas em até $K$ horas. O faxineiro $i$ leva $H_i$ horas por rua e aceita de $L_i$ a $U_i$ por rua. Escolha quem contratar, quantas ruas dar a cada um e quanto pagar, de modo que o valor *por hora* seja o mesmo para todos os contratados. Eles trabalham em paralelo. Qual é o menor gasto, como fração irredutível? **Limites:** $N, S, H_i \le 10^5$; $K \le 10^9$; $L_i, U_i \le 100$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Fixe o valor por hora. Quem pode ser contratado, e a quem você daria as ruas para gastar menos horas?
+
+??? dica "Dica 2"
+
+    Com o grupo fixo, até onde dá para abaixar o valor por hora? Quantos valores vale a pena testar?
+
+??? dica "Dica 3"
+
+    Aumentando o valor por hora, os faxineiros entram e saem. Que estrutura acha depressa os mais rápidos que somam $S$ ruas?
+
 ## Solução
 
 **Fixe o valor por hora $r$.** O gasto é $r$ vezes o total de horas trabalhadas. O faxineiro $i$ está disponível se $L_i / H_i \le r \le U_i / H_i$, e limpa até $\floor{K / H_i}$ ruas. Para gastar menos horas, dê as ruas aos mais rápidos, enchendo cada um até o limite.

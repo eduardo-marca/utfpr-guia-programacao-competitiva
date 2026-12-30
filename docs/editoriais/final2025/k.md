@@ -13,6 +13,22 @@ description: "Editorial em português de Kings Conquest, da Final Brasileira de 
 
 Há $N$ reis de xadrez em células diferentes de uma grade infinita. Faça exatamente $K$ movimentos de rei, sem pôr dois na mesma célula, para que o menor retângulo que contém todos tenha a maior área possível. **Limites:** $N, K \le 10^5$; coordenadas até $10^6$ em módulo.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Quanto um movimento pode aumentar a largura e a altura? Que rei, e em que direção, aumenta as duas ao mesmo tempo?
+
+??? dica "Dica 2"
+
+    Compare dois planos: repartir os movimentos entre largura e altura, ou dar todos a um rei só, na diagonal. Vale a pena misturar?
+
+??? dica "Dica 3"
+
+    O que acontece com uma borda quando o rei que você move era o único nela?
+
 ## Solução
 
 **O que um movimento rende.** Um rei na borda esquerda que anda para a esquerda aumenta a largura em $1$. Um rei que já está num canto e anda na diagonal aumenta a largura *e* a altura em $1$. É o melhor rendimento possível, mas chegar a um canto pode custar movimentos.

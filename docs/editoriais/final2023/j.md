@@ -13,6 +13,22 @@ description: "Editorial em português de Journey of the Robber, da Final Brasile
 
 Em uma árvore de $N$ vértices, ache para cada $i$ o vértice mais próximo com número maior que $i$. No empate, vale o menor número; se não há, a resposta é o próprio $i$. **Limite:** $N \le 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    A condição *número maior que $i$* atrapalha. Em que ordem processar os vértices para que ela desapareça?
+
+??? dica "Dica 2"
+
+    Sobra o problema de inserir vértices e perguntar qual dos inseridos está mais perto. Que decomposição da árvore dá caminhos curtos para essa consulta?
+
+??? dica "Dica 3"
+
+    Se cada nó guarda um par, qual par já resolve o empate sozinho?
+
 ## Solução
 
 **Tire a condição.** Processe os vértices de $N$ a $1$: quando chega a vez de $i$, os já inseridos são exatamente os maiores. Sobra o problema de inserir um vértice e achar o inserido mais próximo.

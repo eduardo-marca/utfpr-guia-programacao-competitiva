@@ -13,6 +13,22 @@ description: "Editorial em português de Health in Hazard, da Final Brasileira d
 
 Um urso sai da origem e quer chegar a algum ponto à distância $D$. São dadas $N$ retas, em ordem de tempo, que ele não pode cruzar. Ache a primeira reta a partir da qual isso é impossível. **Limites:** $N \le 2 \cdot 10^5$ e coordenadas até $10^6$. Mudar $D$ em $10^{-5}$ não altera a resposta.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    O urso precisa fazer curvas? Que forma tem a região que ele alcança?
+
+??? dica "Dica 2"
+
+    Olhe para a circunferência de raio $D$. Que parte dela uma reta torna inalcançável?
+
+??? dica "Dica 3"
+
+    Mais retas só podem piorar a situação. Como usar isso para achar a primeira que fecha tudo?
+
 ## Solução
 
 **Basta andar em linha reta.** A região alcançável é a interseção de semiplanos que contêm a origem, que é convexa. Um ponto da circunferência é alcançável se, e somente se, nenhuma reta o separa da origem.

@@ -13,6 +13,18 @@ description: "Editorial em português de Frações Contínuas, da Primeira fase 
 
 Defina $p_0 = 1$ e $p_i = \dfrac{1}{1 + p_{i-1}}$. Dado $n \le 40$, imprima o numerador de $p_n$ na forma irredutível.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Se $p_{i-1} = a/b$, quanto vale $p_i$ como fração?
+
+??? dica "Dica 2"
+
+    Essa fração pode precisar de simplificação? Calcule os primeiros numeradores e veja se os reconhece.
+
 ## Solução
 
 Se $p_{i-1} = a/b$, então $p_i = \dfrac{1}{1 + a/b} = \dfrac{b}{a + b}$. Guarde o par $(a, b)$ e repita $n$ vezes. A fração já sai irredutível: qualquer divisor comum de $b$ e $a + b$ também divide $a$.

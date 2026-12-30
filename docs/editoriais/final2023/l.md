@@ -13,6 +13,22 @@ description: "Editorial em português de Latam++, da Final Brasileira de 2023."
 
 Uma expressão é um nome (letras minúsculas), uma expressão entre parênteses, ou duas expressões ligadas por `+`, `-`, `*` ou `/`. Conte os trechos de $S$ que são expressões válidas. **Limite:** $\abs{S} \le 2 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    A gramática é ambígua. Encontre um jeito único de escrever cada expressão, como uma sequência de termos e operadores.
+
+??? dica "Dica 2"
+
+    Seja $f_i$ o número de expressões que começam em $i$. Se depois do primeiro termo há um operador, como $f_i$ depende de um $f$ mais à direita?
+
+??? dica "Dica 3"
+
+    Para saber se o trecho entre dois parênteses é válido, basta olhar pares de caracteres vizinhos. Quais são proibidos?
+
 ## Solução
 
 **Forma única.** A gramática é ambígua, mas toda expressão se escreve de um só jeito como termos ligados por operadores, em que um termo é um nome ou um par de parênteses com uma expressão dentro.

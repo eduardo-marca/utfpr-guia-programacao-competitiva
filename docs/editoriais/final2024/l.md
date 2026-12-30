@@ -13,6 +13,22 @@ description: "Editorial em português de Latin Squares, da Final Brasileira de 2
 
 Um quadrado latino de lado $N$ passa por $T$ trocas de duas linhas ou de duas colunas. Encontre um quadrado que termine igual ao que era no começo, ou imprima `*`. **Limites:** $2 \le N \le 500$; $T \le 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    A ordem das trocas não importa, só o resultado: uma permutação das linhas e outra das colunas. Que igualdade as células precisam satisfazer?
+
+??? dica "Dica 2"
+
+    Siga uma célula em um ciclo de linhas de tamanho $a$ e um de colunas de tamanho $b$. O que acontece se $a \ne b$?
+
+??? dica "Dica 3"
+
+    Se todos os ciclos têm tamanho $d$, que função das posições $i$ e $j$ dentro dos ciclos não muda quando as duas andam um passo?
+
 ## Solução
 
 **Só o resultado importa.** As trocas compõem uma permutação $p$ das linhas e uma $q$ das colunas. Queremos $A[p(i)][q(j)] = A[i][j]$ para toda célula.

@@ -13,6 +13,18 @@ description: "Editorial em português de Minas Gerais' walls, da Primeira fase d
 
 Um muro tem $n$ trechos com alturas $x_i$. Um reforço de tamanho $k$, aplicado no trecho $j$, soma $k$ à altura de $j$, $k - 1$ à de $j - 1$, e assim por diante, até somar $1$ à de $j - k + 1$ (o que passar do começo do muro é ignorado). Com exatamente um reforço, qual é a maior altura mínima possível? **Limites:** $k \le n \le 10^5$; $x_i \le 10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Se dá para deixar tudo com altura pelo menos $h$, dá também para alturas menores. O que isso sugere?
+
+??? dica "Dica 2"
+
+    Fixe $h$. Um trecho baixo $i$ precisa de um certo ganho. Em que posições $j$ o reforço dá esse ganho a ele?
+
 ## Solução
 
 **Testar cada $j$ é caro**, a menos de uma estrutura de dados. Mas “a maior altura mínima” pede busca binária na resposta: se dá para deixar tudo com pelo menos $h$, dá também para qualquer altura menor.

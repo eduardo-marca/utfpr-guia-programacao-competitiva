@@ -13,6 +13,22 @@ description: "Editorial em português de Chaves da Nlogônia, da Primeira fase d
 
 Dada uma árvore com $N$ estações, distribua chaves entre elas, usando no máximo $2N$ chaves diferentes. Para todo par $u$, $w$, considere as chaves que as duas têm em comum: uma estação $v$ deve ter todas elas se, e somente se, está no caminho entre $u$ e $w$. Imprima as chaves de cada estação. **Limites:** $2 \le N \le 1000$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Fixe uma chave e olhe para as estações que a têm. Que forma esse conjunto precisa ter?
+
+??? dica "Dica 2"
+
+    O limite é de $2N$ chaves, e há $N - 1$ cabos. O que acontece com a árvore quando você corta um cabo?
+
+??? dica "Dica 3"
+
+    Se $v$ está fora do caminho entre $u$ e $w$, que cabo separa $v$ dos dois?
+
 ## Solução
 
 **O que uma chave pode ser.** Olhe para o conjunto das estações que têm uma certa chave. Pela primeira regra, se $u$ e $w$ estão nele, todo o caminho entre elas também está: o conjunto é *conexo*. Qualquer subárvore conexa serve. Falta escolher poucas que bloqueiem tudo o que está fora dos caminhos.

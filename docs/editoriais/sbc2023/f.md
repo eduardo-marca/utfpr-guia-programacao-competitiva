@@ -13,6 +13,18 @@ description: "Editorial em português de Férias Cansativas, da Primeira fase de
 
 William tem disposição $d$, uma lista de $c$ atividades cansativas (a $i$-ésima gasta $c_i$) e uma de $r$ revigorantes (a $i$-ésima devolve $r_i$), cada lista numa ordem fixa. A cada passo, se a próxima cansativa cabe na disposição atual, ele a faz; senão, faz a próxima revigorante. Quando as cansativas acabam, faz as revigorantes que restam. Quantas atividades ele faz? **Limites:** $d, c_i, r_i \le 10^5$; $c, r \le 10^4$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Que informação basta para saber qual é a próxima atividade? Pense em um índice para cada lista.
+
+??? dica "Dica 2"
+
+    Escreva a condição de fazer uma cansativa. Todos os outros casos em que ainda há revigorantes podem ser tratados juntos?
+
 ## Solução
 
 Simule com um índice em cada lista. O laço só tem três casos: cabe a cansativa; não cabe (ou acabou), mas há revigorante; nenhum dos dois, e termina. Escrito assim, as revigorantes que sobram no fim entram no segundo caso, sem tratamento especial.

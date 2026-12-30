@@ -13,6 +13,22 @@ description: "Editorial em português de Ingredientes Alergênicos, da Primeira 
 
 Há $n$ comidas com números $v_i$; os ingredientes de uma comida são os fatores primos de $v_i$. Uma pessoa com número $x$ é alérgica aos fatores primos de $x$. Para cada uma de $q$ pessoas, quantos conjuntos de comidas (inclusive o vazio) não têm nada a que ela seja alérgica, módulo $10^9 + 7$? **Limites:** $n, q \le 10^5$; $v_i, x \le 10^6$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Se $c$ comidas são seguras para a pessoa, quantos conjuntos ela pode comer? Que relação há entre $v_i$ e $x$ nas comidas seguras?
+
+??? dica "Dica 2"
+
+    Contar os múltiplos de $d$ é fácil. Como combinar essas contagens para obter os coprimos com $x$?
+
+??? dica "Dica 3"
+
+    Dá para calcular a resposta de todos os $x$ de uma vez, percorrendo múltiplos como no crivo?
+
 ## Solução
 
 **Traduza.** A pessoa pode comer as comidas com $\mdc(v_i, x) = 1$. Se há $c$ delas, a resposta é $2^c$. Falta contar os coprimos com $x$.

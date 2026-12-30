@@ -13,6 +13,22 @@ description: "Editorial em português de Antonia's Ants, da Final Brasileira de 
 
 Interativo. Pinte $N$ doces em fila com o menor número de cores, de modo que a sequência de cores vista por uma formiga determine o caminho dela. A formiga começa em qualquer doce, anda sempre para um vizinho e passa por todos. Depois, reconstrua os caminhos de $Q$ sequências. **Limites:** $N \le 10^5$, $Q \le 100$ e soma dos tamanhos até $4 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Por que uma cor não basta? O que a formiga vê dos dois lados de um doce, e o que isso deveria revelar?
+
+??? dica "Dica 2"
+
+    Existe um padrão com só duas cores em que os dois vizinhos de qualquer doce são diferentes?
+
+??? dica "Dica 3"
+
+    Falta descobrir o início. Quando a fila pintada é igual ao próprio reverso, há confusão. Como evitar isso com $N$ par?
+
 ## Solução
 
 **Uma cor não basta.** O caminho da esquerda para a direita e o contrário dariam a mesma sequência.

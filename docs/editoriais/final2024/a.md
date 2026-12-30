@@ -13,6 +13,18 @@ description: "Editorial em português de Append and Panic!, da Final Brasileira 
 
 Uma string $S$ é a concatenação de uma string $t$ com as letras distintas de $t$ em ordem alfabética. Dada $S$, qual é o tamanho de $t$? **Limite:** $|S| \le 2000$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Quantas letras tem a parte acrescentada, em função das letras de $t$?
+
+??? dica "Dica 2"
+
+    As letras distintas de $S$ são as mesmas de $t$? É preciso saber onde $t$ termina?
+
 ## Solução
 
 A parte acrescentada tem uma letra de cada, e só usa letras que já estão em $t$. Então o tamanho dela é o número de letras distintas de $S$, e a resposta é $|S|$ menos esse número. Não é preciso achar onde $t$ termina.

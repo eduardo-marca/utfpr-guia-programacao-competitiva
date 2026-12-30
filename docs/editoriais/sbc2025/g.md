@@ -13,6 +13,22 @@ description: "Editorial em português de Generating patterns, da Primeira fase d
 
 Um padrão tem $8$ bits. Partindo de $n$ zeros, cada operação aplica o padrão com XOR a partir de uma posição, de $-7$ a $n - 1$ (o que cai fora é ignorado). Dada a string final, encontre o padrão que a produz com menos operações e essa quantidade; no empate, o padrão de menor valor, lido como número binário. **Limites:** $8 \le n \le 4096$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Quantos padrões existem? Vale a pena usar a mesma posição duas vezes?
+
+??? dica "Dica 2"
+
+    Fixe o padrão e percorra as células da esquerda para a direita. Se as operações anteriores já foram decididas, qual delas a célula atual força?
+
+??? dica "Dica 3"
+
+    Poucas operações no começo ficam livres, e quantas são depende dos zeros à esquerda do padrão. Some as simulações de todos os padrões: cabe no tempo?
+
 ## Solução
 
 **Fixe o padrão.** São só $256$. Repetir uma operação na mesma posição a cancela, então cada posição é usada ou não.

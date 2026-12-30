@@ -13,6 +13,22 @@ description: "Editorial em português de Knockout, swiss…, da Primeira fase de
 
 Num torneio $(a, b)$, cada jogador sai ao atingir $a$ vitórias ou $b$ derrotas. Em cada rodada, os que têm o mesmo placar de vitórias e derrotas se enfrentam em pares. Qual é o menor número de jogadores com que ninguém fica sem par em nenhuma rodada, módulo $10^9 + 7$? **Limites:** $a, b \le 10^{18}$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Com $n$ jogadores, quantos chegam ao placar de $w$ vitórias e $l$ derrotas? O que esse número precisa ser?
+
+??? dica "Dica 2"
+
+    Só o fator $2$ importa. O que o teorema de Kummer diz sobre o expoente de $2$ em um binomial?
+
+??? dica "Dica 3"
+
+    Você quer maximizar $w + l$ menos os vai-uns da soma, com limites para $w$ e $l$. Que DP percorre os bits de números de até $10^{18}$?
+
 ## Solução
 
 **Quantos chegam a cada placar.** Com $n$ jogadores, metade de cada grupo vence. Chegam ao placar $(w, l)$, com $w < a$ e $l < b$, exatamente

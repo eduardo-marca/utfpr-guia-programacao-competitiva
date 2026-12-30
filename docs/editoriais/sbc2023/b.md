@@ -13,6 +13,22 @@ description: "Editorial em português de Baralho Embaralhado, da Primeira fase d
 
 Um embaralhamento justo divide o baralho em duas partes (a de cima e a de baixo, talvez vazias) e as intercala, mantendo a ordem dentro de cada uma. Partindo de $1, 2, \ldots, n$, qual é o menor número de embaralhamentos que produz a permutação dada? **Limite:** $n \le 10^6$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Olhe para os valores consecutivos. Em que casos $x + 1$ aparece antes de $x$ na permutação?
+
+??? dica "Dica 2"
+
+    Divida os valores em blocos que aparecem em ordem. Quantos blocos pode haver depois de um embaralhamento? E depois de $k$?
+
+??? dica "Dica 3"
+
+    Pense de trás para a frente: como desfazer um embaralhamento de modo que os blocos se juntem dois a dois?
+
 ## Solução
 
 **Olhe os valores consecutivos.** Divida $1, \ldots, n$ em blocos de valores consecutivos que aparecem em ordem: o valor $x + 1$ começa um bloco novo quando está *antes* de $x$ na permutação. O baralho inicial tem um bloco.

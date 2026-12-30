@@ -13,6 +13,22 @@ description: "Editorial em português de Kool Strings, da Final Brasileira de 20
 
 Dada uma string binária $S$, troque o menor número de caracteres para que não haja $K$ ou mais iguais seguidos. Imprima o número de trocas e a string obtida. **Limites:** $2 \le K \le |S| \le 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Em um bloco de $t$ caracteres iguais, quantas trocas são necessárias, no mínimo? Onde colocá-las?
+
+??? dica "Dica 2"
+
+    O que acontece com o bloco seguinte se a última troca cai na borda do bloco?
+
+??? dica "Dica 3"
+
+    Teste o seu conserto com $K = 2$. Quantas strings são possíveis nesse caso?
+
 ## Solução
 
 **Um bloco de cada vez.** Num bloco de $t$ caracteres iguais, cada $K$ seguidos precisam de uma troca, então são pelo menos $\floor{t / K}$. Trocar o de número $K$, o de número $2K$, e assim por diante, atinge esse limite: entre duas trocas sobram $K - 1$ iguais.

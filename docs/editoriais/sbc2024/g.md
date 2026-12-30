@@ -13,6 +13,22 @@ description: "Editorial em português de Geografia dos Rios, da Primeira fase de
 
 Há $n$ nascentes, a $i$-ésima com volume $l_i$ e nome $i$. Os rios se unem dois a dois, numa árvore binária dada, até sobrar um; a $i$-ésima união forma o rio de número $n + i$. O volume dele é a soma, e o nome é o do rio de maior volume (no empate, o do rio de menor número). Depois de cada uma de $q$ chuvas, que somam $q_i$ ao volume de uma nascente para sempre, imprima o nome do rio final. Imprima também o nome antes das chuvas. **Limites:** $n, q \le 10^5$; volumes e chuvas até $10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Uma chuva muda os volumes em um caminho até a raiz. Que decomposição divide esse caminho em poucas partes?
+
+??? dica "Dica 2"
+
+    Subindo uma cadeia pesada, o nome só muda quando o rio lateral é pelo menos tão grande quanto o que veio de baixo. O que acontece com o volume nesse momento? Quantas vezes isso pode ocorrer?
+
+??? dica "Dica 3"
+
+    Guarde em cada união a diferença entre os dois rios. Que consulta acha a próxima troca de nome, e o que a chuva faz com essas diferenças?
+
 ## Solução
 
 **Por que é difícil.** Uma chuva muda os volumes no caminho da nascente até o mar, que pode ter $10^5$ uniões, e cada uma pode trocar o nome. Caminho numa árvore com atualizações sugere a decomposição heavy-light.

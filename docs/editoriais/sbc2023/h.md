@@ -13,6 +13,22 @@ description: "Editorial em português de Honroso Trabalhador, da Primeira fase d
 
 Há $n$ trabalhos. O trabalho $i$ começa no dia $l_i$, termina no dia $r_i$ e exige pagar $c_i$ uma vez. Todos pagam $s$ por dia trabalhado. Só dá para ter um trabalho por vez, mas é possível se demitir no fim de qualquer dia e começar outro no dia seguinte. Qual é o maior lucro? **Limites:** $n \le 10^6$; os demais valores até $10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Escolhido um conjunto de trabalhos, o ganho depende de quantos dias?
+
+??? dica "Dica 2"
+
+    Vale a pena escolher um trabalho contido em outro? Em que ordem ficam os inícios e os fins dos escolhidos?
+
+??? dica "Dica 3"
+
+    Na DP em que $i$ é o último trabalho, o anterior pode ter acabado antes de $l_i$ ou ainda estar em andamento. Escreva as duas fórmulas: o que guardar de cada tipo para não testar todos os anteriores?
+
 ## Solução
 
 **Troque a pergunta.** Escolhido um conjunto de trabalhos, o lucro é $s$ vezes o número de dias *cobertos* menos os custos: quando dois se sobrepõem, saímos do primeiro na véspera do início do segundo. Num conjunto ótimo nenhum trabalho está contido em outro (o de dentro só custa), então, ordenados pelo início, eles também estão ordenados pelo fim.

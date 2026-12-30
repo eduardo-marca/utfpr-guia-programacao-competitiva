@@ -13,6 +13,22 @@ description: "Editorial em português de Balanced Balloons, da Final Brasileira 
 
 Conte as sequências de $N$ números, cada um de $1$ a $K$, em que a soma dos $i$ primeiros é divisível por $i$, para todo $i$. Responda módulo $998244353$. **Limites:** $N \le 10^9$; $K \le 2000$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    A soma é grande demais para o estado. Como ela é divisível por $i$, que número menor a representa?
+
+??? dica "Dica 2"
+
+    Com média $a$ depois de $i$ pessoas, que restos o próximo número pode ter na divisão por $i + 1$? Quantos valores são?
+
+??? dica "Dica 3"
+
+    O que acontece com a média quando $i + 1 > K$?
+
 ## Solução
 
 **Um estado pequeno.** A soma chega a $N K$, grande demais. Mas, como ela é divisível por $i$, vale guardar a **média** $a$, que está entre $1$ e $K$.

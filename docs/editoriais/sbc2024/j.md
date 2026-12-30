@@ -13,6 +13,22 @@ description: "Editorial em português de Jornada Colorida, da Primeira fase de 2
 
 Um mapa tem $n$ cidades e $m$ estradas de mão dupla, cada uma com uma cor (pode haver várias entre o mesmo par). Encontre um passeio que use cada estrada exatamente uma vez, volte ao início e nunca use duas estradas seguidas da mesma cor, contando também a última com a primeira. Imprima a cidade inicial e a ordem das estradas, ou $-1$. **Limites:** $n, m \le 1000$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Sem as cores, que problema é este? O que a restrição das cores diz sobre os pares de estradas (entrada e saída) em cada cidade?
+
+??? dica "Dica 2"
+
+    Quando dá para formar em uma cidade só pares de cores diferentes? Ordene as estradas dela pela cor.
+
+??? dica "Dica 3"
+
+    Os pares podem formar vários circuitos separados. Se dois passam pela mesma cidade, como trocar os pares para juntá-los sem repetir cor?
+
 ## Solução
 
 **Pense em cada cidade.** Um circuito euleriano forma, em cada cidade, pares de estradas: por uma entra, pela outra sai. A restrição diz que os dois de cada par têm cores diferentes. Isso só é possível se o grau é par e nenhuma cor aparece em mais da metade das estradas da cidade.

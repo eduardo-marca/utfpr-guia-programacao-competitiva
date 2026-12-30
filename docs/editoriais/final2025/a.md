@@ -13,6 +13,22 @@ description: "Editorial em português de Apple Pie, da Final Brasileira de 2025.
 
 Uma sequência de números de $1$ a $N$ é boa se cada par de números diferentes aparece exatamente uma vez em posições vizinhas, e não há dois vizinhos iguais. Dados o começo (com $P$ números) e o fim (com $Q$) de uma sequência, com o meio perdido, ela pode ter sido boa? O meio pode ser vazio. **Limites:** $2 \le N \le 1000$; $P, Q \le 5 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Transforme os números em vértices. O que é cada par de vizinhos? E uma sequência boa?
+
+??? dica "Dica 2"
+
+    Marque o que as duas partes conhecidas já usaram. Que tipo de caminho o meio perdido precisa ser?
+
+??? dica "Dica 3"
+
+    Além dos graus, o que mais precisa valer para esse caminho existir? E se uma das partes for vazia?
+
 ## Solução
 
 **Traduza.** Os números são vértices, e cada par vizinho é uma aresta. Uma sequência boa é uma trilha que usa todas as arestas do grafo completo exatamente uma vez.

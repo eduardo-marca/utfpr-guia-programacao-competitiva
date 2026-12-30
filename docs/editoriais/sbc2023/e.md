@@ -13,6 +13,18 @@ description: "Editorial em português de Extraindo Pólen, da Primeira fase de 2
 
 Há $n$ flores, a $i$-ésima com $f_i$ grãos de pólen. Uma por vez, cada abelha vai à flor com mais pólen e, se ela tem $p$ grãos, leva a soma dos dígitos de $p$. Quanto leva a $k$-ésima abelha? **Limites:** $n, f_i \le 10^6$; $k \le 10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    São até $10^9$ abelhas, mas quantas quantidades diferentes de pólen existem?
+
+??? dica "Dica 2"
+
+    Guarde quantas flores têm cada quantidade e percorra os valores do maior para o menor. O que as próximas abelhas fazem com todas as flores do valor atual?
+
 ## Solução
 
 **Uma fila de prioridade não basta.** São até $10^9$ abelhas. Mas flores com a mesma quantidade são iguais, e só há $10^6$ quantidades possíveis.

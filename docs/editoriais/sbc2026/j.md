@@ -13,6 +13,22 @@ description: "Editorial em português de Linhas Telefônicas, da Primeira fase d
 
 Há $N$ empresas e $M$ linhas dirigidas. Uma linha $(U, L, R, X, K)$ leva da empresa $U$ a qualquer empresa $i$ de $L$ a $R$, com custo $X + (i - L) \cdot K$, que nunca é negativo. Calcule a soma das distâncias mínimas da empresa $1$ às empresas $A$ e $B$, ou $-1$ se alguma for inalcançável. **Limites:** $N, M \le 10^5$; $0 \le X \le 10^{13}$; $|K| \le 10^8$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Não dá para criar todas as arestas. Depois que a empresa $U$ tem a distância definitiva, que função de $i$ a linha oferece às empresas do intervalo?
+
+??? dica "Dica 2"
+
+    O Dijkstra só precisa inserir uma dessas funções em um intervalo, achar o vértice não visitado de menor valor e removê-lo. Que estrutura guarda retas em intervalos?
+
+??? dica "Dica 3"
+
+    Em um nó com uma reta só, onde está o menor valor entre os vértices não visitados? O que guardar para achar o mínimo de toda a árvore?
+
 ## Solução
 
 **O tamanho do grafo.** Com até $10^{10}$ arestas, não dá para criá-las. Quando $K = 0$, o truque conhecido é ligar $U$ aos nós de uma *segment tree*. Aqui o custo muda dentro do intervalo, e ele não serve.

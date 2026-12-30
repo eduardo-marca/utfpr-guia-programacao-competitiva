@@ -13,6 +13,22 @@ description: "Editorial em português de Keen on Order, da Final Brasileira de 2
 
 Dada uma sequência $V$ de $N$ valores entre $1$ e $K$, ache uma permutação de $1$ a $K$ que não é subsequência de $V$, ou diga que todas são. **Limites:** $N, K \le 300$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Como testar se uma permutação é subsequência de $V$? Que elemento você escolheria a cada passo para dificultar?
+
+??? dica "Dica 2"
+
+    Quantas posições esse guloso gasta, no mínimo? O que isso diz quando $K$ é grande?
+
+??? dica "Dica 3"
+
+    O guloso pode falhar com $K$ pequeno. Para um conjunto de elementos já usados, que informação basta guardar?
+
 ## Solução
 
 **Guloso.** Para testar uma permutação, casamos cada elemento com a sua próxima ocorrência. Para que ela não caiba, escolha sempre o elemento ainda não usado cuja próxima ocorrência está *mais longe*.

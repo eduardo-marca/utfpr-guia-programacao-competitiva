@@ -13,6 +13,18 @@ description: "Editorial em português de João João, da Primeira fase de 2025."
 
 Uma prova precisa de uma questão de cada nível, de $1$ a $4$. Dados os níveis de $10$ questões prontas, quantas faltam criar?
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Questões repetidas do mesmo nível ajudam?
+
+??? dica "Dica 2"
+
+    Quantos níveis diferentes já aparecem? Que estrutura conta isso sozinha?
+
 ## Solução
 
 A resposta é $4$ menos o número de níveis distintos. Um `set` conta os distintos sem nenhum caso especial.

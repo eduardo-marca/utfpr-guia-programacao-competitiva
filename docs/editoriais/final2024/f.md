@@ -13,6 +13,18 @@ description: "Editorial em português de Finding Privacy, da Final Brasileira de
 
 Há $N$ lugares em fila, todos livres. Uma pessoa só ocupa um lugar livre que não tenha vizinho ocupado. Mostre uma ocupação com exatamente $K$ pessoas em que mais ninguém consiga entrar, ou imprima `*`. **Limites:** $1 \le K \le N \le 10^6$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Entre duas pessoas seguidas, quantos lugares livres pode haver no fim? E nas pontas da fila?
+
+??? dica "Dica 2"
+
+    Com $K$ pessoas, qual é o menor $N$ possível? E o maior? Todos os valores entre eles servem?
+
 ## Solução
 
 **Olhe para os vãos.** Entre duas pessoas seguidas há pelo menos $1$ lugar livre. Com $3$, alguém caberia no do meio, então são $1$ ou $2$. Nas pontas da fila, pelo mesmo motivo, sobram $0$ ou $1$.

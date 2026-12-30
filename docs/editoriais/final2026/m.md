@@ -13,6 +13,22 @@ description: "Editorial em português de Moving Mountains, da Final Brasileira d
 
 Dois perfis de montanha são sequências balanceadas de `U` e `D`, de mesmo tamanho. Uma operação troca um trecho $\texttt{D}\texttt{U}^k\texttt{D}$ por $\texttt{U}^k\texttt{D}\texttt{D}$ em um deles. Ache o menor número de operações para os dois ficarem iguais. **Limite:** tamanho até $2 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Descreva cada perfil por outra sequência: quantos `U` há antes de cada `D`. O que a operação faz com ela?
+
+??? dica "Dica 2"
+
+    Escolha as alturas do perfil final. Quanto custa levar o começo de cada bloco até o lugar dele?
+
+??? dica "Dica 3"
+
+    Onde começa o bloco seguinte ao de uma altura $v$? Isso depende de qual é a altura seguinte? Se não depende, as escolhas são independentes.
+
 ## Solução
 
 **Reformule.** Seja $n$ o número de `D` e $a_i$ quantos `U` há antes do $i$-ésimo `D`. A sequência $a$ é não decrescente e termina em $n$. A operação faz $a_i \gets a_{i+1}$ quando $a_i < a_{i+1}$. O outro perfil dá uma sequência $b$.

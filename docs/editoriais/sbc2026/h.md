@@ -13,6 +13,22 @@ description: "Editorial em português de Semáforos, da Primeira fase de 2026."
 
 Uma rua tem $N$ semáforos, cada um em $0$ ou $1$, e $M$ dispositivos. O dispositivo $i$ inverte todos os semáforos de $L_i$ a $R_i$, e pode ser usado quantas vezes se quiser. É possível deixar todos em $0$? **Limites:** $N, M \le 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Inverter um intervalo muda muitos semáforos. Que vetor derivado deles muda em só duas posições?
+
+??? dica "Dica 2"
+
+    Se cada dispositivo mexe em duas posições, ele é uma aresta. O que não muda em cada componente do grafo?
+
+??? dica "Dica 3"
+
+    Essa condição também basta? Pense em usar todas as arestas de um caminho entre duas posições em $1$.
+
 ## Solução
 
 **Uma tentativa que é lenta.** Cada dispositivo é um vetor de bits, e a pergunta é se o estado inicial é uma soma XOR deles. Uma base XOR resolve, mas com $10^5$ vetores de $10^5$ bits não cabe no tempo.

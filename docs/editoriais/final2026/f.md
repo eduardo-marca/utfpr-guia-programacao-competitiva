@@ -13,6 +13,18 @@ description: "Editorial em português de Father's Footsteps, da Final Brasileira
 
 Dada uma sequência de $N$ valores, escolha um valor e apague todas as suas ocorrências, de modo a minimizar o número de vizinhos diferentes no que sobra. **Limite:** $N \le 2 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Valores iguais seguidos não mudam a conta. O que sobra depois de juntá-los?
+
+??? dica "Dica 2"
+
+    Ao apagar um bloco no meio, quantas trocas somem, e quando aparece uma nova? Os blocos do mesmo valor atrapalham uns aos outros?
+
 ## Solução
 
 Junte primeiro os valores iguais seguidos, o que não muda a resposta. Agora são $M$ blocos e $M - 1$ trocas, e dois blocos do mesmo valor nunca são vizinhos. Por isso cada bloco apagado pode ser analisado sozinho:

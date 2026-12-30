@@ -13,6 +13,22 @@ description: "Editorial em português de Desvio, da Primeira fase de 2023."
 
 Num mapa com $n$ cidades e ruas de mão dupla de comprimentos positivos, imprima, para cada rua $u$–$v$, o tamanho do menor caminho de $u$ a $v$ que não usa essa rua, ou $-1$ se não houver. **Limites:** $n \le 300$; comprimentos até $10^6$; no máximo uma rua por par.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Um Dijkstra por rua é caro demais. Quantos você consegue fazer se cada um sair de uma cidade?
+
+??? dica "Dica 2"
+
+    Em que lugar do caminho de $u$ a $v$ a própria rua $u$–$v$ poderia aparecer?
+
+??? dica "Dica 3"
+
+    Só importa o primeiro vizinho do caminho. Quantas distâncias por vértice bastam, se no máximo um primeiro vizinho é proibido?
+
 ## Solução
 
 **Um Dijkstra por rua é demais.** Há até $44\,850$ ruas. Um Dijkstra denso por rua faria cerca de $4 \cdot 10^9$ passos.

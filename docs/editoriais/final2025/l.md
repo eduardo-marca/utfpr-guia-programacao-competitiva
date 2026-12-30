@@ -13,6 +13,22 @@ description: "Editorial em português de Lonely Creatures, da Final Brasileira d
 
 São dadas $N$ retas diferentes $y = M_i x + C_i$ e a parábola $y = A x^2 + B$, com $A > 0$. Quantos pares de retas se cruzam estritamente acima da parábola? **Limites:** $N \le 10^5$; $1 \le A \le 10^4$; $|B|, |M_i|, |C_i| \le 10^4$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    A região acima da parábola é convexa. Que parte de cada reta fica dentro dela?
+
+??? dica "Dica 2"
+
+    Olhe só para as pontas dessas cordas na parábola. Em que ordem elas aparecem quando duas cordas se cruzam?
+
+??? dica "Dica 3"
+
+    Pontas iguais não podem ser confundidas com pontas próximas. Como comparar dois números da forma $M \pm \sqrt{D}$ só com inteiros?
+
 ## Solução
 
 **Retas viram cordas.** A região acima da parábola é convexa. Uma reta que entra nela a corta em dois pontos, e a parte de dentro é uma corda. Uma reta que não corta, ou só toca, nunca tem ponto dentro.

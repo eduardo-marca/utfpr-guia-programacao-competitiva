@@ -13,6 +13,22 @@ description: "Editorial em português de Casal do BipBop, da Primeira fase de 20
 
 Uma dança é uma sequência $v_1, \ldots, v_n$ de movimentos. Cada pessoa do casal começa numa posição sorteada (todas com a mesma chance, de forma independente) e segue a sequência. Eles ficam em sincronia enquanto os movimentos coincidem e nenhum chega ao fim. Qual é o número esperado de movimentos em sincronia, como fração irredutível? **Limites:** $v_i \le n \le 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Para um par de posições iniciais, o tempo em sincronia é o tamanho de quê?
+
+??? dica "Dica 2"
+
+    Troque a ordem da soma: em quantos pares uma substring que ocorre $c$ vezes é contada?
+
+??? dica "Dica 3"
+
+    Que estrutura agrupa todas as substrings distintas pelo número de ocorrências?
+
 ## Solução
 
 **O que somar.** Para as posições $i$ e $j$, o tempo em sincronia é o maior prefixo comum dos sufixos que começam nelas. A resposta é a soma sobre todos os pares ordenados, dividida por $n^2$. Para $(1, 1)$, os pares iguais contribuem $2 + 1$ e os outros dois $1$ cada: $5/4$.

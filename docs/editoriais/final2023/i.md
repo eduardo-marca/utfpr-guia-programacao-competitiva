@@ -13,6 +13,18 @@ description: "Editorial em português de Inversions, da Final Brasileira de 2023
 
 Conte as inversões da cadeia $S$ repetida $N$ vezes, módulo $10^9 + 7$: os pares de posições em que a letra da esquerda é maior que a da direita. **Limites:** $\abs{S} \le 10^5$ e $N \le 10^{12}$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Separe os pares de posições em dois tipos: os que estão na mesma cópia e os que estão em cópias diferentes.
+
+??? dica "Dica 2"
+
+    Para duas cópias diferentes, a ordem das letras dentro de cada uma importa? Quantos pares de cópias existem?
+
 ## Solução
 
 Separe os pares pela cópia a que cada letra pertence:

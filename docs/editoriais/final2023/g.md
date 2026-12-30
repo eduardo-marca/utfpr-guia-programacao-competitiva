@@ -13,6 +13,22 @@ description: "Editorial em português de GPS on a Flat Earth, da Final Brasileir
 
 Dadas $N$ torres e a distância de Manhattan exata de cada uma ao usuário, liste todas as posições inteiras possíveis. Há pelo menos uma. **Limites:** $N \le 10^5$, coordenadas até $10^4$ e distâncias até $4 \cdot 10^4$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Os pontos à mesma distância de Manhattan de uma torre formam um losango. Que mudança de coordenadas o transforma em um quadrado de lados paralelos aos eixos?
+
+??? dica "Dica 2"
+
+    A resposta está no contorno do quadrado da primeira torre. Estude um lado de cada vez: o que outra torre deixa passar nele?
+
+??? dica "Dica 3"
+
+    Uma torre deixa passar um intervalo inteiro, no máximo dois pontos ou nada. O que fazer em cada um desses casos?
+
 ## Solução
 
 **Gire o plano.** Com $u = x + y$ e $v = x - y$, a distância de Manhattan vira $\max(\abs{\Delta u}, \abs{\Delta v})$. Os pontos à distância $D$ de uma torre formam o contorno de um quadrado de lados paralelos aos eixos.

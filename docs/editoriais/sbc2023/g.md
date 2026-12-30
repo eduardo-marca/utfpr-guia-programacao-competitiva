@@ -13,6 +13,22 @@ description: "Editorial em português de Grande Tratado da Bytelândia, da Prime
 
 São dadas $n$ capitais, pontos distintos do plano. Cada ponto do plano pertence à capital mais próxima. Quais reinos têm área infinita? Imprima os números em ordem crescente. **Limites:** $2 \le n \le 10^5$; coordenadas inteiras de $0$ a $10^4$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    O problema não pede as regiões, só quais são infinitas. O que significa se afastar para sempre em uma direção e continuar mais perto de $p$?
+
+??? dica "Dica 2"
+
+    Que pontos são os mais distantes em alguma direção?
+
+??? dica "Dica 3"
+
+    E uma capital que está no meio de uma aresta, entre outras duas alinhadas? A sua rotina a descarta?
+
 ## Solução
 
 **Não é preciso calcular as regiões.** O enunciado descreve um diagrama de Voronoi, mas só pergunta quais regiões são ilimitadas. A região de $p$ é ilimitada quando existe uma direção em que dá para se afastar para sempre continuando mais perto de $p$ que dos outros. Isso acontece exatamente quando nenhum outro ponto está mais longe que $p$ nessa direção, isto é, quando $p$ está na **borda do fecho convexo**.

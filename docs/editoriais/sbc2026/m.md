@@ -13,6 +13,18 @@ description: "Editorial em português de Micro-ondas, da Primeira fase de 2026."
 
 Um grafo tem $N$ pontos e $M$ ligações bidirecionais. Cada ligação tem uma latência $f$ pela fibra e, às vezes, outra $w$ por micro-ondas ($w = -1$ se não houver). Usando no máximo $K$ ligações de micro-ondas, qual é a menor latência entre os pontos $1$ e $N$? Sempre existe caminho só com fibra. **Limites:** $N \le 10^5$; $M \le 2 \cdot 10^5$; $K \le 10$; $f, w \le 10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Por que não basta guardar a menor distância até cada ponto? O que uma chegada mais tardia pode ter de melhor?
+
+??? dica "Dica 2"
+
+    Que informação, com só $11$ valores possíveis, falta no estado do Dijkstra?
+
 ## Solução
 
 **O que o Dijkstra comum esquece.** Guardar só a menor distância até cada ponto não basta: chegar um pouco mais tarde, mas com um micro-ondas a mais para usar, pode ser melhor.

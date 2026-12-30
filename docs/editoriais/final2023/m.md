@@ -13,6 +13,18 @@ description: "Editorial em português de Meeting Point, da Final Brasileira de 2
 
 Em um grafo com pesos, ache todos os vértices $T$ tais que todo caminho mínimo de $P$ a $T$ passa por $G$, e $G$ fica exatamente na metade dele. **Limites:** $N, M \le 10^5$ e pesos até $10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Se $G$ está na metade do caminho, que relação há entre as distâncias de $P$ a $T$ e de $P$ a $G$?
+
+??? dica "Dica 2"
+
+    Essa relação não basta: pode haver outro caminho mínimo. Como marcar os vértices que se alcançam por um caminho mínimo *sem* passar por $G$?
+
 ## Solução
 
 **Distância.** Com $d$ a distância a partir de $P$, é preciso que $d(T) = 2\,d(G)$. Se um caminho mínimo até $T$ passa por $G$, a metade cai nele sozinha.

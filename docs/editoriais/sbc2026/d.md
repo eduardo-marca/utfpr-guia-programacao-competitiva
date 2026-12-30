@@ -13,6 +13,22 @@ description: "Editorial em português de Dragões em Harmonia, da Primeira fase 
 
 Um terreno $N \times M$ tem células livres e obstáculos. Uma folha transparente do mesmo tamanho marca as células livres. De quantas maneiras dá para pôr a folha sobre o terreno, girando-a ou virando-a, com as bordas alinhadas e todas as marcas sobre células livres? Orientações diferentes contam separadamente, mesmo que deem o mesmo desenho. **Limites:** $N, M \le 1000$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    De quantas maneiras dá para girar e virar uma folha quadrada? E uma retangular?
+
+??? dica "Dica 2"
+
+    A folha tem tantas marcas quantas são as células livres. Se todas caem em células livres, o que se pode dizer das duas grades?
+
+??? dica "Dica 3"
+
+    Dá para gerar todas as orientações com uma função que gira $90$ graus e outra que espelha?
+
 ## Solução
 
 **Quais são as orientações?** Um quadrado tem $8$: quatro rotações, com a folha de frente ou de verso. Num retângulo com $N \ne M$, as de $90$ e $270$ graus não encaixam, e sobram $4$.

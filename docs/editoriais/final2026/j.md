@@ -13,6 +13,18 @@ description: "Editorial em português de Just Four Pieces, da Final Brasileira d
 
 Corte uma barra $R \times C$ com uma linha horizontal e uma vertical, de modo que os quatro pedaços tenham áreas diferentes, ou diga que é impossível. **Limites:** $2 \le R, C \le 2 \cdot 10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Tente o corte mais simples, o que deixa um pedaço de área $1$. Quando ele funciona?
+
+??? dica "Dica 2"
+
+    Em um quadrado, esse corte empata dois pedaços. Qual é o próximo a tentar? Confira os lados pequenos à mão ou com força bruta.
+
 ## Solução
 
 **Lados diferentes.** Com $R \ne C$ e os dois a partir de $3$, corte em $(1, 1)$. As áreas são $1$, $R - 1$, $C - 1$ e $(R - 1)(C - 1)$, e a última é maior que as outras.

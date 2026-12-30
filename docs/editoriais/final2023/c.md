@@ -13,6 +13,22 @@ description: "Editorial em português de Candy Rush, da Final Brasileira de 2023
 
 Em uma sequência de $N$ valores de $1$ a $K$, ache o maior trecho contíguo em que todos os $K$ valores aparecem a mesma quantidade de vezes. **Limites:** $N, K \le 4 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Compare as contagens de dois prefixos. O que a diferença entre elas precisa ter para o trecho servir?
+
+??? dica "Dica 2"
+
+    Comparar vetores de $K$ contagens é caro. Dá para trocar cada valor por um número e olhar só para a soma?
+
+??? dica "Dica 3"
+
+    Que condição sobre os pesos faz um trecho equilibrado somar sempre o mesmo, não importa quantas cópias de cada valor ele tenha?
+
 ## Solução
 
 **Prefixos.** Um trecho serve se as contagens dos dois prefixos diferem da *mesma* constante em todos os valores. Comparar vetores de $K$ contagens é caro demais. Usamos um hash.

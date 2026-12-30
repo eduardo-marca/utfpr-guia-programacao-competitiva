@@ -13,6 +13,22 @@ description: "Editorial em português de Inversion Insight, da Final Brasileira 
 
 As permutações de $1$ a $N$ são ordenadas pelo número de inversões e, no empate, em ordem lexicográfica. Qual é a $K$-ésima? **Limites:** $N \le 2 \cdot 10^5$; $K \le \min(N!, 4 \cdot 10^{18})$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Conte as permutações de $m$ elementos com $k$ inversões. Quantas inversões o primeiro elemento cria?
+
+??? dica "Dica 2"
+
+    $K$ tem no máximo $19$ dígitos. Com $N$ grande, quantas inversões a resposta pode ter?
+
+??? dica "Dica 3"
+
+    A tabela completa não cabe. Primeiro descubra só o número de inversões da resposta. De quantas colunas você precisa depois disso?
+
 ## Solução
 
 **Contar.** Seja $f(m, k)$ o número de permutações de $m$ elementos com $k$ inversões. O primeiro elemento, se é o $c$-ésimo menor contando do zero, tem $c$ menores depois dele e cria $c$ inversões:

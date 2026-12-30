@@ -13,6 +13,18 @@ description: "Editorial em português de Karamell, da Primeira fase de 2024."
 
 Há $n$ sacolas, a $i$-ésima com $a_i$ caramelos. Elas são entregues em sequência: cada uma vai para quem tem menos caramelos naquele momento, e, no empate, para Alice. Encontre uma ordem das sacolas em que Alice e Bob terminem com a mesma quantidade, ou imprima $-1$. **Limites:** $n, a_i \le 100$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Esqueça a ordem. O que precisa valer para os dois grupos de sacolas no fim?
+
+??? dica "Dica 2"
+
+    Dada uma divisão em dois grupos de mesma soma, você sempre consegue uma ordem que a produz? Quem recebe a próxima sacola ainda tem alguma no grupo dele?
+
 ## Solução
 
 **Esqueça a ordem primeiro.** No fim, as sacolas ficam divididas em dois grupos de mesma soma. Se a soma total $S$ é ímpar ou não há subconjunto com soma $S/2$, a resposta é $-1$.

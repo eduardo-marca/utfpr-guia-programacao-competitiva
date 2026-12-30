@@ -13,6 +13,22 @@ description: "Editorial em português de Blackboard Game, da Final Brasileira de
 
 Há $3N$ números. Em cada rodada, Carlinhos marca um de vermelho, e depois Equalizer marca um de azul e apaga outro. No fim, Carlinhos vence se a soma dos vermelhos é diferente da soma dos azuis. Quem vence com jogo perfeito? **Limite:** $N \le 1000$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Resolva à mão o caso $N = 1$. Com que três números Equalizer vence?
+
+??? dica "Dica 2"
+
+    Pense em uma estratégia de resposta: o que Equalizer pode fazer com as cópias do valor que Carlinhos acabou de marcar?
+
+??? dica "Dica 3"
+
+    Escreva uma força bruta para $N$ pequeno e olhe quantas vezes cada valor aparece nos quadros em que Equalizer vence.
+
 ## Solução
 
 **Quando Equalizer vence.** Se cada valor aparece um número de vezes múltiplo de $3$, ele responde sempre com o mesmo valor: marca uma cópia e apaga outra. As somas ficam iguais em todas as rodadas, e a propriedade se mantém.

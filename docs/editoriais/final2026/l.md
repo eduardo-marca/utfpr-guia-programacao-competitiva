@@ -13,6 +13,18 @@ description: "Editorial em português de Lookout Towers, da Final Brasileira de 
 
 Em uma árvore de $N$ vértices, alguns têm uma torre. Ache a menor distância entre duas torres e quantos pares estão a essa distância. **Limite:** $N \le 2 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Duas torres se encontram no LCA delas. O que cada vértice precisa saber sobre as torres da sua subárvore?
+
+??? dica "Dica 2"
+
+    Junte os filhos um por vez. Se os dois lados têm empates na torre mais próxima, quantos pares aparecem?
+
 ## Solução
 
 **O que guardar.** Para cada vértice, a distância da torre mais próxima dentro da subárvore e quantas torres empatam nela.

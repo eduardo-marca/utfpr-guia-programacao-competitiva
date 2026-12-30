@@ -13,6 +13,22 @@ description: "Editorial em português de Elevated Profits, da Final Brasileira d
 
 Em uma árvore de $N$ cidades, uma viagem começa em $R$ e pode repetir cidades. A $i$-ésima cidade *nova*, de número $p_i$, rende $i \cdot p_i$. Maximize a soma. **Limite:** $N \le 3 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Repetir cidades não custa nada. Que ordens de primeira visita são possíveis, com a árvore enraizada em $R$?
+
+??? dica "Dica 2"
+
+    Pense na cidade de menor número, fora a raiz. Assim que o pai dela é visitado, há motivo para esperar?
+
+??? dica "Dica 3"
+
+    Cole essa cidade no pai e trate os dois como um bloco. Com blocos de tamanhos diferentes, o que decide qual deve vir antes?
+
 ## Solução
 
 **Reformule.** Como repetir é grátis, vale qualquer ordem em que cada cidade vem depois do pai, com a árvore enraizada em $R$. Queremos os números grandes no fim e os pequenos no começo.

@@ -13,6 +13,18 @@ description: "Editorial em português de Investigating Quadradômeda, da Primeir
 
 Uma nave visita $n$ estrelas em ordem. Estrelas seguidas têm uma coordenada igual, então a distância $d_i$ entre elas é inteira. A nave orbita a estrela $i$ num círculo de raio inteiro $r_i \ge 1$, menor que $d_i$, e passa para a órbita da próxima no ponto da órbita mais próximo dela. Qual é o maior $r_1$ possível, ou $-1$ se a viagem não é possível? **Limites:** $2 \le n \le 10^5$; coordenadas até $10^9$ em módulo.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Desenhe duas estrelas seguidas e as duas órbitas. Que relação há entre $r_i$, $r_{i+1}$ e $d_i$?
+
+??? dica "Dica 2"
+
+    Quantos raios você pode escolher livremente? Escreva todos em função de $r_1$ e veja o que cada limite diz sobre ele.
+
 ## Solução
 
 **Desenhe duas estrelas.** O ponto da órbita $i$ mais próximo da estrela $i + 1$ está no segmento entre elas, a $r_i$ de uma e a $d_i - r_i$ da outra. A nova órbita passa por ele, logo

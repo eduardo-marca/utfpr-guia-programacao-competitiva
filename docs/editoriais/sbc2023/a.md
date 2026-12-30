@@ -13,6 +13,18 @@ description: "Editorial em português de Altura Mínima, da Primeira fase de 202
 
 Um parque tem $n$ brinquedos, cada um com uma altura mínima $a_i$. Em quantos deles uma pessoa de altura $h$ pode entrar? **Limites:** $n \le 6$; $90 \le h, a_i \le 200$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Quem tem exatamente a altura mínima pode entrar?
+
+??? dica "Dica 2"
+
+    Basta um laço com um contador. Aproveite para testar o ambiente e o envio.
+
 ## Solução
 
 Conte os $a_i \le h$. A igualdade vale: quem tem exatamente a altura mínima entra. É o problema para o time abrir a prova, testar o ambiente e o envio.

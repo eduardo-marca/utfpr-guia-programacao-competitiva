@@ -13,6 +13,18 @@ description: "Editorial em português de Investigando Zeros e Uns, da Primeira f
 
 Dada uma sequência de $n$ bits, quantos subvetores contíguos têm uma quantidade ímpar de uns? **Limite:** $n \le 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Seja $p_i$ a paridade dos uns no prefixo de tamanho $i$. Quando um subvetor tem uma quantidade ímpar?
+
+??? dica "Dica 2"
+
+    Para cada fim, quantos começos servem? Não esqueça o prefixo vazio.
+
 ## Solução
 
 Seja $p_i$ a paridade da quantidade de uns nos $i$ primeiros bits. O subvetor de $i + 1$ a $j$ tem quantidade ímpar quando $p_i \ne p_j$. Percorra a sequência contando quantos prefixos de cada paridade já apareceram; para cada fim $j$, some os que têm a outra paridade.

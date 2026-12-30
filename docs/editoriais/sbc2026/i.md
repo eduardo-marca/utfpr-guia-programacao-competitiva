@@ -13,6 +13,18 @@ description: "Editorial em português de Porquinho-da-Índia, da Primeira fase d
 
 Uma festa tem $N$ convites, cada um para um amigo $k_i$ (de $1$ a $F$) e seu grupo de $p_i$ pessoas. A resposta de cada um é `A` $a$ $t$ (vem no minuto $a$ e fica $t$ minutos), `D` (não vem) ou `T` $x$ (vem se e somente se o amigo $x$ vier, no mesmo horário dele). Quem depende de alguém que recusou, de um não convidado ou de um ciclo não vem. As cadeiras de quem sai servem a quem chega no mesmo minuto. Quantas cadeiras são necessárias? **Limites:** $F, a, t \le 10^9$; $N, p_i \le 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Seguir as dependências a partir de cada amigo obriga a tratar ciclos e recusas. E se você partir de quem com certeza vem?
+
+??? dica "Dica 2"
+
+    Com os horários conhecidos, cada grupo gera uma chegada e uma saída. Em que ordem processá-las quando o minuto é o mesmo?
+
 ## Solução
 
 **Resolva de trás para a frente.** Seguir as dependências a partir de cada amigo obriga a tratar ciclos, recusas e não convidados, e sem memorização é quadrático numa cadeia longa. Inverta as arestas: guarde, para cada amigo, *quem depende dele*, e faça uma BFS a partir dos que aceitaram, copiando o horário. Quem não for alcançado não vem, e os três casos especiais desaparecem.

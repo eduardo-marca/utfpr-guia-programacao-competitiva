@@ -13,6 +13,22 @@ description: "Editorial em português de Labirinto, da Primeira fase de 2026."
 
 Construa um labirinto de até $100 \times 100$ em que o menor caminho de `*` a `F` tenha pelo menos $10^5$ movimentos. Além de células livres e paredes, há até $10$ paredes diagonais. Uma `/` liga cima com esquerda e baixo com direita; uma `\` liga cima com direita e baixo com esquerda. Para cada diagonal há um interruptor `X`: o $k$-ésimo, em ordem de leitura, inverte a $k$-ésima diagonal. Andar uma célula e acionar um interruptor custam um movimento cada. Não há entrada, e qualquer labirinto válido serve.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Sem repetir células, o caminho tem no máximo $10^4$ movimentos. Quantas configurações dez diagonais permitem?
+
+??? dica "Dica 2"
+
+    Você precisa de um contador que obrigue o jogador a passar por todas as configurações, sem atalhos. Em que código números seguidos diferem em um bit só?
+
+??? dica "Dica 3"
+
+    Nesse código, quando o bit $j + 1$ pode mudar? Monte um módulo em que o interruptor $j + 1$ só é alcançado nessa situação, e alongue o trecho mais percorrido.
+
 ## Solução
 
 **Por que o corredor não basta.** Sem diagonais, o caminho não repete células, e uma grade tem só $10^4$. É preciso obrigar o jogador a passar muitas vezes pelo mesmo lugar. Dez diagonais dão $2^{10}$ configurações: se ele tiver de passar por todas, com umas $100$ células entre uma e outra, chegamos a $10^5$.

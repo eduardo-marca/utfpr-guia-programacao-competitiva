@@ -13,6 +13,22 @@ description: "Editorial em português de Grand Glory Race, da Final Brasileira d
 
 Numa árvore com pesos, um corredor sai de cada folha ao mesmo tempo, todos com a mesma velocidade, rumo a um vértice $T$. Cada vértice fica com o primeiro a chegar nele (no empate, o que saiu da folha de menor número). Para cada uma de $Q$ consultas $(S, T)$, com $S$ folha, quantos vértices ficam com o corredor de $S$? **Limites:** $N, Q \le 10^5$; pesos até $10^4$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Se outro corredor chega antes de $S$ a um vértice do caminho, o que acontece no resto do caminho? Que forma tem o conjunto dos vértices conquistados?
+
+??? dica "Dica 2"
+
+    Quem ganha o vértice $v$ depende de onde está $T$, mas só da aresta por onde se sai de $v$. Quantas respostas diferentes existem ao todo?
+
+??? dica "Dica 3"
+
+    Para cada aresta e cada sentido, você precisa da folha mais próxima de um dos lados. Que técnica calcula isso para a árvore inteira?
+
 ## Solução
 
 **As conquistas formam um prefixo.** O corredor de $S$ só passa pelo caminho de $S$ a $T$. Se alguém chega antes dele num vértice $v$, segue o mesmo caminho a partir dali e continua na frente. Então $S$ ganha os primeiros vértices do caminho e perde todos os outros: dá para fazer **busca binária** no ponto em que ele deixa de ganhar.

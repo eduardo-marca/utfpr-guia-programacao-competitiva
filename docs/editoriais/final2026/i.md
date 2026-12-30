@@ -13,6 +13,22 @@ description: "Editorial em português de Imprecise Location, da Final Brasileira
 
 São $N$ retângulos com lados paralelos aos eixos, sem bordas em comum: dois deles são disjuntos, ou um está dentro do outro. Para cada um dos $Q$ quadrados de centro $(X, Y)$ e raio $R$, ache o menor retângulo que o contém. Nenhum canto de quadrado está em uma borda. **Limites:** $N, Q \le 2 \cdot 10^5$ e coordenadas até $10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Quais pontos do quadrado bastam para saber se um retângulo o contém?
+
+??? dica "Dica 2"
+
+    Os retângulos formam uma árvore por inclusão. Se você sabe o menor retângulo de cada um de dois pontos, qual é o menor que contém os dois?
+
+??? dica "Dica 3"
+
+    Para achar o menor retângulo de um ponto, varra em $x$ com os lados horizontais ordenados por $y$. O que o lado logo abaixo do ponto informa?
+
 ## Solução
 
 **De quadrados a pontos.** Um retângulo contém o quadrado se, e somente se, contém dois cantos opostos dele. Os retângulos formam uma árvore por inclusão, e os que contêm um ponto são os ancestrais do menor deles. A resposta é o **LCA** dos menores retângulos dos dois cantos. O plano inteiro entra como raiz, e chegar a ela significa `*`.

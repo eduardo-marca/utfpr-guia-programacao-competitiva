@@ -13,6 +13,22 @@ description: "Editorial em português de Diverse T-Shirts, da Final Brasileira d
 
 Cada um de $N$ modelos de camiseta tem uma cor de texto e uma de fundo, e não há dois modelos iguais. Só se sabe, para cada par, se eles têm alguma das duas cores em comum. Qual é o maior número de modelos sem cor de texto nem de fundo repetida? **Limite:** $N \le 1000$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Se as cores fossem conhecidas, que problema clássico seria este? Pense em cada modelo como uma aresta.
+
+??? dica "Dica 2"
+
+    Olhe para os modelos em conflito com $v$. Uns têm o mesmo texto, outros o mesmo fundo. Dois de tipos diferentes podem estar em conflito entre si?
+
+??? dica "Dica 3"
+
+    Cada cor corresponde a uma clique. Dado um par em conflito, como achar todos os modelos com a mesma cor em comum? E como separar textos de fundos no final?
+
 ## Solução
 
 **Se as cores fossem conhecidas,** seria um emparelhamento: cada modelo é uma aresta entre a sua cor de texto e a sua cor de fundo, e queremos arestas sem ponta em comum. O trabalho é recuperar as cores.

@@ -13,6 +13,22 @@ description: "Editorial em português de Baralho Alho, da Primeira fase de 2025.
 
 Um embaralhador leva a carta da posição $i$ para a posição $p_i$, sempre com a mesma permutação $p$. Dadas a sequência inicial $A$ e a final $B$ (pode haver cartas iguais), qual é o menor número de usos que leva $A$ a $B$? Imprima `IMPOSSIVEL` se não há nenhum e `DEMAIS` se o menor passa de $10^9$. **Limites:** $n \le 10^6$; cartas de $1$ a $10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Olhe para um ciclo da permutação. O que $k$ usos fazem com as cartas dele?
+
+??? dica "Dica 2"
+
+    Que giros levam as cartas de $A$ às de $B$ em um ciclo? Com cartas repetidas pode haver mais de um: como eles se relacionam?
+
+??? dica "Dica 3"
+
+    Cada ciclo dá uma congruência em $k$, com módulos que não são primos entre si. Como descobrir se elas se contradizem antes de calcular a solução?
+
 ## Solução
 
 **Cada ciclo é independente.** Num ciclo de tamanho $c$ da permutação, $k$ usos giram as cartas $k$ posições. Escreva as cartas de $A$ e de $B$ na ordem do ciclo: $B$ tem de ser $A$ girada.

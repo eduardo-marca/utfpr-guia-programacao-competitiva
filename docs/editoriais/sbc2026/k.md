@@ -13,6 +13,18 @@ description: "Editorial em português de Contingência, da Primeira fase de 2026
 
 Um armazém tem $C_i$ peças do tipo $i$, e a fábrica precisa de $K_i$ de cada tipo. Um robô retira peças sem ver o tipo. Quantas retiradas garantem todas as metas, mesmo no pior caso? Imprima $-1$ se for impossível. **Limites:** $N \le 2 \cdot 10^5$; $1 \le C_i, K_i \le 10^4$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    O robô não escolhe as peças. Que retirada é a mais azarada possível?
+
+??? dica "Dica 2"
+
+    Fixe o tipo $i$. Qual é a maior quantidade de peças que ainda deixa esse tipo abaixo da meta?
+
 ## Solução
 
 **Pense no que dá errado.** A retirada falha se algum tipo $i$ fica com no máximo $K_i - 1$ peças. A maior retirada que ainda falha por causa de $i$ leva todas as peças dos outros tipos e $K_i - 1$ dele. Com uma peça a mais, o tipo $i$ está garantido:

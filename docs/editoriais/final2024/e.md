@@ -13,6 +13,22 @@ description: "Editorial em português de Evereth Expedition, da Final Brasileira
 
 Uma permutação de $1$ a $N$ deve crescer até $N$ e depois decrescer (uma das partes pode ser vazia). Algumas posições foram apagadas e aparecem como $0$. Complete-a, ou imprima `*`. **Limite:** $N \le 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Onde pode estar o valor $1$? E o $2$, depois de tirar o $1$?
+
+??? dica "Dica 2"
+
+    Colocando os valores em ordem crescente, que único número descreve o estado?
+
+??? dica "Dica 3"
+
+    Quando chega a vez de um valor legível, a posição dele já é conhecida. Quantos estados sobram?
+
 ## Solução
 
 **De fora para dentro.** O valor $1$ está numa das pontas. Tirando ele, o $2$ está numa das pontas do que resta, e assim por diante. Colocar os valores em ordem crescente é escolher, a cada passo, a primeira vaga da esquerda ou a última da direita. O estado é só quantos foram para a esquerda.

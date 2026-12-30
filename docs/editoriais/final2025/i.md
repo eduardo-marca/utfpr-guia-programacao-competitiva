@@ -13,6 +13,22 @@ description: "Editorial em português de Infiltration Route, da Final Brasileira
 
 Um prédio tem $2N$ andares e $M$ códigos, cada um levando de um andar $S$ a um andar $T > S$. Encontre um caminho do andar $1$ ao $2N$ que não use, ao mesmo tempo, os andares $i$ e $i + N$, para nenhum $i$. **Limites:** $N \le 500$; $M \le 1000$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Com pares proibidos quaisquer, o problema é difícil. O que há de especial em só subir e em os pares serem $i$ e $i + N$?
+
+??? dica "Dica 2"
+
+    Subtraia $N$ dos andares de cima. O caminho vira dois, sobre os mesmos números. O que a restrição diz sobre eles?
+
+??? dica "Dica 3"
+
+    Se você sempre avança o caminho que está atrás, o que basta conferir a cada passo? O começo do segundo caminho é desconhecido: como guardar todos os possíveis de uma vez?
+
 ## Solução
 
 **Em geral, é difícil.** Achar um caminho que evita pares proibidos é NP-difícil num grafo qualquer. A estrutura especial precisa ajudar: os andares só sobem, e os pares são $i$ e $i + N$.

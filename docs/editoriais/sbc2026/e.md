@@ -13,6 +13,22 @@ description: "Editorial em português de Edição de Rede, da Primeira fase de 2
 
 Uma rede é um grafo simples com $N$ vértices. Uma intervenção troca uma aresta $u$–$v$ por $v$–$w$, com $u$, $v$ e $w$ distintos e $v$–$w$ ainda ausente. Quantas intervenções, no mínimo, levam a rede atual ($M_1$ arestas) à desejada ($M_2$ arestas)? Imprima $-1$ se for impossível. **Limites:** $2 \le N \le 500$; $0 \le M_1, M_2 \le 500$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Quando a resposta é $-1$? O que uma intervenção não consegue mudar?
+
+??? dica "Dica 2"
+
+    Acompanhe uma aresta do começo ao fim. Quanto custa, no mínimo, levá-la até cada destino possível?
+
+??? dica "Dica 3"
+
+    Retire as arestas comuns às duas redes. Cada par com uma ponta em comum economiza $1$: como formar o maior número desses pares?
+
 ## Solução
 
 **O impossível.** O número de arestas nunca muda: se $M_1 \ne M_2$, a resposta é $-1$.

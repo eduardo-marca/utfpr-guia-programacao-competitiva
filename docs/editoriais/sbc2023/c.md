@@ -13,6 +13,18 @@ description: "Editorial em português de Caminhada na Montanha, da Primeira fase
 
 Uma árvore tem $n$ vértices com valores $v_i$. Para cada vértice $i \ge 2$, considere o caminho do vértice $1$ até ele e imprima o tamanho da maior subsequência estritamente crescente de valores nesse caminho. A entrada dá, para cada $i \ge 2$, um vizinho $p_i$ (que pode ter número maior que $i$). **Limites:** $n \le 10^5$; $v_i \le 10^9$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Resolva primeiro para um caminho só, sem a árvore. Quantas posições do vetor da LIS mudam a cada elemento novo?
+
+??? dica "Dica 2"
+
+    Dois irmãos têm o mesmo caminho até o pai. O que fazer ao sair de um vértice para que o vetor volte a servir ao próximo?
+
 ## Solução
 
 **Num caminho só.** É a LIS em $\bigO{n \log n}$: `fim[k]` guarda o menor valor que termina uma subsequência crescente de tamanho $k + 1$, e cada elemento novo altera **uma única posição** desse vetor, achada com `lower_bound`.

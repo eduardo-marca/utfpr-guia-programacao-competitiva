@@ -13,6 +13,22 @@ description: "Editorial em português de Biketopia's Cyclic Track, da Final Bras
 
 Um grafo simples e conexo tem todos os vértices com grau pelo menos $3$. Encontre um ciclo, sem repetir arestas, tal que o grafo continue conexo depois de removidas as arestas dele, ou imprima `*`. **Limites:** $N \le 2 \cdot 10^5$; $M \le 3 \cdot 10^5$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Monte uma árvore de DFS. Que forma têm os ciclos que uma única aresta de fora da árvore fecha?
+
+??? dica "Dica 2"
+
+    Para o resto continuar conexo, cada vértice do ciclo precisa chegar à raiz por fora dele. O que o grau pelo menos $3$ garante?
+
+??? dica "Dica 3"
+
+    Entre todas as arestas de retorno, qual ponta de cima escolher para que nenhuma outra termine dentro do ciclo?
+
 ## Solução
 
 **Por onde começar.** Numa árvore de DFS, toda aresta fora da árvore liga um vértice a um ancestral. Cada uma delas fecha um ciclo com o caminho da árvore. Qual escolher?

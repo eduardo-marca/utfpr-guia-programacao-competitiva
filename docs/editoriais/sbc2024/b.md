@@ -13,6 +13,22 @@ description: "Editorial em português de Bacon Number, da Primeira fase de 2024.
 
 São $n \le 100$ filmes e $m \le 10^6$ atores, com os elencos somando até $10^6$. Para cada uma de $q \le 10^4$ consultas $(x, y)$, imprima uma sequência que alterna atores e filmes, começa em $x$, termina em $y$ e em que cada filme tem os dois atores vizinhos, ou $-1$ se não existir. Qualquer sequência válida serve.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Compare as quantidades: $10^6$ atores e só $100$ filmes. Em qual dos lados fazer a busca?
+
+??? dica "Dica 2"
+
+    Que informação guardar para cada par de filmes, para escrever a resposta depois?
+
+??? dica "Dica 3"
+
+    Os dois atores da consulta podem ter vários filmes. Como começar a BFS de todos ao mesmo tempo?
+
 ## Solução
 
 **Qual lado é pequeno?** Uma BFS por consulta no grafo de atores e filmes custaria $10^4 \times 10^6$. Mas há só $100$ filmes: o caminho pode ser procurado **entre os filmes**, ligando dois que têm um ator em comum e guardando um desses atores para a resposta.

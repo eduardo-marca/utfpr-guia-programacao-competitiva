@@ -13,6 +13,22 @@ description: "Editorial em português de k pra Mais, k pra Menos, da Primeira fa
 
 Dados os coeficientes de dois polinômios $t$ e $p$ de grau $n$, calcule os de $q(x) = t(x + k) + p(x - k)$, módulo $998\,244\,353$. **Limites:** $n \le 10^5$; $|k| \le 10^5$; coeficientes de $0$ a $10^6$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    O módulo do enunciado é conhecido. Que algoritmo costuma usá-lo?
+
+??? dica "Dica 2"
+
+    Expanda $(x + k)^j$ pelo binômio de Newton e escreva o coeficiente de $x^i$ em $t(x + k)$. Que parte depende só de $j$, e que parte depende só de $j - i$?
+
+??? dica "Dica 3"
+
+    Convoluções pedem índices de *soma* constante, e aqui aparece uma diferença. O que acontece se você inverter um dos vetores?
+
 ## Solução
 
 **O módulo é uma dica.** $998\,244\,353$ é o primo da NTT. Procure uma convolução.

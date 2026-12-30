@@ -13,6 +13,22 @@ description: "Editorial em português de Kayaking, da Final Brasileira de 2026."
 
 Um rio é uma grade $2 \times N$ cercada por bordas, cada uma livre ou com obstáculo. Cada célula leva a uma das quatro vizinhas, e algumas direções são desconhecidas. Uma célula é segura se a correnteza a leva a uma borda livre, e não a um obstáculo ou a um ciclo. Para cada $k$ de $0$ a $2N$, conte as configurações com exatamente $k$ células seguras, módulo $998\,244\,353$. **Limite:** $N \le 1000$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Da esquerda para a direita, o destino de uma célula pode depender de colunas que você ainda não viu. E se você adivinhasse se ela é segura?
+
+??? dica "Dica 2"
+
+    Com os palpites feitos, que condição entre células vizinhas confirma que eles estão certos?
+
+??? dica "Dica 3"
+
+    Só os ciclos marcados como seguros passam por essa conferência. Que ciclos cabem em duas linhas, e o que o estado precisa guardar para proibi-los?
+
 ## Solução
 
 **O problema da DP direta.** Indo da esquerda para a direita, o destino de uma célula pode depender de colunas ainda não vistas. Guardar quantas células esperam resposta em cada linha deixaria o estado grande demais.

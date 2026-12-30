@@ -13,6 +13,22 @@ description: "Editorial em português de Dominoes, da Primeira fase de 2025."
 
 Alice tem $n$ peças de dominó distintas, com números de $1$ a $6$. Ela compra algumas, uma por vez: a primeira vai para a mesa, e cada uma das seguintes precisa encaixar numa das pontas da linha. Para cada caso de teste, quantos subconjuntos não vazios de peças podem ser totalmente colocados, em alguma ordem de compra? **Limites:** até $10^4$ casos; $n \le 21$.
 
+## Dicas
+
+Abra uma de cada vez e volte a tentar depois de cada uma.
+
+??? dica "Dica 1"
+
+    Se os números são vértices, o que são as peças? E uma linha de dominós?
+
+??? dica "Dica 2"
+
+    Que condições um conjunto de arestas precisa cumprir para formar uma trilha só?
+
+??? dica "Dica 3"
+
+    Quantas peças diferentes existem ao todo? O que dá para calcular uma única vez, antes de todos os casos?
+
 ## Solução
 
 **Peças são arestas.** Os números são vértices, e a linha de dominós é um passeio que usa cada aresta uma vez. Toda trilha pode ser montada na ordem, só pela ponta direita, então a pergunta é: quantos subconjuntos de arestas formam uma **trilha euleriana**? São os conexos com no máximo dois vértices de grau ímpar.
