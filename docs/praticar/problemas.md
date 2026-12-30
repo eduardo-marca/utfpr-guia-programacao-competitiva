@@ -1,7 +1,5 @@
 ---
 description: Problemas do guia com filtros por capítulo, nível, técnica e situação.
-hide:
-  - toc
 ---
 
 # Lista de problemas
