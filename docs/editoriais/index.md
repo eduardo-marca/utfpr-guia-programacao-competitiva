@@ -1,8 +1,6 @@
 ---
 title: Editoriais comentados
-description: Editoriais em português, passo a passo, de problemas do guia e de contests do AtCoder e do Codeforces.
-hide:
-  - toc
+description: Editoriais em português, passo a passo, de problemas do guia, das provas da Maratona SBC e de contests do AtCoder e do Codeforces.
 ---
 
 # Editoriais comentados
@@ -19,6 +17,14 @@ Soluções explicadas em português para quem tentou e travou: o enunciado resum
 Problemas das trilhas e da lista, do mais fácil para o mais difícil.
 
 <!-- editoriais:problemas -->
+
+## Provas da Maratona
+
+As provas de 2023 a 2026, da mais recente para a mais antiga. Dentro de cada uma, os problemas estão do mais resolvido para o menos resolvido. Faça a prova com a equipe **antes** de abrir os editoriais, porque até a ordem dá pistas. Os assuntos de todas elas estão em [O que cai na Maratona](../praticar/o-que-cai.md).
+
+Todas as soluções passam nos exemplos. As de 2023 a 2025 também foram conferidas com os testes publicados pela organização, com uma ressalva, explicada em [Displaying Decimals](final2025/d.md). Os testes de 2026 ainda não estavam disponíveis em dezembro de 2026.
+
+<!-- editoriais:provas -->
 
 ## Contests completos
 

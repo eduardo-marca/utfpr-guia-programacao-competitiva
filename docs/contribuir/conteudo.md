@@ -16,6 +16,7 @@ O site segue a organização da apostila de programação competitiva: os mesmos
 | `docs/data/editoriais.yml` | links para editoriais de cada problema |
 | `docs/editoriais/problemas/`, `codigos/editoriais/problemas/` | editoriais escritos para o site, um por problema |
 | o resto de `docs/editoriais/` e `codigos/editoriais/`, `docs/data/editoriais-comentados.yml` | gerados a partir dos Editoriais Comentados; não edite, exceto `docs/editoriais/index.md` |
+| `docs/editoriais/sbcAAAA/`, `finalAAAA/`, `codigos/editoriais/` das mesmas provas, `docs/data/provas-comentadas.yml` | as provas da Maratona comentadas, geradas a partir da apostila; não edite |
 | `docs/javascripts/animacoes.js` | as animações passo a passo |
 | `codigos/` | os códigos da apostila, incluídos nas páginas; não edite |
 | `scripts/site_hooks.py` | monta cabeçalhos, índices e listas de problemas |
@@ -55,9 +56,9 @@ python scripts/importar_apostila.py ../Apostila-Maratona
 O comando precisa de `pandoc`, `pdflatex` e `pdftocairo`. Use `--sem-figuras` para pular as figuras. Depois, rode `mkdocs serve` e revise a diferença com `git diff`. A automação usa o pandoc 3.1.3, do Ubuntu 24.04; outra versão pode mudar a formatação de páginas que não foram alteradas.
 
 !!! nota "O que não vai para o site"
-    As soluções comentadas do livro de exercícios ficam só no PDF. O site traz os nomes, os links, os níveis e as técnicas dos problemas, os simulados com o gabarito (só técnica e nível) e a seção "O que cai na Maratona".
+    As soluções comentadas do livro de exercícios ficam só no PDF, menos as das provas da Maratona, que viram [editoriais](../editoriais/index.md#provas-da-maratona). Do resto, o site traz os nomes, os links, os níveis e as técnicas dos problemas, os simulados com o gabarito (só técnica e nível) e a seção "O que cai na Maratona".
 
-    Quando uma prova nova entra na tabela de "O que cai na Maratona", acrescente o endereço dela no Codeforces em `PROVAS`, em `scripts/site_hooks.py`, e na tabela do fim da página.
+    Quando uma prova nova entra na tabela de "O que cai na Maratona", acrescente o endereço dela no Codeforces em `PROVAS`, em `scripts/site_hooks.py`, e na tabela do fim da página, com o link dos editoriais.
 
 ## Acrescentar um problema
 
@@ -130,6 +131,8 @@ python scripts/importar_editoriais.py ../Editoriais-Comentados ../Apostila-Marat
 ```
 
 Correções nesses textos são feitas no repositório de origem.
+
+As **provas da Maratona** vêm da apostila, junto com o resto do conteúdo dela. Uma prova nova no apêndice de provas do livro de exercícios vira sozinha uma página em [Editoriais comentados](../editoriais/index.md#provas-da-maratona).
 
 ## Mudar a trilha
 
