@@ -99,6 +99,8 @@
 .md-typeset table:not([class]) { border: .05rem solid var(--md-default-fg-color--lighter); border-radius: .2rem; box-shadow: none; font-size: .72rem; }
 .md-typeset table:not([class]) th { background: var(--superficie); color: var(--titulo); font-weight: 600; min-width: 0; }
 .md-typeset table:not([class]) :is(th, td) { padding: .5rem .8rem; }
+/* itens que scripts/indice.py põe no índice da página */
+.md-typeset :is(p, div, details, li, tr)[id] { scroll-margin-top: 5rem; }
 .md-typeset .legenda { font-size: .72rem; margin-bottom: -.4rem; }
 
 /* --- Códigos -------------------------------------------------------------- */

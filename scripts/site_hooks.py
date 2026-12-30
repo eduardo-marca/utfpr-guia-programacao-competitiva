@@ -245,7 +245,7 @@ def _titulo(chave):
 
 def _cartao(chave, numero, titulo):
     t = topicos[chave]
-    return (f'<li><a class="secao" href="{chave.split("/")[1]}/"><span class="secao__numero">{numero}</span>'
+    return (f'<li id="{chave.split("/")[1]}" data-indice="{escape(f"{numero} {titulo}".removeprefix("+ "), quote=True)}"><a class="secao" href="{chave.split("/")[1]}/"><span class="secao__numero">{numero}</span>'
             f'<span class="secao__corpo"><span class="secao__titulo">{escape(titulo)}</span>'
             f'<span class="secao__resumo">{escape(t["resumo"])}</span></span>{_selo(t["nivel"])}</a></li>')
 

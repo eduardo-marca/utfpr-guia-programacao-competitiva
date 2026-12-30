@@ -1,0 +1,669 @@
+# Gerado por scripts/importar_provas.py; não edite à mão.
+- id: sbc2026
+  titulo: Primeira fase de 2026
+  url: https://codeforces.com/gym/106679
+  fase: Primeira fase
+  ano: 2026
+  data: 14 problemas, 14 com editorial
+  problemas:
+  - letra: C
+    nome: Câmbio
+    url: https://codeforces.com/gym/106679/problem/C
+    nivel: 1
+    nota: 697 aceitos
+    tecnica: conta
+  - letra: A
+    nome: Alta Frequência
+    url: https://codeforces.com/gym/106679/problem/A
+    nivel: 1
+    nota: 694 aceitos
+    tecnica: somas de prefixos
+  - letra: F
+    nome: Flor
+    url: https://codeforces.com/gym/106679/problem/F
+    nivel: 2
+    nota: 597 aceitos
+    tecnica: casos pequenos; padrão
+  - letra: K
+    nome: Contingência
+    url: https://codeforces.com/gym/106679/problem/K
+    nivel: 2
+    nota: 550 aceitos
+    tecnica: pior caso; casa dos pombos
+  - letra: D
+    nome: Dragões em Harmonia
+    url: https://codeforces.com/gym/106679/problem/D
+    nivel: 2
+    nota: 454 aceitos
+    tecnica: simetrias; simulação
+  - letra: M
+    nome: Micro-ondas
+    url: https://codeforces.com/gym/106679/problem/M
+    nivel: 2
+    nota: 385 aceitos
+    tecnica: Dijkstra em camadas
+  - letra: I
+    nome: Porquinho-da-Índia
+    url: https://codeforces.com/gym/106679/problem/I
+    nivel: 3
+    nota: 304 aceitos
+    tecnica: propagação em grafo; varredura
+  - letra: H
+    nome: Semáforos
+    url: https://codeforces.com/gym/106679/problem/H
+    nivel: 3
+    nota: 257 aceitos
+    tecnica: vetor de diferenças; DSU; paridade
+  - letra: E
+    nome: Edição de Rede
+    url: https://codeforces.com/gym/106679/problem/E
+    nivel: 3
+    nota: 253 aceitos
+    tecnica: emparelhamento bipartido
+  - letra: B
+    nome: Sequências
+    url: https://codeforces.com/gym/106679/problem/B
+    nivel: 3
+    nota: 154 aceitos
+    tecnica: DP; compressão de coordenadas; binomiais
+  - letra: G
+    nome: Genes
+    url: https://codeforces.com/gym/106679/problem/G
+    nivel: 4
+    nota: 150 aceitos
+    tecnica: Aho-Corasick; offline; blocos de raiz
+  - letra: N
+    nome: Chaves da Nlogônia
+    url: https://codeforces.com/gym/106679/problem/N
+    nivel: 3
+    nota: 127 aceitos
+    tecnica: construção; cortes de uma árvore
+  - letra: L
+    nome: Labirinto
+    url: https://codeforces.com/gym/106679/problem/L
+    nivel: 4
+    nota: 68 aceitos
+    tecnica: construção; código de Gray
+  - letra: J
+    nome: Linhas Telefônicas
+    url: https://codeforces.com/gym/106679/problem/J
+    nivel: 4
+    nota: 52 aceitos
+    tecnica: Dijkstra; Li Chao tree com remoção
+- id: final2026
+  titulo: Final Brasileira de 2026
+  url: https://codeforces.com/gym/106849
+  fase: Final
+  ano: 2026
+  data: 13 problemas, 13 com editorial
+  problemas:
+  - letra: G
+    nome: Gratitude Loop
+    url: https://codeforces.com/gym/106849/problem/G
+    nivel: 1
+    nota: 64 equipes
+    tecnica: simulação
+  - letra: D
+    nome: Divine Lights
+    url: https://codeforces.com/gym/106849/problem/D
+    nivel: 1
+    nota: 61 equipes
+    tecnica: contagem; paridade
+  - letra: J
+    nome: Just Four Pieces
+    url: https://codeforces.com/gym/106849/problem/J
+    nivel: 1
+    nota: 61 equipes
+    tecnica: análise de casos
+  - letra: F
+    nome: Father's Footsteps
+    url: https://codeforces.com/gym/106849/problem/F
+    nivel: 1
+    nota: 57 equipes
+    tecnica: contagem por valor
+  - letra: L
+    nome: Lookout Towers
+    url: https://codeforces.com/gym/106849/problem/L
+    nivel: 2
+    nota: 38 equipes
+    tecnica: DP em árvore
+  - letra: B
+    nome: Between Two Cameras
+    url: https://codeforces.com/gym/106849/problem/B
+    nivel: 2
+    nota: 37 equipes
+    tecnica: inversões; Fenwick
+  - letra: C
+    nome: Clumsy Courier
+    url: https://codeforces.com/gym/106849/problem/C
+    nivel: 2
+    nota: 31 equipes
+    tecnica: DP; binomial
+  - letra: E
+    nome: Escape Plan
+    url: https://codeforces.com/gym/106849/problem/E
+    nivel: 3
+    nota: 23 equipes
+    tecnica: guloso em árvore
+  - letra: H
+    nome: Hazel's Harvest
+    url: https://codeforces.com/gym/106849/problem/H
+    nivel: 3
+    nota: 14 equipes
+    tecnica: segment tree persistente
+  - letra: A
+    nome: Antonia's Ants
+    url: https://codeforces.com/gym/106849/problem/A
+    nivel: 3
+    nota: 7 equipes
+    tecnica: interativo; simetria
+  - letra: I
+    nome: Imprecise Location
+    url: https://codeforces.com/gym/106849/problem/I
+    nivel: 4
+    nota: 6 equipes
+    tecnica: varredura; LCA
+  - letra: M
+    nome: Moving Mountains
+    url: https://codeforces.com/gym/106849/problem/M
+    nivel: 4
+    nota: 0 equipes
+    tecnica: reformulação; escolhas independentes
+  - letra: K
+    nome: Kayaking
+    url: https://codeforces.com/gym/106849/problem/K
+    nivel: 4
+    nota: 0 equipes
+    tecnica: DP de perfil com palpites
+- id: sbc2025
+  titulo: Primeira fase de 2025
+  url: https://codeforces.com/gym/106073
+  fase: Primeira fase
+  ano: 2025
+  data: 13 problemas, 13 com editorial
+  problemas:
+  - letra: J
+    nome: João João
+    url: https://codeforces.com/gym/106073/problem/J
+    nivel: 1
+    nota: 2489 aceitos
+    tecnica: elementos distintos
+  - letra: A
+    nome: A healthy menu
+    url: https://codeforces.com/gym/106073/problem/A
+    nivel: 1
+    nota: 2394 aceitos
+    tecnica: máximo por coluna; leitura
+  - letra: C
+    nome: Collatz polynomial
+    url: https://codeforces.com/gym/106073/problem/C
+    nivel: 1
+    nota: 1740 aceitos
+    tecnica: simulação com bits
+  - letra: M
+    nome: Minas Gerais' walls
+    url: https://codeforces.com/gym/106073/problem/M
+    nivel: 2
+    nota: 1151 aceitos
+    tecnica: busca binária na resposta
+  - letra: I
+    nome: Investigating Quadradômeda
+    url: https://codeforces.com/gym/106073/problem/I
+    nivel: 2
+    nota: 791 aceitos
+    tecnica: expressar tudo por uma variável; intervalos
+  - letra: F
+    nome: Frangolino ali na mesa
+    url: https://codeforces.com/gym/106073/problem/F
+    nivel: 3
+    nota: 522 aceitos
+    tecnica: valor esperado; atualização preguiçosa
+  - letra: L
+    nome: LLMs
+    url: https://codeforces.com/gym/106073/problem/L
+    nivel: 3
+    nota: 444 aceitos
+    tecnica: simulação; map de strings
+  - letra: H
+    nome: How many teams?
+    url: https://codeforces.com/gym/106073/problem/H
+    nivel: 3
+    nota: 344 aceitos
+    tecnica: soma sobre subconjuntos (SOS); inclusão-exclusão
+  - letra: D
+    nome: Dominoes
+    url: https://codeforces.com/gym/106073/problem/D
+    nivel: 3
+    nota: 298 aceitos
+    tecnica: trilha euleriana; pré-cálculo; SOS
+  - letra: K
+    nome: Knockout, swiss…
+    url: https://codeforces.com/gym/106073/problem/K
+    nivel: 4
+    nota: 116 aceitos
+    tecnica: potência de 2 em binomiais; DP nos bits
+  - letra: G
+    nome: Generating patterns
+    url: https://codeforces.com/gym/106073/problem/G
+    nivel: 4
+    nota: 110 aceitos
+    tecnica: escolhas forçadas; máscaras de bits
+  - letra: B
+    nome: Baralho Alho
+    url: https://codeforces.com/gym/106073/problem/B
+    nivel: 4
+    nota: 93 aceitos
+    tecnica: ciclos; KMP; teorema chinês do resto
+  - letra: E
+    nome: Expansion of the road network
+    url: https://codeforces.com/gym/106073/problem/E
+    nivel: 4
+    nota: 24 aceitos
+    tecnica: raiz quadrada de árvore
+- id: final2025
+  titulo: Final Brasileira de 2025
+  url: https://codeforces.com/gym/106178
+  fase: Final
+  ano: 2025
+  data: 12 problemas, 12 com editorial
+  problemas:
+  - letra: J
+    nome: Judgmental Crowd
+    url: https://codeforces.com/gym/106178/problem/J
+    nivel: 1
+    nota: 66 equipes
+    tecnica: busca de substring
+  - letra: H
+    nome: Harder Horizons
+    url: https://codeforces.com/gym/106178/problem/H
+    nivel: 1
+    nota: 66 equipes
+    tecnica: máximos de prefixo
+  - letra: F
+    nome: Fuzzy Factorization
+    url: https://codeforces.com/gym/106178/problem/F
+    nivel: 2
+    nota: 48 equipes
+    tecnica: erro relativo; fatoração
+  - letra: K
+    nome: Kings Conquest
+    url: https://codeforces.com/gym/106178/problem/K
+    nivel: 3
+    nota: 28 equipes
+    tecnica: análise de casos
+  - letra: E
+    nome: Emergency Rations
+    url: https://codeforces.com/gym/106178/problem/E
+    nivel: 3
+    nota: 28 equipes
+    tecnica: segment tree com soma em intervalo
+  - letra: B
+    nome: Balanced Balloons
+    url: https://codeforces.com/gym/106178/problem/B
+    nivel: 3
+    nota: 21 equipes
+    tecnica: DP; soma harmônica
+  - letra: A
+    nome: Apple Pie
+    url: https://codeforces.com/gym/106178/problem/A
+    nivel: 3
+    nota: 7 equipes
+    tecnica: trilha euleriana
+  - letra: C
+    nome: Clean Streets
+    url: https://codeforces.com/gym/106178/problem/C
+    nivel: 4
+    nota: 3 equipes
+    tecnica: varredura; Fenwick; frações
+  - letra: L
+    nome: Lonely Creatures
+    url: https://codeforces.com/gym/106178/problem/L
+    nivel: 4
+    nota: 3 equipes
+    tecnica: cordas que se cruzam; comparação exata
+  - letra: I
+    nome: Infiltration Route
+    url: https://codeforces.com/gym/106178/problem/I
+    nivel: 4
+    nota: 1 equipe
+    tecnica: dois caminhos disjuntos; bitset
+  - letra: D
+    nome: Displaying Decimals
+    url: https://codeforces.com/gym/106178/problem/D
+    nivel: 4
+    nota: 0 equipes
+    tecnica: Möbius; ordem multiplicativa
+  - letra: G
+    nome: Gridoland Power Gauge
+    url: https://codeforces.com/gym/106178/problem/G
+    nivel: 4
+    nota: 0 equipes
+    tecnica: corte mínimo em grafo planar; busca em função côncava
+- id: sbc2024
+  titulo: Primeira fase de 2024
+  url: https://codeforces.com/gym/105327
+  fase: Primeira fase
+  ano: 2024
+  data: 12 problemas, 12 com editorial
+  problemas:
+  - letra: A
+    nome: Atenção à Reunião
+    url: https://codeforces.com/gym/105327/problem/A
+    nivel: 1
+    nota: 2809 aceitos
+    tecnica: conta; divisão inteira
+  - letra: F
+    nome: Frações Contínuas
+    url: https://codeforces.com/gym/105327/problem/F
+    nivel: 1
+    nota: 2361 aceitos
+    tecnica: recorrência; Fibonacci
+  - letra: E
+    nome: Estojo de Joias
+    url: https://codeforces.com/gym/105327/problem/E
+    nivel: 1
+    nota: 2328 aceitos
+    tecnica: observação; matriz
+  - letra: L
+    nome: Lexicograficamente Máximo
+    url: https://codeforces.com/gym/105327/problem/L
+    nivel: 2
+    nota: 1557 aceitos
+    tecnica: bits independentes; guloso
+  - letra: K
+    nome: Karamell
+    url: https://codeforces.com/gym/105327/problem/K
+    nivel: 2
+    nota: 1063 aceitos
+    tecnica: soma de subconjuntos; construção
+  - letra: H
+    nome: Harmônicos Interferentes
+    url: https://codeforces.com/gym/105327/problem/H
+    nivel: 3
+    nota: 855 aceitos
+    tecnica: busca completa; aritmética modular
+  - letra: I
+    nome: Ingredientes Alergênicos
+    url: https://codeforces.com/gym/105327/problem/I
+    nivel: 3
+    nota: 749 aceitos
+    tecnica: Möbius; crivo de múltiplos
+  - letra: B
+    nome: Bacon Number
+    url: https://codeforces.com/gym/105327/problem/B
+    nivel: 3
+    nota: 597 aceitos
+    tecnica: BFS; reduzir o grafo
+  - letra: C
+    nome: Casal do BipBop
+    url: https://codeforces.com/gym/105327/problem/C
+    nivel: 4
+    nota: 308 aceitos
+    tecnica: valor esperado; autômato de sufixos
+  - letra: D
+    nome: Desafio do Chefão
+    url: https://codeforces.com/gym/105327/problem/D
+    nivel: 4
+    nota: 92 aceitos
+    tecnica: exponenciação de matrizes por níveis
+  - letra: J
+    nome: Jornada Colorida
+    url: https://codeforces.com/gym/105327/problem/J
+    nivel: 4
+    nota: 44 aceitos
+    tecnica: circuito euleriano; DSU; trocar pares
+  - letra: G
+    nome: Geografia dos Rios
+    url: https://codeforces.com/gym/105327/problem/G
+    nivel: 4
+    nota: 36 aceitos
+    tecnica: heavy-light; segment tree; argumento de dobra
+- id: final2024
+  titulo: Final Brasileira de 2024
+  url: https://codeforces.com/gym/105505
+  fase: Final
+  ano: 2024
+  data: 12 problemas, 12 com editorial
+  problemas:
+  - letra: A
+    nome: Append and Panic!
+    url: https://codeforces.com/gym/105505/problem/A
+    nivel: 1
+    nota: 63 equipes
+    tecnica: elementos distintos
+  - letra: F
+    nome: Finding Privacy
+    url: https://codeforces.com/gym/105505/problem/F
+    nivel: 2
+    nota: 57 equipes
+    tecnica: contagem de espaços; construção
+  - letra: J
+    nome: Jigsaw of Shadows
+    url: https://codeforces.com/gym/105505/problem/J
+    nivel: 2
+    nota: 54 equipes
+    tecnica: união de intervalos
+  - letra: K
+    nome: Kool Strings
+    url: https://codeforces.com/gym/105505/problem/K
+    nivel: 2
+    nota: 49 equipes
+    tecnica: guloso; caso especial
+  - letra: G
+    nome: Grand Glory Race
+    url: https://codeforces.com/gym/105505/problem/G
+    nivel: 3
+    nota: 8 equipes
+    tecnica: rerooting; LCA; busca binária
+  - letra: E
+    nome: Evereth Expedition
+    url: https://codeforces.com/gym/105505/problem/E
+    nivel: 3
+    nota: 4 equipes
+    tecnica: DP com poucos estados
+  - letra: D
+    nome: Diverse T-Shirts
+    url: https://codeforces.com/gym/105505/problem/D
+    nivel: 4
+    nota: 3 equipes
+    tecnica: cliques; emparelhamento bipartido
+  - letra: L
+    nome: Latin Squares
+    url: https://codeforces.com/gym/105505/problem/L
+    nivel: 4
+    nota: 2 equipes
+    tecnica: ciclos de permutação; construção
+  - letra: I
+    nome: Inversion Insight
+    url: https://codeforces.com/gym/105505/problem/I
+    nivel: 4
+    nota: 1 equipe
+    tecnica: DP de contagem; k-ésimo elemento
+  - letra: H
+    nome: Heraclosures
+    url: https://codeforces.com/gym/105505/problem/H
+    nivel: 4
+    nota: 0 equipes
+    tecnica: blocos de raiz; DAG
+  - letra: B
+    nome: Biketopia's Cyclic Track
+    url: https://codeforces.com/gym/105505/problem/B
+    nivel: 4
+    nota: 0 equipes
+    tecnica: árvore de DFS; extremo
+  - letra: C
+    nome: Cindy's Christmas Challenge
+    url: https://codeforces.com/gym/105505/problem/C
+    nivel: 4
+    nota: 0 equipes
+    tecnica: distância de edição; busca binária; RMQ
+- id: sbc2023
+  titulo: Primeira fase de 2023
+  url: https://codeforces.com/gym/104555
+  fase: Primeira fase
+  ano: 2023
+  data: 13 problemas, 13 com editorial
+  problemas:
+  - letra: A
+    nome: Altura Mínima
+    url: https://codeforces.com/gym/104555/problem/A
+    nivel: 1
+    nota: 2744 aceitos
+    tecnica: leitura; laço
+  - letra: F
+    nome: Férias Cansativas
+    url: https://codeforces.com/gym/104555/problem/F
+    nivel: 1
+    nota: 2163 aceitos
+    tecnica: simulação; dois índices
+  - letra: L
+    nome: Lexicograficamente Agradável
+    url: https://codeforces.com/gym/104555/problem/L
+    nivel: 1
+    nota: 1700 aceitos
+    tecnica: classes módulo k; ordenação
+  - letra: I
+    nome: Investigando Zeros e Uns
+    url: https://codeforces.com/gym/104555/problem/I
+    nivel: 1
+    nota: 1338 aceitos
+    tecnica: paridade de prefixos; contagem
+  - letra: M
+    nome: Malha Aérea
+    url: https://codeforces.com/gym/104555/problem/M
+    nivel: 2
+    nota: 1148 aceitos
+    tecnica: caminhos mínimos; Floyd-Warshall
+  - letra: E
+    nome: Extraindo Pólen
+    url: https://codeforces.com/gym/104555/problem/E
+    nivel: 2
+    nota: 1018 aceitos
+    tecnica: agrupar por valor; simulação
+  - letra: C
+    nome: Caminhada na Montanha
+    url: https://codeforces.com/gym/104555/problem/C
+    nivel: 3
+    nota: 927 aceitos
+    tecnica: LIS; DFS com desfazer
+  - letra: G
+    nome: Grande Tratado da Bytelândia
+    url: https://codeforces.com/gym/104555/problem/G
+    nivel: 3
+    nota: 802 aceitos
+    tecnica: fecho convexo com pontos colineares
+  - letra: B
+    nome: Baralho Embaralhado
+    url: https://codeforces.com/gym/104555/problem/B
+    nivel: 3
+    nota: 455 aceitos
+    tecnica: inverter o processo; potências de 2
+  - letra: H
+    nome: Honroso Trabalhador
+    url: https://codeforces.com/gym/104555/problem/H
+    nivel: 4
+    nota: 357 aceitos
+    tecnica: DP em intervalos; dois heaps
+  - letra: D
+    nome: Desvio
+    url: https://codeforces.com/gym/104555/problem/D
+    nivel: 4
+    nota: 283 aceitos
+    tecnica: Dijkstra com dois rótulos por vértice
+  - letra: K
+    nome: k pra Mais, k pra Menos
+    url: https://codeforces.com/gym/104555/problem/K
+    nivel: 4
+    nota: 211 aceitos
+    tecnica: binômio de Newton; NTT
+  - letra: J
+    nome: Jogo de Vôlei
+    url: https://codeforces.com/gym/104555/problem/J
+    nivel: 4
+    nota: 49 aceitos
+    tecnica: diagrama de Voronoi
+- id: final2023
+  titulo: Final Brasileira de 2023
+  url: https://codeforces.com/gym/104736
+  fase: Final
+  ano: 2023
+  data: 13 problemas, 13 com editorial
+  problemas:
+  - letra: D
+    nome: Deciphering WordWhiz
+    url: https://codeforces.com/gym/104736/problem/D
+    nivel: 1
+    nota: 63 equipes
+    tecnica: simulação; map
+  - letra: B
+    nome: Blackboard Game
+    url: https://codeforces.com/gym/104736/problem/B
+    nivel: 2
+    nota: 51 equipes
+    tecnica: jogo; casos pequenos
+  - letra: M
+    nome: Meeting Point
+    url: https://codeforces.com/gym/104736/problem/M
+    nivel: 2
+    nota: 48 equipes
+    tecnica: Dijkstra
+  - letra: I
+    nome: Inversions
+    url: https://codeforces.com/gym/104736/problem/I
+    nivel: 2
+    nota: 45 equipes
+    tecnica: inversões; contagem por letra
+  - letra: F
+    nome: Forward and Backward
+    url: https://codeforces.com/gym/104736/problem/F
+    nivel: 2
+    nota: 32 equipes
+    tecnica: raiz quadrada; divisores
+  - letra: C
+    nome: Candy Rush
+    url: https://codeforces.com/gym/104736/problem/C
+    nivel: 3
+    nota: 14 equipes
+    tecnica: hash de prefixos com pesos aleatórios
+  - letra: G
+    nome: GPS on a Flat Earth
+    url: https://codeforces.com/gym/104736/problem/G
+    nivel: 3
+    nota: 8 equipes
+    tecnica: distância de Manhattan; rotação
+  - letra: J
+    nome: Journey of the Robber
+    url: https://codeforces.com/gym/104736/problem/J
+    nivel: 3
+    nota: 8 equipes
+    tecnica: árvore de centroides
+  - letra: H
+    nome: Health in Hazard
+    url: https://codeforces.com/gym/104736/problem/H
+    nivel: 3
+    nota: 5 equipes
+    tecnica: arcos; busca binária
+  - letra: L
+    nome: Latam++
+    url: https://codeforces.com/gym/104736/problem/L
+    nivel: 4
+    nota: 3 equipes
+    tecnica: DP em cadeia; parênteses
+  - letra: K
+    nome: Keen on Order
+    url: https://codeforces.com/gym/104736/problem/K
+    nivel: 4
+    nota: 2 equipes
+    tecnica: guloso; DP sobre subconjuntos
+  - letra: A
+    nome: Analyzing Contracts
+    url: https://codeforces.com/gym/104736/problem/A
+    nivel: 4
+    nota: 0 equipes
+    tecnica: Li Chao tree
+  - letra: E
+    nome: Elevated Profits
+    url: https://codeforces.com/gym/104736/problem/E
+    nivel: 4
+    nota: 0 equipes
+    tecnica: guloso com blocos; DSU

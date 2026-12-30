@@ -19,6 +19,8 @@ O que ele faz:
   os simulados, docs/data/simulados.yml;
 - a seção "O que cai na Maratona" vira docs/praticar/o-que-cai.md, com a
   tabela por prova em docs/data/maratona.yml;
+- as provas comentadas do livro de exercícios viram docs/editoriais/sbcAAAA/ e
+  docs/editoriais/finalAAAA/ (ver importar_provas.py);
 - seções novas entram no menu (mkdocs.yml) e em docs/data/topicos.yml, com
   nível e resumo provisórios.
 
@@ -1104,9 +1106,12 @@ def monta_resumo(indice, base, avisos):
     outros = [("códigos", "codigos/"), ("figuras", "docs/assets/figuras/")]
     contas = [f"{n} {t}" for t, p in outros if (n := sum(m.startswith(p) for m in mudou))]
     for arquivo, nome_ in (("data/problemas.yml", "lista de problemas"), ("data/simulados.yml", "simulados"),
-                           ("praticar/o-que-cai.md", "O que cai na Maratona"), ("data/maratona.yml", "tabela por prova")):
+                           ("praticar/o-que-cai.md", "O que cai na Maratona"), ("data/maratona.yml", "tabela por prova"),
+                           ("data/provas-comentadas.yml", "lista das provas comentadas")):
         if f"docs/{arquivo}" in mudou:
             contas.append(nome_)
+    if n := sum(bool(re.match(r"docs/editoriais/(sbc|final)\d+/", m)) for m in mudou):
+        contas.append(f"{n} páginas das provas comentadas")
     if contas:
         partes.append("**Também mudaram:** " + ", ".join(contas) + ".")
     if avisos:
@@ -1176,6 +1181,11 @@ def main():
         conv.provas = None
         grava_pagina("praticar/o-que-cai.md", temas.titulo, conv.pagina(temas.corpo, temas, "praticar/o-que-cai.md"))
         (dados / "maratona.yml").write_text(aviso + yaml.safe_dump(conv.provas, **opcoes), encoding="utf-8")
+    if (apostila / "pratica/B-provas-sbc/capitulo.tex").exists():
+        import importar_provas  # só aqui: ele importa este módulo
+        n, avisos = importar_provas.importa(apostila, capitulos, refs)
+        print(f"{n} problemas das provas da Maratona")
+        conv.avisos += avisos
     usadas = {c for cap in capitulos for t in [cap.intro] + [s.corpo for s in cap.secoes]
               for m in re.finditer(r"\\cite(?:\[[^\]]*\])?\{([^}]*)\}", t) for c in map(str.strip, m[1].split(","))}
     grava_bibliografia(bib, usadas)

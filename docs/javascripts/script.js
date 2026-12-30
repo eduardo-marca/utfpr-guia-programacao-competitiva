@@ -155,3 +155,15 @@ function encheBaloes() {
     dados.textContent = n ? `${dados.dataset.total}, ${resolvidos}` : dados.dataset.total;
   });
 }
+
+/* Índice da página: o item de uma prova fechada também abre a prova. */
+function abreDestino() {
+  const alvo = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (alvo?.matches("details.contest")) alvo.open = true;
+}
+document.addEventListener("click", (e) => {
+  const link = e.target.closest?.('.md-nav--secondary a[href^="#"]');
+  if (link) setTimeout(abreDestino);
+});
+window.addEventListener("hashchange", abreDestino);
+document.addEventListener("DOMContentLoaded", abreDestino);
