@@ -125,6 +125,11 @@ outro comum é o grafo de estados de um quebra-cabeça.
   $n = 10^5$ ou mais, a matriz de adjacência não cabe na memória.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Counting Roads}{https://atcoder.jp/contests/abc061/tasks/abc061_b}{AtCoder ABC 061 B}{Ler um grafo e calcular o grau de cada vértice}
+  \praticar{Adjacency List}{https://atcoder.jp/contests/abc276/tasks/abc276_b}{AtCoder ABC 276 B}{Montar a lista de adjacência e imprimi-la em ordem}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Busca em largura (BFS)}
 \label{sec:grafos:bfs}
@@ -271,6 +276,14 @@ sem o $\log$.
   1: é uma BFS 0-1 na grade.
 \end{exemplo}
 
+\begin{praticasecao}
+  \praticar{Message Route}{https://cses.fi/problemset/task/1667}{CSES}{BFS com reconstrução do caminho}
+  \praticar{Labyrinth}{https://cses.fi/problemset/task/1193}{CSES}{BFS em grade}
+  \praticar{Nearest Shops}{https://cses.fi/problemset/task/3303}{CSES}{Várias origens ao mesmo tempo}
+  \praticar{Counting Rooms}{https://cses.fi/problemset/task/1192}{CSES}{Flood fill: contar regiões}
+  \praticar{Stronger Takahashi}{https://atcoder.jp/contests/abc213/tasks/abc213_e}{AtCoder ABC 213 E}{BFS 0-1 numa grade com paredes que podem ser derrubadas}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Busca em profundidade (DFS)}
 \label{sec:grafos:dfs}
@@ -319,6 +332,25 @@ processamento) e 2 (terminado). Uma aresta para um vértice de cor 1 é uma
 grafos \emph{não dirigidos}, basta encontrar uma aresta para um vértice
 visitado que não seja o pai.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=16mm, y=11mm]
+    \node[vertice] (0) at (0, 0) {0}; \node[vertice] (1) at (1.5, 0.8) {1};
+    \node[vertice] (2) at (3, 0) {2}; \node[vertice] (3) at (1.5, -1.6) {3};
+    \draw[arco, caminho] (0) -- (1); \draw[arco, caminho] (1) -- (2);
+    \draw[arco, caminho] (0) -- (3);
+    \draw[arco, dashed] (2) -- node[peso] {retorno} (0);
+    \draw[arco, dotted, line width=0.8pt] (3) -- (2);
+    \node[rotulo, left=2pt of 0] {$[0, 7]$}; \node[rotulo, above=2pt of 1] {$[1, 4]$};
+    \node[rotulo, right=2pt of 2] {$[2, 3]$}; \node[rotulo, below=2pt of 3] {$[5, 6]$};
+  \end{tikzpicture}
+  \caption{DFS a partir de 0 num grafo dirigido, com $[\mathit{tin},
+    \mathit{tout}]$ ao lado de cada vértice. A aresta $2 \to 0$ chega a um
+    vértice ainda em processamento e fecha um ciclo. Já $3 \to 2$ chega a um
+    vértice terminado e não fecha nenhum.}
+  \label{fig:grafos:dfs}
+\end{figure}
+
 \codigo[label=cod:dfs]{dfs.cpp}{DFS: componentes, tempos, versão iterativa, bipartição e ciclos}
 
 \complexidade{\bigO{n + m}}{\bigO{n}}
@@ -329,6 +361,13 @@ visitado que não seja o pai.
   (\cref{sec:cpp:recursos}). Use a versão iterativa (com pilha
   explícita) ou aumente o limite da pilha quando permitido.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Building Roads}{https://cses.fi/problemset/task/1666}{CSES}{Componentes conexas}
+  \praticar{Building Teams}{https://cses.fi/problemset/task/1668}{CSES}{Bipartição}
+  \praticar{Round Trip}{https://cses.fi/problemset/task/1669}{CSES}{Ciclo em grafo não dirigido, com reconstrução}
+  \praticar{Round Trip II}{https://cses.fi/problemset/task/1678}{CSES}{Ciclo em grafo dirigido: as três cores}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Ordenação topológica e DAGs}
@@ -354,6 +393,28 @@ estão em ciclos (ou dependem de ciclos), e não há ordenação.
 Numa DFS, quando $u$ termina, todos os vértices alcançáveis a partir de
 $u$ já terminaram. Logo, a ordem \emph{decrescente} de término é uma
 ordenação topológica: basta empilhar $u$ ao terminar e inverter no fim.
+
+\begin{exemplo}[Kahn num DAG pequeno]
+  Arestas $0 \to 1$, $0 \to 2$, $0 \to 3$, $1 \to 3$, $2 \to 3$, $2 \to 4$ e
+  $3 \to 4$. Cada linha mostra os graus de entrada depois de retirar o
+  vértice.
+  \begin{center}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    retira & 0 & 1 & 2 & 3 & 4 \\
+    \midrule
+    (início) & 0 & 1 & 1 & 3 & 2 \\
+    0 & & \textbf{0} & \textbf{0} & 2 & 2 \\
+    1 & & & 0 & 1 & 2 \\
+    2 & & & & \textbf{0} & 1 \\
+    3 & & & & & \textbf{0} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Os zeros em negrito entram na fila naquele passo. A ordem é
+  $0, 1, 2, 3, 4$. Como 1 e 2 ficaram livres juntos, $0, 2, 1, 3, 4$ também
+  seria uma resposta correta.
+\end{exemplo}
 
 \codigo[label=cod:topologica]{topologica.cpp}{Ordenação topológica (Kahn e DFS) e DP em DAG}
 
@@ -467,6 +528,13 @@ cada união custa $n/64$ (\cref{sec:adicionais:bitset}).
   (\cref{sec:grafos:scc}): cada uma com $c \ge 2$ vértices vira um ciclo de
   $c$ arestas, e a redução é feita na condensação.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Course Schedule}{https://cses.fi/problemset/task/1679}{CSES}{Ordenação topológica e detecção de ciclo}
+  \praticar{Longest Flight Route}{https://cses.fi/problemset/task/1680}{CSES}{Caminho mais longo num DAG}
+  \praticar{Game Routes}{https://cses.fi/problemset/task/1681}{CSES}{Contar caminhos num DAG}
+  \praticar{Minimize the Graph}{https://codeforces.com/contest/2283/problem/F}{Codeforces 2283F}{Redução transitiva, com a estrutura da dica}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Caminhos mínimos}
@@ -663,6 +731,26 @@ origem ligada a todos), o último vértice relaxado na $n$-ésima rodada é
 alcançável a partir de um ciclo negativo; voltando $n$ vezes pelo vetor
 de pais, caímos dentro do ciclo.
 
+\begin{exemplo}[Uma aresta negativa]
+  Arestas $1 \to 3$ (peso 2), $0 \to 1$ (4), $0 \to 2$ (5) e $2 \to 1$
+  ($-3$), relaxadas nessa ordem a partir de 0:
+  \begin{center}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & $\mathit{dist}[0]$ & $\mathit{dist}[1]$ & $\mathit{dist}[2]$ & $\mathit{dist}[3]$ \\
+    \midrule
+    rodada 1 & 0 & $4$, depois $5 - 3 = 2$ & 5 & $\infty$ \\
+    rodada 2 & 0 & 2 & 5 & $2 + 2 = 4$ \\
+    rodada 3 & 0 & 2 & 5 & 4 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Na primeira rodada, $1 \to 3$ foi testada cedo demais, quando 1 ainda era
+  inalcançável; a segunda corrige. Nada muda na rodada 3, e por isso dá
+  para parar quando uma rodada não altera nada. Dijkstra fecharia o vértice
+  1 com distância 4, antes de descobrir o caminho por 2.
+\end{exemplo}
+
 \codigo[label=cod:bellman-ford]{bellman-ford.cpp}{Bellman-Ford e detecção de ciclo negativo}
 
 \complexidade{\bigO{n m}}{\bigO{n}}
@@ -705,6 +793,16 @@ que $i$ está num ciclo negativo.
   $\min$ e $+$; com \cpp|bitset| (\cref{sec:cpp:bits}), em
   $\bigO{n^3 / 64}$.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Shortest Routes I}{https://cses.fi/problemset/task/1671}{CSES}{Dijkstra}
+  \praticar{Flight Discount}{https://cses.fi/problemset/task/1195}{CSES}{Grafo em camadas}
+  \praticar{Flight Routes}{https://cses.fi/problemset/task/1196}{CSES}{Os $k$ menores caminhos}
+  \praticar{Foreign Friends}{https://atcoder.jp/contests/abc245/tasks/abc245_g}{AtCoder ABC 245 G}{Dois rótulos por vértice}
+  \praticar{High Score}{https://cses.fi/problemset/task/1673}{CSES}{Bellman-Ford e o ciclo que importa}
+  \praticar{Cycle Finding}{https://cses.fi/problemset/task/1197}{CSES}{Encontrar um ciclo negativo}
+  \praticar{Shortest Routes II}{https://cses.fi/problemset/task/1672}{CSES}{Floyd-Warshall}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Árvore geradora mínima}
@@ -762,6 +860,11 @@ fila é o peso da aresta, não a distância acumulada.
   $3\text{--}4\ (3)$, $0\text{--}1\ (4)$ (forma ciclo, descartada),
   $1\text{--}3\ (5)$, $2\text{--}3\ (8)$ (descartada). Custo:
   $1 + 2 + 3 + 5 = 11$.
+
+  Prim a partir de 0 chega à mesma árvore em outra ordem: entram
+  $0\text{--}2\ (1)$, $2\text{--}1\ (2)$, $1\text{--}3\ (5)$ e
+  $3\text{--}4\ (3)$. A aresta de peso 3 só fica disponível depois que o 3
+  entra na árvore.
 \end{exemplo}
 
 \begin{dica}
@@ -787,6 +890,12 @@ precisamos da maior aresta no caminho entre dois vértices da AGM, que
 calculamos com binary lifting no \cref{cap:arvores}
 (\cref{cod:segunda-agm}).
 
+\begin{praticasecao}
+  \praticar{Road Reparation}{https://cses.fi/problemset/task/1675}{CSES}{AGM: resolva com Kruskal e depois com Prim}
+  \praticar{MST Edge Check}{https://cses.fi/problemset/task/3407}{CSES}{Quais arestas podem estar em alguma AGM: processe juntas as de mesmo peso}
+  \praticar{Make It Connected}{https://codeforces.com/problemset/problem/1095/F}{Codeforces 1095F}{Escolher as poucas arestas que interessam ao Kruskal}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Componentes fortemente conexas}
 \label{sec:grafos:scc}
@@ -806,6 +915,28 @@ pede-se para agrupar os vértices mutuamente alcançáveis.
   \termoindice[grafo de condensacao]{grafo de condensação}, que é sempre um DAG: um ciclo
   entre componentes as juntaria numa só.
 \end{definicao}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=12mm, y=11mm]
+    \draw[auxiliar, rounded corners] (-0.45, -0.5) rectangle (1.45, 1.5);
+    \draw[auxiliar, rounded corners] (2.05, -0.5) rectangle (2.95, 1.5);
+    \draw[auxiliar, rounded corners] (3.75, 0.05) rectangle (4.65, 0.95);
+    \node[vertice] (0) at (0, 1) {0}; \node[vertice] (1) at (1, 1) {1};
+    \node[vertice] (2) at (0.5, 0) {2}; \node[vertice] (3) at (2.5, 0) {3};
+    \node[vertice] (4) at (2.5, 1) {4}; \node[vertice] (5) at (4.2, 0.5) {5};
+    \draw[arco] (0) -- (1); \draw[arco] (1) -- (2); \draw[arco] (2) -- (0);
+    \draw[arco] (2) -- (3); \draw[arco] (3) to[bend left=25] (4);
+    \draw[arco] (4) to[bend left=25] (3); \draw[arco] (4) -- (5);
+    \draw[arco] (1) to[bend left=45] (5);
+    \node[noarvore] (a) at (6.2, 0.5) {0, 1, 2}; \node[noarvore] (b) at (7.7, 0.5) {3, 4};
+    \node[noarvore] (c) at (9, 0.5) {5};
+    \draw[arco] (a) -- (b); \draw[arco] (b) -- (c); \draw[arco] (a) to[bend left=40] (c);
+  \end{tikzpicture}
+  \caption{Um grafo dirigido com três SCCs (à esquerda) e a condensação (à
+    direita), que é um DAG.}
+  \label{fig:grafos:scc}
+\end{figure}
 
 \begin{ideia}
   Como a condensação é um DAG, muitos problemas em grafos dirigidos com
@@ -930,6 +1061,13 @@ fonte a um sumidouro, e portanto também entra no ciclo.
   trate esse caso à parte.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Flight Routes Check}{https://cses.fi/problemset/task/1682}{CSES}{Há uma única SCC?}
+  \praticar{Planets and Kingdoms}{https://cses.fi/problemset/task/1683}{CSES}{Encontrar as SCCs}
+  \praticar{Coin Collector}{https://cses.fi/problemset/task/1686}{CSES}{DP no grafo de condensação}
+  \praticar{New Flight Routes}{https://cses.fi/problemset/task/1685}{CSES}{Arestas que tornam o grafo fortemente conexo}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Pontes, pontos de articulação e biconexão}
 \label{sec:grafos:pontes}
@@ -974,6 +1112,26 @@ de $u$ sem usar a aresta da árvore que entra em $u$.
   A raiz não tem nada acima; ela separa as subárvores dos seus filhos
   exatamente quando tem mais de um.
 \end{proof}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=15mm, y=11mm]
+    \node[vertice] (0) at (0, 1) {0}; \node[vertice] (1) at (0, -0.2) {1};
+    \node[vertice, destaque] (2) at (1.2, 0.4) {2}; \node[vertice, destaque] (3) at (2.7, 0.4) {3};
+    \node[vertice] (4) at (3.9, 1) {4}; \node[vertice] (5) at (3.9, -0.2) {5};
+    \draw[aresta, caminho] (0) -- (1) -- (2) -- (3) -- (4) -- (5);
+    \draw[aresta, dashed] (2) -- (0) (5) -- (3);
+    \node[rotulo, left=2pt of 0] {$0 \mid 0$}; \node[rotulo, left=2pt of 1] {$1 \mid 0$};
+    \node[rotulo, below=2pt of 2] {$2 \mid 0$}; \node[rotulo, below=2pt of 3] {$3 \mid 3$};
+    \node[rotulo, right=2pt of 4] {$4 \mid 3$}; \node[rotulo, right=2pt of 5] {$5 \mid 3$};
+  \end{tikzpicture}
+  \caption{Valores $tin \mid low$ numa DFS a partir de 0 (árvore em traço
+    grosso, retornos tracejados). Em 2--3, $low[3] = 3 > tin[2] = 2$: é
+    ponte. O vértice 3 também é articulação, porque o filho 4 tem $low[4] =
+    3 \ge tin[3]$; mas 3--4 não é ponte, pois a desigualdade não é
+    estrita.}
+  \label{fig:grafos:low}
+\end{figure}
 
 \subsection{Componentes biconexas e árvore de blocos}
 \indexardef{componentes biconexas}\indexardef{arvore de blocos@árvore de blocos}
@@ -1135,6 +1293,13 @@ ponte $(u, v)$, ligue \cpp|comp[u]| a \cpp|comp[v]|.
   qualquer outra folha.
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Necessary Roads}{https://cses.fi/problemset/task/2076}{CSES}{Pontes}
+  \praticar{Necessary Cities}{https://cses.fi/problemset/task/2077}{CSES}{Pontos de articulação}
+  \praticar{Bertown roads}{https://codeforces.com/problemset/problem/118/E}{Codeforces 118E}{Orientar as arestas de um grafo sem pontes}
+  \praticar{Forbidden Cities}{https://cses.fi/problemset/task/1705}{CSES}{Block-cut tree}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{2-SAT}
 \label{sec:grafos:2sat}
@@ -1184,6 +1349,22 @@ Na implementação, o literal ``$x$ verdadeiro'' é o vértice $2x$ e
 Tarjan, a componente que vem depois na ordem topológica tem número
 \emph{menor}.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=18mm, y=9mm]
+    \node[noarvore] (nc) at (0, 0) {$\lnot c$}; \node[noarvore] (nb) at (1, 0) {$\lnot b$};
+    \node[noarvore] (a) at (2, 0.8) {$a$}; \node[noarvore] (na) at (2, -0.8) {$\lnot a$};
+    \node[noarvore, destaque] (b) at (3, 0) {$b$}; \node[noarvore, destaque] (c) at (4, 0) {$c$};
+    \draw[arco] (nc) -- (nb); \draw[arco] (nb) -- (a); \draw[arco] (nb) -- (na);
+    \draw[arco] (a) -- (b); \draw[arco] (na) -- (b); \draw[arco] (b) -- (c);
+  \end{tikzpicture}
+  \caption{Grafo de implicações de $(a \lor b) \land (\lnot a \lor b) \land
+    (\lnot b \lor c)$. Nenhuma variável está na mesma SCC que a sua negação,
+    então há solução. $b$ e $c$ vêm depois das suas negações e são
+    verdadeiros; $a$ pode ter qualquer valor.}
+  \label{fig:grafos:2sat}
+\end{figure}
+
 \codigo[label=cod:2sat]{2sat.cpp}{2-SAT}
 
 \complexidade{\bigO{n + m}}{\bigO{n + m}}
@@ -1205,6 +1386,12 @@ diretamente; com variáveis auxiliares de prefixo, fica $\bigO{k}$.
   interruptores deve ser acionado (\cpp|xou|); se aberta, ou os dois ou
   nenhum (\cpp|igual|).
 \end{exemplo}
+
+\begin{praticasecao}
+  \praticar{Giant Pizza}{https://cses.fi/problemset/task/1684}{CSES}{2-SAT com a solução impressa}
+  \praticar{The Door Problem}{https://codeforces.com/problemset/problem/776/D}{Codeforces 776D}{Modelar com ``exatamente um'' e ``iguais''}
+  \praticar{Two SAT}{https://atcoder.jp/contests/practice2/tasks/practice2_h}{AtCoder ACL H}{As cláusulas saem de conflitos entre pares de posições}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Caminhos e circuitos eulerianos}
@@ -1243,6 +1430,16 @@ outro passeio e ``encaixe-o'' ali. Com uma pilha, isso fica simples:
 o topo avança por uma aresta livre se houver; senão, é desempilhado e
 vai para a resposta. A resposta sai invertida.
 
+\begin{exemplo}[Dois triângulos que se tocam]
+  Arestas 0--1, 1--2, 2--0, 2--3, 3--4 e 4--2, com todos os graus pares. A
+  partir de 0, o passeio $0, 1, 2, 0$ fica preso com metade das arestas
+  ainda livres. O 0 é desempilhado e é o primeiro da resposta. O topo passa
+  a ser 2, que tem arestas livres: o passeio continua por $3, 4, 2$ e fica
+  preso de novo. Agora a pilha se esvazia, e a resposta completa é
+  $0, 2, 4, 3, 2, 1, 0$. O segundo triângulo foi encaixado na passagem
+  pelo 2.
+\end{exemplo}
+
 \codigo[label=cod:euler]{euler.cpp}{Caminho e circuito euleriano (Hierholzer)}
 
 \complexidade{\bigO{n + m}}{\bigO{n + m}}
@@ -1271,6 +1468,12 @@ Quando não há circuito euleriano, o menor percurso que usa todas as arestas
 \emph{pelo menos} uma vez é o problema do carteiro chinês
 (\cref{sec:fluxo:carteiro}).
 
+\begin{praticasecao}
+  \praticar{Mail Delivery}{https://cses.fi/problemset/task/1691}{CSES}{Circuito em grafo não dirigido}
+  \praticar{Teleporters Path}{https://cses.fi/problemset/task/1693}{CSES}{Caminho em grafo dirigido}
+  \praticar{De Bruijn Sequence}{https://cses.fi/problemset/task/1692}{CSES}{Modelar uma sequência como circuito euleriano}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Grafos funcionais}
 \label{sec:grafos:funcionais}
@@ -1285,6 +1488,23 @@ geradores pseudoaleatórios $x \mapsto (ax + b) \bmod m$.
 Partindo de qualquer vértice e seguindo $f$, em algum momento repetimos
 um vértice e entramos num ciclo. Cada componente do grafo é, portanto,
 \emph{um ciclo com árvores penduradas}, apontando para ele.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=13mm, y=9mm]
+    \node[vertice] (0) at (0, 0) {0}; \node[vertice] (1) at (1, 0) {1};
+    \node[vertice, destaque] (2) at (2, 0) {2}; \node[vertice, destaque] (3) at (3, 1) {3};
+    \node[vertice, destaque] (4) at (4, 0) {4}; \node[vertice, destaque] (5) at (3, -1) {5};
+    \node[vertice] (6) at (5, 0) {6};
+    \draw[arco] (0) -- (1); \draw[arco] (1) -- (2); \draw[arco, caminho] (2) -- (3);
+    \draw[arco, caminho] (3) -- (4); \draw[arco, caminho] (4) -- (5);
+    \draw[arco, caminho] (5) -- (2); \draw[arco] (6) -- (4);
+  \end{tikzpicture}
+  \caption{Uma componente de um grafo funcional. Partindo de 0, a entrada do
+    ciclo é o vértice 2 ($\mu = 2$) e o ciclo tem tamanho $\lambda = 4$. O
+    vértice 6 é de outra árvore pendurada no mesmo ciclo.}
+  \label{fig:grafos:funcional}
+\end{figure}
 
 \subsection{Detecção de ciclo (Floyd)}
 \indexardef{Floyd!deteccao de ciclo@detecção de ciclo}\indexardef{tartaruga e lebre}
@@ -1302,6 +1522,11 @@ Depois:
   \item andando só uma delas até voltar ao encontro, medimos o tamanho
     $\lambda$ do ciclo.
 \end{itemize}
+
+Na \cref{fig:grafos:funcional}, a tartaruga passa por $1, 2, 3, 4$ e a
+lebre, por $2, 4, 2, 4$: elas se encontram no vértice 4, após 4 passos. Com
+a tartaruga de volta ao 0, os passos seguintes são $(1, 5)$ e $(2, 2)$: o
+encontro é na entrada do ciclo, após $\mu = 2$ passos.
 
 \subsection{Sucessor \texorpdfstring{$k$}{k}-ésimo (binary lifting)}
 
@@ -1329,6 +1554,12 @@ O mesmo \emph{binary lifting}, aplicado ao pai de cada vértice numa
   ciclo, some a distância até a entrada à distância dentro do ciclo,
   calculada pela posição de cada vértice no ciclo.
 \end{exemplo}
+
+\begin{praticasecao}
+  \praticar{Planets Queries I}{https://cses.fi/problemset/task/1750}{CSES}{Sucessor $k$-ésimo com binary lifting}
+  \praticar{Planets Cycles}{https://cses.fi/problemset/task/1751}{CSES}{Tamanho da cauda e do ciclo a partir de cada vértice}
+  \praticar{Planets Queries II}{https://cses.fi/problemset/task/1160}{CSES}{Distância num grafo funcional}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

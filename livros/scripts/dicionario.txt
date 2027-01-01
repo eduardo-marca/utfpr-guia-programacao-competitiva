@@ -19,6 +19,7 @@ BFS
 BITs
 BSGS
 Berge
+Berland
 Berlekamp
 Bertown
 Biketopia's
@@ -54,6 +55,7 @@ DFS
 DFSs
 DLOCAL
 DSU
+Daizhenyang's
 Danqi
 Delaunay
 Devu
@@ -87,8 +89,10 @@ Heraclosures
 Hierholzer
 Hoey
 Hopcroft
+Hossam
 ICPC
 IMPOSSIVEL
+Interator
 JIJ
 JPRS
 Jzzhu
@@ -122,6 +126,7 @@ Laaksonen
 Lasker
 Lasker's
 Levenshtein
+LightOJ
 Lomsat
 MCMF
 MLE
@@ -134,6 +139,7 @@ Mersenne
 MiB
 Minkowski
 Misère
+Mogohu
 Multiset
 Möbius
 NFA
@@ -144,6 +150,7 @@ Nein
 Nigiri
 Nineball
 Nlogônia
+Noldbach
 Northcott
 OEIS
 Okular
@@ -151,15 +158,18 @@ Ottmann
 PBDS
 PDFs
 PPCI
+Petya
 Polyline
 Popcount
 Primalidade
 Prüfer
 Pólya
+Qpwoeirut
 Quadradômeda
 Quickselect
 README
 RMQ
+Rea
 Rerooting
 Revilla
 Ruyi
@@ -196,6 +206,7 @@ TABs
 TLE
 Takahashi
 Tarjan
+Teleporters
 Thue
 TikZ
 Tilings

@@ -571,7 +571,17 @@ para quem nunca participou de uma maratona.
       ensinou
 - [ ] Problema de busca binária em reais para a seção 3.6 (falta um que use
       só isso)
-- [ ] Levar a caixa aos capítulos 5 em diante
+- [x] Levar a caixa aos capítulos 5 em diante (versão 2.5)
+
+## Versão 2.5 — Capítulos 5 a 16 → `v2.5`
+
+Pedido do Eduardo em 01/01/2027: a caixa "Pratique esta seção" nos outros
+capítulos e melhorias gerais como as da 2.4, mais leves.
+
+- [x] Caixa nas seções dos capítulos 5 a 16
+- [x] Exemplos com números e figuras nas seções que não tinham
+- [ ] Problemas de treino para interseção de semiplanos (15.13) e um mais
+      exigente de rotating calipers (15.8), num juiz que aceite envio
 
 ### Adiados, sem versão marcada
 

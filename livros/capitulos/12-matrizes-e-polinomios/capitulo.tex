@@ -73,6 +73,23 @@ $(\min, +)$, a mesma potência dá o \emph{menor peso} de um passeio com
 exatamente $k$ arestas (CSES \emph{Graph Paths II}); a associatividade
 continua valendo.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice] (0) at (0, 0) {0}; \node[vertice] (1) at (1.3, 1.1) {1};
+    \node[vertice] (2) at (2.6, 0) {2};
+    \draw[arco, caminho] (0) -- (1); \draw[arco, caminho] (1) -- (2);
+    \draw[arco] (0) to[bend left=12] (2); \draw[arco] (2) to[bend left=12] (0);
+    \node[anchor=west] at (3.6, 0.5) {$A = \begin{pmatrix} 0 & 1 & 1 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{pmatrix}
+      \qquad A^2 = \begin{pmatrix} 1 & 0 & \mathbf{1} \\ 1 & 0 & 0 \\ 0 & 1 & 1 \end{pmatrix}$};
+  \end{tikzpicture}
+  \caption{$(A^2)[u][v]$ conta os passeios de duas arestas. Em destaque,
+    $(A^2)[0][2] = 1$ (o passeio $0, 1, 2$). Como $(A^2)[0][1] = 0$, não
+    se vai de 0 a 1 com exatamente duas arestas, embora haja uma aresta
+    direta.}
+  \label{fig:algebra:passeios}
+\end{figure}
+
 \codigo[label=cod:matriz]{matriz.cpp}{Matrizes: produto, potência, recorrência linear e produto (min, +)}
 
 \complexidade{\bigO{k^3 \log n}}{\bigO{k^2}}
@@ -155,6 +172,14 @@ $\bigO{k^2}$, assim como multiplicar.
   grafo, continue com a potência de matrizes.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Fibonacci Numbers}{https://cses.fi/problemset/task/1722}{CSES}{Matriz companheira de uma recorrência}
+  \praticar{Throwing Dice}{https://cses.fi/problemset/task/1096}{CSES}{Recorrência com seis termos}
+  \praticar{Graph Paths I}{https://cses.fi/problemset/task/1723}{CSES}{Contar passeios de $k$ arestas}
+  \praticar{Graph Paths II}{https://cses.fi/problemset/task/1724}{CSES}{O produto $(\min, +)$}
+  \praticar{Kalel, o Sapo Saltador}{https://codeforces.com/gym/103960/problem/K}{Codeforces Gym 103960K}{Recorrência com coeficientes que são polinômios}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Eliminação gaussiana}
 \label{sec:algebra:gauss}
@@ -194,6 +219,22 @@ como pivô o elemento de \emph{maior valor absoluto} da coluna
 (pivoteamento parcial) e compare com uma tolerância, nunca com zero
 exato.
 
+\begin{exemplo}[Três equações]
+  A cada passo, o pivô zera a sua coluna nas outras linhas:
+  \[
+  \left(\begin{array}{rrr|r} 1 & 1 & 1 & 6 \\ 2 & 3 & 1 & 11 \\ 1 & -1 & 2 & 5 \end{array}\right)
+  \to
+  \left(\begin{array}{rrr|r} 1 & 1 & 1 & 6 \\ 0 & 1 & -1 & -1 \\ 0 & -2 & 1 & -1 \end{array}\right)
+  \to
+  \left(\begin{array}{rrr|r} 1 & 0 & 2 & 7 \\ 0 & 1 & -1 & -1 \\ 0 & 0 & -1 & -3 \end{array}\right)
+  \]
+  A terceira linha dá $z = 3$; levando às outras, $x = 7 - 6 = 1$ e
+  $y = -1 + 3 = 2$. Se a última equação fosse $3x + 4y + 2z = 17$, a soma
+  das duas primeiras, a terceira linha viraria $0 = 0$, e $z$ seria uma
+  variável livre. Com $18$ no lugar de $17$, ela viraria $0 = 1$, sem
+  solução.
+\end{exemplo}
+
 \codigo[label=cod:gauss]{gauss.cpp}{Eliminação gaussiana em reais}
 
 \complexidade{\bigO{n m \min(n, m)}}{\bigO{n m}}
@@ -222,6 +263,10 @@ escalonamento dá:
   determinante envolvido, o que é muito improvável com um primo
   aleatório.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{System of Linear Equations}{https://cses.fi/problemset/task/3154}{CSES}{Sistema módulo primo, com variáveis livres}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Contagem de árvores geradoras (Kirchhoff)}
@@ -303,6 +348,10 @@ modo que todas as cidades fiquem ligadas sem nenhum ciclo (SPOJ
   \cpp|long double| (\cref{cod:gauss}) e arredonde.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Highways}{https://www.spoj.com/problems/HIGH/}{SPOJ HIGH}{O problema desta seção}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Base XOR (eliminação em GF(2))}
 \label{sec:algebra:base-xor}
@@ -338,6 +387,19 @@ gerado pelos anteriores.
   \item $x$ é gerado se a redução de $x$ pela base chega a 0.
 \end{itemize}
 
+\begin{exemplo}[Inserindo 6, 5 e 3]
+  \begin{itemize}
+    \item $6 = 110_2$: o bit 2 está livre, e $base[2] = 6$.
+    \item $5 = 101_2$: o bit 2 está ocupado, então $5 \oplus 6 = 3 =
+      011_2$. O bit 1 está livre, e $base[1] = 3$.
+    \item $3 = 011_2$: $3 \oplus base[1] = 0$. O 3 já era gerado
+      ($5 \oplus 6$).
+  \end{itemize}
+  O posto é 2: há $2^2 = 4$ valores ($0$, $3$, $5$ e $6$), cada um obtido
+  por $2^{3-2} = 2$ subconjuntos. O máximo começa em 0, passa a 6 e para,
+  porque $6 \oplus 3 = 5$ é menor.
+\end{exemplo}
+
 \codigo[label=cod:base-xor]{base-xor.cpp}{Base XOR (eliminação em GF(2))}
 
 \complexidade{\bigO{B} \text{ por operação}}{\bigO{B}}
@@ -351,6 +413,12 @@ gerado pelos anteriores.
   forma gulosa para \emph{diminuir} (CF \emph{Shortest Path
   Problem?}).
 \end{exemplo}
+
+\begin{praticasecao}
+  \praticar{Maximum Xor Subset}{https://cses.fi/problemset/task/3191}{CSES}{O máximo com a base}
+  \praticar{Number of Subset Xors}{https://cses.fi/problemset/task/3211}{CSES}{Contar valores pelo posto}
+  \praticar{Square Subsets}{https://codeforces.com/problemset/problem/895/C}{Codeforces 895C}{Paridade dos expoentes como vetores de bits}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Interpolação de Lagrange}
@@ -422,6 +490,10 @@ com os inversos dos fatoriais calculados de uma vez.
   com a eliminação gaussiana (\cref{cod:gauss-mod}), em $\bigO{n^3}$.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{The Sum of the k-th Powers}{https://codeforces.com/problemset/problem/622/F}{Codeforces 622F}{Interpolação em pontos consecutivos}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Transformada rápida de Fourier (FFT)}
 \label{sec:algebra:fft}
@@ -476,6 +548,25 @@ tamanho $2, 4, 8, \ldots$, no próprio vetor. As raízes são calculadas
 diretamente com \cpp|cosl| e \cpp|sinl|, e não por multiplicações
 sucessivas, o que acumularia erro.
 
+\begin{exemplo}[$(1 + 2x)(3 + x)$ com 4 pontos]
+  O produto tem 3 coeficientes, então $n = 4$ e os pontos são
+  $1, i, -1, -i$:
+  \begin{center}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    $x$ & $1$ & $i$ & $-1$ & $-i$ \\
+    \midrule
+    $A(x) = 1 + 2x$ & $3$ & $1 + 2i$ & $-1$ & $1 - 2i$ \\
+    $B(x) = 3 + x$ & $4$ & $3 + i$ & $2$ & $3 - i$ \\
+    $A(x)\,B(x)$ & $12$ & $1 + 7i$ & $-2$ & $1 - 7i$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Na volta, $c_k$ é a média dos valores multiplicados por $\omega^{-jk}$.
+  Por exemplo, $c_0 = (12 + 1 + 7i - 2 + 1 - 7i)/4 = 3$. Os outros são
+  $c_1 = 7$ e $c_2 = 2$: o produto é $3 + 7x + 2x^2$.
+\end{exemplo}
+
 \codigo[label=cod:fft]{fft.cpp}{FFT com complexos e multiplicação de polinômios}
 
 \complexidade{\bigO{n \log n}}{\bigO{n}}
@@ -509,6 +600,12 @@ sucessivas, o que acumularia erro.
     multiplique e propague os ``vai um''.
 \end{itemize}
 
+\begin{praticasecao}
+  \praticar{Apples and Bananas}{https://cses.fi/problemset/task/2111}{CSES}{Somas de pares}
+  \praticar{Signal Processing}{https://cses.fi/problemset/task/2113}{CSES}{Correlação: inverter um dos vetores}
+  \praticar{One Bit Positions}{https://cses.fi/problemset/task/2112}{CSES}{Diferenças de posições}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Transformada numérica (NTT)}
 \label{sec:algebra:ntt}
@@ -527,6 +624,14 @@ O mais usado é $998244353 = 119 \cdot 2^{23} + 1$, com raiz primitiva
 $3$, que aceita resultados com até $2^{23} \approx 8 \cdot 10^6$
 coeficientes; por isso tantos problemas pedem a resposta módulo
 $998244353$.
+
+\begin{exemplo}[O mesmo produto módulo 17]
+  $4$ divide $17 - 1$, e $\omega = 4$ serve: $4^2 = 16 \equiv -1$ e
+  $4^4 \equiv 1$. Os pontos são $1, 4, 16, 13$. Neles, $1 + 2x$ vale
+  $3, 9, 16, 10$ e $3 + x$ vale $4, 7, 2, 16$. Os produtos são
+  $12, 12, 15, 7$, e $c_0 = (12 + 12 + 15 + 7) \cdot 4^{-1} \equiv
+  12 \cdot 13 \equiv 3$, como antes, só que com inteiros.
+\end{exemplo}
 
 \codigo[label=cod:ntt]{ntt.cpp}{NTT e multiplicação módulo 998244353}
 
@@ -554,6 +659,11 @@ tempo.
   resultado for menor que $10^{15}$; três NTTs com CRT nos demais
   casos.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Convolution}{https://atcoder.jp/contests/practice2/tasks/practice2_f}{AtCoder ACL F}{Multiplicação módulo 998244353}
+  \praticar{Lucky Tickets}{https://codeforces.com/problemset/problem/1096/G}{Codeforces 1096G}{Potência de um polinômio, ponto a ponto}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Convoluções XOR, AND e OR}
@@ -629,6 +739,11 @@ Na última coluna, $m$ é a posição e $|i \& m|$ é o número de bits comuns.
   \emph{índice}. Aqui o resultado nunca passa desse tamanho, ao contrário do
   produto de polinômios, que precisa do dobro.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Binary Table}{https://codeforces.com/problemset/problem/662/C}{Codeforces 662C}{Convolução XOR}
+  \praticar{Nim Counting}{https://atcoder.jp/contests/abc212/tasks/abc212_h}{AtCoder ABC 212 H}{Muitas convoluções seguidas com uma única transformada}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}
