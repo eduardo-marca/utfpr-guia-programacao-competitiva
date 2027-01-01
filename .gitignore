@@ -39,6 +39,7 @@ docs/editoriais/*
 !docs/editoriais/index.md
 !docs/editoriais/problemas/
 docs/data/problemas.yml
+docs/data/praticas.yml
 docs/data/simulados.yml
 docs/data/maratona.yml
 docs/data/editoriais-comentados.yml

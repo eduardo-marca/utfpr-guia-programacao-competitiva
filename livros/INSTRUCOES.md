@@ -300,6 +300,13 @@ trabalho). **Remova-o ao concluir a seção.**
 8. **Exemplo** (caixa `exemplo`): simulação pequena ou problema resolvido.
 9. **Variações**, **dicas** (`dica`) e **armadilhas** (`cuidado`).
 
+**Exercícios da seção** (ambiente `praticasecao`, no fim da seção, por
+enquanto nos capítulos 1 a 4): de 1 a 5 problemas que saem **só com o que
+já foi ensinado até ali** e que, juntos, cobrem as técnicas da seção. Cada
+`\praticar` diz o que o problema treina. O problema precisa estar também em
+uma lista do livro de exercícios (ou resolvido nele), de onde o site tira o
+nível. Problema que mistura outros assuntos fica só na lista do capítulo.
+
 Cada capítulo começa com uma introdução (conteúdo e pré-requisitos) e
 termina com **Problemas recomendados** (ambiente `problemas`): de 6 a 10
 problemas essenciais, em ordem crescente de dificuldade (CSES,
@@ -310,6 +317,8 @@ novo entra lá, com nível e técnica.
 
 ### Estilo
 - Tom didático, frases diretas, "nós" ou impessoal.
+- Os capítulos 1 a 4 são lidos por quem nunca competiu: todo algoritmo tem
+  um exemplo com números, passo a passo, e uma figura quando ela ajudar.
 - Nomes em inglês em itálico quando não forem nomes próprios (*sweep
   line*, algoritmo de Dijkstra). Termo consagrado em português: indique o
   original na primeira vez com `\ingles{...}`. Seja consistente no
@@ -378,6 +387,7 @@ Enquanto isso:
 | Código em linha | `\cpp|v.push_back(x)|` |
 | Complexidade | `\complexidade{\bigO{n\log n}}{\bigO{n}}` |
 | Notação | `\bigO{}`, `\bigTheta{}`, `\floor{}`, `\ceil{}`, `\abs{}`, `\mdc`, `\Mod{m}` |
+| Exercícios da seção | `\begin{praticasecao} \praticar{Nome}{url}{Juiz}{O que treina} \end{praticasecao}` |
 | Problemas | `\begin{problemas} \problema{Nome}{url}{Juiz} \end{problemas}` |
 | Pendência | `\pendente{o que falta escrever}` |
 | Índice | `\indexardef{termo}`, `\termoindice{termo}`, `\indexar{termo!subtermo}` |

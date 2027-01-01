@@ -1,4 +1,4 @@
-// Três algoritmos gulosos clássicos.
+// Quatro algoritmos gulosos clássicos.
 
 // (1) Escalonamento de intervalos: máximo de intervalos [l, r) disjuntos
 //     (um pode começar exatamente onde o outro termina). O(n log n).
@@ -33,4 +33,18 @@ ll lucro_tarefas(vector<pll> tarefas) {          // pares {d, p}
     ll t = 0, lucro = 0;
     for (auto [d, p] : tarefas) t += d, lucro += p - t;
     return lucro;
+}
+
+// (4) Menor quantidade de pontos tal que todo intervalo FECHADO [l, r]
+//     contenha pelo menos um. Ordena pelo fim; se o último ponto não toca
+//     o intervalo, põe um novo no fim dele. O(n log n).
+int min_pontos(vector<pll> iv) {                 // pares {l, r}
+    sort(all(iv), [](const pll& a, const pll& b) {
+        return a.second < b.second;
+    });
+    int cnt = 0;
+    ll ponto = LLONG_MIN;                        // último ponto colocado
+    for (auto [l, r] : iv)
+        if (l > ponto) cnt++, ponto = r;
+    return cnt;
 }

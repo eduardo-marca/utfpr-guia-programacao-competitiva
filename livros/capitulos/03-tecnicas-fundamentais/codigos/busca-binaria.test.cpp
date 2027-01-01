@@ -19,6 +19,10 @@ int main() {
         }
         assert(tempo_minimo(k, prod) == T);
     }
+    for (ll n = 0; n <= 300; n++) {
+        ll r = ultimo_verdadeiro(0, n, [&](ll x) { return x * x <= n; });
+        assert(r * r <= n && (r + 1) * (r + 1) > n);
+    }
     assert(tempo_minimo({3, 2, 5}, 7) == 8);
     assert(tempo_minimo({1000000000}, 1000000000) == 1000000000000000000LL);
     double r = primeiro_verdadeiro_real(0, 2, [](double m) { return m * m >= 2; });

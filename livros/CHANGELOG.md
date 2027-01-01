@@ -6,6 +6,25 @@ próximas está em [PLANO.md](PLANO.md). As tags das versões até a 2.3 (`v0.1`
 sempre traz os PDFs do
 último commit da `main`.
 
+## 2.4 — 01/01/2027
+
+### Apostila
+- Capítulos 1 a 4 revistos para quem está começando: explicações mais
+  completas, dezenas de exemplos passo a passo com números e vinte
+  figuras novas, entre elas as das somas de prefixo em duas dimensões.
+- Caixa "Pratique esta seção" no fim das seções desses capítulos: cada
+  problema usa só o que já foi ensinado e diz qual técnica treina. A lista
+  do fim do capítulo continua podendo exigir mais. No site, as trilhas usam
+  os mesmos problemas.
+- Códigos novos, com teste (e no caderno completo): fila de espera (Cap. 1);
+  parênteses e emendar cordas (2); último verdadeiro na busca binária (3);
+  busca completa, backtracking básico e menor número de pontos (4).
+- Correção: o comentário do código de dois ponteiros dizia que as três
+  funções são lineares; o 3SUM é quadrático.
+
+### Livro de exercícios
+- Quarenta e sete problemas novos nas listas dos capítulos 1 a 4.
+
 ## 2.3 — 26/12/2026
 
 ### Apostila

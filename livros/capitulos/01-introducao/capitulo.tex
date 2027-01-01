@@ -28,6 +28,57 @@ produza a resposta correta dentro do limite de tempo. O programa é enviado
 a um \termo{juiz automático}, que o executa com casos de teste secretos e
 informa se ele está correto.
 
+\begin{exemplo}[um problema bem pequeno]
+  \textbf{Enunciado.} Ana tem $a$ figurinhas e ganhou mais $b$. Com quantas
+  ela ficou?\\
+  \textbf{Entrada.} Dois inteiros $a$ e $b$ ($0 \le a, b \le 1000$).\\
+  \textbf{Saída.} Um inteiro, o total de figurinhas.\\
+  \textbf{Exemplo.} Para a entrada \texttt{3 5}, a saída é \texttt{8}.
+\end{exemplo}
+
+A solução completa, com tudo o que precisa ser enviado, é:
+\begin{codigocpp}[title={Um programa completo, pronto para enviar}]
+#include <bits/stdc++.h>     // inclui toda a biblioteca padrão
+using namespace std;
+
+int main() {
+    int a, b;
+    cin >> a >> b;           // lê os dois números
+    cout << a + b << '\n';   // imprime só a resposta
+}
+\end{codigocpp}
+O programa não conversa com ninguém: lê os dados no formato combinado e
+imprime só a resposta. O juiz o executa várias vezes, com valores
+diferentes de $a$ e $b$, e ele precisa acertar todas.
+
+A \cref{fig:introducao:fluxo} mostra o caminho de um problema, do enunciado
+ao resultado. Quase ninguém acerta tudo de primeira: voltar da resposta do
+juiz para o código, ou até para a ideia, faz parte do processo.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo,
+      etapa/.style={noarvore, font=\small, minimum width=22mm,
+                    minimum height=10mm}]
+    \node[etapa] (le) at (0, 0) {ler o\\enunciado};
+    \node[etapa] (ideia) at (3.2, 0) {pensar na\\solução};
+    \node[etapa] (codigo) at (6.4, 0) {programar\\e testar};
+    \node[etapa] (juiz) at (9.6, 0) {enviar\\ao juiz};
+    \node[etapa, destaque] (ac) at (12.8, 0) {aceito\\(AC)};
+    \draw[arco] (le) -- (ideia);
+    \draw[arco] (ideia) -- (codigo);
+    \draw[arco] (codigo) -- (juiz);
+    \draw[arco] (juiz) -- (ac);
+    \draw[arco] (juiz.south) -- ++(0, -0.6) -| node[rotulo, pos=0.25, below]
+      {erro no código} (codigo.south);
+    \draw[arco] (juiz.north) -- ++(0, 0.6) -| node[rotulo, pos=0.25, above]
+      {ideia errada ou lenta demais} (ideia.north);
+  \end{tikzpicture}
+  \caption{O caminho de um problema. Um envio rejeitado leva de volta ao
+    código ou à ideia.}
+  \label{fig:introducao:fluxo}
+\end{figure}
+
 Resolver um problema envolve duas etapas, e as duas são treinadas:
 
 \begin{enumerate}
@@ -91,6 +142,29 @@ antes do aceito. Envios rejeitados de problemas não resolvidos não contam.
 Por exemplo, um time que resolveu o problema A aos 30 minutos na primeira
 tentativa e o problema B aos 100 minutos na terceira tentativa tem dois
 problemas e penalidade $30 + (100 + 2 \cdot 20) = 170$.
+
+\begin{exemplo}[lendo um placar]
+  Cada célula mostra o número de envios e o minuto do envio aceito. Um
+  traço no lugar do minuto indica que o problema não foi resolvido.
+
+  \begin{center}
+  \begin{tabular}{@{}lccccl@{}}
+    \toprule
+    \textbf{Time} & \textbf{A} & \textbf{B} & \textbf{C} &
+      \textbf{Resolvidos} & \textbf{Penalidade} \\
+    \midrule
+    Verde   & 1/30 & 3/100 & 2/--- & 2 & $30 + (100 + 40) = 170$ \\
+    Azul    & 2/20 & 1/140 & ---   & 2 & $(20 + 20) + 140 = 180$ \\
+    Laranja & 1/15 & ---   & ---   & 1 & $15$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  O time Verde fica na frente do Azul: os dois têm dois problemas, e a
+  penalidade dele é menor. Os dois envios errados no C não contam, porque o
+  C não foi resolvido. O Laranja tem a menor penalidade dos três e mesmo
+  assim é o último: o número de problemas vem sempre primeiro.
+\end{exemplo}
 
 Duas consequências práticas:
 
@@ -173,6 +247,32 @@ seu. A resposta do juiz é um \termo{veredito}:
 \end{tabularx}
 \end{center}
 
+\begin{exemplo}[a mesma tarefa, seis programas]
+  A tarefa é somar $n$ números, com $n \le 2 \cdot 10^5$ e valores de $1$ a
+  $10^9$. Pequenas diferenças no programa mudam o veredito:
+
+  \begin{center}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl@{}}
+    \toprule
+    \textbf{O que o programa faz} & \textbf{Veredito} \\
+    \midrule
+    Acumula a soma em uma variável \cpp|long long| & \veredito{AC} \\
+    Acumula em \cpp|int|: acerta o exemplo, mas a soma chega a
+      $2 \cdot 10^{14}$ e não cabe & \veredito{WA} \\
+    Imprime \texttt{Soma:\ 15} em vez de \texttt{15} & \veredito{WA} \\
+    Para cada $i$, soma tudo de novo do começo até $i$: são
+      $2 \cdot 10^{10}$ somas & \veredito{TLE} \\
+    Guarda os números em \cpp|int a[1000]| & \veredito{RE} \\
+    Esquece um ponto e vírgula & \veredito{CE} \\
+    \bottomrule
+  \end{tabularx}
+  \end{center}
+
+  Com \cpp|int|, com a soma repetida ou com o vetor pequeno, o exemplo do enunciado funciona no seu
+  computador. Por isso, testar só com ele não basta.
+\end{exemplo}
+
 Os testes costumam ser executados em ordem, e o juiz para no primeiro que
 falha. Por isso um \veredito{TLE} não garante que as respostas estavam
 corretas, e um \veredito{WA} pode esconder um \veredito{TLE} em testes
@@ -183,6 +283,11 @@ posteriores.
   como \texttt{"Digite um número:"}, nem espaços ou linhas a mais. O juiz
   compara a saída automaticamente.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Product}{https://atcoder.jp/contests/abc086/tasks/abc086_a}{AtCoder ABC 086 A}{O primeiro envio: ler dois números, decidir e imprimir a palavra exata.}
+  \praticar{Weird Algorithm}{https://cses.fi/problemset/task/1068}{CSES}{Uma simulação curta em que \cpp|int| dá WA e \cpp|long long| dá AC.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Lendo e analisando um problema}
@@ -204,6 +309,39 @@ Um enunciado costuma ter as seguintes partes:
   \item \textbf{Limites de tempo e de memória}: tipicamente 1 a 3 segundos
     e algumas centenas de megabytes.
 \end{enumerate}
+
+\paragraph{Palavras que aparecem em todo enunciado.}
+\indexardef{subvetor}\indexardef{subsequencia@subsequência}\indexardef{permutacao@permutação}
+Alguns termos têm um significado preciso. Trocar um pelo outro é resolver o
+problema errado. Os exemplos usam o vetor $[4, 1, 7, 3]$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Termo} & \textbf{Significado} \\
+  \midrule
+  \termo{subvetor} \ingles{subarray} & Um trecho \emph{contíguo}: $[1, 7]$
+    é subvetor, $[4, 7]$ não é. Em textos, o nome é \termo{substring}. \\
+  \termo{subsequência} \ingles{subsequence} & Alguns elementos, na ordem
+    original, sem precisar ser vizinhos: $[4, 7]$ e $[4, 1, 3]$ são
+    subsequências, $[7, 4]$ não é. \\
+  \termo{permutação} \ingles{permutation} & Os mesmos elementos em alguma
+    ordem. ``Permutação de $1$ a $n$'' é um vetor com cada número de $1$ a
+    $n$ exatamente uma vez. \\
+  pelo menos, no máximo \ingles{at least, at most} & Respectivamente $\ge$
+    e $\le$. Já ``mais de'' \ingles{more than} é $>$: o valor igual não
+    conta. \\
+  distintos \ingles{distinct} & Sem valores repetidos. \\
+  intervalo $[l, r]$ inclusivo & As duas pontas contam: de $2$ a $5$ há
+    $5 - 2 + 1 = 4$ posições. \\
+  se houver várias, imprima qualquer uma \ingles{print any} & O juiz aceita
+    qualquer resposta válida: a sua pode ser diferente da do exemplo. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+O \cref{cap:apendice-glossario} traz mais termos em inglês.
 
 \paragraph{As restrições dizem qual é o algoritmo.}
 \indexardef{restricoes@restrições}
@@ -235,6 +373,90 @@ resume essa relação; a análise de complexidade é explicada em detalhes no
   \end{itemize}
 \end{exemplo}
 
+\paragraph{Um problema do começo ao fim.}
+Vamos passar por todas as etapas com um problema completo.
+
+\begin{quote}
+  Um caixa atende um cliente por vez, na ordem de chegada. O cliente $i$
+  chega no minuto $t_i$ e o seu atendimento dura $d_i$ minutos. Qual é a
+  maior espera na fila? A entrada tem $n$ e, depois, $n$ linhas com $t_i$ e
+  $d_i$, em ordem de chegada. Limites: $n \le 2 \cdot 10^5$ e
+  $1 \le t_i, d_i \le 10^9$.
+\end{quote}
+
+\begin{enumerate}
+  \item \textbf{Simular um exemplo à mão.} Com quatro clientes, $(1, 3)$,
+    $(2, 4)$, $(9, 1)$ e $(9, 5)$, desenhamos a linha do tempo da
+    \cref{fig:introducao:fila}. O segundo chega no minuto $2$, mas o caixa
+    só fica livre no $4$: espera $2$. O terceiro encontra o caixa livre. O
+    quarto espera $1$. A maior espera é $2$.
+  \item \textbf{Pensar na solução mais direta.} Podemos simular minuto a
+    minuto: a cada minuto, ver quem chegou e se o caixa está livre.
+  \item \textbf{Estimar o custo.} Com $2 \cdot 10^5$ clientes de $10^9$
+    minutos cada, o último termina perto do minuto $2 \cdot 10^{14}$. Um
+    laço com tantos passos levaria semanas. O problema não está em $n$, que
+    é pequeno, e sim nos \emph{valores}.
+  \item \textbf{Procurar o que é desperdício.} Entre um cliente e outro,
+    nada acontece. Basta saber \emph{quando o caixa fica livre}: o
+    atendimento começa no maior entre esse instante e a chegada do cliente.
+    Com isso, um passo por cliente resolve: $\bigO{n}$.
+  \item \textbf{Escolher os tipos.} Os instantes chegam a
+    $2 \cdot 10^{14}$, que não cabe em \cpp|int|: usamos \cpp|long long|
+    (\cpp|ll|, no template).
+  \item \textbf{Testar os casos de borda.} Um só cliente (espera $0$), todos
+    no mesmo minuto (a fila cresce sempre) e clientes tão espaçados que
+    ninguém espera.
+\end{enumerate}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=8mm, y=7mm]
+    \foreach \y/\n in {0/1, 1/2, 2/3, 3/4}
+      \node[rotulo, anchor=east] at (0.6, -\y-0.35) {cliente \n};
+    \draw[fill=black!15] (1, 0) rectangle (4, -0.7);
+    \draw[dashed] (2, -1) rectangle (4, -1.7);
+    \draw[fill=black!15] (4, -1) rectangle (8, -1.7);
+    \draw[fill=black!15] (9, -2) rectangle (10, -2.7);
+    \draw[dashed] (9, -3) rectangle (10, -3.7);
+    \draw[fill=black!15] (10, -3) rectangle (15, -3.7);
+    \node[rotulo] at (3, -1.35) {espera 2};
+    \node[rotulo, anchor=east] at (8.9, -3.35) {espera 1};
+    \draw[->, black!60] (0.7, -4.1) -- (15.8, -4.1) node[right, rotulo] {tempo};
+    \foreach \t in {1,...,15}
+      \draw[black!60] (\t, -4) -- (\t, -4.2) node[below, rotulo] {\t};
+  \end{tikzpicture}
+  \caption{Linha do tempo da fila. Em cinza, o atendimento; tracejada, a
+    espera. Entre os minutos $8$ e $9$, o caixa fica parado.}
+  \label{fig:introducao:fila}
+\end{figure}
+
+A \cref{tab:introducao:fila} repete a simulação com as variáveis do
+\cref{cod:fila-de-espera}. Conferir a tabela com o desenho, antes de
+programar, mostra que a ideia está certa.
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}cccccc@{}}
+    \toprule
+    \textbf{Cliente} & \textbf{Chega} & \textbf{Dura} &
+      \textbf{Começa} & \textbf{Espera} & \textbf{Caixa livre em} \\
+    \midrule
+    1 & 1 & 3 & $\max(0, 1) = 1$   & 0 & 4 \\
+    2 & 2 & 4 & $\max(4, 2) = 4$   & 2 & 8 \\
+    3 & 9 & 1 & $\max(8, 9) = 9$   & 0 & 10 \\
+    4 & 9 & 5 & $\max(10, 9) = 10$ & 1 & 15 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Simulação da fila, com um passo por cliente.}
+  \label{tab:introducao:fila}
+\end{table}
+
+\codigo[label=cod:fila-de-espera]{fila-de-espera.cpp}{Um problema completo: maior espera na fila}
+
+Nos códigos deste livro, \cpp|ll| é \cpp|long long|. Essa e outras
+abreviações, e as linhas \cpp|#include| que não se repetem aqui, estão no
+template (\cref{cod:template}).
+
 Os limites também indicam o \textbf{tipo} das variáveis: se os valores
 chegam a $10^9$ e é preciso somar vários, o resultado não cabe em
 \cpp|int| (máximo $\approx 2{,}1 \cdot 10^9$) e exige \cpp|long long|
@@ -247,6 +469,12 @@ chegam a $10^9$ e é preciso somar vários, o resultado não cabe em
   ideia no papel antes de usar o computador economiza o recurso mais
   disputado do time.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Coins}{https://atcoder.jp/contests/abc087/tasks/abc087_b}{AtCoder ABC 087 B}{Há no máximo 50 moedas de cada tipo: conte quantas combinações um laço triplo testa.}
+  \praticar{Otoshidama}{https://atcoder.jp/contests/abc085/tasks/abc085_c}{AtCoder ABC 085 C}{Com $n \le 2000$, três laços não passam, mas dois sim: a terceira quantidade é o que falta.}
+  \praticar{Buildings Visible from the Sea}{https://atcoder.jp/contests/awc0008/tasks/awc0008_b}{AtCoder AWC 0008 B}{Comparar cada prédio com todos os da frente é lento; descubra o que basta guardar.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Ambiente de competição}
@@ -276,6 +504,12 @@ g++ -std=c++17 -O2 -Wall A.cpp -o A    # compila
 ./A < A1.in > minha.out                # e grava a saída em outro
 diff -b minha.out A1.out               # compara (ignorando espaços)
 \end{terminal}
+
+Na primeira linha, \texttt{-std=c++17} escolhe a versão da linguagem,
+\texttt{-O2} liga a otimização (o juiz também usa), \texttt{-Wall} mostra
+avisos sobre trechos suspeitos e \texttt{-o A} dá nome ao executável. Leia
+os avisos: uma variável usada sem valor inicial, por exemplo, costuma
+aparecer ali. Se o \texttt{diff} não imprime nada, as saídas são iguais.
 
 Com o programa \texttt{make}, a compilação fica ainda mais curta:
 \texttt{make A} compila \texttt{A.cpp} sem digitar as opções, e um
@@ -318,6 +552,59 @@ cin.tie(nullptr);             // cin não esvazia o cout antes de cada leitura
 uma operação cara. Imprimir $10^5$ linhas com \cpp|endl| pode ser várias
 vezes mais lento que com \cpp|'\n'|. Use sempre \cpp|'\n'|.
 
+\paragraph{Reconhecendo o formato da entrada.}
+\indexardef{formato da entrada}
+Quase toda entrada segue um destes formatos:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{O enunciado diz} & \textbf{Como ler} \\
+  \midrule
+  ``a primeira linha tem $n$; a segunda, $n$ inteiros'' &
+    \cpp|cin >> n|, depois um laço de $n$ leituras \\
+  ``a primeira linha tem $t$, o número de casos de teste'' &
+    um laço de $t$ chamadas de \cpp|solve()| (\cref{cod:casos}) \\
+  ``a entrada termina com $0$'' &
+    \cpp-while (cin >> n)-, parando se $n = 0$ \\
+  ``leia até o fim do arquivo'' \ingles{EOF} &
+    \cpp|while (cin >> x)| (\cref{cod:soma-eof}) \\
+  ``$n$ linhas com $m$ caracteres'' (um mapa) &
+    \cpp|vector<string> g(n)| e uma leitura por linha \\
+  ``uma frase'' ou ``um nome com espaços'' &
+    \cpp|getline| (\cref{cod:linhas}) \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+Espaços e quebras de linha são iguais para \cpp|cin >> x|: ele pula todos
+eles. Por isso, não importa se os números vêm na mesma linha ou um em cada
+linha.
+
+\begin{exemplo}[lendo um mapa]
+  A entrada traz as dimensões e um desenho, e queremos contar as paredes, marcadas com \texttt{X}:
+\begin{terminal}
+2 4
+.X..
+XX.X
+\end{terminal}
+  Cada linha do mapa é uma palavra sem espaços, então \cpp|cin| lê uma por
+  vez. Depois, \cpp|g[i][j]| é o caractere da linha $i$, coluna $j$, a
+  partir de zero:
+\begin{codigocpp}
+int n, m;
+cin >> n >> m;
+vector<string> g(n);
+for (string& linha : g) cin >> linha;
+int paredes = 0;
+for (int i = 0; i < n; i++)
+    for (int j = 0; j < m; j++)
+        if (g[i][j] == 'X') paredes++;
+cout << paredes << '\n';                // 4
+\end{codigocpp}
+\end{exemplo}
+
 \paragraph{Ler até o fim da entrada.}
 \indexar{EOF}
 Alguns problemas não dizem quantos dados virão: é preciso ler até o fim do
@@ -325,6 +612,11 @@ arquivo (EOF). A expressão \cpp|cin >> x| vale \cpp|false| quando a leitura
 falha, o que acontece no fim da entrada:
 
 \codigo[label=cod:soma-eof]{soma-ate-eof.cpp}{Leitura até o fim da entrada}
+
+Com a entrada \texttt{10 20 -5}, o laço roda três vezes, a quarta leitura
+falha e o programa imprime \texttt{25}. No terminal, sem arquivo, o fim da
+entrada é \texttt{Ctrl+D} no Linux e \texttt{Ctrl+Z} seguido de \emph{Enter}
+no Windows.
 
 \paragraph{Ler linhas inteiras.}
 \indexar{getline@\texttt{getline}}
@@ -336,6 +628,11 @@ descarta esses espaços e quebras de linha. Para separar uma linha em
 palavras, use um \cpp|stringstream|:
 
 \codigo[label=cod:linhas]{linhas.cpp}{Leitura de linhas com espaços}
+
+Para a entrada com \texttt{2} na primeira linha e, depois, \texttt{bom dia}
+e \texttt{maratona de programação}, a saída é \texttt{2: bom dia} e
+\texttt{3: maratona de programação}. Sem o \cpp|cin >> ws|, a primeira linha
+lida seria vazia, e a última ficaria sem ler.
 
 \paragraph{Números reais.}
 \indexar{setprecision@\texttt{setprecision}}
@@ -359,6 +656,14 @@ chamada, o que evita o erro clássico de não reinicializar um vetor ou
 contador entre casos.
 
 \codigo[label=cod:casos]{casos-de-teste.cpp}{Padrão para vários casos de teste}
+
+\begin{praticasecao}
+  \praticar{Missing Number}{https://cses.fi/problemset/task/1083}{CSES}{Ler $2 \cdot 10^5$ números com entrada rápida.}
+  \praticar{Multi Test Cases}{https://atcoder.jp/contests/abc284/tasks/abc284_b}{AtCoder ABC 284 B}{Vários casos na mesma entrada, com uma função \cpp|solve()|.}
+  \praticar{Delimiter}{https://atcoder.jp/contests/abc344/tasks/abc344_b}{AtCoder ABC 344 B}{Ler sem saber quantos números virão.}
+  \praticar{Batting Average}{https://atcoder.jp/contests/abc274/tasks/abc274_a}{AtCoder ABC 274 A}{Imprimir com três casas decimais.}
+  \praticar{Anton and Letters}{https://codeforces.com/problemset/problem/443/A}{Codeforces 443A}{Ler uma linha inteira com \cpp|getline| e contar letras diferentes.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Estratégia de prova em equipe}
@@ -403,6 +708,34 @@ Evite que duas pessoas fiquem muito tempo presas no mesmo problema difícil
 enquanto há problemas mais fáceis abertos. Na última hora, concentre o time
 nos problemas com mais chance de serem resolvidos a tempo.
 
+\begin{exemplo}[a primeira hora de um time]
+  Um começo possível para Ana, Beto e Caio, com um computador:
+
+  \begin{center}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Minuto} & \textbf{O que acontece} \\
+    \midrule
+    0 & Ana digita o template. Beto lê os problemas do fim do caderno e
+      Caio, os do começo. \\
+    8 & Caio acha um problema fácil, explica a ideia em duas frases e
+      assume o computador. Ana começa a ler os do meio. \\
+    17 & Aceito. O placar mostra que outro problema, o H, já saiu para
+      vinte times: Beto, que o leu, explica o enunciado para Ana. \\
+    25 & Beto implementa o H. Ana e Caio discutem um terceiro problema no
+      papel. \\
+    35 & \veredito{WA} no H. Beto imprime o código e libera o computador
+      para Ana, que já tem a solução do terceiro pronta. \\
+    42 & No papel, Beto acha o erro (faltou \cpp|long long|). Ele espera
+      Ana chegar a uma pausa, corrige em um minuto e envia. \\
+    \bottomrule
+  \end{tabularx}
+  \end{center}
+
+  O computador quase nunca fica parado, e ninguém pensa diante do teclado.
+\end{exemplo}
+
 \begin{dica}
   A estratégia precisa ser treinada: façam simulados de cinco horas com o
   time completo e um computador, usando provas anteriores da Maratona. Ao
@@ -434,6 +767,46 @@ Confira sempre:
   \item \textbf{vários casos de teste}: variáveis globais reinicializadas
     entre um caso e outro?
 \end{itemize}
+
+\begin{exemplo}[caçando um erro]
+  A tarefa é achar a maior soma de dois elementos \emph{vizinhos} de um
+  vetor com $2 \le n \le 10^5$ e $\abs{a_i} \le 2 \cdot 10^9$. O programa
+  abaixo acerta o exemplo do enunciado, $[3, 1, 4, 2]$, com resposta $6$, mas
+  recebe \veredito{WA}:
+\begin{codigocpp}[title={Três erros em quatro linhas}]
+int melhor = 0;
+for (int i = 0; i < n; i++)
+    melhor = max(melhor, a[i] + a[i + 1]);
+cout << melhor << '\n';
+\end{codigocpp}
+  Cada item da lista acima encontra um deles:
+
+  \begin{center}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xll>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Teste} & \textbf{Certo} & \textbf{Sai} & \textbf{O erro} \\
+    \midrule
+    só negativos: $[-5, -3]$ & $-8$ & $0$ ou lixo &
+      \cpp|melhor| começa em $0$, que nem é uma soma possível \\
+    valores no limite: $[2 \cdot 10^9, 2 \cdot 10^9]$ & $4 \cdot 10^9$ &
+      outro valor & a soma não cabe em \cpp|int| \\
+    menor caso: $[1, 1]$ & $2$ & depende & com $i = n - 1$, lê
+      \cpp|a[n]|, que não existe \\
+    \bottomrule
+  \end{tabularx}
+  \end{center}
+
+  Corrigido, com \cpp|a| do tipo \cpp|vector<long long>|:
+\begin{codigocpp}
+long long melhor = a[0] + a[1];        // começa com uma soma de verdade
+for (int i = 0; i + 1 < n; i++)        // o último par é (n-2, n-1)
+    melhor = max(melhor, a[i] + a[i + 1]);
+cout << melhor << '\n';
+\end{codigocpp}
+  Três testes de dois elementos, feitos à mão em um minuto, teriam evitado
+  a penalidade.
+\end{exemplo}
 
 \paragraph{Imprimindo valores intermediários.}
 \indexardef{dbg@\texttt{dbg} (macro)}
@@ -469,6 +842,11 @@ descrito na \cref{sec:apendice:stress}.
   entre casos de teste; condição de parada errada em laços (\cpp|<| versus
   \cpp|<=|); e formato de saída diferente do pedido.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Increasing Array}{https://cses.fi/problemset/task/1094}{CSES}{Antes de enviar, faça um teste em que a resposta não cabe em \cpp|int|.}
+  \praticar{Repetitions}{https://cses.fi/problemset/task/1069}{CSES}{Teste as bordas: um só caractere, todos iguais e a maior repetição no fim.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

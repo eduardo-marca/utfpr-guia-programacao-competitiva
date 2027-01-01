@@ -7,6 +7,7 @@ O site e os livros em PDF ficam no mesmo repositório. A teoria, os códigos, as
 | O que mudar | Onde |
 |---|---|
 | Teoria, códigos e figuras de um capítulo | `livros/capitulos/` e `livros/apendices/` |
+| Exercícios de cada seção ("Para praticar esta seção") | a caixa `praticasecao` no fim da seção, em `livros/capitulos/` |
 | Lista de problemas por nível | `livros/pratica/NN-capitulo/` |
 | Simulados | `livros/pratica/A-listas-mistas/` |
 | Provas da Maratona e "O que cai na Maratona" | `livros/pratica/B-provas-sbc/` |
@@ -122,7 +123,7 @@ Os **Editoriais Comentados** (`livros/editoriais/`) e as **provas da Maratona** 
 
 ## Mudar a trilha
 
-Os tópicos de cada etapa ficam em `docs/data/trilhas.yml`, na ordem de estudo. Os problemas recomendados são escolhidos sozinhos: até três por página, primeiro os essenciais e depois os mais fáceis. Se a escolha não ficar boa, liste os endereços em `problemas`, no fim do mesmo arquivo:
+Os tópicos de cada etapa ficam em `docs/data/trilhas.yml`, na ordem de estudo. Os problemas recomendados são escolhidos sozinhos: os exercícios da seção, quando ela tem, ou até três problemas da página, primeiro os essenciais e depois os mais fáceis. Se a escolha não ficar boa, liste os endereços em `problemas`, no fim do mesmo arquivo:
 
 ```yaml
 problemas:

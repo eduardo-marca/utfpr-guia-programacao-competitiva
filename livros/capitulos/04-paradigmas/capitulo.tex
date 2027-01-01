@@ -17,6 +17,24 @@ atrás) e a \emph{divisão e conquista} (quebrar em subproblemas
 independentes). A programação dinâmica, que também é um paradigma, tem um
 capítulo próprio (\cref{cap:dp}).
 
+A tabela resume quando pensar em cada um. Não tente decorá-la agora: volte
+a ela depois de ler o capítulo.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Paradigma} & \textbf{Sinal no enunciado} \\
+  \midrule
+  Busca completa & limites pequenos: $n \le 20$ (subconjuntos) ou $n \le 10$ (permutações) \\
+  Backtracking & construir algo com regras; a maioria das escolhas fica inválida cedo \\
+  Meet in the middle & $n$ entre 30 e 40, com subconjuntos \\
+  Guloso & ``o maior número de'', ``o menor custo'', com $n$ grande \\
+  Divisão e conquista & o problema em duas metades é igual ao original, só que menor \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
 \textbf{Pré-requisitos:} \cref{cap:fundamentos}, em especial análise de
 complexidade e máscaras de bits.
 
@@ -40,6 +58,36 @@ simples e com menor risco de erro. Mesmo quando não cabe, ela serve de
   calcular as outras, aproveitar simetrias ou cortar candidatos inválidos.
 \end{ideia}
 
+\subsection{Laços: pares, triplas e valores possíveis}
+
+Os espaços de busca mais simples são percorridos com laços comuns. Para
+testar todos os pares de posições diferentes sem repetir, o segundo laço
+começa logo depois do primeiro; para triplas, acrescente mais um:
+
+\begin{codigocpp}[title={Todos os pares e todas as triplas}]
+for (int i = 0; i < n; i++)
+    for (int j = i + 1; j < n; j++) {
+        // par (i, j), com i < j: n(n-1)/2 pares
+        for (int k = j + 1; k < n; k++) {
+            // tripla (i, j, k): n(n-1)(n-2)/6 triplas
+        }
+    }
+\end{codigocpp}
+
+Com $n = 100$, são $4950$ pares e $161\,700$ triplas, e ambos cabem com
+folga. Com $n = 10^4$, os pares ainda cabem ($5 \cdot 10^7$), mas as
+triplas não ($1{,}7 \cdot 10^{11}$).
+
+\begin{exemplo}[Testar os valores da resposta]
+  Com notas de 20 e de 50, de quantas formas dá para pagar exatamente $v$
+  reais, com $v \le 10^6$? Em vez de pensar numa fórmula, teste cada
+  quantidade $c$ de notas de 50, de $0$ a $\floor{v / 50}$. O resto,
+  $v - 50c$, precisa ser múltiplo de 20. Para $v = 210$: $c = 0$ deixa 210
+  (não serve), $c = 1$ deixa 160 (serve), $c = 2$ deixa 110 (não), $c = 3$
+  deixa 60 (serve) e $c = 4$ deixa 10 (não). São 2 formas. O laço dá no
+  máximo $20\,001$ voltas.
+\end{exemplo}
+
 \subsection{Gerando subconjuntos}
 \indexardef{subconjuntos!geracao@geração}
 
@@ -51,8 +99,42 @@ Há $2^n$ subconjuntos de $\{0, \ldots, n-1\}$. Duas formas de gerá-los:
     $i$ pertence a ele se o bit $i$ de $m$ está ligado.
   \item \textbf{Recursão.} Para cada elemento, em ordem, decidimos se ele
     entra ou não; ao chegar ao fim, temos um subconjunto. A recursão forma
-    uma árvore binária de decisões com $2^n$ folhas.
+    uma árvore binária de decisões com $2^n$ folhas
+    (\cref{fig:paradigmas:subconjuntos}).
 \end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[arvore, level distance=12mm, every node/.style={noarvore},
+      level 1/.style={sibling distance=64mm},
+      level 2/.style={sibling distance=32mm},
+      level 3/.style={sibling distance=16mm}]
+    \node {$\{\ \}$}
+      child { node {$\{\ \}$}
+        child { node {$\{\ \}$} child { node {$\{\ \}$} } child { node {$\{2\}$} } }
+        child { node {$\{1\}$} child { node {$\{1\}$} } child { node {$\{1,2\}$} } } }
+      child { node {$\{0\}$}
+        child { node {$\{0\}$} child { node {$\{0\}$} } child { node {$\{0,2\}$} } }
+        child { node {$\{0,1\}$} child { node {$\{0,1\}$} } child { node {$\{0,1,2\}$} } } };
+    \begin{scope}[every node/.style={rotulo, anchor=east}]
+      \node at (-6.5, -0.6) {decide o 0};
+      \node at (-6.5, -1.8) {decide o 1};
+      \node at (-6.5, -3.0) {decide o 2};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Recursão que gera os subconjuntos de $\{0, 1, 2\}$. Em cada
+    nível, o filho da esquerda deixa o elemento de fora e o da direita o
+    inclui. As $2^3 = 8$ folhas são os 8 subconjuntos.}
+  \label{fig:paradigmas:subconjuntos}
+\end{figure}
+
+Se a recursão ainda parece estranha, leia a função
+\cpp|subconjuntos_rec| (\cref{cod:subconjuntos}) assim: ``eu cuido só do
+elemento $i$. Primeiro peço todos os subconjuntos em que ele não entra,
+depois coloco o $i$ e peço todos em que ele entra''. Quem cuida dos
+elementos seguintes são as chamadas de dentro. O caso base, $i = n$,
+significa que não há mais nada a decidir. O \cpp|pop_back| no fim devolve o
+vetor ao estado em que ele foi recebido.
 
 \subsection{Gerando permutações}
 \indexardef{permutacoes@permutações!geração}
@@ -67,13 +149,56 @@ backtracking, pois permite interromper a geração no meio.
 
 \complexidade{\bigO{2^n \cdot n} \text{ e } \bigO{n! \cdot n}}{\bigO{n} \text{ além da saída}}
 
+\subsection{Dois problemas resolvidos}
+
 \begin{exemplo}[Apple Division, CSES]
   Dividir $n \le 20$ maçãs com pesos $p_i$ em dois grupos com a menor
   diferença de peso possível. Basta testar todos os $2^n \approx 10^6$
   subconjuntos como ``grupo 1'': para cada máscara, calcule a soma $s$ do
-  grupo e a diferença $\abs{\mathit{total} - 2s}$. São
-  $2^{20} \cdot 20 \approx 2 \cdot 10^7$ operações.
+  grupo. O outro grupo pesa $\mathit{total} - s$, e a diferença é
+  $\abs{\mathit{total} - 2s}$. São $2^{20} \cdot 20 \approx 2 \cdot 10^7$
+  operações.
+
+  Com pesos $[3, 2, 7]$ (total 12):
+  \begin{center}
+  \begin{tabular}{@{}l*{8}{c}@{}}
+    \toprule
+    máscara & 000 & 001 & 010 & 011 & 100 & 101 & 110 & 111 \\
+    grupo 1 & vazio & 3 & 2 & 3, 2 & 7 & 3, 7 & 2, 7 & todos \\
+    $s$ & 0 & 3 & 2 & 5 & 7 & 10 & 9 & 12 \\
+    $\abs{12 - 2s}$ & 12 & 6 & 8 & \textbf{2} & \textbf{2} & 8 & 6 & 12 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  A resposta é 2. Ela aparece duas vezes porque trocar os nomes dos grupos
+  dá a mesma divisão: fixar a primeira maçã no grupo 1 cortaria o
+  trabalho pela metade.
 \end{exemplo}
+
+\begin{exemplo}[Visitar todos os lugares]
+  Uma pessoa quer visitar $n \le 9$ lugares, em qualquer ordem, andando o
+  mínimo. O que muda de um passeio para outro é só a \emph{ordem} das
+  visitas: o espaço de busca são as permutações. Com três lugares e
+  distâncias $AB = 2$, $BC = 6$ e $AC = 9$:
+  \begin{center}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    ordem & $ABC$ & $ACB$ & $BAC$ & $BCA$ & $CAB$ & $CBA$ \\
+    \midrule
+    distância & $\mathbf{8}$ & $15$ & $11$ & $15$ & $11$ & $\mathbf{8}$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  O melhor passeio anda 8. Com $n = 9$, são $9! = 362\,880$ ordens, cada
+  uma somada em 8 passos: cerca de $3 \cdot 10^6$ operações. Com
+  $n = 15$, já seriam mais de $10^{12}$ ordens.
+\end{exemplo}
+
+O \cref{cod:busca-completa} resolve os dois. A primeira função usa
+máscaras; a segunda faz a mesma busca com recursão e carrega as somas dos
+grupos nos parâmetros, em vez de montar o subconjunto.
+
+\codigo[label=cod:busca-completa]{busca-completa.cpp}{Busca completa com subconjuntos e com permutações}
 
 \begin{dica}
   Muitas vezes fixar uma parte da solução determina o resto. Para contar
@@ -81,6 +206,13 @@ backtracking, pois permite interromper a geração no meio.
   $c$: fixados $a$ e $b$, $c = x - a - b$ é único, e basta verificar se está
   no intervalo. Isso reduz $\bigO{n^3}$ para $\bigO{n^2}$.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Train Ticket}{https://atcoder.jp/contests/abc079/tasks/abc079_c}{AtCoder ABC 079 C}{Subconjuntos: testar as 8 escolhas de sinais.}
+  \praticar{Apple Division}{https://cses.fi/problemset/task/1623}{CSES}{Subconjuntos: escreva as duas versões, com máscara e com recursão.}
+  \praticar{Creating Strings}{https://cses.fi/problemset/task/1622}{CSES}{Gerar todas as permutações, sem repetir.}
+  \praticar{Average Length}{https://atcoder.jp/contests/abc145/tasks/abc145_c}{AtCoder ABC 145 C}{Percorrer as permutações calculando um valor para cada uma.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Backtracking e poda}
@@ -113,6 +245,88 @@ rápido que gerar todas as soluções completas e testá-las só no fim.
   \end{algorithmic}
 \end{algorithm}
 
+\subsection{Primeiro exemplo: parênteses balanceados}
+\indexardef{parenteses balanceados@parênteses balanceados!geração}
+
+\paragraph{Problema.} Gere todas as sequências balanceadas com $n$ pares de
+parênteses. Para $n = 3$, são cinco: \texttt{((()))}, \texttt{(()())},
+\texttt{(())()}, \texttt{()(())} e \texttt{()()()}.
+
+A busca completa testaria as $2^{2n}$ sequências de \texttt{(} e
+\texttt{)}, quase todas inválidas. Uma que começa com \texttt{)}, por
+exemplo, já está perdida, e não adianta completar os outros $2n - 1$
+caracteres. O backtracking escreve um caractere por vez e só faz escolhas
+que ainda podem dar certo:
+\begin{itemize}
+  \item escrever \texttt{(} é permitido se ainda não usamos os $n$;
+  \item escrever \texttt{)} é permitido se há algum \texttt{(} aberto.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[arvore, level distance=10mm,
+      every node/.style={noarvore, font=\scriptsize\ttfamily},
+      level 1/.style={sibling distance=40mm},
+      level 2/.style={sibling distance=52mm},
+      level 3/.style={sibling distance=26mm},
+      level 4/.style={sibling distance=18mm}]
+    \node {\rmfamily vazia}
+      child { node {(}
+        child { node {((}
+          child { node {(((}
+            child { node {((()))} } }
+          child { node {(()}
+            child { node {(()(}
+              child { node {(()())} } }
+            child { node {(())}
+              child { node {(())()} } } } }
+        child { node {()}
+          child { node {()(}
+            child { node {()((}
+              child { node {()(())} } }
+            child { node {()()}
+              child { node {()()()} } } } } }
+      child { node[dashed] {)} edge from parent[dashed] };
+  \end{tikzpicture}
+  \caption{Árvore de busca para $n = 3$ (no fim de cada ramo, os passos
+    em que só havia uma opção foram resumidos). O ramo tracejado é
+    podado: um \texttt{)} no começo nunca poderá ser corrigido.}
+  \label{fig:paradigmas:parenteses}
+\end{figure}
+
+Acompanhe a ordem em que a recursão anda na
+\cref{fig:paradigmas:parenteses}: ela desce sempre pelo primeiro ramo até
+completar \texttt{((()))}, e só então volta. Ao voltar até \texttt{((},
+ela tenta a outra opção, \texttt{(()}, e assim por diante. Voltar
+significa \emph{apagar} o último caractere: é o \cpp|pop_back| do código.
+
+O ganho é grande. Para $n = 10$, a busca completa testaria $2^{20} =
+1\,048\,576$ sequências, e existem só $16\,796$ balanceadas. Com as duas
+regras, todo ramo chega a uma resposta: nada é gerado à toa.
+
+\subsection{Escolher alguns elementos}
+\indexardef{combinacoes@combinações!geração}
+
+Outro padrão muito comum é escolher $k$ números entre $1$ e $n$. Para não
+gerar o mesmo conjunto em várias ordens ($\{1, 3\}$ e $\{3, 1\}$),
+construímos só as sequências \emph{crescentes}: depois de escolher $x$, o
+próximo começa em $x + 1$.
+
+\begin{exemplo}[Escolher $k = 2$ entre $n = 4$]
+  Começando em $1$: $(1,2)$, $(1,3)$, $(1,4)$. Começando em $2$: $(2,3)$,
+  $(2,4)$. Começando em $3$: $(3,4)$. Começar em $4$ não deixa número para
+  o segundo lugar, e a poda do laço nem tenta. São 6 escolhas.
+
+  Permitindo repetição, o próximo começa no próprio $x$: aparecem também
+  $(1,1)$, $(2,2)$, $(3,3)$ e $(4,4)$, e são 10 sequências \emph{não
+  decrescentes}.
+\end{exemplo}
+
+Com a sequência completa em mãos, basta avaliá-la: a pontuação dela, por
+exemplo, ou se cumpre uma lista de exigências. Guarde a melhor.
+
+\codigo[label=cod:backtracking-basico]{backtracking-basico.cpp}{Parênteses balanceados e combinações}
+
 \subsection{N rainhas}
 \indexardef{N rainhas}
 
@@ -125,6 +339,33 @@ para baixo. Na linha $i$, tentamos cada coluna $c$ que não esteja atacada
 por rainhas das linhas anteriores. Para testar isso em $\bigO{1}$, mantemos
 três vetores de ocupação: colunas, diagonais ``$\backslash$'' (em que
 $i - c$ é constante) e diagonais ``$/$'' (em que $i + c$ é constante).
+Por exemplo, as casas $(0, 1)$, $(1, 2)$ e $(2, 3)$ estão na mesma
+diagonal ``$\backslash$'', com $i - c = -1$. Como índice de vetor não pode
+ser negativo, o código soma $n - 1$.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=5.5mm, y=-5.5mm]
+    \foreach \dx/\rainhas/\ruins/\txt in {
+        0/{0/0, 1/2}/{2/0, 2/1, 2/2, 2/3}/{(a) linha 2 sem saída},
+        6/{0/0, 1/3, 2/1}/{3/0, 3/1, 3/2, 3/3}/{(b) linha 3 sem saída},
+        12/{0/1, 1/3, 2/0, 3/2}/{}/{(c) solução}} {
+      \begin{scope}[xshift=\dx*5.5mm]
+        \draw[xstep=5.5mm, ystep=5.5mm] (0, 0) grid (4, 4);
+        \foreach \l/\c in \rainhas
+          \node[vertice, destaque, minimum size=4mm, font=\scriptsize] at (\c + 0.5, \l + 0.5) {R};
+        \foreach \l/\c in \ruins
+          \node[rotulo] at (\c + 0.5, \l + 0.5) {$\times$};
+        \node[rotulo] at (2, 4.7) {\txt};
+      \end{scope}
+    }
+  \end{tikzpicture}
+  \caption{Backtracking para $n = 4$. Em (a), as quatro casas da linha 2
+    estão atacadas: a busca volta e muda a rainha da linha 1. Em (b), ela
+    chega mais longe e trava na linha 3. Com a primeira rainha na coluna
+    0 não há solução; com ela na coluna 1, sai (c).}
+  \label{fig:paradigmas:rainhas}
+\end{figure}
 
 \codigo[label=cod:n-rainhas]{n-rainhas.cpp}{N rainhas por backtracking}
 
@@ -166,6 +407,11 @@ os dígitos que ainda não aparecem na linha, na coluna e no bloco $3 \times
   recursiva deve ser revertida depois dela.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Many Requirements}{https://atcoder.jp/contests/abc165/tasks/abc165_c}{AtCoder ABC 165 C}{Gerar as sequências não decrescentes e avaliar cada uma.}
+  \praticar{Chessboard and Queens}{https://cses.fi/problemset/task/1624}{CSES}{N rainhas com casas proibidas: mais uma condição na poda.}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Meet in the middle}
 \label{sec:paradigmas:meet-in-the-middle}
@@ -189,6 +435,28 @@ crescente, o valor procurado $x - s_E$ na direita é decrescente, e um
 ponteiro que só recua basta. O \termo{meet in the middle} troca
 $\bigO{2^n}$ por $\bigO{2^{n/2}}$, ao custo de $\bigO{2^{n/2}}$ de memória.
 
+\begin{exemplo}[{$a = [3, 1, 4, 2]$ e $x = 5$}]
+  A metade esquerda $[3, 1]$ tem as somas $0, 1, 3, 4$; a direita,
+  $[4, 2]$, tem $0, 2, 4, 6$. Para cada soma da esquerda, procuramos o que
+  falta na direita:
+  \begin{center}
+  \begin{tabular}{@{}cccl@{}}
+    \toprule
+    $s_E$ & falta $5 - s_E$ & está na direita? & \textbf{subconjunto} \\
+    \midrule
+    $0$ & $5$ & não & \\
+    $1$ & $4$ & sim & $\{1\} \cup \{4\}$ \\
+    $3$ & $2$ & sim & $\{3\} \cup \{2\}$ \\
+    $4$ & $1$ & não & \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  São 2 subconjuntos. Repare que o valor procurado só diminui ($5, 4, 2,
+  1$), e por isso o ponteiro da direita nunca volta. Aqui olhamos
+  $4 + 4$ somas em vez de $16$; com $n = 40$, são cerca de
+  $2 \cdot 10^6$ em vez de $10^{12}$.
+\end{exemplo}
+
 \codigo[label=cod:meet-in-the-middle]{meet-in-the-middle.cpp}{Meet in the middle: subconjuntos com soma $x$}
 
 \complexidade{\bigO{2^{n/2} \cdot n}}{\bigO{2^{n/2}}}
@@ -208,6 +476,25 @@ $1 + 2 + 4 + \cdots + 2^{n/2} = \bigO{2^{n/2}}$ por metade.
   da direita para cada soma da esquerda.
 \end{dica}
 
+\begin{exemplo}[Maior soma que não passa de $x$]
+  Com as mesmas metades e $x = 9$, para cada $s_E$ queremos a \emph{maior}
+  soma da direita que seja no máximo $9 - s_E$: é o elemento logo antes do
+  \cpp|upper_bound| de $9 - s_E$.
+  \begin{itemize}
+    \item $s_E = 0$: até $9$ na direita, pega $6$, total $6$;
+    \item $s_E = 1$: até $8$, pega $6$, total $7$;
+    \item $s_E = 3$: até $6$, pega $6$, total $9$;
+    \item $s_E = 4$: até $5$, pega $4$, total $8$.
+  \end{itemize}
+  A melhor soma é $9$. Se $s_E > x$, pule esse valor: nem a soma vazia da
+  direita serve.
+\end{exemplo}
+
+\begin{praticasecao}
+  \praticar{Meet in the Middle}{https://cses.fi/problemset/task/1628}{CSES}{Contar subconjuntos com soma $x$.}
+  \praticar{Programming Contest}{https://atcoder.jp/contests/abc184/tasks/abc184_f}{AtCoder ABC 184 F}{Maior soma que não passa de um limite.}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Algoritmos gulosos}
 \label{sec:paradigmas:gulosos}
@@ -219,6 +506,19 @@ voltar atrás. Algoritmos gulosos são simples e rápidos (geralmente uma
 ordenação e um laço), mas a dificuldade está em saber se a escolha local
 leva ao ótimo global. Muitas estratégias gulosas ``óbvias'' estão erradas.
 
+Diante de uma ideia gulosa, siga este roteiro:
+\begin{enumerate}
+  \item escreva a regra em uma frase (``pego sempre o que termina
+    primeiro'');
+  \item tente quebrá-la com casos de 2 a 4 elementos: empates, um elemento
+    muito grande, dois pequenos contra um médio;
+  \item se ela resistir, procure um motivo, como o argumento de troca que
+    veremos a seguir;
+  \item se você não achar nem contraexemplo nem motivo, compare com uma
+    força bruta (\cref{sec:apendice:stress}) ou pense em programação
+    dinâmica.
+\end{enumerate}
+
 \subsection{Escalonamento de intervalos}
 \indexardef{escalonamento de intervalos}
 
@@ -229,7 +529,35 @@ sem sobreposição.
 Três escolhas gulosas parecem razoáveis: o intervalo mais curto, o que
 começa primeiro, ou o que termina primeiro. Só a última é correta. O
 intervalo que começa primeiro pode ser enorme e bloquear todos os outros;
-o mais curto pode cruzar dois intervalos que, juntos, seriam melhores.
+o mais curto pode cruzar dois intervalos que, juntos, seriam melhores
+(\cref{fig:paradigmas:contraexemplos}).
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=6mm, y=5.5mm]
+    \node[rotulo, anchor=west] at (0, 0.6) {(a) começa primeiro};
+    \draw[destaque] (0, 0) rectangle (8, -0.7);
+    \node[font=\small] at (4, -0.35) {A};
+    \foreach \l/\r/\n in {1/3/B, 4/5/C, 6/7/D} {
+      \draw (\l, -1) rectangle (\r, -1.7);
+      \node[font=\small] at ({(\l + \r)/2}, -1.35) {\n};
+    }
+    \node[rotulo, anchor=west] at (0, -2.5) {escolhe só $A$; o ótimo é $B$, $C$, $D$};
+    \begin{scope}[xshift=6.3cm]
+      \node[rotulo, anchor=west] at (0, 0.6) {(b) mais curto};
+      \draw[destaque] (3, 0) rectangle (5, -0.7);
+      \node[font=\small] at (4, -0.35) {A};
+      \foreach \l/\r/\n in {0/4/B, 4/8/C} {
+        \draw (\l, -1) rectangle (\r, -1.7);
+        \node[font=\small] at ({(\l + \r)/2}, -1.35) {\n};
+      }
+      \node[rotulo, anchor=west] at (0, -2.5) {escolhe só $A$; o ótimo é $B$, $C$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Contraexemplos das duas regras erradas. O intervalo em cinza é
+    o primeiro que cada regra escolhe, e ele bloqueia os outros.}
+  \label{fig:paradigmas:contraexemplos}
+\end{figure}
 
 \begin{ideia}
   Ordene pelo fim e escolha sempre o intervalo que termina primeiro entre
@@ -237,7 +565,11 @@ o mais curto pode cruzar dois intervalos que, juntos, seriam melhores.
   para os demais.
 \end{ideia}
 
-A \cref{fig:paradigmas:intervalos} mostra a escolha num exemplo.
+A \cref{fig:paradigmas:intervalos} mostra a escolha num exemplo. Seguindo
+a ordem de fim: $B$ termina em 3 e entra; $C$ começa em 2, antes de 3, e
+fica de fora; $A$ começa em 0 e também; $D$ começa em 4 e entra, e o
+último fim passa a ser 7; $E$ começa em 6 e fica de fora; $F$ começa em 8
+e entra. Cada intervalo é olhado uma única vez.
 
 \begin{figure}[ht]
   \centering
@@ -283,6 +615,25 @@ forma mais comum de provar um algoritmo guloso: pegue uma solução ótima
 qualquer, mostre que ela pode ser transformada, sem piorar, para fazer a
 mesma escolha que o guloso, e repita.
 
+\paragraph{Uma variação: tocar todos os intervalos.}
+\indexardef{intervalos!menor numero de pontos@menor número de pontos}
+Agora queremos o \emph{menor} número de pontos tal que todo intervalo
+contenha pelo menos um deles. Por exemplo: cada pessoa fica num lugar
+durante um intervalo de tempo, e queremos tirar o menor número de fotos de
+modo que todos apareçam.
+
+O intervalo que termina primeiro precisa de um ponto em algum lugar. O
+melhor lugar é o \emph{fim} dele: qualquer outro intervalo que contenha um
+ponto anterior do primeiro também contém o fim, pois termina depois.
+Colocamos o ponto ali, riscamos todos os intervalos já tocados e repetimos.
+
+\begin{exemplo}[{$[1, 4]$, $[2, 6]$, $[5, 8]$ e $[7, 9]$}]
+  O que termina primeiro é $[1, 4]$: ponto em $4$, que também toca
+  $[2, 6]$. O próximo ainda não tocado é $[5, 8]$: ponto em $8$, que toca
+  $[7, 9]$. Bastam 2 pontos. Um só não daria: $[1, 4]$ e $[5, 8]$ não têm
+  ponto em comum.
+\end{exemplo}
+
 \subsection{Troco com moedas}
 \indexardef{troco}
 
@@ -290,11 +641,21 @@ mesma escolha que o guloso, e repita.
 (em quantidade ilimitada), pague o valor $v$ com o menor número de moedas.
 
 O guloso usa sempre a maior moeda possível. Para o sistema de moedas
-brasileiro ($100, 50, 25, 10, 5, 1$ centavos), ele está correto. Mas
+brasileiro ($100, 50, 25, 10, 5, 1$ centavos), ele está correto: para
+pagar $92$, por exemplo, usa $50 + 25 + 10 + 5 + 1 + 1$, seis moedas. Mas
 \textbf{não} em geral: com moedas $\{4, 3, 1\}$ e $v = 6$, o guloso escolhe
 $4 + 1 + 1$ (três moedas), enquanto $3 + 3$ usa duas. Para um conjunto
 qualquer de moedas, a solução correta é uma programação dinâmica
 (\cref{sec:dp:classicos}).
+
+Um caso em que o guloso sempre funciona é quando cada moeda é múltipla da
+anterior, como $1, 5, 10, 50, 100$. Duas moedas de $5$ valem uma de $10$,
+cinco de $10$ valem uma de $50$: sempre que há moedas pequenas suficientes
+para formar uma maior, trocá-las usa menos moedas. Logo uma solução ótima
+não deixa isso acontecer, e o que ela paga com moedas menores que $c$ é
+sempre menor que $c$. Ou seja, ela usa tantas moedas $c$ quantas couberem,
+como o guloso. Os fatoriais $1!, 2!, 3!, \ldots$ também têm essa
+propriedade, pois $k! = k \cdot (k-1)!$.
 
 \subsection{Tarefas e prazos}
 
@@ -310,7 +671,25 @@ da primeira posição e mantém o da segunda, então a soma diminui (argumento
 de troca). Logo a ordem ótima é por \emph{duração crescente}; os prazos não
 influenciam a ordem.
 
-\codigo[label=cod:gulosos]{gulosos.cpp}{Escalonamento de intervalos, troco e tarefas com prazos}
+\begin{exemplo}[Três tarefas]
+  As tarefas (duração, prazo) são $(6, 10)$, $(3, 8)$ e $(4, 20)$.
+  \begin{center}
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    \textbf{Ordem das durações} & \textbf{Prazo menos término} & \textbf{Total} \\
+    \midrule
+    $6, 3, 4$ (a da entrada) & $(10 - 6) + (8 - 9) + (20 - 13)$ & $10$ \\
+    $3, 6, 4$ (por prazo) & $(8 - 3) + (10 - 9) + (20 - 13)$ & $13$ \\
+    $3, 4, 6$ (por duração) & $(8 - 3) + (20 - 7) + (10 - 13)$ & $\mathbf{15}$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  A intuição: uma tarefa longa no começo atrasa \emph{todas} as que vêm
+  depois; no fim, atrasa só a si mesma. Repare que ordenar por prazo, que
+  parecia natural, não é o melhor.
+\end{exemplo}
+
+\codigo[label=cod:gulosos]{gulosos.cpp}{Intervalos, troco, tarefas com prazos e pontos}
 
 \complexidade{\bigO{n \log n}}{\bigO{n}}
 
@@ -392,6 +771,14 @@ em que o peso acumulado chega à metade do total.
   isso, comparando com todas as escolhas possíveis.
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Movie Festival}{https://cses.fi/problemset/task/1629}{CSES}{Escalonamento de intervalos.}
+  \praticar{Islands War}{https://atcoder.jp/contests/abc103/tasks/abc103_d}{AtCoder ABC 103 D}{Menor número de pontos que toca todos os intervalos.}
+  \praticar{Fatorial}{https://judge.beecrowd.com/pt/problems/view/1936}{beecrowd 1936}{Troco guloso, com os fatoriais no lugar das moedas.}
+  \praticar{Tasks and Deadlines}{https://cses.fi/problemset/task/1630}{CSES}{Ordem das tarefas pelo argumento de troca.}
+  \praticar{Stick Lengths}{https://cses.fi/problemset/task/1074}{CSES}{Mediana e soma de distâncias.}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Divisão e conquista}
 \label{sec:paradigmas:divisao-conquista}
@@ -406,6 +793,47 @@ A \termo{divisão e conquista} resolve um problema em três etapas:
 \end{enumerate}
 Ao contrário da programação dinâmica, os subproblemas são
 \emph{independentes}: nenhum é resolvido duas vezes.
+
+\begin{exemplo}[O maior elemento por divisão e conquista]
+  Para ver as três etapas num caso bem simples: o maior de
+  $[4, 9, 2, 7]$ é o maior entre o maior de $[4, 9]$ e o maior de
+  $[2, 7]$. Dividimos ao meio, resolvemos cada metade (9 e 7) e combinamos
+  com um \cpp|max|: 9.
+\begin{codigocpp}
+int maior(const vi& a, int l, int r) {     // maior de a[l..r), com l < r
+    if (r - l == 1) return a[l];           // caso base: um elemento
+    int m = (l + r) / 2;
+    return max(maior(a, l, m), maior(a, m, r));
+}
+\end{codigocpp}
+  Aqui não há ganho: um laço também é $\bigO{n}$. A técnica compensa quando
+  \emph{combinar} é muito mais barato que resolver tudo de uma vez, como no
+  \emph{merge sort}, a seguir.
+\end{exemplo}
+
+\begin{dica}
+  Ao escrever a recursão, não tente acompanhar mentalmente todas as
+  chamadas. Confie que as chamadas menores devolvem a resposta certa e
+  confira só duas coisas: se o caso base está correto e se a combinação
+  está correta. Ajuda escrever em uma frase o que a função devolve, como no
+  comentário do código acima.
+\end{dica}
+
+\paragraph{Partes desiguais: as torres de Hanói.}
+\indexardef{torres de Hanoi@torres de Hanói}
+Nem sempre a divisão é ao meio. Nas torres de Hanói, $n$ discos estão
+empilhados em um pino, do maior (embaixo) ao menor, e devem ir para outro
+pino, um de cada vez, sem nunca pôr um disco sobre um menor. Olhe só para
+o \emph{maior} disco: para ele se mover, os outros $n - 1$ precisam estar
+todos no pino auxiliar. Então:
+\begin{enumerate}
+  \item leve os $n - 1$ menores para o pino auxiliar (o mesmo problema, com
+    um disco a menos);
+  \item mova o maior para o destino;
+  \item leve os $n - 1$ menores do auxiliar para o destino.
+\end{enumerate}
+Com $0$ discos não há o que fazer: é o caso base. O número de movimentos é
+$T(n) = 2T(n-1) + 1$, que dá $1, 3, 7, 15, \ldots$, ou seja, $2^n - 1$.
 
 \subsection{Recorrências e o teorema mestre}
 \indexardef{teorema mestre}\indexardef{recorrencia@recorrência}
@@ -460,6 +888,22 @@ $a/b^d > 1$, as folhas dominam.
   \label{fig:paradigmas:recursao}
 \end{figure}
 
+\begin{exemplo}[Aplicando o teorema em três passos]
+  (1) Leia $a$, $b$ e $d$ na recorrência. (2) Calcule $\log_b a$, isto é,
+  a que expoente elevar $b$ para dar $a$. (3) Compare com $d$.
+  \begin{itemize}
+    \item $T(n) = 2T(n/2) + \bigO{n}$: $a = 2$, $b = 2$, $d = 1$. Como
+      $2^1 = 2$, $\log_2 2 = 1 = d$: $\bigO{n \log n}$.
+    \item $T(n) = 4T(n/2) + \bigO{n}$: $a = 4$, $b = 2$, $d = 1$. Como
+      $2^2 = 4$, $\log_2 4 = 2 > d$: $\bigO{n^2}$.
+    \item $T(n) = 2T(n/2) + \bigO{n^2}$: $\log_2 2 = 1 < d = 2$:
+      $\bigO{n^2}$. O primeiro nível custa mais que todos os outros
+      juntos.
+  \end{itemize}
+  A recorrência das torres de Hanói não tem essa forma ($n - 1$ em vez de
+  $n/b$), e o teorema não se aplica a ela.
+\end{exemplo}
+
 \begin{center}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}lll@{}}
@@ -483,6 +927,40 @@ compara os menores elementos restantes de cada metade e move o menor para
 o resultado. A intercalação é linear, então
 $T(n) = 2T(n/2) + \bigO{n} = \bigO{n \log n}$ pelo teorema mestre.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=6mm, y=1cm]
+    \newcommand{\bloco}[4]{% nome, (x, y), lista, estilo
+      \foreach \v [count=\k from 0] in {#3}
+        \node[celula, #4] (#1\k) at ($#2 + (\k*6mm, 0)$) {\v};}
+    \bloco{a}{(3.5, 0)}{5, 2, 7, 8, 1, 3}{}
+    \bloco{b}{(1, -1.1)}{5, 2, 7}{}
+    \bloco{c}{(9, -1.1)}{8, 1, 3}{}
+    \bloco{d}{(0, -2.2)}{5}{}
+    \bloco{e}{(3, -2.2)}{2, 7}{}
+    \bloco{f}{(8, -2.2)}{8}{}
+    \bloco{g}{(11, -2.2)}{1, 3}{}
+    \bloco{h}{(1, -3.3)}{2, 5, 7}{destaque}
+    \bloco{i}{(9, -3.3)}{1, 3, 8}{destaque}
+    \bloco{j}{(3.5, -4.4)}{1, 2, 3, 5, 7, 8}{destaque}
+    \begin{scope}[arco, grafo]
+      \draw (a1.south) -- (b1.north); \draw (a4.south) -- (c1.north);
+      \draw (b0.south) -- (d0.north); \draw (b2.south) -- (e1.north);
+      \draw (c0.south) -- (f0.north); \draw (c2.south) -- (g0.north);
+      \draw (d0.south) -- (h0.north); \draw (e1.south) -- (h2.north);
+      \draw (f0.south) -- (i0.north); \draw (g0.south) -- (i2.north);
+      \draw (h1.south) -- (j1.north); \draw (i1.south) -- (j4.north);
+    \end{scope}
+    \node[rotulo, anchor=west] at (13.2, -0.55) {divide};
+    \node[rotulo, anchor=west] at (13.2, -2.75) {intercala: $1 + 2$ inversões};
+    \node[rotulo, anchor=west] at (13.2, -3.85) {intercala: $5$ inversões};
+  \end{tikzpicture}
+  \caption{\emph{Merge sort} de $[5, 2, 7, 8, 1, 3]$. Em branco, a
+    divisão; em cinza, as partes já ordenadas que voltam da recursão. Os
+    pares $[2, 7]$ e $[1, 3]$ já estavam em ordem.}
+  \label{fig:paradigmas:merge-sort}
+\end{figure}
+
 \paragraph{Contando inversões.} Uma \termo{inversão} é um par $i < j$ com
 $a[i] > a[j]$; o número de inversões mede quão desordenado está o vetor
 (e é o número de trocas de vizinhos necessárias para ordená-lo). Pela força
@@ -501,6 +979,9 @@ forma $m - i$ inversões.
   O $1$ (direita) sai antes de $2, 5, 7$: $+3$ inversões. Sai o $2$. O $3$
   sai antes de $5, 7$: $+2$. Saem $5$ e $7$, e por fim o $8$: $+0$. Total
   entre as metades: $5$ inversões, e o resultado é $[1, 2, 3, 5, 7, 8]$.
+  É o último passo da \cref{fig:paradigmas:merge-sort}. Somando o $5 > 2$
+  da metade esquerda e os $8 > 1$ e $8 > 3$ da direita, o vetor
+  $[5, 2, 7, 8, 1, 3]$ tem $1 + 2 + 5 = 8$ inversões.
 \end{exemplo}
 
 \begin{cuidado}
@@ -529,6 +1010,25 @@ variável \cpp|a| passa por $a^1, a^2, a^4, a^8, \ldots$ (elevando ao
 quadrado a cada passo), e é multiplicada na resposta quando o bit
 correspondente de $e$ está ligado.
 
+\begin{exemplo}[$3^{13}$, sem o módulo]
+  Cada linha é uma volta do laço da versão iterativa:
+  \begin{center}
+  \begin{tabular}{@{}rcrr@{}}
+    \toprule
+    $e$ & $e$ é ímpar? & resposta $r$ & próxima potência $a$ \\
+    \midrule
+    $13$ & sim & $1 \cdot 3 = 3$ & $3^2 = 9$ \\
+    $6$ & não & $3$ & $9^2 = 81$ \\
+    $3$ & sim & $3 \cdot 81 = 243$ & $81^2 = 6561$ \\
+    $1$ & sim & $243 \cdot 6561 = 1\,594\,323$ & \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Foram 4 voltas em vez de 12 multiplicações. Para $e = 10^{18}$, são 60
+  voltas. Com o módulo, a tabela é a mesma, mas cada produto é reduzido
+  logo depois de calculado, e nenhum número passa de $m^2$.
+\end{exemplo}
+
 \codigo[label=cod:exponenciacao]{exponenciacao.cpp}{Exponenciação rápida modular}
 
 \complexidade{\bigO{\log e}}{\bigO{1} \text{ (iterativa)}, \bigO{\log e} \text{ (recursiva)}}
@@ -543,6 +1043,12 @@ exponenciação modular é a base da aritmética modular
   primeiro produto \cpp|r * a| estouraria. E \cpp|1 % m| (e não \cpp|1|) é
   a resposta correta para $e = 0$ quando $m = 1$.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Tower of Hanoi}{https://cses.fi/problemset/task/2165}{CSES}{Recursão: resolver o menor e combinar, imprimindo os movimentos.}
+  \praticar{Organizing the Bookshelf}{https://atcoder.jp/contests/awc0008/tasks/awc0008_e}{AtCoder AWC 0008 E}{Contar inversões com o merge sort.}
+  \praticar{Exponentiation}{https://cses.fi/problemset/task/1095}{CSES}{Exponenciação rápida modular.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

@@ -21,7 +21,8 @@ armadilhas mais frequentes. Todos os exemplos usam o template do
 \label{sec:cpp:recursos}
 
 Os recursos abaixo, disponíveis a partir de C++11 e C++17, deixam o código
-mais curto e mais seguro.
+mais curto e mais seguro. Depois da lista, cada um aparece em um exemplo
+pequeno, e o \cref{cod:recursos} junta todos.
 
 \begin{itemize}
   \item \cpp|auto| deixa o compilador deduzir o tipo de uma variável a
@@ -39,6 +40,51 @@ mais curto e mais seguro.
     a lambda captura do escopo externo: \cpp|[&]| captura tudo por
     referência. Uma lambda recursiva recebe a si mesma como parâmetro.
 \end{itemize}
+
+\paragraph{Cópia ou referência.}
+\indexar{referencia@referência}
+Uma \termo{referência} (\cpp|&|) é outro nome para a mesma variável, e não
+uma variável nova. A diferença aparece quando alteramos o valor:
+
+\begin{codigocpp}
+vector<int> v = {3, 1, 2};
+for (int x : v) x *= 2;    // x é uma cópia: v continua {3, 1, 2}
+for (int& x : v) x *= 2;   // x é o próprio elemento: v vira {6, 2, 4}
+\end{codigocpp}
+
+Para só ler elementos grandes, como strings ou vetores, use
+\cpp|const auto& x|: não copia e não deixa alterar por engano.
+
+\paragraph{Pares, structs e \emph{structured bindings}.}
+\indexardef{pair@\texttt{pair}}\indexardef{struct@\texttt{struct}}
+Um \cpp|pair| guarda dois valores juntos, chamados \cpp|first| e
+\cpp|second|. Com três ou mais, ou quando os nomes ajudam a ler, crie uma
+\cpp|struct|. As três formas abaixo dão o mesmo resultado, e a última é a
+mais fácil de ler:
+
+\begin{codigocpp}
+map<string, int> idade = {{"ana", 20}, {"beto", 31}};
+for (auto it = idade.begin(); it != idade.end(); ++it)
+    cout << it->first << ' ' << it->second << '\n';
+for (auto& p : idade) cout << p.first << ' ' << p.second << '\n';
+for (auto& [nome, anos] : idade) cout << nome << ' ' << anos << '\n';
+\end{codigocpp}
+
+\paragraph{Lambdas.}
+Uma lambda tem três partes: \cpp|[captura](parâmetros) { corpo }|. Ela serve
+para funções curtas, usadas em um lugar só. O caso mais comum é dizer ao
+\cpp|sort| qual elemento vem antes:
+
+\begin{codigocpp}
+vector<string> nomes = {"beatriz", "ana", "caio"};
+sort(nomes.begin(), nomes.end(), [](const string& a, const string& b) {
+    return a.size() < b.size();        // a vem antes se for mais curto
+});                                    // ana, caio, beatriz
+\end{codigocpp}
+
+A captura só é necessária quando o corpo usa variáveis de fora. Com
+\cpp|int k = 10;|, a lambda \cpp|[&](int a) { return a + k; }| enxerga
+\cpp|k|; com \cpp|[]| no lugar de \cpp|[&]|, o código não compila.
 
 \codigo[label=cod:recursos]{recursos.cpp}{Recursos de C++ moderno}
 
@@ -67,6 +113,11 @@ diminua o que cada chamada guarda.
   chamada. Vetores grandes devem ser globais ou alocados uma vez fora da
   recursão.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Card Game for Two}{https://atcoder.jp/contests/abc088/tasks/abc088_b}{AtCoder ABC 088 B}{Ordenar do maior para o menor com uma lambda e percorrer o vetor.}
+  \praticar{Do you know the second highest mountain?}{https://atcoder.jp/contests/abc201/tasks/abc201_b}{AtCoder ABC 201 B}{Guardar nome e altura em um par ou struct e ordenar.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Tipos numéricos, overflow e precisão}
@@ -109,6 +160,48 @@ volta'' e fica sem sentido. É uma das causas mais comuns de \veredito{WA}.
   \item Na dúvida, use \cpp|long long| em tudo: o custo é pequeno.
 \end{itemize}
 
+\begin{exemplo}[área de um terreno]
+  Um terreno tem $50\,000 \times 50\,000$ metros. Com
+  \cpp|int a = 50000, b = 50000;|, a área é $2\,500\,000\,000$, maior que
+  $2\,147\,483\,647$, o limite do \cpp|int|. O que sai na prática:
+
+  \begin{center}
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    \textbf{Código} & \textbf{Resultado usual} \\
+    \midrule
+    \cpp|int area = a * b;|             & $-1\,794\,967\,296$ \\
+    \cpp|long long area = a * b;|       & $-1\,794\,967\,296$ \\
+    \cpp|long long area = 1LL * a * b;| & $2\,500\,000\,000$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  O valor errado é $2\,500\,000\,000 - 2^{32}$: a conta ``deu a volta''. A
+  segunda linha mostra o erro mais traiçoeiro: a variável é grande o
+  suficiente, mas o produto já estourou \emph{antes} de chegar nela.
+  Um resultado negativo em uma conta só com positivos é sinal de
+  \emph{overflow}.
+\end{exemplo}
+
+\paragraph{Como escolher o tipo.} Antes de programar, calcule o maior valor
+que cada conta pode atingir:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Conta} & \textbf{Maior valor} & \textbf{Tipo} \\
+  \midrule
+  contar até $n = 2 \cdot 10^5$ elementos & $2 \cdot 10^5$ & \cpp|int| \\
+  contar pares de $n = 2 \cdot 10^5$ elementos & $\approx 2 \cdot 10^{10}$ & \cpp|long long| \\
+  somar $2 \cdot 10^5$ valores até $10^9$ & $2 \cdot 10^{14}$ & \cpp|long long| \\
+  multiplicar dois valores até $10^9$ & $10^{18}$ & \cpp|long long| \\
+  multiplicar dois valores até $10^{18}$ & $10^{36}$ & \cpp|__int128| \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
 Para produtos de dois números de até $10^{18}$ (por exemplo, em
 aritmética modular com módulo grande), o resultado intermediário precisa de
 128 bits. O GCC oferece o tipo \cpp|__int128|\indexardef{int128@\texttt{\_\_int128}},
@@ -118,6 +211,12 @@ mas \cpp|cin| e \cpp|cout| não sabem lê-lo nem imprimi-lo:
 
 \paragraph{Divisão e resto de negativos.}
 \indexardef{divisao inteira@divisão inteira}
+Entre inteiros, a divisão descarta a parte fracionária: \cpp|7 / 2| é $3$.
+Para obter $3{,}5$, um dos lados precisa ser real: \cpp|7 / 2.0|. Escrever
+\cpp|double x = 7 / 2;| não resolve, pois a conta é feita antes: \cpp|x|
+recebe $3$.
+
+Com negativos, há um cuidado a mais.
 Em C++, a divisão inteira arredonda \emph{em direção a zero} e o resto tem o
 sinal do dividendo: \cpp|-7 / 2 == -3| e \cpp|-7 % 2 == -1|. Em matemática,
 porém, $\floor{-7/2} = -4$ e $-7 \bmod 2 = 1$. Isso causa erros em
@@ -135,7 +234,10 @@ funções abaixo dão o resultado matemático:
 \paragraph{Ponto flutuante.}
 \indexardef{ponto flutuante}
 Números como $0{,}1$ não têm representação exata em binário, então
-\cpp|0.1 + 0.2 == 0.3| é \cpp|false|. Nunca compare reais com \cpp|==|;
+\cpp|0.1 + 0.2 == 0.3| é \cpp|false|: a soma vale
+$0{,}30000000000000004$. Pelo mesmo motivo, converter para inteiro pode
+perder uma unidade: \cpp|(int)(0.29 * 100)| é $28$, porque o produto fica um
+pouco abaixo de $29$. Use \cpp|llround| para arredondar. Nunca compare reais com \cpp|==|;
 use uma tolerância \cpp|EPS|:
 
 \begin{codigocpp}
@@ -148,6 +250,12 @@ Prefira inteiros sempre que possível (por exemplo, compare $a/b < c/d$
 como $a \cdot d < c \cdot b$ para $b, d > 0$) e, quando precisar de reais,
 use \cpp|long double| se a precisão de \cpp|double| não for suficiente. O
 \cref{cap:geometria} discute precisão em detalhes.
+
+\begin{praticasecao}
+  \praticar{Integer Division}{https://atcoder.jp/contests/abc239/tasks/abc239_b}{AtCoder ABC 239 B}{Divisão que arredonda para baixo, com números negativos.}
+  \praticar{Multiplication 2}{https://atcoder.jp/contests/abc169/tasks/abc169_b}{AtCoder ABC 169 B}{Perceber o \emph{overflow} antes que ele aconteça (e cuidado com o zero).}
+  \praticar{Multiplication 3}{https://atcoder.jp/contests/abc169/tasks/abc169_c}{AtCoder ABC 169 C}{Trocar um número com duas casas decimais por um inteiro para não perder precisão.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Contêineres sequenciais}
@@ -178,6 +286,47 @@ Os contêineres sequenciais guardam elementos em ordem de posição.
 \indexardef{vector@\texttt{vector}}\indexar{deque@\texttt{deque}}\indexar{string@\texttt{string}}
 \codigo[label=cod:sequenciais]{sequenciais.cpp}{Contêineres sequenciais}
 
+\paragraph{Iteradores e intervalos.}
+\indexardef{iterador}
+Muitas funções da STL não recebem um contêiner, e sim um \emph{trecho}
+dele, indicado por dois \termo{iteradores}. Um iterador aponta para uma
+posição: \cpp|*it| é o elemento, e \cpp|++it| passa para o próximo.
+\cpp|v.begin()| aponta para o primeiro elemento e \cpp|v.end()|, para a
+posição \emph{depois} do último, como na \cref{fig:cpp:iteradores}.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[>={Stealth[length=2mm]}]
+    \celulas{v}{(0, 0)}{4, 1, 7, 3, 9}
+    \node[celula, dashed] (fim) at (3, 0) {};
+    \foreach \i/\v in {1/1, 2/7, 3/3} \node[celula, destaque] at (v-\i) {\v};
+    \draw[->] (v-0.north) ++(0, 0.55) -- (v-0.north);
+    \node[rotulo, anchor=south east] at ([yshift=14pt]v-0.north) {\texttt{v.begin()}};
+    \draw[->] (fim.north) ++(0, 0.55) -- (fim.north);
+    \node[rotulo, anchor=south west] at ([yshift=14pt]fim.north) {\texttt{v.end()}};
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}]
+      ([yshift=-12pt]v-1.south west) -- ([yshift=-12pt]v-3.south east)
+      node[midway, below=5pt, rotulo] {\texttt{[v.begin() + 1, v.begin() + 4)}};
+  \end{tikzpicture}
+  \caption{O fim de um intervalo nunca faz parte dele. O trecho destacado
+    tem $4 - 1 = 3$ elementos.}
+  \label{fig:cpp:iteradores}
+\end{figure}
+
+O intervalo é sempre $[\text{início}, \text{fim})$: inclui o início e
+\emph{exclui} o fim. Daí saem as contas do dia a dia:
+
+\begin{itemize}
+  \item \cpp|sort(v.begin(), v.end())| ordena tudo; \cpp|all(v)|, do
+    template, é uma abreviação de \cpp|v.begin(), v.end()|;
+  \item \cpp|sort(v.begin() + 1, v.begin() + 4)| ordena só as posições $1$,
+    $2$ e $3$;
+  \item \cpp|it - v.begin()| transforma o iterador de um \cpp|vector| no
+    índice correspondente;
+  \item \cpp|it == v.end()| é a forma de dizer ``não encontrei'': nunca use
+    \cpp|*v.end()|.
+\end{itemize}
+
 \paragraph{Como o \texttt{push\_back} é $\bigO{1}$.}
 \indexar{analise amortizada@análise amortizada}
 O \cpp|vector| reserva mais memória do que usa. Quando a capacidade
@@ -187,6 +336,40 @@ $n$ elementos, o total copiado é $1 + 2 + 4 + \cdots + n < 2n$, ou seja,
 $\bigO{1}$ por inserção em média (\termo{custo amortizado},
 \cref{sec:fundamentos:complexidade}). Se o tamanho final é conhecido,
 \cpp|v.reserve(n)| evita as realocações.
+
+\begin{exemplo}[inserindo nove elementos]
+  No GCC, a capacidade passa por $1, 2, 4, 8, 16$. As cópias acontecem só
+  quando o vetor está cheio:
+
+  \begin{center}
+  \begin{tabular}{@{}l*{9}{c}@{}}
+    \toprule
+    Inserção & 1ª & 2ª & 3ª & 4ª & 5ª & 6ª & 7ª & 8ª & 9ª \\
+    Cópias & 0 & 1 & 2 & 0 & 4 & 0 & 0 & 0 & 8 \\
+    Capacidade & 1 & 2 & 4 & 4 & 8 & 8 & 8 & 8 & 16 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  São $1 + 2 + 4 + 8 = 15$ cópias para nove inserções: menos de duas por
+  inserção.
+\end{exemplo}
+
+\begin{exemplo}[qual contêiner usar]
+  \begin{itemize}
+    \item \textbf{Notas de $n$ alunos, lidas e depois ordenadas:}
+      \cpp|vector<int>|. É a escolha padrão.
+    \item \textbf{Onde está cada valor de uma permutação:} um
+      \cpp|vector<int> pos(n + 1)|, com \cpp|pos[a[i]] = i|. Para
+      $a = [3, 1, 2]$ (posições a partir de $0$), \cpp|pos[3] = 0|,
+      \cpp|pos[1] = 1| e \cpp|pos[2] = 2|. Assim, ``onde está o $2$?''
+      custa $\bigO{1}$ em vez de uma busca pelo vetor.
+    \item \textbf{Fila em que também se entra pela frente:}
+      \cpp|deque<int>|.
+    \item \textbf{Tabuleiro $n \times m$:} \cpp|vector<vector<int>>|, ou
+      \cpp|vector<string>| quando as células são caracteres.
+  \end{itemize}
+\end{exemplo}
 
 \begin{cuidado}
   \begin{itemize}
@@ -203,6 +386,12 @@ $\bigO{1}$ por inserção em média (\termo{custo amortizado},
       $\bigO{1}$ amortizado.
   \end{itemize}
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{ASCII Art}{https://atcoder.jp/contests/abc294/tasks/abc294_b}{AtCoder ABC 294 B}{Ler uma matriz e montar uma string por linha.}
+  \praticar{Collecting Numbers}{https://cses.fi/problemset/task/2216}{CSES}{O vetor de posições: onde está cada valor?.}
+  \praticar{String Formation}{https://atcoder.jp/contests/abc158/tasks/abc158_d}{AtCoder ABC 158 D}{Inserir nas duas pontas com \cpp|deque|; inverter de verdade é lento.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Pilha, fila e fila de prioridade}
@@ -224,7 +413,122 @@ $\bigO{1}$ por inserção em média (\termo{custo amortizado},
     algoritmos gulosos.
 \end{itemize}
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[>={Stealth[length=2mm]}]
+    % pilha
+    \draw (0, 1.9) -- (0, 0) -- (0.8, 0) -- (0.8, 1.9);
+    \foreach \y/\v in {0/5, 1/1, 2/8} \node[celula] at (0.4, 0.33+0.6*\y) {\v};
+    \node[rotulo, anchor=west] at (0.9, 1.53) {topo};
+    \draw[->] (-0.9, 1.53) to[bend left=50] (0.15, 2.1);
+    \node[rotulo, anchor=east] at (-0.9, 1.53) {entra};
+    \draw[->] (0.65, 2.1) to[bend left=50] (1.7, 1.9);
+    \node[rotulo, anchor=west] at (1.7, 1.9) {sai};
+    \node[font=\small] at (0.4, -0.4) {pilha};
+    % fila
+    \foreach \x/\v in {0/8, 1/1, 2/5} \node[celula] (q\x) at (5+0.6*\x, 0.9) {\v};
+    \draw[->] (3.9, 0.9) node[left, rotulo] {entra} -- (q0.west);
+    \draw[->] (q2.east) -- (7.3, 0.9) node[right, rotulo] {sai};
+    \node[rotulo, above=1pt of q0] {\texttt{back}};
+    \node[rotulo, above=1pt of q2] {\texttt{front}};
+    \node[font=\small] at (5.6, -0.4) {fila};
+    % fila de prioridade
+    \begin{scope}[shift={(10.6, 1.5)}]
+      \node[vertice, destaque] (a) at (0, 0) {8};
+      \node[vertice] (b) at (-0.7, -0.9) {1};
+      \node[vertice] (c) at (0.7, -0.9) {5};
+      \draw (a) -- (b) (a) -- (c);
+      \draw[->] (a.east) -- (1.2, 0) node[right, rotulo] {sai o maior};
+    \end{scope}
+    \node[font=\small] at (10.6, -0.4) {fila de prioridade};
+  \end{tikzpicture}
+  \caption{As três estruturas depois de inserir $5$, $1$ e $8$, nessa ordem.
+    A pilha devolve o $8$ (o último que entrou), a fila devolve o $5$ (o
+    primeiro) e a fila de prioridade devolve o $8$ (o maior).}
+  \label{fig:cpp:adaptadores}
+\end{figure}
+
+\begin{exemplo}[a mesma entrada em cada estrutura]
+  Insira $5, 1, 8, 3$ e $9$, nessa ordem, e depois retire tudo:
+
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Estrutura} & \textbf{Ordem de saída} \\
+    \midrule
+    \cpp|stack<int>| & $9, 3, 8, 1, 5$ \\
+    \cpp|queue<int>| & $5, 1, 8, 3, 9$ \\
+    \cpp|priority_queue<int>| & $9, 8, 5, 3, 1$ \\
+    \cpp|priority_queue<int, vi, greater<int>>| & $1, 3, 5, 8, 9$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  A pilha e a fila só olham para a ordem de chegada. A fila de prioridade só
+  olha para o valor.
+\end{exemplo}
+
 \codigo[label=cod:adaptadores]{adaptadores.cpp}{Pilha, fila e fila de prioridade}
+
+\cpp|pop()| apenas remove, sem devolver o elemento: leia antes com
+\cpp|top()| ou \cpp|front()|.
+
+\paragraph{Pilha na prática: parênteses balanceados.}
+\indexardef{parenteses balanceados@parênteses balanceados}
+Queremos saber se uma sequência como \texttt{\{[]()\}} está bem formada.
+Contar aberturas e fechamentos não basta: \texttt{([)]} tem as quantidades
+certas e está errada. O que importa é a \emph{ordem}: cada fechamento precisa
+casar com a \emph{última} abertura ainda sem par. ``A última que entrou'' é
+exatamente o topo de uma pilha.
+
+\codigo[label=cod:parenteses]{parenteses.cpp}{Parênteses balanceados com uma pilha}
+
+\begin{exemplo}[\texttt{([)]} passo a passo]
+  \begin{center}
+  \begin{tabular}{@{}cll@{}}
+    \toprule
+    \textbf{Lido} & \textbf{O que acontece} & \textbf{Pilha depois} \\
+    \midrule
+    \texttt{(} & abre: empilha & \texttt{(} \\
+    \texttt{[} & abre: empilha & \texttt{( [} \\
+    \texttt{)} & o topo é \texttt{[}, que não casa: \emph{errada} & \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Já em \texttt{((}, todos os caracteres são lidos sem problema, mas a pilha
+  termina com duas aberturas sem par. Por isso a última linha da função
+  confere se ela está vazia.
+\end{exemplo}
+
+\paragraph{Fila na prática: ordem de chegada.}
+Use uma fila quando os elementos são tratados na ordem em que aparecem e os
+novos vão para o fim. Por exemplo, $n$ crianças em roda, e a cada rodada a
+da frente passa a vez e volta para o fim: \cpp|q.push(q.front()); q.pop();|.
+Com um \cpp|vector|, tirar o primeiro elemento custaria $\bigO{n}$.
+
+\paragraph{Fila de prioridade na prática: emendar cordas.}
+Há $n$ cordas, e emendar duas custa a soma dos tamanhos. Qual é o menor
+custo para sobrar uma corda só? Vale a pena emendar sempre as duas menores,
+porque o tamanho delas entra de novo na conta das emendas seguintes. As
+cordas novas voltam para o conjunto, então ordenar uma vez não basta:
+precisamos retirar o menor de um conjunto que muda.
+
+\codigo[label=cod:emendar-cordas]{emendar-cordas.cpp}{Menor custo para emendar todas as cordas}
+
+\begin{exemplo}[cordas {$[4, 3, 2, 6]$}]
+  \begin{center}
+  \begin{tabular}{@{}lrlr@{}}
+    \toprule
+    \textbf{Emenda} & \textbf{Custo} & \textbf{Cordas depois} & \textbf{Total} \\
+    \midrule
+    $2$ e $3$ & 5  & $[4, 5, 6]$ & 5 \\
+    $4$ e $5$ & 9  & $[6, 9]$    & 14 \\
+    $6$ e $9$ & 15 & $[15]$      & 29 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  São $n - 1$ emendas, cada uma em $\bigO{\log n}$.
+\end{exemplo}
 
 \begin{cuidado}
   Chamar \cpp|top|, \cpp|front| ou \cpp|pop| em uma estrutura vazia é
@@ -238,6 +542,13 @@ $\bigO{1}$ por inserção em média (\termo{custo amortizado},
   prioridade que \cpp|b|. Um truque comum para ter uma fila de mínimos sem
   escrever comparador é inserir valores negados: \cpp|pq.push(-x)|.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Take ABC}{https://atcoder.jp/contests/abc328/tasks/abc328_d}{AtCoder ABC 328 D}{Pilha: cada letra nova pode completar um \texttt{ABC} com o topo.}
+  \praticar{Cylinder}{https://atcoder.jp/contests/abc247/tasks/abc247_d}{AtCoder ABC 247 D}{Fila de grupos: guarde o valor e a quantidade, não cada bola.}
+  \praticar{Powerful Discount Tickets}{https://atcoder.jp/contests/abc141/tasks/abc141_d}{AtCoder ABC 141 D}{Fila de prioridade: o maior preço sai, muda e volta.}
+  \praticar{Sorting Queries}{https://atcoder.jp/contests/abc217/tasks/abc217_e}{AtCoder ABC 217 E}{Combinar uma fila com uma fila de prioridade.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Contêineres associativos}
@@ -263,7 +574,93 @@ Além de inserir, remover e procurar, eles respondem consultas de
 consultas resolvem muitos problemas do tipo ``qual o menor valor maior que
 $x$ ainda disponível?''.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[>={Stealth[length=2mm]}]
+    \draw[->, black!60] (0, 0) -- (9.4, 0);
+    \foreach \x/\v in {1/10, 3/20, 5/30, 7/40} {
+      \node[ponto] at (\x, 0) {};
+      \node[rotulo, below=3pt] at (\x, 0) {\v};
+    }
+    \node[rotulo, below=3pt] at (8.8, 0) {\texttt{end()}};
+    \draw[->] (3, 0.7) node[above, rotulo] {\texttt{lower\_bound(20)}} -- (3, 0.12);
+    \draw[->] (4.75, 0.7) -- (4.95, 0.12);
+    \node[rotulo, above] at (5.3, 0.7) {\texttt{upper\_bound(20)}};
+    \draw[->] (4, -1.1) node[below, rotulo] {\texttt{lower\_bound(25)}} -- (4.9, -0.45);
+    \draw[->] (8.8, 0.7) node[above, rotulo] {\texttt{lower\_bound(41)}} -- (8.8, 0.12);
+  \end{tikzpicture}
+  \caption{Buscas em $\{10, 20, 30, 40\}$. Quando $x$ está no conjunto,
+    \texttt{lower\_bound} para nele e \texttt{upper\_bound}, no seguinte;
+    quando não está, os dois dão o próximo. Sem próximo, o resultado é
+    \texttt{end()}.}
+  \label{fig:cpp:bounds}
+\end{figure}
+
+Para o maior elemento \emph{menor} que $x$, dê um passo atrás a partir do
+\cpp|lower_bound|, mas só se ele não for o começo:
+
+\begin{codigocpp}
+auto it = s.lower_bound(x);
+if (it == s.begin()) cout << "nenhum\n";       // ninguém é menor que x
+else cout << *prev(it) << '\n';                // com x = 25: imprime 20
+\end{codigocpp}
+
 \codigo[label=cod:associativos]{associativos.cpp}{Conjuntos e mapas}
+
+\begin{exemplo}[contando palavras com \texttt{map}]
+  Queremos a palavra mais frequente de \texttt{sol mar sol lua mar sol}. Cada
+  palavra é uma chave, e o valor é a contagem. Como \cpp|freq[p]| começa em
+  zero, uma linha por palavra basta: \cpp|freq[p]++|.
+
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Lida} & \textbf{O mapa depois} \\
+    \midrule
+    \texttt{sol} & \texttt{sol:1} \\
+    \texttt{mar} & \texttt{mar:1}, \texttt{sol:1} \\
+    \texttt{sol} & \texttt{mar:1}, \texttt{sol:2} \\
+    \texttt{lua} & \texttt{lua:1}, \texttt{mar:1}, \texttt{sol:2} \\
+    \texttt{mar} & \texttt{lua:1}, \texttt{mar:2}, \texttt{sol:2} \\
+    \texttt{sol} & \texttt{lua:1}, \texttt{mar:2}, \texttt{sol:3} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  As chaves ficam sempre em ordem alfabética, não na ordem de chegada. No
+  fim, um laço \cpp|for (auto& [p, c] : freq)| acha a maior contagem.
+\end{exemplo}
+
+\begin{exemplo}[vagas de estacionamento com \texttt{multiset}]
+  Há vagas de comprimento $4$, $5$, $5$ e $7$. Cada carro ocupa a menor vaga
+  em que cabe, e duas vagas podem ter o mesmo comprimento: é um
+  \cpp|multiset|.
+\begin{codigocpp}
+multiset<int> vagas = {4, 5, 5, 7};
+for (int carro : {5, 6, 5, 5}) {
+    auto it = vagas.lower_bound(carro);     // menor vaga >= carro
+    if (it == vagas.end()) { cout << "sem vaga\n"; continue; }
+    cout << *it << '\n';
+    vagas.erase(it);                        // ocupa só essa vaga
+}
+\end{codigocpp}
+  A saída é $5$, $7$, $5$ e \texttt{sem vaga}: no fim, resta só a vaga de
+  comprimento $4$.
+\end{exemplo}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{A pergunta do problema} & \textbf{Use} \\
+  \midrule
+  este valor já apareceu? quantos diferentes há? & \cpp|set| \\
+  quantas vezes apareceu? onde apareceu? & \cpp|map| \\
+  qual o menor disponível $\ge x$, com repetidos? & \cpp|multiset| \\
+  os valores são inteiros pequenos (até $\approx 10^6$)? & um \cpp|vector| de contagem \\
+  \bottomrule
+\end{tabular}
+\end{center}
 
 \begin{cuidado}
   \begin{itemize}
@@ -302,6 +699,13 @@ aleatória escolhida durante a execução:
   \cpp|using namespace __gnu_pbds;|.
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Distinct Numbers}{https://cses.fi/problemset/task/1621}{CSES}{\cpp|set|: quantos valores diferentes há.}
+  \praticar{The Kth Time Query}{https://atcoder.jp/contests/abc235/tasks/abc235_c}{AtCoder ABC 235 C}{\cpp|map| de cada valor para a lista das suas posições.}
+  \praticar{Concert Tickets}{https://cses.fi/problemset/task/1091}{CSES}{\cpp|multiset|: achar o maior preço que não passa do limite e removê-lo.}
+  \praticar{Cutting Woods}{https://atcoder.jp/contests/abc217/tasks/abc217_d}{AtCoder ABC 217 D}{\cpp|set|: o corte anterior e o seguinte de uma posição.}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Algoritmos da biblioteca padrão}
 \label{sec:cpp:algoritmos}
@@ -335,6 +739,39 @@ A biblioteca \texttt{<algorithm>} traz funções que operam sobre intervalos
 \indexar{next permutation@\texttt{next\_permutation}}
 \codigo[label=cod:algoritmos]{algoritmos.cpp}{Algoritmos da STL}
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[>={Stealth[length=2mm]}]
+    \celulas{v}{(0, 0)}{1, 2, 2, 5, 8, 9}
+    \foreach \i in {1, 2} \node[celula, destaque] at (v-\i) {2};
+    \draw[->] ([yshift=16pt]v-1.north) -- (v-1.north);
+    \node[rotulo, anchor=south east] at ([yshift=16pt]v-1.north) {\texttt{lower\_bound(2)}: índice 1};
+    \draw[->] ([yshift=16pt]v-3.north) -- (v-3.north);
+    \node[rotulo, anchor=south west] at ([yshift=16pt]v-3.north) {\texttt{upper\_bound(2)}: índice 3};
+  \end{tikzpicture}
+  \caption{No vetor ordenado, os valores iguais a $2$ ocupam as posições de
+    \texttt{lower\_bound} até antes de \texttt{upper\_bound}: são
+    $3 - 1 = 2$.}
+  \label{fig:cpp:bounds-vetor}
+\end{figure}
+
+\paragraph{Contando com as duas buscas.} Em um vetor ordenado, a quantidade
+de valores em $[a, b]$ é a diferença entre as duas posições:
+\begin{codigocpp}
+int qtd = upper_bound(all(v), b) - lower_bound(all(v), a);
+\end{codigocpp}
+No vetor da
+\cref{fig:cpp:bounds-vetor}, há $4 - 1 = 3$ valores em $[2, 6]$: o
+\cpp|upper_bound| do $6$ é o índice $4$, do elemento $8$. Cada consulta custa
+$\bigO{\log n}$. Sem ordenar antes, o resultado não faz sentido.
+
+\paragraph{Removendo repetidos.}
+\indexar{unique@\texttt{unique}}
+\cpp|unique| não apaga nada: ele leva os elementos diferentes para o começo e
+devolve onde eles terminam. Com $[1, 2, 2, 5, 5, 5, 9]$, as quatro primeiras
+posições viram $1, 2, 5, 9$, e o resto é lixo, que o \cpp|erase| remove. Como
+só compara \emph{vizinhos}, o vetor precisa estar ordenado antes.
+
 \paragraph{Comparadores.}
 \indexardef{comparador}
 Um comparador \cpp|cmp(a, b)| deve devolver \cpp|true| se, e somente se,
@@ -343,6 +780,40 @@ Um comparador \cpp|cmp(a, b)| deve devolver \cpp|true| se, e somente se,
 \cpp|false|. Pares e tuplas já são comparados lexicograficamente (primeiro
 pelo primeiro elemento, depois pelo segundo), o que muitas vezes dispensa
 um comparador.
+
+\begin{exemplo}[ordenando um placar]
+  Times com mais problemas vêm antes; no empate, o de menor penalidade; se
+  ainda empatar, a ordem alfabética. O comparador testa um critério por vez
+  e só passa ao seguinte quando há empate:
+\begin{codigocpp}
+struct Time { string nome; int resolvidos, penalidade; };
+sort(all(times), [](const Time& a, const Time& b) {
+    if (a.resolvidos != b.resolvidos) return a.resolvidos > b.resolvidos;
+    if (a.penalidade != b.penalidade) return a.penalidade < b.penalidade;
+    return a.nome < b.nome;
+});
+\end{codigocpp}
+  \begin{center}
+  \begin{tabular}{@{}lcc@{\qquad}lcc@{}}
+    \toprule
+    \multicolumn{3}{@{}c}{\textbf{Antes}} & \multicolumn{3}{c@{}}{\textbf{Depois}} \\
+    \midrule
+    Azul    & 2 & 180 & Roxo    & 3 & 400 \\
+    Laranja & 1 & 15  & Verde   & 2 & 170 \\
+    Roxo    & 3 & 400 & Azul    & 2 & 180 \\
+    Verde   & 2 & 170 & Laranja & 1 & 15 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Para decidir o sinal, leia ``\cpp|a| vem antes de \cpp|b| se\ldots'': mais
+  problemas é \cpp|>|, menos penalidade é \cpp|<|.
+\end{exemplo}
+
+\paragraph{Todas as permutações.} \cpp|next_permutation| troca o vetor pela
+próxima permutação em ordem lexicográfica e devolve \cpp|false| quando não há
+próxima. Comece do vetor \emph{ordenado} e use \cpp|do|\ldots\cpp|while|, para
+não perder a primeira: de $[1, 2, 3]$ saem $123$, $132$, $213$, $231$, $312$ e
+$321$. São $n!$ permutações, então só serve para $n$ até cerca de $10$.
 
 \begin{cuidado}
   Usar \cpp|<=| em vez de \cpp|<| num comparador viola a ordem fraca
@@ -357,10 +828,44 @@ um comparador.
   o construtor do \cpp|vector|.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Guidebook}{https://atcoder.jp/contests/abc128/tasks/abc128_b}{AtCoder ABC 128 B}{Comparador com dois critérios, um crescente e outro decrescente.}
+  \praticar{Counting 2}{https://atcoder.jp/contests/abc231/tasks/abc231_c}{AtCoder ABC 231 C}{Ordenar uma vez e responder cada consulta com \cpp|lower_bound|.}
+  \praticar{Count Order}{https://atcoder.jp/contests/abc150/tasks/abc150_c}{AtCoder ABC 150 C}{Percorrer as permutações em ordem com \cpp|next_permutation|.}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{bitset e funções de bits}
 \label{sec:cpp:bits}
 
+\paragraph{Números em binário.}
+\indexardef{binario@binário}
+O computador guarda inteiros em base $2$: cada \termo{bit} vale $0$ ou $1$ e
+representa uma potência de $2$. Contamos as posições a partir da direita,
+começando do zero. Por exemplo, $13 = 8 + 4 + 1 = 1101_2$:
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+  \toprule
+  posição & 3 & 2 & 1 & 0 \\
+  vale    & 8 & 4 & 2 & 1 \\
+  \midrule
+  bits de $13$ & 1 & 1 & 0 & 1 \\
+  bits de $6$  & 0 & 1 & 1 & 0 \\
+  \midrule
+  \cpp|13 & 6| (os dois ligados) & 0 & 1 & 0 & 0 \\
+  \cpp-13 | 6- (pelo menos um ligado) & 1 & 1 & 1 & 1 \\
+  \cpp|13 ^ 6| (exatamente um ligado) & 1 & 0 & 1 & 1 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Os resultados são $4$, $15$ e $11$. Deslocar para a esquerda multiplica por
+$2$ (\cpp|13 << 1| é $26$), e deslocar para a direita divide por $2$,
+descartando o resto (\cpp|13 >> 1| é $6$). Um bit \termo{ligado} é um bit
+igual a $1$.
+
+\paragraph{\texttt{bitset}.}
 \indexardef{bitset@\texttt{bitset}}
 Um \cpp|bitset<N>| é um vetor de $N$ bits (com $N$ fixo em tempo de
 compilação) que suporta as operações bit a bit \cpp|&|, \cpp-|-, \cpp|^|,
@@ -392,8 +897,20 @@ As versões para \cpp|long long| têm o sufixo \texttt{ll}:
 
 \codigo[label=cod:bits-stl]{bits-stl.cpp}{\texttt{bitset} e funções de bits}
 
+\begin{exemplo}[lendo o \cref{cod:bits-stl}]
+  Com $x = 44 = 101100_2$: há três bits ligados (\emph{popcount} $3$), dois
+  zeros à direita (\emph{ctz} $2$, então $44$ é divisível por $4$, mas não por
+  $8$) e o bit mais alto está na posição $5$ (\cpp|__lg| $5$, pois
+  $32 \le 44 < 64$). Os zeros à esquerda são $32 - 6 = 26$.
+\end{exemplo}
+
 As técnicas que usam inteiros como conjuntos de bits (máscaras) são
 apresentadas na \cref{sec:fundamentos:bits}.
+
+\begin{praticasecao}
+  \praticar{Shift only}{https://atcoder.jp/contests/abc081/tasks/abc081_b}{AtCoder ABC 081 B}{Quantas vezes dá para dividir por 2: os zeros à direita.}
+  \praticar{Hamming Distance}{https://cses.fi/problemset/task/2136}{CSES}{Comparar textos de 30 bits com \cpp|^| e \cpp|__builtin_popcount|.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Estruturas baseadas em políticas (PBDS)}
@@ -423,6 +940,14 @@ int segundo = *s.find_by_order(1);   // 20
 int menores = s.order_of_key(25);    // 2 (10 e 20)
 \end{codigocpp}
 
+\begin{exemplo}[removendo pela posição]
+  Com $s = \{10, 20, 30, 40\}$, \cpp|s.erase(s.find_by_order(1))| remove o
+  $20$, que está na posição $1$. Agora a posição $1$ é do $30$:
+  \cpp|*s.find_by_order(1)| é $30$ e \cpp|s.order_of_key(30)| é $1$. As duas
+  operações são inversas: uma vai da posição para o valor, e a outra, do valor
+  para a posição.
+\end{exemplo}
+
 \begin{nota}
   O \cpp|ordered_set| não aceita repetidos. Para simular um multiconjunto,
   guarde pares \cpp|{valor, id}| com um \cpp|id| diferente para cada
@@ -430,6 +955,11 @@ int menores = s.order_of_key(25);    // 2 (10 e 20)
   (\cref{sec:ed:fenwick}) quando os valores são pequenos ou podem ser
   comprimidos, o que funciona em qualquer compilador.
 \end{nota}
+
+\begin{praticasecao}
+  \praticar{List Removals}{https://cses.fi/problemset/task/1749}{CSES}{\cpp|find_by_order|: remover o elemento de uma posição, sem deslocar os outros.}
+  \praticar{Josephus Problem II}{https://cses.fi/problemset/task/2163}{CSES}{A mesma operação em uma roda, com a posição calculada por resto.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}
