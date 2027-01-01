@@ -40,6 +40,12 @@ segunda cerca de $5 \cdot 10^9$ (dezenas de segundos) e a terceira
 $10^5$ (instantânea). A \termo{análise de complexidade} permite fazer essa
 comparação \emph{antes} de programar.
 
+Não se preocupe se o código do Kadane ainda parecer mágico. O que importa
+por enquanto é a comparação: as três versões são \emph{corretas} e dão a
+mesma resposta, mas só a última serve se $n$ for grande. Em maratona, uma
+solução correta e lenta recebe \veredito{TLE} e vale o mesmo que uma
+errada.
+
 \subsection{Notação assintótica}
 \indexardef{notacao O@notação $\mathcal{O}$}\indexardef{complexidade de tempo}
 
@@ -62,6 +68,36 @@ Não interessam as constantes nem os termos menores: interessa como o custo
 Por exemplo, $3n^2 + 10n + 7 = \bigO{n^2}$. Em competição, escrevemos
 $\bigO{\cdot}$ no sentido de ``cresce como'', geralmente o limite justo.
 
+A definição formal diz, em palavras: ``a partir de certo tamanho, $f$ não
+passa de uma constante vezes $g$''. Na prática, para achar o $\mathcal{O}$
+de uma expressão basta ficar com o termo que mais cresce e apagar a
+constante dele. Veja por que os outros termos deixam de importar em
+$3n^2 + 10n + 7$: com $n = 1000$, a parte $3n^2$ vale $3\,000\,000$, e
+$10n + 7$ vale só $10\,007$, menos de $0{,}4\%$ do total.
+
+A tabela mostra o número de operações para alguns tamanhos. Com $10^8$
+operações por segundo, tudo até $10^8$ é ``menos de um segundo'':
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rrrrrr@{}}
+  \toprule
+  $n$ & $\log_2 n$ & $n \log_2 n$ & $n^2$ & $n^3$ & $2^n$ \\
+  \midrule
+  $10$ & $3{,}3$ & $33$ & $100$ & $1000$ & $1024$ \\
+  $20$ & $4{,}3$ & $86$ & $400$ & $8000$ & $\approx 10^6$ \\
+  $50$ & $5{,}6$ & $282$ & $2500$ & $125\,000$ & $\approx 10^{15}$ \\
+  $10^3$ & $10$ & $10^4$ & $10^6$ & $10^9$ & enorme \\
+  $10^5$ & $17$ & $1{,}7 \cdot 10^6$ & $10^{10}$ & $10^{15}$ & enorme \\
+  $10^6$ & $20$ & $2 \cdot 10^7$ & $10^{12}$ & $10^{18}$ & enorme \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Duas conclusões para guardar: $\log n$ é sempre pequeno (20 para um
+milhão), e uma exponencial só serve para $n$ muito pequeno. Com $n = 50$,
+$2^n$ operações já levariam cerca de 130 dias.
+
 \paragraph{Regras práticas.}
 \begin{itemize}
   \item Laços em sequência \emph{somam}: um laço de $n$ seguido de outro de
@@ -77,6 +113,53 @@ $\bigO{\cdot}$ no sentido de ``cresce como'', geralmente o limite justo.
   \item Algoritmos recursivos são analisados por recorrências
     (\cref{sec:paradigmas:divisao-conquista}).
 \end{itemize}
+
+\paragraph{Contando operações, caso a caso.}
+Para treinar o olho, conte quantas vezes \cpp|op()| é executada em cada
+trecho, primeiro com $n = 8$ e depois em função de $n$:
+
+\begin{codigocpp}[title={Quantas vezes op() é executada?}]
+// (a) 8 * 8 = 64 vezes: O(n^2)
+for (int i = 0; i < n; i++)
+    for (int j = 0; j < n; j++) op();
+
+// (b) 7 + 6 + ... + 1 + 0 = 28 vezes: O(n^2)
+for (int i = 0; i < n; i++)
+    for (int j = i + 1; j < n; j++) op();
+
+// (c) i = 8, 4, 2, 1: 4 vezes: O(log n)
+for (int i = n; i >= 1; i /= 2) op();
+
+// (d) 8 + 4 + 2 + 2 + 1 + 1 + 1 + 1 = 20 vezes: O(n log n)
+for (int i = 1; i <= n; i++)
+    for (int j = i; j <= n; j += i) op();
+\end{codigocpp}
+
+Em (a), para cada um dos $n$ valores de $i$ o laço interno dá $n$ voltas.
+Em (b), o laço interno encolhe, e o total é $n(n-1)/2$: a metade de (a),
+mas dobrar $n$ ainda multiplica o trabalho por 4, e por isso continua
+sendo $\bigO{n^2}$. Em (c), $n$ é cortado pela metade a cada volta, e um
+número só pode ser cortado pela metade cerca de $\log_2 n$ vezes antes de
+chegar a 1. Em (d), o laço interno anda de $i$ em $i$ e dá $\floor{n/i}$
+voltas; a soma $n/1 + n/2 + \cdots + n/n$ cresce como $n \log n$ (é a
+\emph{soma harmônica}, que reaparece no crivo do \cref{cap:tn}).
+
+\begin{exemplo}[Dois custos diferentes no mesmo código]
+  Um problema dá $n$ nomes e $q$ perguntas ``este nome está na lista?'',
+  com $n, q \le 10^5$.
+  \begin{itemize}
+    \item Percorrer a lista a cada pergunta: $\bigO{nq}$, até $10^{10}$
+      comparações. \veredito{TLE}.
+    \item Chamar \cpp|sort| \emph{dentro} do laço das perguntas:
+      $\bigO{q \cdot n \log n}$, pior ainda. Ordenar é rápido uma vez, não
+      $10^5$ vezes.
+    \item Ordenar uma vez, antes das perguntas, e usar
+      \cpp|binary_search| em cada uma: $\bigO{n \log n + q \log n}$, cerca
+      de $3{,}4 \cdot 10^6$ passos. Passa com folga.
+  \end{itemize}
+  Os dois primeiros custos vêm do mesmo descuido: repetir, a cada
+  pergunta, um trabalho que poderia ser feito uma única vez.
+\end{exemplo}
 
 \begin{center}
 \renewcommand{\arraystretch}{1.15}
@@ -107,6 +190,22 @@ $10^9$, quase certamente não. A \cref{tab:limites-introducao}
 (\cpageref{tab:limites-introducao}) resume essa conta: ela diz, olhando
 apenas as restrições, qual complexidade o problema espera.
 
+\begin{exemplo}[Lendo os limites antes de pensar na solução]
+  Um enunciado diz: ``$1 \le n \le 2 \cdot 10^5$, tempo limite de 1
+  segundo''. Sua primeira ideia testa todos os pares.
+  \begin{enumerate}
+    \item Complexidade da ideia: $\bigO{n^2}$.
+    \item Conta: $(2 \cdot 10^5)^2 = 4 \cdot 10^{10}$ operações, umas 400
+      vezes mais que $10^8$. Não passa, e nem vale a pena programar.
+    \item O que passaria: $n \log_2 n \approx 3{,}5 \cdot 10^6$. O
+      problema espera algo como ordenar, usar prefixos, dois ponteiros ou
+      busca binária.
+  \end{enumerate}
+  Se o limite fosse $n \le 5000$, a mesma ideia faria $2{,}5 \cdot 10^7$
+  operações e seria a resposta mais simples e segura. Não gaste tempo
+  procurando um algoritmo melhor do que o necessário.
+\end{exemplo}
+
 \begin{dica}
   A constante escondida importa perto do limite. Acessos sequenciais à
   memória (percorrer um \cpp|vector|) são muito mais rápidos que acessos
@@ -132,7 +231,17 @@ operação no pior caso de toda a sequência. Já vimos o \cpp|push_back| do
 \cpp|vector| (\cref{sec:cpp:sequenciais}); outro exemplo típico é um laço
 interno que avança um ponteiro que nunca volta: mesmo dentro de um laço
 externo de $n$ iterações, ele anda no máximo $n$ vezes \emph{no total}, e o
-algoritmo é $\bigO{n}$, não $\bigO{n^2}$. É o argumento que justifica os
+algoritmo é $\bigO{n}$, não $\bigO{n^2}$:
+
+\begin{codigocpp}[title={Dois laços aninhados, mas O(n) no total}]
+int p = 0;
+for (int i = 0; i < n; i++)
+    while (p < n && a[p] <= a[i]) p++;   // p nunca volta
+\end{codigocpp}
+
+Uma única volta do \cpp|for| pode fazer o \cpp|while| andar $n$ passos,
+mas nesse caso não sobra passo nenhum para as voltas seguintes. Somando
+tudo, o \cpp|p++| executa no máximo $n$ vezes. É o argumento que justifica os
 dois ponteiros e as janelas deslizantes (\cref{sec:fundamentos:dois-ponteiros,sec:fundamentos:janela}).
 
 \subsection{O algoritmo de Kadane}
@@ -174,6 +283,11 @@ exemplo de programação dinâmica (\cref{cap:dp}).
   respostas diferentes.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Maximum Subarray Sum}{https://cses.fi/problemset/task/1643}{CSES}{As três versões desta seção: compare o veredito da quadrática com o do Kadane.}
+  \praticar{Buildings Visible from the Sea}{https://atcoder.jp/contests/awc0008/tasks/awc0008_b}{AtCoder AWC 0008 B}{Se ainda não fez no Capítulo 1: trocar o laço quadrático por uma passada que guarda o máximo.}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Ordenação e aplicações}
 \label{sec:fundamentos:ordenacao}
@@ -195,11 +309,31 @@ desse prefixo, deslocando para a direita os elementos maiores.
 
 \codigo[label=cod:insertion-sort]{insertion-sort.cpp}{Ordenação por inserção}
 
+\begin{exemplo}[{Inserção em $a = [5, 2, 4, 1]$}]
+  A barra separa a parte já ordenada do resto.
+  \begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Inserir} & \textbf{Vetor depois} & \textbf{Deslocados} \\
+    \midrule
+    (início) & $5 \mid 2\ \ 4\ \ 1$ & \\
+    $2$ & $2\ \ 5 \mid 4\ \ 1$ & $5$ (um) \\
+    $4$ & $2\ \ 4\ \ 5 \mid 1$ & $5$ (um) \\
+    $1$ & $1\ \ 2\ \ 4\ \ 5 \mid$ & $5$, $4$ e $2$ (três) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Foram $1 + 1 + 3 = 5$ deslocamentos. Os pares fora de ordem no vetor
+  original também são 5: $(5,2)$, $(5,4)$, $(5,1)$, $(2,1)$ e $(4,1)$.
+\end{exemplo}
+
 No pior caso (vetor em ordem decrescente) ela faz $\bigO{n^2}$
 deslocamentos. Mais precisamente, cada deslocamento desfaz exatamente uma
 \termo{inversão}\indexar{inversao@inversão}, isto é, um par $i < j$ com
 $a[i] > a[j]$; logo o custo é $\bigO{n + I}$, em que $I$ é o número de
-inversões. Ela é rápida para vetores quase ordenados. Ordenações por
+inversões. O número de inversões também é a menor quantidade de trocas
+entre \emph{vizinhos} que ordena o vetor, e é assim que ele costuma
+aparecer nos problemas. A inserção é rápida para vetores quase ordenados. Ordenações por
 comparação eficientes, como o \emph{merge sort}
 (\cref{sec:paradigmas:divisao-conquista}), atingem $\bigO{n \log n}$, e é
 possível provar que nenhum algoritmo que só compara elementos pode fazer
@@ -216,6 +350,40 @@ vetor em ordem.
 \codigo[label=cod:counting-sort]{counting-sort.cpp}{Ordenação por contagem}
 
 \complexidade{\bigO{n + M}}{\bigO{M}}
+
+\begin{exemplo}[{Contagem em $a = [3, 1, 3, 0, 1, 3]$, com $M = 3$}]
+  A contagem dá $\mathit{cnt} = [1, 2, 0, 3]$: um valor $0$, dois valores
+  $1$, nenhum $2$ e três valores $3$. Escrevendo cada valor tantas vezes
+  quanto ele aparece, sai $[0, 1, 1, 3, 3, 3]$. Nenhum elemento foi
+  comparado com outro.
+
+  A contagem sozinha já responde perguntas. O terceiro menor elemento, por
+  exemplo, é o primeiro valor em que a soma das contagens chega a 3: as
+  somas são $1, 3, 3, 6$, e a resposta é $1$. Isso funciona até quando a
+  entrada descreve os elementos em grupos (``insira $b$ cópias de $a$'') e
+  o vetor completo nem cabe na memória.
+\end{exemplo}
+
+\subsection{Ordenar para olhar só os vizinhos}
+
+Muitos problemas ficam fáceis depois do \cpp|sort| porque basta comparar
+elementos \emph{vizinhos}.
+
+\begin{exemplo}[Menor diferença entre dois elementos]
+  Em $[8, 3, 15, 10, 4]$, qual a menor diferença entre dois elementos?
+  Testar todos os pares custa $\bigO{n^2}$. Ordenando, temos
+  $[3, 4, 8, 10, 15]$, com diferenças entre vizinhos $1, 4, 2, 5$: a
+  resposta é $1$.
+
+  Por que os vizinhos bastam? Se há um elemento $y$ entre $x$ e $z$ no
+  vetor ordenado ($x \le y \le z$), então $y - x \le z - x$: o par $(x, z)$
+  nunca é melhor que o par $(x, y)$. O custo é o da ordenação,
+  $\bigO{n \log n}$.
+\end{exemplo}
+
+O mesmo raciocínio resolve ``escolha $k$ elementos com a menor diferença
+entre o maior e o menor'': depois de ordenar, os $k$ escolhidos são
+consecutivos, e basta testar cada bloco de $k$ posições seguidas.
 
 \subsection{Ordenação por vários critérios}
 
@@ -234,6 +402,32 @@ sort(all(idx), [&](int i, int j) {
 });
 \end{codigocpp}
 
+Para $a = [30, 10, 20, 10]$, o resultado é \cpp|idx = {1, 3, 2, 0}|: o
+menor valor está na posição 1, o seguinte na posição 3 (empate, decidido
+pelo índice), depois vêm as posições 2 e 0. O vetor $a$ não mudou.
+
+\begin{exemplo}[Ordenar por uma fração sem usar \texttt{double}]
+  Cada atleta acertou $c_i$ de $t_i$ arremessos. Ordene do maior
+  aproveitamento $c_i / t_i$ para o menor; no empate, o menor índice vem
+  primeiro. Comparar \cpp|double| é arriscado: duas frações diferentes
+  podem ficar iguais depois do arredondamento. Como $t_i, t_j > 0$,
+  multiplicamos em cruz e comparamos só inteiros:
+  \[
+    \frac{c_i}{t_i} > \frac{c_j}{t_j}
+    \iff c_i \cdot t_j > c_j \cdot t_i.
+  \]
+\begin{codigocpp}
+sort(all(idx), [&](int i, int j) {
+    ll x = c[i] * t[j], y = c[j] * t[i];   // c e t são vector<ll>
+    if (x != y) return x > y;              // maior aproveitamento antes
+    return i < j;
+});
+\end{codigocpp}
+  Com $(c, t)$ iguais a $(1, 2)$, $(2, 3)$ e $(2, 4)$, a ordem é
+  $1, 0, 2$: $2/3$ é o maior, e $1/2 = 2/4$ empatam ($1 \cdot 4 = 2 \cdot
+  2$), ficando em ordem de índice.
+\end{exemplo}
+
 \subsection{Compressão de coordenadas}
 \indexardef{compressao de coordenadas@compressão de coordenadas}
 
@@ -244,9 +438,44 @@ valores distintos ordenados: $[1000, -5, 42, -5, 7]$ vira
 $[3, 0, 2, 0, 1]$. Essa é a \termo{compressão de coordenadas}: os valores
 passam a estar em $[0, k)$, com $k \le n$ distintos.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \setlength{\larguracelula}{11mm}
+    \tikzset{celula/.append style={minimum width=11mm}}
+    \node[anchor=east] at (-0.8, 0) {1. original};
+    \celulas{a}{(0, 0)}{1000, -5, 42, -5, 7}
+    \node[anchor=east] at (-0.8, -1.4) {2. ordenado, sem repetidos};
+    \celulas{v}{(0, -1.4)}{-5, 7, 42, 1000}
+    \node[anchor=east] at (-0.8, -2.8) {3. posição de cada valor};
+    \celulas{c}{(0, -2.8)}{3, 0, 2, 0, 1}
+    \node[celula, destaque] at (a-2) {42};
+    \node[celula, destaque] at (v-2) {42};
+    \node[celula, destaque] at (c-2) {2};
+  \end{tikzpicture}
+  \caption{Compressão em três passos. O $42$ é o terceiro menor valor
+    distinto (índice 2 do vetor do meio), então vira $2$. As duas cópias
+    de $-5$ viram o mesmo número.}
+  \label{fig:fundamentos:compressao}
+\end{figure}
+
+Os passos usam o que já vimos no \cref{cap:cpp}: \cpp|sort| e
+\cpp|unique| para montar o vetor do meio e \cpp|lower_bound| para achar a
+posição de cada valor. Comparações entre valores continuam valendo depois
+da troca ($-5 < 7$ e $0 < 1$), mas somas e diferenças não: $42 - 7 = 35$,
+e os números comprimidos diferem de $1$.
+
 \codigo[label=cod:compressao]{compressao.cpp}{Compressão de coordenadas}
 
 \complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\begin{praticasecao}
+  \praticar{\texttt{"redocta".swap(i,i+1)}}{https://atcoder.jp/contests/abc264/tasks/abc264_d}{AtCoder ABC 264 D}{Inversões: trocas entre vizinhos da ordenação por inserção.}
+  \praticar{Big Array}{https://atcoder.jp/contests/abc061/tasks/abc061_c}{AtCoder ABC 061 C}{Contagem: valores pequenos, vetor grande demais para guardar.}
+  \praticar{Christmas Eve}{https://atcoder.jp/contests/abc115/tasks/abc115_c}{AtCoder ABC 115 C}{Ordenar e olhar só posições próximas.}
+  \praticar{Standings}{https://atcoder.jp/contests/abc308/tasks/abc308_c}{AtCoder ABC 308 C}{Ordenar índices por dois critérios, comparando frações com inteiros.}
+  \praticar{Reorder Cards}{https://atcoder.jp/contests/abc213/tasks/abc213_c}{AtCoder ABC 213 C}{Compressão de coordenadas, uma vez para cada dimensão.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Somas de prefixo e vetor de diferenças}
@@ -292,16 +521,100 @@ $l = 0$ como caso especial.
   \label{fig:fundamentos:prefixos}
 \end{figure}
 
+Uma comparação ajuda a guardar a ideia: $p$ funciona como os marcos de
+quilometragem de uma estrada. Para saber a distância entre dois marcos,
+ninguém mede o trecho de novo: subtrai um número do outro.
+
 \paragraph{Prefixos em duas dimensões.}
 \indexar{soma de prefixo!2D}
-Em uma matriz, seja $p[i][j]$ a soma do retângulo com cantos $(0,0)$ e
-$(i-1, j-1)$. Pelo princípio da inclusão e exclusão,
+Agora a pergunta é ``qual a soma do \emph{retângulo} que vai da linha
+$x_1$ à $x_2$ e da coluna $y_1$ à $y_2$ de uma matriz?''. A ideia é a
+mesma: guardar somas que começam sempre no canto superior esquerdo. Seja
+$p[i][j]$ a soma das $i$ primeiras linhas e $j$ primeiras colunas, isto é,
+do retângulo com cantos $(0,0)$ e $(i-1, j-1)$. Como no caso 1D, $p$ tem
+uma linha e uma coluna a mais, cheias de zeros.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=6mm, y=-6mm]
+    \node at (1.5, -1.9) {matriz $a$};
+    \foreach \l [count=\i from 0] in {{2,1,3,0},{4,5,1,2},{1,3,6,2}} {
+      \node[indice] at (-0.9, \i) {\i};
+      \foreach \v [count=\j from 0] in \l
+        \node[celula] (a-\i-\j) at (\j, \i) {\v};
+    }
+    \foreach \j in {0,...,3} \node[indice] at (\j, -0.9) {\j};
+    \foreach \i/\j/\v in {1/1/5, 1/2/1, 2/1/3, 2/2/6}
+      \node[celula, destaque] at (\j, \i) {\v};
+    \begin{scope}[xshift=5.4cm]
+      \node at (2, -1.9) {prefixos $p$};
+      \foreach \l [count=\i from 0] in
+          {{0,0,0,0,0},{0,2,3,6,6},{0,6,12,16,18},{0,7,16,26,30}} {
+        \node[indice] at (-0.9, \i) {\i};
+        \foreach \v [count=\j from 0] in \l
+          \node[celula] (p-\i-\j) at (\j, \i) {\v};
+      }
+      \foreach \j in {0,...,4} \node[indice] at (\j, -0.9) {\j};
+      \foreach \i/\j/\v in {1/1/2, 1/3/6, 3/1/7, 3/3/26}
+        \node[celula, destaque] at (\j, \i) {\v};
+      \node[rotulo, anchor=west, align=left] at (5, 1.5)
+        {soma do retângulo\\[2pt]
+         $= p[3][3] - p[1][3] - p[3][1] + p[1][1]$\\[2pt]
+         $= 26 - 6 - 7 + 2 = 15$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Uma matriz e os seus prefixos. A soma do retângulo destacado em
+    $a$ (linhas 1 e 2, colunas 1 e 2) é $5 + 1 + 3 + 6 = 15$ e sai de só
+    quatro valores de $p$.}
+  \label{fig:fundamentos:prefixos-2d}
+\end{figure}
+
+Confira um valor na \cref{fig:fundamentos:prefixos-2d}: $p[2][3]$ soma as
+duas primeiras linhas e as três primeiras colunas,
+$2 + 1 + 3 + 4 + 5 + 1 = 16$.
+
+\paragraph{A consulta.} Em uma dimensão, tiramos um pedaço da soma
+grande. Em duas, tiramos dois: o que está acima do retângulo e o que está
+à esquerda dele. Só que esses dois pedaços têm um canto em comum, que foi
+tirado duas vezes e precisa ser devolvido uma
+(\cref{fig:fundamentos:inclusao-2d}). Isso é o \emph{princípio da inclusão
+e exclusão}:
 \[
-  p[i+1][j+1] = a[i][j] + p[i][j+1] + p[i+1][j] - p[i][j],
+  p[x_2{+}1][y_2{+}1] - p[x_1][y_2{+}1] - p[x_2{+}1][y_1] + p[x_1][y_1].
 \]
-pois o retângulo $p[i][j]$ foi somado duas vezes. Da mesma forma, a soma do
-retângulo de $(x_1, y_1)$ a $(x_2, y_2)$ é
-$p[x_2{+}1][y_2{+}1] - p[x_1][y_2{+}1] - p[x_2{+}1][y_1] + p[x_1][y_1]$.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=7mm, y=-7mm]
+    \foreach \dx/\w/\h/\nome/\op in {0/3/3/{$p[x_2{+}1][y_2{+}1]$}/{$-$},
+        4.4/3/1/{$p[x_1][y_2{+}1]$}/{$-$},
+        8.8/1/3/{$p[x_2{+}1][y_1]$}/{$+$},
+        13.2/1/1/{$p[x_1][y_1]$}/{}} {
+      \begin{scope}[xshift=\dx*7mm]
+        \fill[black!20] (0, 0) rectangle (\w, \h);
+        \draw (0, 0) rectangle (3.5, 3.5);
+        \draw[very thick] (1, 1) rectangle (3, 3);
+        \node[rotulo] at (1.75, 4.1) {\nome};
+        \node at (3.95, 1.75) {\op};
+      \end{scope}
+    }
+  \end{tikzpicture}
+  \caption{Consulta em 2D. A borda grossa é o retângulo pedido e o cinza é
+    o que cada termo soma. O canto superior esquerdo sai duas vezes (no
+    segundo e no terceiro termos), e por isso é somado de volta.}
+  \label{fig:fundamentos:inclusao-2d}
+\end{figure}
+
+\paragraph{A construção.} O mesmo raciocínio calcula $p$ a partir dos
+valores já prontos. Para incluir a célula $a[i][j]$, somamos tudo que está
+acima ($p[i][j+1]$) e tudo que está à esquerda ($p[i+1][j]$); a parte
+comum aos dois ($p[i][j]$) foi contada duas vezes e é descontada:
+\[
+  p[i+1][j+1] = a[i][j] + p[i][j+1] + p[i+1][j] - p[i][j].
+\]
+Na figura, $p[3][3] = a[2][2] + p[2][3] + p[3][2] - p[2][2]
+= 6 + 16 + 16 - 12 = 26$. Construir custa $\bigO{nm}$ para uma matriz
+$n \times m$, e cada consulta, $\bigO{1}$.
 
 \paragraph{Vetor de diferenças.}
 \indexardef{vetor de diferencas@vetor de diferenças}
@@ -311,6 +624,47 @@ $d[i] = a[i] - a[i-1]$: somar $v$ ao intervalo altera apenas $d[l]$ (que
 aumenta $v$) e $d[r+1]$ (que diminui $v$). No final, $a$ é a soma de
 prefixos de $d$. Cada operação custa $\bigO{1}$ e a reconstrução,
 $\bigO{n}$.
+
+Pense em $d$ como uma lista de \emph{avisos}: ``a partir daqui, tudo
+aumenta $v$'' na posição $l$, e ``a partir daqui, esse aumento acabou'' na
+posição $r + 1$. O vetor $d$ tem uma posição a mais para o segundo aviso
+caber quando $r = n - 1$.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \node[anchor=east] at (-0.5, 0) {some $5$ em $[1, 3]$: $d =$};
+    \celulas{d}{(0, 0)}{0, 5, 0, 0, -5, 0, 0}
+    \node[celula, destaque] at (d-1) {5};
+    \node[celula, destaque] at (d-4) {-5};
+    \node[anchor=east] at (-0.5, -1.3) {some $2$ em $[2, 5]$: $d =$};
+    \celulas{d}{(0, -1.3)}{0, 5, 2, 0, -5, 0, -2}
+    \node[celula, destaque] at (d-2) {2};
+    \node[celula, destaque] at (d-6) {-2};
+    \node[anchor=east] at (-0.5, -2.6) {some $1$ em $[0, 1]$: $d =$};
+    \celulas{d}{(0, -2.6)}{1, 5, 1, 0, -5, 0, -2}
+    \node[celula, destaque] at (d-0) {1};
+    \node[celula, destaque] at (d-2) {1};
+    \node[anchor=east] at (-0.5, -3.9) {prefixos de $d$: $a =$};
+    \celulas{a}{(0, -3.9)}{1, 6, 7, 7, 2, 2}
+  \end{tikzpicture}
+  \caption{Três operações em um vetor de $n = 6$ zeros. Cada uma mexe em
+    só duas posições de $d$. No fim, somar $d$ da esquerda para a direita
+    dá o vetor: $1$, $1 + 5 = 6$, $6 + 1 = 7$, $7 + 0 = 7$, $7 - 5 = 2$,
+    $2 + 0 = 2$.}
+  \label{fig:fundamentos:diferencas}
+\end{figure}
+
+\begin{exemplo}[Quantas pessoas estão na sala?]
+  Três pessoas ficam numa sala nos intervalos $[1, 4)$, $[2, 6)$ e
+  $[3, 5)$ (chegam no primeiro instante e já saíram no segundo). Qual o
+  maior número de pessoas ao mesmo tempo? Cada pessoa soma $1$ em um
+  intervalo: $+1$ em $d[\text{chegada}]$ e $-1$ em $d[\text{saída}]$. De
+  $d = [0, 1, 1, 1, -1, -1, -1]$ saem as quantidades
+  $[0, 1, 2, 3, 2, 1, 0]$: o máximo é $3$, no instante $3$. Repare que
+  aqui o intervalo já vem aberto à direita, e o $-1$ vai na própria saída,
+  sem o $+1$.
+\end{exemplo}
 
 \codigo[label=cod:prefixos]{prefixos.cpp}{Prefixos 1D e 2D, vetor de diferenças e subvetores com soma $x$}
 
@@ -324,11 +678,35 @@ esquerda para a direita e contando quantos prefixos anteriores valem
 $p[r+1] - x$, obtemos a resposta em $\bigO{n \log n}$, mesmo com valores
 negativos.
 
+\begin{exemplo}[{Subvetores com soma $x = 2$ em $a = [1, 2, -1, 1, 2]$}]
+  Antes de começar, o único prefixo visto é o vazio, que vale $0$.
+  \begin{center}
+  \begin{tabular}{@{}rrrrl@{}}
+    \toprule
+    $r$ & $a[r]$ & prefixo $s$ & procura $s - x$ & \textbf{achou} \\
+    \midrule
+    0 & $1$ & $1$ & $-1$ & 0 \\
+    1 & $2$ & $3$ & $1$ & 1: $[2]$ \\
+    2 & $-1$ & $2$ & $0$ & 1: $[1, 2, -1]$ \\
+    3 & $1$ & $3$ & $1$ & 1: $[2, -1, 1]$ \\
+    4 & $2$ & $5$ & $3$ & 2: $[-1, 1, 2]$ e $[2]$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Total: 5 subvetores. Na última linha, o valor $3$ já tinha aparecido
+  duas vezes entre os prefixos, e cada aparição é um começo diferente. Por
+  isso o \cpp|map| guarda \emph{quantas vezes} cada prefixo apareceu, e
+  não só se apareceu.
+\end{exemplo}
+
 \paragraph{Outras operações.}
 \indexar{soma de prefixo!XOR}
 A técnica vale para qualquer operação que tenha \emph{inversa}. Para XOR, o
 inverso de uma operação é ela mesma: com $p[i+1] = p[i] \oplus a[i]$, o XOR
-de $a[l..r]$ é \cpp|p[r + 1] ^ p[l]|. Para produtos módulo primo, a
+de $a[l..r]$ é \cpp|p[r + 1] ^ p[l]|. Com $a = [5, 1, 4, 2]$, temos
+$p = [0, 5, 4, 0, 2]$, e o XOR de $a[1..2]$ é $p[3] \oplus p[1] =
+0 \oplus 5 = 5$, que é mesmo $1 \oplus 4$ (o XOR é explicado em
+\cref{sec:fundamentos:bits}). Para produtos módulo primo, a
 inversa é o inverso modular (\cref{cap:tn}). Já para mínimo e
 máximo não há inversa, e prefixos não respondem consultas em intervalos
 arbitrários: para isso existem a \emph{sparse table} e a
@@ -338,6 +716,14 @@ arbitrários: para isso existem a \emph{sparse table} e a
   Somas de prefixos crescem rapidamente: com $n = 2 \cdot 10^5$ valores até
   $10^9$, o total chega a $2 \cdot 10^{14}$. Use \cpp|long long|.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Static Range Sum Queries}{https://cses.fi/problemset/task/1646}{CSES}{Prefixos em uma dimensão.}
+  \praticar{Forest Queries}{https://cses.fi/problemset/task/1652}{CSES}{Prefixos em duas dimensões.}
+  \praticar{Water Heater}{https://atcoder.jp/contests/abc183/tasks/abc183_d}{AtCoder ABC 183 D}{Vetor de diferenças, com intervalos abertos à direita.}
+  \praticar{Range Xor Queries}{https://cses.fi/problemset/task/1650}{CSES}{Prefixos com XOR no lugar da soma.}
+  \praticar{Subarray Sums II}{https://cses.fi/problemset/task/1661}{CSES}{Contar subvetores com soma $x$ usando \texttt{map}.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Dois ponteiros}
@@ -361,6 +747,42 @@ disponível, então $a[i]$ não faz parte de nenhum par válido e pode ser
 descartado. O caso simétrico descarta $a[j]$. Logo, se existe um par, o
 algoritmo o encontra.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \foreach \y/\i/\j/\txt in {
+        0/0/5/{$1 + 11 = 12 > 10$: recua $j$},
+        -1.5/0/4/{$1 + 8 = 9 < 10$: avança $i$},
+        -3/1/4/{$3 + 8 = 11 > 10$: recua $j$},
+        -4.5/1/3/{$3 + 6 = 9 < 10$: avança $i$},
+        -6/2/3/{$4 + 6 = 10$: achou}} {
+      \foreach \v [count=\k from 0] in {1, 3, 4, 6, 8, 11} {
+        \ifnum\k<\i\relax
+          \node[celula, dashed, text=black!40] (c-\k) at (\k*0.6, \y) {\v};
+        \else\ifnum\k>\j\relax
+          \node[celula, dashed, text=black!40] (c-\k) at (\k*0.6, \y) {\v};
+        \else
+          \node[celula] (c-\k) at (\k*0.6, \y) {\v};
+        \fi\fi
+        \ifnum\k=\i\relax \node[celula, destaque] at (\k*0.6, \y) {\v}; \fi
+        \ifnum\k=\j\relax \node[celula, destaque] at (\k*0.6, \y) {\v}; \fi
+      }
+      \node[rotulo] at (\i*0.6, \y - 0.5) {$i$};
+      \node[rotulo] at (\j*0.6, \y - 0.5) {$j$};
+      \node[rotulo, anchor=west] at (3.9, \y) {\txt};
+    }
+  \end{tikzpicture}
+  \caption{Par com soma $x = 10$ em $[1, 3, 4, 6, 8, 11]$. As células
+    tracejadas já foram descartadas e nunca mais são olhadas.}
+  \label{fig:fundamentos:dois-ponteiros}
+\end{figure}
+
+No primeiro passo da \cref{fig:fundamentos:dois-ponteiros}, o $11$ foi
+somado com o \emph{menor} elemento e já passou de $10$. Com qualquer outro
+passaria também, e por isso ele pode sair. No segundo, o $1$ foi somado
+com o maior elemento que restou e não chegou a $10$: também não serve com
+mais ninguém.
+
 A técnica de \termo{dois ponteiros} \ingles{two pointers} aparece em duas
 formas. Na primeira, como acima, os ponteiros vêm das duas pontas em
 direção ao centro. Na segunda, os dois ponteiros andam na mesma direção,
@@ -370,7 +792,7 @@ diminui quando $r$ aumenta. Isso acontece sempre que a propriedade é
 Por exemplo, com valores não negativos, ``soma $\le S$'' é monótona: tirar
 elementos só diminui a soma.
 
-\codigo[label=cod:dois-ponteiros]{dois-ponteiros.cpp}{Dois ponteiros: par com soma $x$, maior subvetor com soma $\le S$ e 3SUM}
+\codigo[label=cod:dois-ponteiros]{dois-ponteiros.cpp}{Dois ponteiros: par com soma $x$, maior subvetor e 3SUM}
 
 \complexidade{\bigO{n} \text{ (par e subvetor)}, \bigO{n^2} \text{ (3SUM)}}{\bigO{1}}
 
@@ -379,20 +801,45 @@ elementos só diminui a soma.
 $n$: no total, o \cpp|while| executa no máximo $n$ vezes. O custo é
 $\bigO{n}$ (análise amortizada).
 
+\begin{exemplo}[{Maior subvetor com soma $\le 6$ em $a = [3, 1, 2, 5, 1, 1]$}]
+  \begin{center}
+  \begin{tabular}{@{}rlllr@{}}
+    \toprule
+    $r$ & \textbf{Entra} & \textbf{Sai} & \textbf{Intervalo} & \textbf{Tamanho} \\
+    \midrule
+    0 & $3$, soma $3$ & & $[3]$ & 1 \\
+    1 & $1$, soma $4$ & & $[3, 1]$ & 2 \\
+    2 & $2$, soma $6$ & & $[3, 1, 2]$ & \textbf{3} \\
+    3 & $5$, soma $11$ & $3$, $1$ e $2$ & $[5]$ & 1 \\
+    4 & $1$, soma $6$ & & $[5, 1]$ & 2 \\
+    5 & $1$, soma $7$ & $5$ & $[1, 1]$ & 2 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  A resposta é 3. Em $r = 3$, três elementos saíram de uma vez, mas cada
+  elemento entra uma vez e sai no máximo uma vez: são no máximo $2n$
+  movimentos no total.
+\end{exemplo}
+
+\begin{nota}
+  Com valores \emph{positivos}, o mesmo laço conta os subvetores com soma
+  \emph{exatamente} $x$. Depois do \cpp|while| (com $S = x$), o intervalo é
+  o maior que termina em $r$ e não passa de $x$; se a soma dele é $x$,
+  some 1 à resposta. Para cada $r$ existe no máximo um começo que dá $x$,
+  pois aumentar o intervalo sempre aumenta a soma.
+\end{nota}
+
 \paragraph{3SUM.}
 \indexar{3SUM}
 Para decidir se existem três elementos com soma $x$, fixamos o primeiro
 elemento $a[i]$ e procuramos, com dois ponteiros, um par com soma
-$x - a[i]$ no restante do vetor ordenado: $\bigO{n^2}$ no total, em vez de
-$\bigO{n^3}$.
+$x - a[i]$ no restante do vetor ordenado. A busca do par é linear e é
+repetida $n$ vezes: $\bigO{n^2}$ no total, em vez de $\bigO{n^3}$.
 
-\begin{exemplo}[{Par com soma $x = 10$ em $a = [1, 3, 4, 6, 8, 11]$}]
-  $(i, j) = (0, 5)$: $1 + 11 = 12 > 10$, recua $j$.
-  $(0, 4)$: $1 + 8 = 9 < 10$, avança $i$.
-  $(1, 4)$: $3 + 8 = 11 > 10$, recua $j$.
-  $(1, 3)$: $3 + 6 = 9 < 10$, avança $i$.
-  $(2, 3)$: $4 + 6 = 10$. Encontrado.
-\end{exemplo}
+Por exemplo, com $a = [1, 2, 4, 7, 8]$ e $x = 14$: fixando o $1$, falta um
+par com soma $13$ em $[2, 4, 7, 8]$, que não existe ($2 + 8 = 10$,
+$4 + 8 = 12$, $7 + 8 = 15$). Fixando o $2$, falta soma $12$ em
+$[4, 7, 8]$, e $4 + 8$ serve: $2 + 4 + 8 = 14$.
 
 \begin{cuidado}
   A versão com o intervalo $[l, r]$ só funciona se a propriedade é
@@ -400,6 +847,12 @@ $\bigO{n^3}$.
   (tirar um elemento negativo aumenta a soma) e a técnica falha; nesse
   caso, use prefixos (\cref{sec:fundamentos:prefixos}).
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Sum of Two Values}{https://cses.fi/problemset/task/1640}{CSES}{Par com soma $x$: ordene pares (valor, posição) para não perder os índices.}
+  \praticar{Subarray Sums I}{https://cses.fi/problemset/task/1660}{CSES}{Dois ponteiros na mesma direção, com valores positivos.}
+  \praticar{Sum of Three Values}{https://cses.fi/problemset/task/1641}{CSES}{3SUM: fixar um elemento e procurar o par.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Janela deslizante}
@@ -410,6 +863,32 @@ Uma \termo{janela deslizante} \ingles{sliding window} é um caso
 particular de dois ponteiros: um intervalo contíguo que se move pelo
 vetor, adicionando um elemento por um lado e removendo pelo outro. Em vez
 de recalcular a informação da janela do zero, a atualizamos.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \foreach \y/\i/\txt in {
+        0/0/{soma $2 + 5 + 1 = 8$},
+        -1/1/{sai $2$, entra $4$: $8 - 2 + 4 = 10$},
+        -2/2/{sai $5$, entra $3$: $10 - 5 + 3 = 8$},
+        -3/3/{sai $1$, entra $6$: $8 - 1 + 6 = 13$}} {
+      \foreach \v [count=\k from 0] in {2, 5, 1, 4, 3, 6} {
+        \node[celula] at (\k*0.6, \y) {\v};
+        \ifnum\k<\i\relax\else
+          \ifnum\k<\numexpr\i+3\relax
+            \node[celula, destaque] at (\k*0.6, \y) {\v};
+          \fi
+        \fi
+      }
+      \node[rotulo, anchor=west] at (3.6, \y) {\txt};
+    }
+  \end{tikzpicture}
+  \caption{Somas das janelas de tamanho $k = 3$ de $[2, 5, 1, 4, 3, 6]$.
+    Cada passo faz uma subtração e uma soma, qualquer que seja $k$.}
+  \label{fig:fundamentos:janela}
+\end{figure}
+
+Há três situações comuns:
 
 \begin{itemize}
   \item \textbf{Tamanho fixo $k$.} Ao avançar, entra $a[i]$ e sai
@@ -428,6 +907,37 @@ de recalcular a informação da janela do zero, a atualizamos.
 \codigo[label=cod:janela]{janela.cpp}{Janela deslizante: soma fixa, $k$ distintos e mínimo}
 
 \complexidade{\bigO{n} \text{ (soma)}, \bigO{n \log n} \text{ (as outras duas)}}{\bigO{n}}
+
+\begin{exemplo}[{No máximo $k = 2$ valores distintos em $[1, 2, 1, 3, 3, 2]$}]
+  \begin{center}
+  \begin{tabular}{@{}rlll@{}}
+    \toprule
+    $r$ & \textbf{Entra} & \textbf{O que o \texttt{while} tira} & \textbf{Janela} \\
+    \midrule
+    0 & $1$ & & $[1]$ \\
+    1 & $2$ & & $[1, 2]$ \\
+    2 & $1$ & & $[1, 2, 1]$ \\
+    3 & $3$ & $1$ e $2$ & $[1, 3]$ \\
+    4 & $3$ & & $[1, 3, 3]$ \\
+    5 & $2$ & $1$ & $[3, 3, 2]$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  A maior janela tem 3 elementos. Em $r = 3$, tirar só o primeiro $1$ não
+  basta: ainda há outro $1$ na janela, e os distintos continuam três. É
+  por isso que guardamos a \emph{frequência}: um valor só deixa de contar
+  quando a frequência dele chega a zero.
+\end{exemplo}
+
+\paragraph{Contar em vez de maximizar.}
+Quantos subvetores têm no máximo $k$ valores distintos? Quando o
+\cpp|while| termina, $l$ é o menor começo válido para aquele $r$. Os
+começos $l, l + 1, \ldots, r$ são todos válidos, porque tirar elementos não
+cria valores novos. Então exatamente $r - l + 1$ subvetores válidos
+terminam em $r$, e basta somar: troque
+\cpp|melhor = max(melhor, r - l + 1)| por \cpp|total += r - l + 1|, com
+\cpp|total| em \cpp|long long|. No exemplo acima, a soma dos tamanhos é
+$1 + 2 + 3 + 2 + 3 + 3 = 14$ subvetores.
 
 \subsection{Os \texorpdfstring{$k$}{k} maiores da janela}
 \label{sec:fundamentos:k-maiores}
@@ -479,6 +989,14 @@ dos dois lados, sai também o custo de igualar a janela à mediana (CSES
   Para apagar uma só, passe o iterador: \cpp|dentro.erase(dentro.find(x))|.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Anomaly Detection in Sensor Data}{https://atcoder.jp/contests/awc0008/tasks/awc0008_c}{AtCoder AWC 0008 C}{Soma de uma janela de tamanho fixo.}
+  \praticar{Sliding Window Distinct Values}{https://cses.fi/problemset/task/3222}{CSES}{Tamanho fixo, guardando a frequência dos valores.}
+  \praticar{Distinct Values Subarrays II}{https://cses.fi/problemset/task/2428}{CSES}{Tamanho variável: contar subvetores com no máximo $k$ distintos.}
+  \praticar{Least Elements}{https://atcoder.jp/contests/abc281/tasks/abc281_e}{AtCoder ABC 281 E}{Soma dos $k$ menores da janela, com dois conjuntos.}
+  \praticar{Sliding Window Median}{https://cses.fi/problemset/task/1076}{CSES}{Mediana de cada janela.}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Busca binária}
 \label{sec:fundamentos:busca-binaria}
@@ -501,6 +1019,25 @@ $[\mathit{lo}, \mathit{mid}]$; caso contrário, está em
 $[\mathit{mid} + 1, \mathit{hi}]$. O intervalo diminui a cada passo e o
 laço termina com $\mathit{lo} = \mathit{hi}$.
 
+\begin{exemplo}[{Primeiro índice com $a[i] \ge 5$ em $[1, 3, 4, 6, 7, 8, 11]$}]
+  O valor $5$ nem está no vetor, e a pergunta continua fazendo sentido.
+  Começamos com $\mathit{hi} = 7$, um depois do fim, que significa ``não
+  existe''.
+  \begin{center}
+  \begin{tabular}{@{}ccclc@{}}
+    \toprule
+    $\mathit{lo}$ & $\mathit{hi}$ & $\mathit{mid}$ & \textbf{Comparação} & \textbf{Novo intervalo} \\
+    \midrule
+    0 & 7 & 3 & $a[3] = 6 \ge 5$: serve, talvez haja um antes & $[0, 3]$ \\
+    0 & 3 & 1 & $a[1] = 3 < 5$: não serve, nem os anteriores & $[2, 3]$ \\
+    2 & 3 & 2 & $a[2] = 4 < 5$: não serve & $[3, 3]$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  A resposta é o índice 3 (valor 6). Foram 3 comparações para 7 elementos;
+  para um milhão de elementos, seriam cerca de 20.
+\end{exemplo}
+
 \subsection{Busca binária na resposta}
 \indexardef{busca binaria@busca binária!na resposta}
 
@@ -508,6 +1045,27 @@ A mesma ideia funciona sem vetor algum. Seja $\mathit{ok}(x)$ um predicado
 \termo{monótono}: falso para valores pequenos e verdadeiro a partir de um
 ponto ($\mathtt{F\,F\,F\,F\,V\,V\,V}$). A busca binária encontra o primeiro
 verdadeiro com $\bigO{\log(\mathit{hi} - \mathit{lo})}$ avaliações.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=8mm]
+    \foreach \v [count=\k from 0] in {F, F, F, F, F, F, F, F, V, V, V, V, V, V, V} {
+      \node[celula] (o-\k) at (\k, 0) {\v};
+      \node[indice, below=0pt of o-\k] {\k};
+    }
+    \node[celula, destaque] at (o-8) {V};
+    \node[anchor=east] at (-0.6, 0) {$\mathit{ok}(T)$};
+    \draw[vetor] (8, 1) node[above, rotulo] {primeiro verdadeiro} -- (8, 0.45);
+    \draw[decorate, decoration={brace, mirror, amplitude=4pt}]
+      (-0.3, -0.8) -- (7.3, -0.8) node[midway, below=4pt, rotulo] {tempo insuficiente};
+    \draw[decorate, decoration={brace, mirror, amplitude=4pt}]
+      (7.7, -0.8) -- (14.3, -0.8) node[midway, below=4pt, rotulo] {tempo suficiente};
+  \end{tikzpicture}
+  \caption{Um predicado monótono: depois do primeiro V, só há V. A busca
+    procura a fronteira olhando poucas posições, sem calcular a linha
+    inteira.}
+  \label{fig:fundamentos:predicado}
+\end{figure}
 
 Isso transforma problemas de \emph{otimização} (``qual o menor tempo?'')
 em problemas de \emph{decisão} (``dá para fazer em tempo $T$?''), que
@@ -524,6 +1082,53 @@ costumam ser bem mais fáceis.
   máquina mais rápida já basta). A função \cpp|tempo_minimo| do
   \cref{cod:busca-binaria} resolve o problema em $\bigO{n \log(t \cdot
   \min k_i)}$.
+
+  Com $k = [3, 2, 5]$ e $t = 7$, o limite inicial é $7 \cdot 2 = 14$ (os
+  valores da \cref{fig:fundamentos:predicado} são os deste caso):
+  \begin{center}
+  \begin{tabular}{@{}cclc@{}}
+    \toprule
+    $[\mathit{lo}, \mathit{hi}]$ & $T = \mathit{mid}$ & \textbf{Produtos em $T$ segundos} & \textbf{Basta?} \\
+    \midrule
+    $[0, 14]$ & 7 & $\floor{7/3} + \floor{7/2} + \floor{7/5} = 2 + 3 + 1 = 6$ & não \\
+    $[8, 14]$ & 11 & $3 + 5 + 2 = 10$ & sim \\
+    $[8, 11]$ & 9 & $3 + 4 + 1 = 8$ & sim \\
+    $[8, 9]$ & 8 & $2 + 4 + 1 = 7$ & sim \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Sobra $[8, 8]$: a resposta é 8 segundos.
+\end{exemplo}
+
+\paragraph{Como reconhecer.}
+Desconfie de busca binária na resposta quando o enunciado pede ``o menor
+valor tal que\ldots'', ``o maior valor tal que\ldots'' ou ``minimize o
+máximo''. Antes de programar, responda a três perguntas:
+\begin{enumerate}
+  \item Se alguém me \emph{desse} a resposta $x$, eu saberia verificar
+    rapidamente se ela serve?
+  \item Se $x$ serve, todo valor maior também serve (ou todo valor menor)?
+  \item Entre quais limites a resposta certamente está?
+\end{enumerate}
+Se a segunda resposta for ``não'', a busca binária descarta metades que
+não poderia e erra sem avisar.
+
+\paragraph{O último verdadeiro.}
+Quando se pede o \emph{maior} valor que serve, o predicado vem ao
+contrário: $\mathtt{V\,V\,V\,V\,F\,F\,F}$. Agora, se $\mathit{mid}$ serve,
+a resposta está em $[\mathit{mid}, \mathit{hi}]$; se não serve, está em
+$[\mathit{lo}, \mathit{mid} - 1]$. É a função \cpp|ultimo_verdadeiro|, e
+nela o meio é arredondado para \emph{cima}.
+
+\begin{exemplo}[Maior $x$ com $x^2 \le 30$]
+  Com $[\mathit{lo}, \mathit{hi}] = [0, 30]$, o meio vale 15 e
+  $225 > 30$: $[0, 14]$. Depois, 7 ($49 > 30$): $[0, 6]$; 3 ($9 \le 30$):
+  $[3, 6]$; 5 ($25 \le 30$): $[5, 6]$; 6 ($36 > 30$): $[5, 5]$. A resposta
+  é 5.
+
+  Repare no intervalo $[5, 6]$. Com o meio arredondado para baixo, seria
+  $\mathit{mid} = 5$, que serve, e o intervalo continuaria $[5, 6]$ para
+  sempre. Arredondando para cima, testamos o 6 e o laço termina.
 \end{exemplo}
 
 \subsection{Busca em reais}
@@ -535,6 +1140,25 @@ acontecer por erros de arredondamento), fazemos um número fixo de
 iterações: cada uma divide o intervalo por 2, e 100 iterações reduzem
 qualquer intervalo razoável abaixo da precisão do \cpp|double|.
 
+\begin{exemplo}[$\sqrt{2}$ por busca binária]
+  Procuramos o menor $x$ em $[1, 2]$ com $x^2 \ge 2$.
+  \begin{center}
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    $[\mathit{lo}, \mathit{hi}]$ & $\mathit{mid}$ & $\mathit{mid}^2$ & \textbf{$\ge 2$?} \\
+    \midrule
+    $[1;\ 2]$ & $1{,}5$ & $2{,}25$ & sim \\
+    $[1;\ 1{,}5]$ & $1{,}25$ & $1{,}5625$ & não \\
+    $[1{,}25;\ 1{,}5]$ & $1{,}375$ & $1{,}890625$ & não \\
+    $[1{,}375;\ 1{,}5]$ & $1{,}4375$ & $2{,}06640625$ & sim \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Depois de 4 passos, sabemos que $\sqrt 2$ está em $[1{,}375;\ 1{,}4375]$.
+  Cada 10 passos dão mais ou menos 3 casas decimais, pois
+  $2^{10} \approx 10^3$.
+\end{exemplo}
+
 \codigo[label=cod:busca-binaria]{busca-binaria.cpp}{Busca binária: em vetor, na resposta e em reais}
 
 \complexidade{\bigO{\log n} \text{ avaliações do predicado}}{\bigO{1}}
@@ -544,7 +1168,8 @@ qualquer intervalo razoável abaixo da precisão do \cpp|double|.
     \item \textbf{Laço infinito.} Com \cpp|mid = (lo + hi) / 2|, a
       atualização deve ser \cpp|hi = mid| e \cpp|lo = mid + 1|. Usar
       \cpp|lo = mid| faz o laço parar de progredir quando
-      $\mathit{hi} = \mathit{lo} + 1$.
+      $\mathit{hi} = \mathit{lo} + 1$. Se você precisa de \cpp|lo = mid|,
+      arredonde para cima: \cpp|mid = lo + (hi - lo + 1) / 2|.
     \item \textbf{Limites.} O valor inicial de $\mathit{hi}$ precisa ser
       uma resposta garantidamente válida, e $\mathit{lo}$ precisa cobrir a
       menor resposta possível. Limites errados dão respostas erradas sem
@@ -557,10 +1182,22 @@ qualquer intervalo razoável abaixo da precisão do \cpp|double|.
   \end{itemize}
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Counting 2}{https://atcoder.jp/contests/abc231/tasks/abc231_c}{AtCoder ABC 231 C}{Busca em vetor ordenado: escreva a sua, sem \texttt{lower\_bound}.}
+  \praticar{Factory Machines}{https://cses.fi/problemset/task/1620}{CSES}{Busca na resposta: primeiro verdadeiro.}
+  \praticar{Buy an Integer}{https://atcoder.jp/contests/abc146/tasks/abc146_c}{AtCoder ABC 146 C}{Busca na resposta: último verdadeiro.}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Busca ternária}
 \label{sec:fundamentos:busca-ternaria}
 \indexardef{busca ternaria@busca ternária}
+
+A busca binária precisa de um predicado que muda uma única vez. Há
+problemas em que a função sobe até um pico e depois desce: por exemplo, o
+lucro em função do preço, que é baixo se o preço é baixo demais (ganha-se
+pouco por venda) e também se é alto demais (ninguém compra). Onde está o
+pico?
 
 Uma função $f$ é \termo{unimodal} em $[\mathit{lo}, \mathit{hi}]$ se é
 estritamente crescente até um ponto máximo e estritamente decrescente
@@ -574,6 +1211,33 @@ $m_1 < m_2$ que dividem o intervalo em três partes:
   \item caso contrário, pelo mesmo argumento, descartamos $(m_2, \mathit{hi}]$.
 \end{itemize}
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=6.5mm, y=0.7mm]
+    \fill[black!12] (0, 0) rectangle (4, 55);
+    \draw[->, >={Stealth[length=1.8mm]}, black!60] (-0.3, 0) -- (13, 0) node[right, rotulo] {$x$};
+    \draw[thick, domain=0:12, samples=60] plot (\x, {50 - (\x - 7)*(\x - 7)});
+    \foreach \x/\y/\n in {4/41/{$m_1 = 4$}, 8/49/{$m_2 = 8$}} {
+      \draw[auxiliar] (\x, 0) -- (\x, \y);
+      \node[ponto] at (\x, \y) {};
+      \node[rotulo, below] at (\x, 0) {\n};
+    }
+    \node[rotulo, above left] at (4, 41) {$41$};
+    \node[rotulo, above right] at (8, 49) {$49$};
+    \node[rotulo, below] at (0, 0) {$\mathit{lo} = 0$};
+    \node[rotulo, below] at (12, 0) {$\mathit{hi} = 12$};
+    \node[rotulo] at (2, 8) {descartado};
+  \end{tikzpicture}
+  \caption{Primeiro passo para $f(x) = 50 - (x - 7)^2$. Como
+    $f(4) < f(8)$, a função ainda estava subindo em $m_1 = 4$: o pico não
+    está à esquerda dele.}
+  \label{fig:fundamentos:ternaria}
+\end{figure}
+
+A comparação só diz de que lado o pico \emph{não} está. Na
+\cref{fig:fundamentos:ternaria}, ele poderia estar entre $m_1$ e $m_2$ ou
+depois de $m_2$, e por isso só um terço é descartado de cada vez.
+
 Cada passo mantém $2/3$ do intervalo, então são necessários
 $\bigO{\log n}$ passos (com base $3/2$). Em reais, fazemos um número fixo
 de iterações; em inteiros, paramos quando restam poucos candidatos e
@@ -582,6 +1246,28 @@ testamos todos.
 \codigo[label=cod:busca-ternaria]{busca-ternaria.cpp}{Busca ternária em reais e em inteiros}
 
 \complexidade{\bigO{\log n} \text{ avaliações de } f}{\bigO{1}}
+
+\begin{exemplo}[$f(x) = 50 - (x - 7)^2$ nos inteiros de $0$ a $12$]
+  \begin{center}
+  \begin{tabular}{@{}cccl@{}}
+    \toprule
+    $[\mathit{lo}, \mathit{hi}]$ & $m_1, m_2$ & $f(m_1), f(m_2)$ & \textbf{Decisão} \\
+    \midrule
+    $[0, 12]$ & $4, 8$ & $41, 49$ & $f(m_1) < f(m_2)$: $\mathit{lo} = 5$ \\
+    $[5, 12]$ & $7, 10$ & $50, 41$ & $\mathit{hi} = 10$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Em inteiros, o próprio $m_1$ pode ser descartado no primeiro caso
+  ($f(m_2)$ é maior que $f(m_1)$), e por isso
+  $\mathit{lo} = m_1 + 1$. O laço continua até sobrarem poucos valores, e
+  aí todos são testados: a resposta é $x = 7$, com $f(7) = 50$.
+\end{exemplo}
+
+\begin{dica}
+  Para achar o \emph{mínimo} de uma função que desce e depois sobe, inverta
+  a comparação, ou procure o máximo de $-f$.
+\end{dica}
 
 \begin{cuidado}
   A busca ternária exige unimodalidade \emph{estrita}. Se $f$ tem trechos
@@ -596,10 +1282,20 @@ testamos todos.
   \cpp|ok(x) = f(x) > f(x + 1)|.
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Freefall}{https://atcoder.jp/contests/abc279/tasks/abc279_d}{AtCoder ABC 279 D}{Mínimo de uma função que desce e depois sobe (a variável é o número de operações, um inteiro).}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Manipulação de bits}
 \label{sec:fundamentos:bits}
 \indexardef{manipulacao de bits@manipulação de bits}\indexardef{mascara de bits@máscara de bits}
+
+O computador guarda todo inteiro em binário (\cref{cap:cpp}), e os
+operadores de bits trabalham em cada posição separadamente: o bit $i$ do
+resultado depende só do bit $i$ de cada operando. O E dá 1 quando os
+\emph{dois} bits são 1; o OU, quando \emph{pelo menos um} é 1; o XOR,
+quando eles são \emph{diferentes}.
 
 \begin{center}
 \renewcommand{\arraystretch}{1.15}
@@ -627,6 +1323,62 @@ a $2^n - 1$ visita todos os subconjuntos: é a base da busca completa
 (\cref{sec:paradigmas:busca-completa}) e da DP sobre subconjuntos
 (\cref{cap:dp}).
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \foreach \i/\v [count=\k from 0] in {4/0, 3/1, 2/1, 1/0, 0/1} {
+      \node[celula] (b-\k) at (\k*0.9, 0) {\v};
+      \node[indice, above=0pt of b-\k] {bit \i};
+      \ifnum\v=1\relax \node[celula, destaque] at (b-\k) {\v}; \fi
+    }
+    \foreach \k/\t in {0/{}, 1/{$8$}, 2/{$4$}, 3/{}, 4/{$1$}}
+      \node[rotulo, below=1pt of b-\k] {\t};
+    \node[anchor=west] at (4.4, 0) {$= 8 + 4 + 1 = 13$, o conjunto $\{0, 2, 3\}$};
+  \end{tikzpicture}
+  \caption{A máscara 13 como conjunto: os bits ligados (em cinza) são os
+    elementos que pertencem a ele. O bit 0 é o da direita.}
+  \label{fig:fundamentos:mascara}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llll@{}}
+  \toprule
+  \textbf{Quero\ldots} & \textbf{Código} & \textbf{Com $m = 13 = 01101_2$} & \textbf{Dá} \\
+  \midrule
+  saber se $i$ pertence & \cpp|m >> i & 1| & $i = 2$: $00011_2$, último bit 1 & sim \\
+  incluir $i$ & \cpp-m | (1 << i)- & $i = 1$: liga o bit 1 & $01111_2 = 15$ \\
+  tirar $i$ & \cpp|m & ~(1 << i)| & $i = 3$: desliga o bit 3 & $00101_2 = 5$ \\
+  trocar $i$ & \cpp-m ^ (1 << i)- & $i = 0$: inverte o bit 0 & $01100_2 = 12$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{exemplo}[Todos os subconjuntos de três itens]
+  Os itens pesam $5$, $3$ e $8$. Cada máscara de $0$ a $7$ é uma escolha, e
+  o item $i$ entra quando o bit $i$ está ligado:
+  \begin{center}
+  \begin{tabular}{@{}l*{8}{c}@{}}
+    \toprule
+    máscara & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+    em binário & 000 & 001 & 010 & 011 & 100 & 101 & 110 & 111 \\
+    itens & & 0 & 1 & 0, 1 & 2 & 0, 2 & 1, 2 & 0, 1, 2 \\
+    peso & 0 & 5 & 3 & 8 & 8 & 13 & 11 & 16 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\begin{codigocpp}
+for (int m = 0; m < (1 << n); m++) {      // cada subconjunto
+    int soma = 0;
+    for (int i = 0; i < n; i++)           // cada item
+        if (m >> i & 1) soma += peso[i];
+    // ... usa a soma deste subconjunto
+}
+\end{codigocpp}
+  São $2^n$ máscaras com $n$ testes cada: $\bigO{2^n \cdot n}$, bom até
+  $n \approx 20$.
+\end{exemplo}
+
 \paragraph{Truques úteis.}
 \begin{itemize}
   \item \cpp|x & (x - 1)| desliga o bit 1 mais baixo de $x$; $x$ é potência
@@ -639,6 +1391,11 @@ a $2^n - 1$ visita todos os subconjuntos: é a base da busca completa
     um vetor em que todos aparecem duas vezes, exceto um, é esse elemento.
 \end{itemize}
 
+Com $x = 12 = 1100_2$: $x - 1 = 1011_2$, e \cpp|x & (x - 1)| dá
+$1000_2 = 8$, isto é, o 12 sem o seu bit mais baixo. Já \cpp|x & -x| dá
+$0100_2 = 4$, só o bit mais baixo. E o XOR de $[4, 7, 4, 9, 7]$ é $9$: as
+duas cópias de $4$ se cancelam, e as de $7$ também, em qualquer ordem.
+
 \paragraph{Submáscaras.}
 \indexardef{submascara@submáscara}
 Muitas DPs precisam, para cada máscara $m$, percorrer todas as suas
@@ -646,6 +1403,11 @@ Muitas DPs precisam, para cada máscara $m$, percorrer todas as suas
 em ordem decrescente: subtrair 1 de $s$ desliga o bit mais baixo e liga
 todos os bits abaixo dele, e o \cpp|& m| descarta os bits fora de $m$. O
 resultado é a maior submáscara de $m$ menor que $s$.
+
+Para $m = 13 = 1101_2$, a sequência é $13, 12, 9, 8, 5, 4, 1, 0$: são
+$2^3 = 8$ submáscaras, uma para cada escolha dos três bits ligados. Por
+exemplo, de $12 = 1100_2$ vamos a $11 = 1011_2$, e o \cpp|& m| apaga o bit
+1, que não está em $m$: sobra $1001_2 = 9$.
 
 \codigo[label=cod:bits]{bits.cpp}{Operações com máscaras, subconjuntos e submáscaras}
 
@@ -716,6 +1478,12 @@ custa uma única atualização, e o que se mantém (uma soma, um XOR, um
       comportamento indefinido.
   \end{itemize}
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Switches}{https://atcoder.jp/contests/abc128/tasks/abc128_c}{AtCoder ABC 128 C}{Testar todas as máscaras, com a tabela de operações desta seção.}
+  \praticar{Submask}{https://atcoder.jp/contests/abc269/tasks/abc269_c}{AtCoder ABC 269 C}{Percorrer as submáscaras de um número.}
+  \praticar{Gray Code}{https://cses.fi/problemset/task/2205}{CSES}{Código de Gray.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

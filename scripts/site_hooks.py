@@ -32,7 +32,7 @@ PROVAS = {("Primeira fase", 2023): 104555, ("Primeira fase", 2024): 105327, ("Pr
           ("Primeira fase", 2026): 106679, ("Final", 2023): 104736, ("Final", 2024): 105505, ("Final", 2025): 106178,
           ("Final", 2026): 106849}
 
-capitulos, topicos, problemas, extras, trilhas, simulados, maratona = [], {}, {}, {}, {}, [], {}
+capitulos, topicos, problemas, praticas, extras, trilhas, simulados, maratona = [], {}, {}, {}, {}, {}, [], {}
 
 
 def _le(nome):
@@ -57,7 +57,7 @@ def _confere():
 def on_config(config):
     capitulos[:] = _le("capitulos.yml")
     simulados[:] = _le("simulados.yml")
-    for destino, nome in ((topicos, "topicos.yml"), (problemas, "problemas.yml"), (extras, "problemas-site.yml"),
+    for destino, nome in ((topicos, "topicos.yml"), (problemas, "problemas.yml"), (praticas, "praticas.yml"), (extras, "problemas-site.yml"),
                           (trilhas, "trilhas.yml"), (maratona, "maratona.yml")):
         destino.clear()
         destino.update(_le(nome))
@@ -70,7 +70,8 @@ def on_config(config):
 
 # --- problemas ------------------------------------------------------------
 def _da_pagina(chave):
-    """Problemas da página: os do capítulo com a mesma técnica e os do site."""
+    """Problemas da página: os do capítulo com a mesma técnica, os do site e os
+    da caixa "Pratique esta seção" da apostila, marcados com da_secao."""
     pasta = chave.split("/")[0]
     padrao = topicos[chave].get("tecnicas")
     lista = {}
@@ -82,6 +83,9 @@ def _da_pagina(chave):
         base = lista.get(p["url"]) or do_capitulo.get(p["url"]) or _procura(p["url"])
         if base or "nome" in p:
             lista[p["url"]] = {**(base or {}), **p}
+    for p in praticas.get(chave, []):
+        base = lista.get(p["url"]) or _procura(p["url"])
+        lista[p["url"]] = {**base, **p, "da_secao": True}
     return sorted(lista.values(), key=lambda p: p["nivel"])
 
 
@@ -120,6 +124,19 @@ def _problema(p, atributos=""):
 
 def _lista(ps):
     return '<ul class="problemas">' + "".join(_problema(p) for p in ps) + "</ul>"
+
+
+def _listas_da_pagina(ps):
+    """Primeiro os exercícios da seção; depois, o resto do assunto."""
+    da_secao = [p for p in ps if p.get("da_secao")]
+    if not da_secao:
+        return _lista(ps)
+    md = ("### Para praticar esta seção { #pratique }\n\n"
+          f"Saem com o que foi ensinado até aqui.\n\n{_lista(da_secao)}")
+    if outros := [p for p in ps if not p.get("da_secao")]:
+        md += ("\n\n### Outros problemas do assunto { #outros-problemas }\n\n"
+               f"Alguns pedem também técnicas de outras seções ou capítulos.\n\n{_lista(outros)}")
+    return md
 
 
 def _todos():
@@ -285,7 +302,7 @@ def on_page_markdown(markdown, *, page, config, files):
         page.meta.setdefault("description", topicos[chave]["resumo"])
         markdown = f"{markdown[:titulo.end()]}\n\n{_cabecalho(chave, markdown, len(ps))}\n{markdown[titulo.end():]}"
         if ps:
-            markdown += (f"\n\n## Problemas {{ #problemas }}\n\n{_lista(ps)}\n\n"
+            markdown += (f"\n\n## Problemas {{ #problemas }}\n\n{_listas_da_pagina(ps)}\n\n"
                          f"Mais problemas deste capítulo na [lista completa](../praticar/problemas.md#cap-{cap['numero']}).\n")
     elif cap and slug == "index" and titulo:
         page.meta.setdefault("title", cap["titulo"])  # a abertura vem antes do título

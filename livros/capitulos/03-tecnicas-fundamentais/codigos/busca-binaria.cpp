@@ -25,6 +25,18 @@ ll primeiro_verdadeiro(ll lo, ll hi, F ok) {
     return lo;
 }
 
+//     Para o ÚLTIMO x com ok(x) verdadeiro (verdadeiro, ..., falso), com
+//     ok(lo) verdadeiro. O meio arredonda para cima, ou o laço não para.
+template <class F>
+ll ultimo_verdadeiro(ll lo, ll hi, F ok) {
+    while (lo < hi) {
+        ll mid = lo + (hi - lo + 1) / 2;
+        if (ok(mid)) lo = mid;
+        else hi = mid - 1;
+    }
+    return lo;
+}
+
 // (3) Versão para reais: menor x em [lo, hi] (aproximado) com ok(x).
 //     Número fixo de iterações: cada uma divide o intervalo por 2.
 template <class F>

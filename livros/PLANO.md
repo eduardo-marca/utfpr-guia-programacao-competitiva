@@ -561,6 +561,18 @@ Final.
 - [x] Versão `2.3` em `config/metadados.tex` e no `CHANGELOG.md`
 - [ ] Tag `v2.3` (no commit do merge)
 
+## Versão 2.4 — Capítulos iniciais → `v2.4`
+
+Pedido do Eduardo em 01/01/2027: os capítulos 1 a 4 são os mais importantes
+para quem nunca participou de uma maratona.
+
+- [x] Explicações, exemplos e figuras dos capítulos 1 a 4
+- [x] Caixa "Pratique esta seção", com problemas que só usam o que a seção
+      ensinou
+- [ ] Problema de busca binária em reais para a seção 3.6 (falta um que use
+      só isso)
+- [ ] Levar a caixa aos capítulos 5 em diante
+
 ### Adiados, sem versão marcada
 
 Decisão de 26/12/2026: não seguram a 2.3 e entram se houver demanda.

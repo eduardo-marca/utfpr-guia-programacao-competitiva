@@ -7,6 +7,7 @@ ABB
 ADjacent
 AGC
 AGM
+AWC
 Ackermann
 Aho
 Alphametic
@@ -107,6 +108,7 @@ Kleinberg
 Kool
 Kosaraju
 Kruskal
+Kth
 Kummer
 König
 LCA
@@ -189,6 +191,7 @@ Subsequence
 Substring
 Substrings
 Subtree
+Subvetores
 TABs
 TLE
 Takahashi
@@ -244,6 +247,7 @@ contrapositiva
 coprime
 cout
 cp
+ctz
 deque
 desl
 desreferenciado

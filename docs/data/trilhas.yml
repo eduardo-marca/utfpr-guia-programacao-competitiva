@@ -2,8 +2,9 @@
 #   nivel:  nível máximo dos problemas recomendados na etapa (1 a 4)
 #   grupos: título do grupo e as páginas, na ordem de estudo
 #   problemas (opcional, no fim): troca os problemas escolhidos para uma página
-# Sem escolha manual, cada página recebe até três problemas dela: primeiro os
-# essenciais, depois os mais fáceis, sem repetir o que já apareceu na trilha.
+# Sem escolha manual, cada página recebe os exercícios da caixa "Pratique esta
+# seção" da apostila. Se não houver, até três problemas dela: primeiro os
+# essenciais, depois os mais fáceis. Nada se repete na trilha.
 etapas:
 - nivel: 1
   grupos:
@@ -35,9 +36,6 @@ etapas:
     Comece por aqui: [08-arvores/hld, 08-arvores/centroide, 09-fluxo-e-emparelhamento/custo-minimo, 09-fluxo-e-emparelhamento/modelagem, 06-programacao-dinamica/otimizacoes, 12-matrizes-e-polinomios/fft, 12-matrizes-e-polinomios/ntt, 14-strings/aho-corasick, 14-strings/suffix-automaton, 15-geometria/circulos, 16-topicos-adicionais/offline]
 
 problemas:
-  04-paradigmas/divisao-conquista:
-  - https://cses.fi/problemset/task/1095  # Exponentiation
-  - https://cses.fi/problemset/task/2205  # Gray Code
   06-programacao-dinamica/fundamentos:
   - https://cses.fi/problemset/task/1637  # Removing Digits
   - https://cses.fi/problemset/task/1633  # Dice Combinations

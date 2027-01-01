@@ -10,8 +10,9 @@ O que ele faz:
 - os códigos .cpp são copiados para codigos/<NN-capitulo>/ e incluídos nas
   páginas com "--8<--";
 - as figuras TikZ viram SVG em docs/assets/figuras/;
-- as listas por nível do livro de exercícios viram docs/data/problemas.yml, e
-  os simulados, docs/data/simulados.yml;
+- as listas por nível do livro de exercícios viram docs/data/problemas.yml, os
+  exercícios de cada seção, docs/data/praticas.yml, e os simulados,
+  docs/data/simulados.yml;
 - a seção "O que cai na Maratona" vira o texto de docs/praticar/o-que-cai.md,
   com a tabela por prova em docs/data/maratona.yml;
 - as provas comentadas do livro de exercícios viram docs/editoriais/sbcAAAA/ e
@@ -540,7 +541,7 @@ class Conversor:
     def ambientes(self, tex):
         """Troca os ambientes especiais (de fora para dentro) por marcadores."""
         nomes = "|".join([*CAIXAS, "codigocpp", "terminal", "figure", "table", "tabular", "tabularx", "longtable",
-                          "center", "tikzpicture", "algorithm", "problemas", "description"])
+                          "center", "tikzpicture", "algorithm", "problemas", "praticasecao", "description"])
         padrao = re.compile(
             r"\\begin\{(" + nomes + r")\}|\\(codigo(?:arquivo|shell|make|texto)?)(?=[\[{])|\\(complexidade)(?=\{)"
         )
@@ -609,7 +610,7 @@ class Conversor:
             return self.ambientes("\\begin{itemize}" + corpo + "\\end{itemize}")
         if env == "algorithm":
             return self.algoritmo(corpo)
-        if env == "problemas":
+        if env in ("problemas", "praticasecao"):  # ver le_problemas e le_praticas
             return ""
         raise ValueError(env)
 
@@ -919,6 +920,25 @@ def le_problemas(apostila, capitulos):
     return problemas
 
 
+def le_praticas(capitulos, problemas):
+    """Exercícios de cada seção (praticasecao): página -> [url e objetivo].
+
+    O nível e a técnica vêm das listas do livro de exercícios.
+    """
+    conhecidos = {p["url"] for lista in problemas.values() for p in lista}
+    praticas, avisos = {}, []
+    for cap in capitulos:
+        for s in cap.paginas:
+            itens = []
+            troca_macro(s.corpo, "praticar", 4, lambda o, a: itens.append(
+                {"url": a[1].replace("\\", ""), "objetivo": texto_simples(a[3])}) or "")
+            if itens:
+                praticas[f"{cap.pasta}/{s.slug}"] = itens
+            avisos += [f"{cap.pasta}/{s.slug}: {p['url']} não está em nenhuma lista do livro de exercícios"
+                       for p in itens if p["url"] not in conhecidos]
+    return praticas, avisos
+
+
 def le_simulados(apostila):
     """Os simulados do livro de exercícios, com o gabarito (sem soluções)."""
     pasta = apostila / "pratica" / "A-listas-mistas"
@@ -1135,7 +1155,11 @@ def importa(capitulos, refs):
     aviso = "# Gerado por scripts/importar_apostila.py; não edite à mão.\n"
     opcoes = dict(allow_unicode=True, sort_keys=False, width=1000)
     (dados / "capitulos.yml").write_text(aviso + yaml.safe_dump(indice, **opcoes), encoding="utf-8")
-    (dados / "problemas.yml").write_text(aviso + yaml.safe_dump(le_problemas(apostila, capitulos), **opcoes), encoding="utf-8")
+    problemas = le_problemas(apostila, capitulos)
+    (dados / "problemas.yml").write_text(aviso + yaml.safe_dump(problemas, **opcoes), encoding="utf-8")
+    praticas, avisos = le_praticas(capitulos, problemas)
+    conv.avisos += avisos
+    (dados / "praticas.yml").write_text(aviso + yaml.safe_dump(praticas, **opcoes), encoding="utf-8")
     simulados = le_simulados(apostila)
     for p in (p for s in simulados for p in s["problemas"]):
         p["capitulo"] = refs[p["capitulo"]][2].split("/")[0]

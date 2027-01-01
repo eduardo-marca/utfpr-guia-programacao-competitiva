@@ -1,5 +1,5 @@
-// Técnica de dois ponteiros: três aplicações clássicas, todas lineares
-// por iteração externa.
+// Técnica de dois ponteiros: três aplicações clássicas. As duas primeiras
+// são O(n); a terceira (3SUM) repete a primeira n vezes: O(n^2).
 
 // (1) Par com soma x num vetor ORDENADO: índices {i, j} com i < j,
 //     ou {-1, -1} se não existir. O(n).

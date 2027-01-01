@@ -16,6 +16,13 @@ int main() {
             if (ok) best = max(best, sz(s));
         }
         assert(max_intervalos_disjuntos(iv) == best);
+        int menos = n;  // força bruta: todos os conjuntos de pontos 0..14
+        for (int m = 0; m < (1 << 15) && it < 100; m++) {
+            bool ok = true;
+            for (auto [l, r] : iv) ok &= (m >> l & ((1 << (r - l + 1)) - 1)) != 0;
+            if (ok) menos = min(menos, __builtin_popcount(m));
+        }
+        if (it < 100) assert(min_pontos(iv) == menos);
         vi ord(n);      // força bruta: todas as ordens das tarefas
         iota(all(ord), 0);
         ll bl = LLONG_MIN;
@@ -27,5 +34,8 @@ int main() {
         assert(lucro_tarefas(tf) == bl);
     }
     assert(troco_guloso({100, 50, 25, 10, 5, 1}, 289) == 2 + 1 + 1 + 1 + 4);
+    assert(min_pontos({{1, 4}, {2, 6}, {5, 8}, {7, 9}}) == 2);
+    assert(lucro_tarefas({{6, 10}, {3, 8}, {4, 20}}) == 15);
+    assert(troco_guloso({100, 50, 25, 10, 5, 1}, 92) == 6);
     assert(troco_guloso({4, 3, 1}, 6) == 3);   // ótimo seria 2 (3 + 3)
 }

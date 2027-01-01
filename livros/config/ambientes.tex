@@ -7,6 +7,7 @@
 %    \begin{cuidado}[...]     armadilha comum, caso de borda, overflow...
 %    \begin{exemplo}[...]     exemplo resolvido / simulação passo a passo
 %    \begin{nota}[...]        observação, curiosidade, leitura extra
+%    \begin{praticasecao}     exercícios de uma seção (use \praticar)
 %    \begin{problemas}        lista de problemas recomendados (use \problema)
 %
 %  Teoremas (numerados por capítulo):
@@ -75,6 +76,21 @@
    e com a técnica de cada um, no Capítulo~\thechapter\ da
    \emph{Prática Comentada} (\texttt{pratica.pdf}).}\end{tcolorbox}}
 \newcommand{\problema}[3]{\item \href{#2}{#1} \hfill{\small\textcolor{cornota}{#3}}}
+
+% --- Exercícios de uma seção ---------------------------------------------------
+%  \begin{praticasecao}
+%    \praticar{Nome do problema}{https://...}{CSES 1646}{O que ele treina.}
+%  \end{praticasecao}
+%  Fica no fim da seção. Só problemas que saem com o que já foi ensinado
+%  até ali; juntos, cobrem as técnicas da seção. No site, eles aparecem em
+%  "Para praticar esta seção", no fim da página.
+\newenvironment{praticasecao}{%
+  \begin{tcolorbox}[caixabase=corsecundaria,
+    title={\faPencil*\enspace Pratique esta seção}]
+  \begin{itemize}[leftmargin=1.2em,label=\textcolor{corsecundaria}{\faAngleRight}]}{%
+  \end{itemize}\end{tcolorbox}}
+\newcommand{\praticar}[4]{\item \href{#2}{#1} \hfill{\small\textcolor{cornota}{#3}}\\
+  {\small #4}}
 
 % --- Conteúdo pendente (rascunho) --------------------------------------------
 %  \pendente{O que deve ser escrito aqui.}

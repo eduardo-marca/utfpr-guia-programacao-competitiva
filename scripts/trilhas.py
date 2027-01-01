@@ -51,7 +51,8 @@ def recomendados(trilhas, da_pagina, procura):
             livres = [p for p in da_pagina(k) if p["url"] not in usados]
             no_nivel = [p for p in livres if p["nivel"] <= etapa["nivel"]]
             # tópico que só tem problemas mais difíceis: um deles, para não ficar sem prática
-            ps = sorted(no_nivel, key=lambda p: (not p.get("essencial"), p["nivel"]))[:POR_TOPICO] or livres[:1]
+            da_secao = [p for p in no_nivel if p.get("da_secao")]
+            ps = da_secao or sorted(no_nivel, key=lambda p: (not p.get("essencial"), p["nivel"]))[:POR_TOPICO] or livres[:1]
             escolha[k] = sorted(ps, key=lambda p: p["nivel"])
             usados.update(p["url"] for p in ps)
     return escolha
