@@ -52,6 +52,22 @@ primo, e o MMC, o \emph{maior}; daí
   Logo $\operatorname{mmc}(252, 105) = 252 \cdot 105 / 21 = 1260$.
 \end{exemplo}
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.027]
+    \draw (0, 0) rectangle (105, 105) (105, 0) rectangle (210, 105);
+    \draw (210, 63) rectangle (252, 105) (210, 21) rectangle (252, 63);
+    \draw[destaque] (210, 0) rectangle (231, 21) (231, 0) rectangle (252, 21);
+    \node at (52, 52) {105}; \node at (157, 52) {105};
+    \node[rotulo] at (231, 84) {42}; \node[rotulo] at (231, 42) {42};
+    \node[rotulo, anchor=west] at (254, 10) {21};
+  \end{tikzpicture}
+  \caption{Euclides com quadrados, para $252 \times 105$: cabem 2 quadrados de
+    lado 105, no que sobra cabem 2 de lado 42, e depois, 2 de lado 21, sem
+    sobra. O lado do último quadrado, 21, é o MDC.}
+  \label{fig:tn:euclides}
+\end{figure}
+
 \paragraph{Complexidade.} A cada dois passos, o maior número pelo menos
 cai pela metade: se $b \le a/2$, então $a \bmod b < b \le a/2$; senão,
 $a \bmod b = a - b < a/2$. Assim, o algoritmo de Euclides faz
@@ -82,6 +98,12 @@ consecutivos.
   o MMC de vários números cresce muito rápido e pode estourar
   \cpp|long long|; use \cpp|__int128| ou pare quando passar de um limite.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Multiple Clocks}{https://atcoder.jp/contests/abc070/tasks/abc070_c}{AtCoder ABC 070 C}{MMC de vários números, com cuidado para não estourar}
+  \praticar{Skip}{https://atcoder.jp/contests/abc109/tasks/abc109_c}{AtCoder ABC 109 C}{MDC das diferenças}
+  \praticar{Row GCD}{https://codeforces.com/problemset/problem/1458/A}{Codeforces 1458A}{$\text{mdc}(a, b) = \text{mdc}(a - kb, b)$ aplicado a um vetor}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Euclides estendido e equações diofantinas}
@@ -117,6 +139,23 @@ outras são
 Para encontrar, por exemplo, a solução com o menor $x \ge 0$, ajuste
 $k$ com divisão (\cref{cod:divisao}).
 
+\begin{exemplo}[Os coeficientes na volta da recursão]
+  Para $30x + 12y = \mdc(30, 12)$, a ida calcula os quocientes e a volta, os
+  coeficientes (leia as duas últimas colunas de baixo para cima):
+  \begin{center}
+  \begin{tabular}{@{}ccccc@{}}
+    \toprule
+    $a$ & $b$ & $\floor{a/b}$ & $x = y_1$ & $y = x_1 - \floor{a/b}\, y_1$ \\
+    \midrule
+    30 & 12 & 2 & $1$ & $0 - 2 \cdot 1 = -2$ \\
+    12 & 6 & 2 & $0$ & $1 - 2 \cdot 0 = 1$ \\
+    6 & 0 & & $1$ & $0$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  De fato, $30 \cdot 1 + 12 \cdot (-2) = 6$.
+\end{exemplo}
+
 \codigo[label=cod:euclides-estendido]{euclides-estendido.cpp}{Euclides estendido e equação diofantina}
 
 \complexidade{\bigO{\log \min(a, b)}}{\bigO{\log \min(a, b)}}
@@ -133,6 +172,11 @@ $k$ com divisão (\cref{cod:divisao}).
   \cpp|__int128| (\cref{cod:int128}) nas contas intermediárias quando
   $a$, $b$ e $c$ forem grandes.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Line}{https://codeforces.com/problemset/problem/7/C}{Codeforces 7C}{Equação diofantina linear}
+  \praticar{Throne}{https://atcoder.jp/contests/abc186/tasks/abc186_e}{AtCoder ABC 186 E}{Escrever o problema como $ax + by = c$ e achar o menor $x$}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Aritmética modular}
@@ -202,6 +246,15 @@ Multiplicando $a^{p-1} \equiv 1$ por $a^{-1}$, obtemos $a^{p-2} \equiv
 a^{-1}$. O teorema também reduz expoentes: $a^e \equiv a^{e \bmod (p-1)}
 \Mod{p}$ quando $p \nmid a$ (CSES \emph{Exponentiation II}).
 
+\begin{exemplo}[Contas módulo 7]
+  O inverso de 3 é 5, pois $3 \cdot 5 = 15 \equiv 1$; por Fermat,
+  $3^{5} = 243 \equiv 5$. Então $12 / 3$ vira $12 \cdot 5 = 60 \equiv 4$, a
+  mesma resposta da divisão exata. Mesmo quando a divisão não é exata, o
+  inverso representa a fração: $1/3 \equiv 5$, e $5 \cdot 3 \equiv 1$.
+  Para $3^{100}$, reduzimos o expoente módulo $6$:
+  $3^{100} \equiv 3^{4} = 81 \equiv 4$.
+\end{exemplo}
+
 \paragraph{Inversos de $1$ a $n$ em $\bigO{n}$.} Escrevendo $p = \floor{p
 / i} \cdot i + (p \bmod i)$ e reduzindo módulo $p$:
 $\floor{p/i} \cdot i \equiv -(p \bmod i)$; multiplicando por
@@ -234,6 +287,12 @@ cout << c << ' ' << Mint(2).pow(100) << '\n';
   MOD}$). Num laço quente, pré-calcule os inversos necessários (como os
   fatoriais inversos do \cref{cap:combinatoria}).
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Exponentiation}{https://cses.fi/problemset/task/1095}{CSES}{Exponenciação rápida com módulo}
+  \praticar{Exponentiation II}{https://cses.fi/problemset/task/1712}{CSES}{Fermat: o expoente é reduzido módulo $p - 1$}
+  \praticar{Binomial Coefficients}{https://cses.fi/problemset/task/1079}{CSES}{Dividir por fatoriais com o inverso modular (a fórmula é $n!/(k!(n-k)!)$)}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Crivo de Eratóstenes}
@@ -355,6 +414,13 @@ dentro de $[L, R]$, começando no primeiro múltiplo $\ge \max(L, p^2)$.
   \end{itemize}
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Noldbach problem}{https://codeforces.com/problemset/problem/17/A}{Codeforces 17A}{Crivo de Eratóstenes}
+  \praticar{T-primes}{https://codeforces.com/problemset/problem/230/B}{Codeforces 230B}{Crivo até $10^6$ e quadrados perfeitos}
+  \praticar{Counting Divisors}{https://cses.fi/problemset/task/1713}{CSES}{Menor fator primo para fatorar muitos números}
+  \praticar{LCM Sequence}{https://atcoder.jp/contests/abc412/tasks/abc412_e}{AtCoder ABC 412 E}{Crivo segmentado}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Fatoração e divisores}
 \label{sec:tn:fatoracao}
@@ -394,6 +460,14 @@ divisores, e a soma deles é $15 \cdot 13 \cdot 6 = 1170$.
 $d \le \sqrt n$: percorra $d$ até a raiz e guarde os dois. Para listá-los
 em ordem, junte os pequenos com os grandes invertidos.
 
+\begin{exemplo}[Fatorando 84]
+  $d = 2$ divide duas vezes: sobra 21. $d = 3$ divide uma vez: sobra 7.
+  Para $d = 4$, $d^2 = 16 > 7$, e paramos. O 7 que sobrou é primo, e
+  $84 = 2^2 \cdot 3 \cdot 7$. Testamos só 2 e 3, embora a raiz de 84 seja
+  maior que 9: a condição $d^2 \le n$ usa o $n$ já reduzido. São
+  $3 \cdot 2 \cdot 2 = 12$ divisores, com soma $7 \cdot 4 \cdot 8 = 224$.
+\end{exemplo}
+
 \codigo[label=cod:fatoracao]{fatoracao.cpp}{Fatoração, número e soma de divisores, lista de divisores}
 
 \complexidade{\bigO{\sqrt n} \text{ (ou } \bigO{\log n} \text{ com } \mathit{spf}\text{)}}{\bigO{\log n}}
@@ -413,6 +487,12 @@ em ordem, junte os pequenos com os grandes invertidos.
   a divisão até a raiz é lenta demais: é preciso o rho de Pollard
   (\cref{sec:tn:primalidade}).
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Factorial and Multiple}{https://atcoder.jp/contests/abc280/tasks/abc280_d}{AtCoder ABC 280 D}{Divisão até a raiz e o expoente de cada primo}
+  \praticar{Divisor Analysis}{https://cses.fi/problemset/task/2182}{CSES}{Número, soma e produto dos divisores}
+  \praticar{Despojados}{https://judge.beecrowd.com/pt/problems/view/2661}{beecrowd 2661}{Contar divisores a partir dos primos distintos}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Função phi de Euler}
@@ -484,6 +564,12 @@ expoentes}: se $\mdc(a, m) = 1$, então $a^e \equiv a^{e \bmod
 \emph{Exponentiation II}, com $m$ primo): reduza $b^c$ módulo
 $\varphi(m) = m - 1$ primeiro.
 
+\begin{exemplo}[$3^{4^5} \bmod 7$]
+  Aqui, $\varphi(7) = 6$ e $4^5 = 1024 \equiv 4 \Mod{6}$, então a resposta é
+  $3^4 = 81 \equiv 4 \Mod{7}$. Reduzir o expoente módulo 7 daria
+  $1024 \equiv 2$ e $3^2 \equiv 2$, que está errado.
+\end{exemplo}
+
 \paragraph{Sem a hipótese de coprimos.}
 Quando $\mdc(a, m) \ne 1$, vale o \emph{teorema de Euler generalizado}:
 \[
@@ -503,6 +589,11 @@ potências como $a_1^{a_2^{a_3^{\cdots}}} \bmod m$ (CF \emph{Power Tower}).
   $b^c \bmod m$ e usar como expoente é um erro comum. Com $m$ primo,
   reduza módulo $m - 1$, e lembre que $a \equiv 0$ é um caso à parte.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Same GCDs}{https://codeforces.com/problemset/problem/1295/D}{Codeforces 1295D}{Transformar o MDC numa contagem de coprimos}
+  \praticar{Power Tower}{https://codeforces.com/problemset/problem/906/D}{Codeforces 906D}{Torre de potências com o teorema generalizado}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Teorema chinês do resto}
@@ -528,6 +619,23 @@ $(x \bmod m_1, \ldots, x \bmod m_k)$. Isso
 primos diferentes, e \emph{separar} um módulo composto em potências de
 primos, onde o problema é mais fácil.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=9mm, y=7mm]
+    \foreach \l [count=\i from 0] in {{0,6,12,3,9}, {10,1,7,13,4}, {5,11,2,8,14}}
+      \foreach \v [count=\j from 0] in \l
+        \node[celula, minimum width=9mm, minimum height=7mm] at (\j, -\i) {\v};
+    \node[celula, destaque, minimum width=9mm, minimum height=7mm] at (3, -2) {8};
+    \foreach \j in {0,...,4} \node[indice] at (\j, 0.8) {$\equiv \j$};
+    \foreach \i in {0,...,2} \node[indice] at (-1, -\i) {$\equiv \i$};
+    \node[rotulo] at (2, 1.4) {módulo 5}; \node[rotulo, rotate=90] at (-1.7, -1) {módulo 3};
+  \end{tikzpicture}
+  \caption{Os números de 0 a 14 pelos restos módulo 3 (linha) e módulo 5
+    (coluna). Cada par de restos aparece exatamente uma vez; o destaque é a
+    solução do exemplo, $x = 8$.}
+  \label{fig:tn:crt}
+\end{figure}
+
 \paragraph{Juntando duas congruências.} Com módulos quaisquer, seja
 $g = \mdc(m_1, m_2)$. Queremos $x = a_1 + m_1 k$ com
 $m_1 k \equiv a_2 - a_1 \Mod{m_2}$. Essa é uma equação diofantina
@@ -541,6 +649,14 @@ linear (\cref{sec:tn:euclides-estendido}):
 Para várias congruências, junte-as uma a uma, começando de
 $x \equiv 0 \Mod{1}$.
 
+\begin{exemplo}[Módulos não coprimos]
+  $x \equiv 1 \Mod{4}$ e $x \equiv 3 \Mod{6}$: $g = 2$ divide $3 - 1$, então
+  há solução, única módulo $\text{mmc}(4, 6) = 12$. De $x = 1 + 4k$ vem
+  $4k \equiv 2 \Mod{6}$, isto é, $2k \equiv 1 \Mod{3}$, e $k = 2$: $x = 9$.
+  Já $x \equiv 1 \Mod{4}$ e $x \equiv 2 \Mod{6}$ não tem solução: a primeira
+  diz que $x$ é ímpar, e a segunda, que é par.
+\end{exemplo}
+
 \codigo[label=cod:crt]{crt.cpp}{Teorema chinês do resto (módulos quaisquer)}
 
 \complexidade{\bigO{k \log M}}{\bigO{1}}
@@ -552,6 +668,11 @@ $x \equiv 0 \Mod{1}$.
   \cpp|long long|; se o mmc for maior, o problema certamente pede a
   resposta módulo outro número.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Oversleeping}{https://atcoder.jp/contests/abc193/tasks/abc193_e}{AtCoder ABC 193 E}{Juntar duas congruências e detectar quando não há solução}
+  \praticar{Remainders Game}{https://codeforces.com/problemset/problem/687/B}{Codeforces 687B}{Quando os restos conhecidos determinam o desconhecido}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Primalidade e fatoração rápida}
@@ -589,6 +710,14 @@ Esse conjunto de bases foi encontrado por busca computacional
 (J.~Sinclair). Outra opção usual e determinística para 64 bits são os 12
 primeiros primos como bases. Bases que são múltiplas de $n$ são
 puladas; por isso o código trata os primos pequenos antes.
+
+\begin{exemplo}[561 não engana o teste]
+  Para $n = 561$, $n - 1 = 560 = 35 \cdot 2^4$. Com a base 2, a sequência é
+  $2^{35} \equiv 263$, e elevando ao quadrado, $166$, $67$, $1$, $1$. O
+  último termo é 1, e o teste de Fermat seria enganado. Mas antes do
+  primeiro 1 vem 67, que não é $-1 \equiv 560$: achamos uma raiz quadrada de
+  1 diferente de $\pm 1$, então 561 é composto.
+\end{exemplo}
 
 \codigo[label=cod:miller-rabin]{miller-rabin.cpp}{Teste de primalidade de Miller-Rabin (64 bits)}
 
@@ -632,6 +761,13 @@ módulo $n$ sem achar nada ($x = y$), trocamos a constante $c$. Para
 fatorar por completo, testamos a primalidade com Miller-Rabin e
 aplicamos o rho recursivamente aos dois divisores encontrados.
 
+\begin{exemplo}[$n = 8051$]
+  Com $x_{i+1} = x_i^2 + 1$ e início em 2, os pares (tartaruga, lebre) são
+  $(5, 26)$, $(26, 7474)$ e $(677, 871)$. Os dois primeiros dão mdc 1. No
+  terceiro, $\mdc(871 - 677,\ 8051) = \mdc(194, 8051) = 97$, e
+  $8051 = 97 \cdot 83$: três passos, em vez das 82 divisões até o 83.
+\end{exemplo}
+
 \codigo[label=cod:pollard]{pollard.cpp}{Fatoração com o rho de Pollard}
 
 \complexidade{\bigO{n^{1/4} \log n} \text{ esperado por fator}}{\bigO{\log n}}
@@ -641,6 +777,11 @@ aplicamos o rho recursivamente aos dois divisores encontrados.
   primo (\cref{cod:crivo}) é mais simples e mais rápido. O rho vale a
   pena quando os números passam de $10^{12}$ ou são poucos e grandes.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Next Prime}{https://cses.fi/problemset/task/3396}{CSES}{Testar candidatos um a um com Miller-Rabin}
+  \praticar{Factorize}{https://judge.yosupo.jp/problem/factorize}{Library Checker}{Rho de Pollard}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Logaritmo discreto e raízes primitivas}
@@ -703,6 +844,13 @@ uma equação do mesmo tipo com um coeficiente na frente e módulo
 menor. Repetimos até $a$ e o módulo ficarem coprimos (no máximo
 $\log_2 m$ vezes), testando em cada etapa se o $x$ atual já resolve.
 
+\begin{exemplo}[$3^x \equiv 11 \Mod{17}$]
+  Com $n = 5$, os passos de bebê são $3^0, \ldots, 3^4 = 1, 3, 9, 10, 13$. O
+  passo de gigante multiplica por $3^{-5} \equiv 7$. Para $i = 0$, 11 não
+  está na tabela. Para $i = 1$, $11 \cdot 7 = 77 \equiv 9$, que é $3^2$.
+  Logo $x = 1 \cdot 5 + 2 = 7$.
+\end{exemplo}
+
 \codigo[label=cod:log-discreto]{log-discreto.cpp}{Logaritmo discreto (baby-step giant-step)}
 
 \complexidade{\bigO{\sqrt m}}{\bigO{\sqrt m}}
@@ -723,6 +871,12 @@ de $\frac{p-1}{\mdc(k, p-1)}$ a $y$.
   módulos até $10^{18}$, troque as multiplicações por \cpp|__int128| e
   a fatoração de $\varphi(m)$ pelo rho de Pollard.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Sequence in mod P}{https://atcoder.jp/contests/abc270/tasks/abc270_g}{AtCoder ABC 270 G}{Logaritmo discreto depois de achar a fórmula fechada}
+  \praticar{Discrete Logarithm Problems}{https://atcoder.jp/contests/abc335/tasks/abc335_g}{AtCoder ABC 335 G}{Ordem multiplicativa}
+  \praticar{Lunar New Year and a Recursive Sequence}{https://codeforces.com/problemset/problem/1106/F}{Codeforces 1106F}{Raiz $k$-ésima com a raiz primitiva}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Funções multiplicativas e inversão de Möbius}
@@ -776,6 +930,14 @@ pares coprimos num vetor (Counting Coprime Pairs, CSES) é somar
 $\mu(d) \binom{c_d}{2}$, em que $c_d$ é quantos elementos são múltiplos
 de $d$.
 
+\begin{exemplo}[Pares coprimos até 6]
+  Os valores de $\mu$ de 1 a 6 são $1, -1, -1, 0, -1, 1$, e os de
+  $\floor{6/d}^2$, $36, 9, 4, 1, 1, 1$. A soma é
+  $36 - 9 - 4 - 1 + 1 = 23$ pares. O termo $d = 2$ desconta os pares em que
+  os dois são pares, $d = 3$ os em que são múltiplos de 3, e $d = 6$
+  devolve o par $(6, 6)$, descontado duas vezes.
+\end{exemplo}
+
 \paragraph{Somas com $\floor{n/i}$.}
 \indexardef{blocos de divisao@blocos de divisão}
 Somas como a acima têm um fator $\floor{n/i}$ que assume poucos
@@ -806,6 +968,12 @@ $\floor{n/d}$ números até $n$).
   multiplicar o tamanho do bloco pelo quociente e por somas de prefixo,
   os produtos passam de $10^{18}$: reduza módulo o primo do problema.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Counting Coprime Pairs}{https://cses.fi/problemset/task/2417}{CSES}{Somar $\mu(d)$ sobre os múltiplos de $d$}
+  \praticar{Sum of Divisors}{https://cses.fi/problemset/task/1082}{CSES}{Blocos de $\lfloor n/i \rfloor$}
+  \praticar{Coprime Subsequences}{https://codeforces.com/problemset/problem/803/F}{Codeforces 803F}{Möbius sobre subconjuntos}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Soma de pisos}
@@ -839,6 +1007,23 @@ usando $\ceil{x / a} = \floor{(x - 1)/a} + 1$,
 O par $(m, a)$ virou $(a, m)$, e o próximo passo 1 troca $m$ por
 $m \bmod a$: são os passos de Euclides, $\bigO{\log m}$ no total
 (\cref{sec:tn:divisibilidade}).
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=12mm, y=9mm]
+    \eixos{-0.4}{5}{-0.3}{2.9}
+    \draw[line width=0.9pt] (-0.4, 0.114) -- (4.9, 2.386);
+    \foreach \i in {0, ..., 4} \node[indice, below] at (\i, 0) {\i};
+    \foreach \y in {1, 2} \node[indice, left] at (-0.15, \y) {\y};
+    \foreach \x/\y in {0/1, 1/1, 0/2, 1/2, 2/2, 3/2} \draw[fill=white] (\x, \y) circle[radius=2pt];
+    \foreach \x/\y in {2/1, 3/1, 4/1, 4/2} \node[ponto] at (\x, \y) {};
+  \end{tikzpicture}
+  \caption{$S(5, 7, 3, 2)$ conta os pontos com $y \ge 1$ sob a reta
+    $y = (3i + 2)/7$: os 4 cheios. No retângulo há $5 \cdot 2 = 10$ pontos, e
+    os 6 vazios são contados por linha, com os eixos trocados: 2 em
+    $y = 1$ e 4 em $y = 2$.}
+  \label{fig:tn:soma-pisos}
+\end{figure}
 
 \codigo[label=cod:soma-pisos]{soma-pisos.cpp}{Soma de pisos, pontos num triângulo e restos num intervalo}
 
@@ -875,6 +1060,11 @@ $m \bmod a$: são os passos de Euclides, $\bigO{\log m}$ no total
       arredonda para o zero (\cref{sec:cpp:tipos}).
   \end{itemize}
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Floor Sum}{https://atcoder.jp/contests/practice2/tasks/practice2_c}{AtCoder ACL C}{A soma desta seção, direta}
+  \praticar{Popcount Sum}{https://atcoder.jp/contests/abc283/tasks/abc283_h}{AtCoder ABC 283 H}{Contar termos da progressão com certo bit ligado}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

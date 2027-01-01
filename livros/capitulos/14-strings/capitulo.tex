@@ -86,6 +86,11 @@ int x = stoi("42"); string y = to_string(x);
   espaços, maiúsculas ou caracteres fora do alfabeto esperado.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{String Shifting}{https://atcoder.jp/contests/abc223/tasks/abc223_b}{AtCoder ABC 223 B}{Rotações com \cpp|substr| e ordem lexicográfica}
+  \praticar{Substring}{https://atcoder.jp/contests/abc347/tasks/abc347_b}{AtCoder ABC 347 B}{Gerar as substrings e contar as distintas}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Hashing de strings}
 \label{sec:strings:hashing}
@@ -117,6 +122,14 @@ temos
 pois $h[r]$ é $h[l]$ ``deslocado'' de $r - l$ posições mais os termos da
 substring. Com as potências $B^k$ pré-calculadas, cada consulta custa
 $\bigO{1}$.
+
+\begin{exemplo}[Com base 10 e sem módulo]
+  Em $s = \texttt{31415}$, usando os próprios dígitos como valores, os
+  hashes dos prefixos são $h = [0, 3, 31, 314, 3141, 31415]$. O hash de
+  $s[2..5) = \texttt{415}$ é $h[5] - h[2] \cdot 10^3 = 31415 - 31000 =
+  415$: apagamos os dígitos da esquerda. O hash polinomial faz isso em
+  qualquer base, e o módulo só evita que os números cresçam.
+\end{exemplo}
 
 \paragraph{Colisões.} Duas strings diferentes de tamanho $L$ têm o mesmo
 hash para no máximo $L - 1$ valores de $B$ (a diferença é um polinômio de
@@ -165,6 +178,12 @@ base fixa funciona (\cref{cod:hash-seguro}).
       colidem para qualquer base.
   \end{itemize}
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{String Matching}{https://cses.fi/problemset/task/1753}{CSES}{Busca de padrão com hash de janelas}
+  \praticar{ABCBAC}{https://atcoder.jp/contests/abc284/tasks/abc284_f}{AtCoder ABC 284 F}{Comparar substrings, também na string invertida}
+  \praticar{Palindrome Queries}{https://cses.fi/problemset/task/2420}{CSES}{Hash com atualizações}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Função de prefixo e KMP}
@@ -220,6 +239,24 @@ borda); se casar, avance $k$. Quando $k = |p|$, há uma ocorrência
 terminando em $i$. O texto nunca é relido, e o custo é
 $\bigO{|p| + |t|}$. Uma alternativa comum é calcular a função de prefixo
 de $p + \texttt{\#} + t$ e procurar as posições com $\pi = |p|$.
+
+\begin{exemplo}[Procurando \texttt{aab} em \texttt{aaabaab}]
+  Para \texttt{aab}, $\pi = [0, 1, 0]$. A tabela mostra $k$ depois de cada
+  letra do texto.
+  \begin{center}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    texto & \texttt{a} & \texttt{a} & \texttt{a} & \texttt{b} & \texttt{a} & \texttt{a} & \texttt{b} \\
+    \midrule
+    $k$ & 1 & 2 & 2 & \textbf{3} & 1 & 2 & \textbf{3} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Na terceira letra, o padrão esperava \texttt{b} e veio \texttt{a}. Em vez
+  de recomeçar, $k$ recua de 2 para $\pi[1] = 1$: o último \texttt{a} lido
+  ainda serve. O novo \texttt{a} casa, e $k$ volta a 2. Cada $k = 3$ é uma
+  ocorrência.
+\end{exemplo}
 
 \codigo[label=cod:kmp]{kmp.cpp}{Função de prefixo, busca KMP e menor período}
 
@@ -317,6 +354,14 @@ poucos. Antes de descartar a ideia, conte-os com o código.
   diretamente sobre as máscaras, posição por posição (ABC 484 G).
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Finding Borders}{https://cses.fi/problemset/task/1732}{CSES}{Função de prefixo e a cadeia de bordas}
+  \praticar{String Matching}{https://cses.fi/problemset/task/1753}{CSES}{Busca com o KMP}
+  \praticar{Finding Periods}{https://cses.fi/problemset/task/1733}{CSES}{Períodos a partir das bordas}
+  \praticar{Required Substring}{https://cses.fi/problemset/task/1112}{CSES}{DP sobre o autômato KMP}
+  \praticar{Wildcard Construction}{https://atcoder.jp/contests/abc484/tasks/abc484_g}{AtCoder ABC 484 G}{Construção de subconjuntos}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Função Z}
 \label{sec:strings:z}
@@ -342,6 +387,23 @@ Depois desse valor inicial, comparamos caractere a caractere. Cada
 comparação bem-sucedida além de $r$ aumenta $r$, que só cresce até $n$;
 então o total é $\bigO{n}$.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \celulas{s}{(0, 0)}{a,a,b,x,a,a,b}
+    \foreach \c [count=\i from 0] in {a,a,b} \node[celula, destaque] at (s-\i) {\c};
+    \foreach \c [count=\i from 4] in {a,a,b} \node[celula, destaque] at (s-\i) {\c};
+    \draw[arco] (s-5.north) to[bend right=35] node[above, rotulo] {$i - l = 1$} (s-1.north);
+    \foreach \v [count=\i from 0] in {0,1,0,0,3,1,0} \node[font=\small] at ($(s-\i) + (0, -1)$) {\v};
+    \node at ($(s-0) + (-0.65, -1)$) {$z$};
+  \end{tikzpicture}
+  \caption{Cálculo de $z[5]$ em \texttt{aabxaab}. A Z-box $[4, 7)$ é uma cópia
+    do prefixo $[0, 3)$, então a posição 5 corresponde à 1, e começamos de
+    $\min(7 - 5,\ z[1]) = 1$. A próxima comparação ($s[1]$ com $s[6]$)
+    falha, e $z[5] = 1$.}
+  \label{fig:strings:zbox}
+\end{figure}
+
 \codigo[label=cod:z]{z.cpp}{Função Z e busca de padrão}
 
 \complexidade{\bigO{n}}{\bigO{n}}
@@ -366,6 +428,12 @@ mais natural.
   $z$ e somas de sufixos (\cref{sec:fundamentos:prefixos}), cada
   resposta sai em $\bigO{1}$.
 \end{exemplo}
+
+\begin{praticasecao}
+  \praticar{String Functions}{https://cses.fi/problemset/task/2107}{CSES}{Calcular a função Z e a de prefixo}
+  \praticar{Finding Periods}{https://cses.fi/problemset/task/1733}{CSES}{Períodos a partir da função Z}
+  \praticar{Prefixes and Suffixes}{https://codeforces.com/problemset/problem/432/D}{Codeforces 432D}{Contar as ocorrências de cada prefixo}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Trie}
@@ -395,6 +463,24 @@ prefixos: em CSES \emph{Word Combinations}, $dp[i]$ (formas de escrever
 o sufixo que começa em $i$) percorre a trie a partir da posição $i$,
 somando $dp[j]$ sempre que um nó termina uma palavra.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=16mm, y=12mm]
+    \node[vertice] (r) at (1.5, 0) {4};
+    \node[vertice] (s) at (0.75, -1) {3}; \node[vertice] (m) at (2.5, -1) {1};
+    \node[vertice] (sa) at (0, -2) {1}; \node[vertice] (so) at (1.25, -2) {2};
+    \node[vertice] (ma) at (2.5, -2) {1};
+    \node[vertice, destaque] (sal) at (0, -3) {1}; \node[vertice, destaque] (sol) at (0.85, -3) {1};
+    \node[vertice, destaque] (som) at (1.65, -3) {1}; \node[vertice, destaque] (mar) at (2.5, -3) {1};
+    \foreach \a/\b/\c in {r/s/s, r/m/m, s/sa/a, s/so/o, m/ma/a, sa/sal/l, so/sol/l, so/som/m, ma/mar/r}
+      \draw[aresta] (\a) -- node[peso] {\texttt{\c}} (\b);
+  \end{tikzpicture}
+  \caption{Trie de \texttt{sal}, \texttt{sol}, \texttt{som} e \texttt{mar}. Em
+    cada nó, quantas palavras passam por ele; os destacados terminam uma
+    palavra. Duas palavras começam com \texttt{so}.}
+  \label{fig:strings:trie}
+\end{figure}
+
 \subsection{Trie binária e XOR máximo}
 \indexardef{trie!binaria@binária (XOR)}
 
@@ -414,6 +500,13 @@ fácil (CF \emph{Vasiliy's Multiset}).
   (\cref{sec:fundamentos:prefixos}). Para cada $r$, a melhor escolha de
   $l$ é o \cpp|max_xor| de $p_{r+1}$ na trie com $p_0, \ldots, p_r$.
 \end{exemplo}
+
+\begin{praticasecao}
+  \praticar{Yet Another Sigma Problem}{https://atcoder.jp/contests/abc353/tasks/abc353_e}{AtCoder ABC 353 E}{Quantas palavras passam por cada nó}
+  \praticar{Word Combinations}{https://cses.fi/problemset/task/1731}{CSES}{DP que percorre a trie}
+  \praticar{Vasiliy's Multiset}{https://codeforces.com/problemset/problem/706/D}{Codeforces 706D}{Trie binária com remoção}
+  \praticar{Maximum Xor Subarray}{https://cses.fi/problemset/task/1655}{CSES}{Trie binária com XOR de prefixos}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Aho-Corasick}
@@ -505,6 +598,12 @@ a ordem da BFS de trás para frente.
   \end{itemize}
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Finding Patterns}{https://cses.fi/problemset/task/2102}{CSES}{Quais padrões aparecem}
+  \praticar{Counting Patterns}{https://cses.fi/problemset/task/2103}{CSES}{Somar as visitas pela árvore de links}
+  \praticar{Pattern Positions}{https://cses.fi/problemset/task/2104}{CSES}{Propagar a primeira posição no lugar da soma}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Suffix array e LCP}
 \label{sec:strings:suffix-array}
@@ -525,6 +624,24 @@ pelo menos duas vezes (CSES \emph{Repeating Substring})?
 Para \texttt{banana}, os sufixos ordenados são \texttt{a}, \texttt{ana},
 \texttt{anana}, \texttt{banana}, \texttt{na}, \texttt{nana}; o suffix
 array é $[5, 3, 1, 0, 4, 2]$ e o LCP é $[1, 3, 0, 0, 2]$.
+
+\begin{center}
+\begin{tabular}{@{}cclcl@{}}
+  \toprule
+  $i$ & $sa[i]$ & \textbf{sufixo} & $lcp[i-1]$ & \textbf{prefixos novos} \\
+  \midrule
+  0 & 5 & \texttt{a} & & \texttt{a} \\
+  1 & 3 & \texttt{ana} & 1 & \texttt{an}, \texttt{ana} \\
+  2 & 1 & \texttt{anana} & 3 & \texttt{anan}, \texttt{anana} \\
+  3 & 0 & \texttt{banana} & 0 & os seis \\
+  4 & 4 & \texttt{na} & 0 & \texttt{n}, \texttt{na} \\
+  5 & 2 & \texttt{nana} & 2 & \texttt{nan}, \texttt{nana} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+A última coluna responde à primeira pergunta do problema: são
+$1 + 2 + 2 + 6 + 2 + 2 = 15$ substrings distintas. O maior LCP, 3, responde
+à segunda: \texttt{ana} aparece duas vezes.
 
 \paragraph{Construção por duplicação.} Ordenamos os sufixos pelos
 primeiros $1, 2, 4, \ldots$ caracteres. Depois da rodada $k$, cada
@@ -571,6 +688,12 @@ comparações é $\bigO{n}$.
   caractere. Para vetores de inteiros, comprima os valores para
   $1..n$ e use 0 como sentinela.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Number of Substrings}{https://atcoder.jp/contests/practice2/tasks/practice2_i}{AtCoder ACL I}{Suffix array e LCP, com $n$ até $5 \cdot 10^5$}
+  \praticar{Repeating Substring}{https://cses.fi/problemset/task/2106}{CSES}{O maior valor do LCP}
+  \praticar{Substring Distribution}{https://cses.fi/problemset/task/2110}{CSES}{Quantas substrings novas de cada tamanho}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Autômato de sufixos}
@@ -625,6 +748,26 @@ destino de $p$ por $c$:
 Uma análise amortizada mostra que o total de passos é $\bigO{n}$ (vezes
 o alfabeto, para copiar as transições num \cpp|array|).
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=22mm]
+    \node[vertice] (0) at (0, 0) {0}; \node[vertice] (1) at (1, 0) {1};
+    \node[vertice] (2) at (2, 0) {2}; \node[vertice] (3) at (3, 0) {3};
+    \draw[arco] (0) -- node[peso] {\texttt{a}} (1); \draw[arco] (1) -- node[peso] {\texttt{b}} (2);
+    \draw[arco] (2) -- node[peso] {\texttt{a}} (3);
+    \draw[arco] (0) to[bend left=35] node[peso] {\texttt{b}} (2);
+    \draw[arco, dashed] (1) to[bend left=30] (0); \draw[arco, dashed] (2) to[bend left=50] (0);
+    \draw[arco, dashed] (3) to[bend left=40] (1);
+    \node[rotulo] at (1.15, -0.45) {\texttt{a}}; \node[rotulo] at (2.15, -0.45) {\texttt{b}, \texttt{ab}};
+    \node[rotulo] at (3.1, -0.45) {\texttt{ba}, \texttt{aba}};
+  \end{tikzpicture}
+  \caption{Autômato de sufixos de \texttt{aba}. Dentro de cada estado,
+    $\mathit{len}$; embaixo, as suas substrings. As tracejadas são os links.
+    O estado de \texttt{aba} tem link para o de \texttt{a}, que termina
+    também na posição 0. São $1 + 2 + 2 = 5$ substrings distintas.}
+  \label{fig:strings:sam}
+\end{figure}
+
 \codigo[label=cod:suffix-automaton]{suffix-automaton.cpp}{Autômato de sufixos com aplicações}
 
 \complexidade{\bigO{n \cdot \Sigma}}{\bigO{n \cdot \Sigma}}
@@ -656,6 +799,12 @@ o alfabeto, para copiar as transições num \cpp|array|).
   por \cpp|map<char, int>| (mais lento, $\bigO{n \log \Sigma}$).
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Distinct Substrings}{https://cses.fi/problemset/task/2105}{CSES}{Contar substrings pelos estados}
+  \praticar{Substring Order I}{https://cses.fi/problemset/task/2108}{CSES}{Contar caminhos e descer até a $k$-ésima}
+  \praticar{Substring Order II}{https://cses.fi/problemset/task/2109}{CSES}{A mesma descida, com repetições: entra o número de ocorrências}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Palíndromos}
 \label{sec:strings:palindromos}
@@ -685,6 +834,22 @@ cresce, então o total de comparações é $\bigO{n}$.
 Com $d[i]$ = raio em $t$ (contando o centro), o palíndromo
 correspondente em $s$ tem $d[i] - 1$ letras e começa em
 $(i - d[i] + 1)/2$.
+
+\begin{exemplo}[\texttt{abba}]
+  \begin{center}
+  \begin{tabular}{@{}l*{9}{c}@{}}
+    \toprule
+    $i$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+    \midrule
+    $t$ & \texttt{\#} & \texttt{a} & \texttt{\#} & \texttt{b} & \texttt{\#} & \texttt{b} & \texttt{\#} & \texttt{a} & \texttt{\#} \\
+    $d$ & 1 & 2 & 1 & 2 & 5 & 2 & 1 & 2 & 1 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  O maior raio, $d[4] = 5$, dá um palíndromo de $5 - 1 = 4$ letras que
+  começa em $(4 - 5 + 1)/2 = 0$: a string inteira. A partir daí, $r = 8$, e
+  os valores de 5 a 8 são lidos do espelho ($d[5] = d[3]$, $d[6] = d[2]$).
+\end{exemplo}
 
 \codigo[label=cod:manacher]{manacher.cpp}{Algoritmo de Manacher}
 
@@ -730,6 +895,23 @@ continuando a descida a partir do link de $P$. O total de passos é
 $\bigO{n}$ amortizado, pelo mesmo argumento do KMP: a profundidade do
 nó atual na árvore de links sobe no máximo 1 por letra.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=17mm, y=11mm]
+    \node[noarvore] (i) at (0, 0) {$-1$}; \node[noarvore] (v) at (3, 0) {$0$ (vazia)};
+    \node[noarvore] (a) at (-0.6, -1) {\texttt{a}}; \node[noarvore] (b) at (0.8, -1) {\texttt{b}};
+    \node[noarvore] (bb) at (3, -1) {\texttt{bb}}; \node[noarvore] (abba) at (3, -2.1) {\texttt{abba}};
+    \draw[arco] (i) -- node[peso] {\texttt{a}} (a); \draw[arco] (i) -- node[peso] {\texttt{b}} (b);
+    \draw[arco] (v) -- node[peso] {\texttt{b}} (bb); \draw[arco] (bb) -- node[peso] {\texttt{a}} (abba);
+    \draw[arco, dashed] (bb) -- (b); \draw[arco, dashed] (abba) to[bend left=15] (a);
+  \end{tikzpicture}
+  \caption{Árvore de palíndromos de \texttt{abba}. As arestas cheias
+    acrescentam a mesma letra dos dois lados; as tracejadas são os links
+    para o maior sufixo palíndromo (os de \texttt{a} e \texttt{b} vão para a
+    raiz vazia).}
+  \label{fig:strings:eertree}
+\end{figure}
+
 \codigo[label=cod:eertree]{eertree.cpp}{Árvore de palíndromos (eertree)}
 
 \complexidade{\bigO{n}}{\bigO{n \cdot \Sigma}}
@@ -741,6 +923,12 @@ nó atual na árvore de links sobe no máximo 1 por letra.
   de um nó na árvore de links é o número de sufixos palíndromos que
   terminam naquela posição (All Palindromes, CSES).
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Longest Palindrome}{https://cses.fi/problemset/task/1111}{CSES}{Manacher}
+  \praticar{Prefix-Suffix Palindrome (Hard version)}{https://codeforces.com/problemset/problem/1326/D2}{Codeforces 1326D2}{Testar se prefixos e sufixos são palíndromos}
+  \praticar{All Palindromes}{https://cses.fi/problemset/task/3138}{CSES}{Quantos palíndromos terminam em cada posição}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Rotação mínima e fatoração de Lyndon}
@@ -788,6 +976,15 @@ $k$ aponta a letra de $w$ que deveria vir a seguir. Ao ler $s_j$:
     fatores definitivos; recomeçamos depois delas.
 \end{itemize}
 
+\begin{exemplo}[\texttt{banana}]
+  A fatoração é $\texttt{b} \ge \texttt{an} \ge \texttt{an} \ge \texttt{a}$.
+  O Duval lê \texttt{b}; o \texttt{a} seguinte é menor, e \texttt{b} vira um
+  fator. Depois lê \texttt{anana} como duas cópias de \texttt{an} mais o
+  prefixo \texttt{a}. A string acaba, as duas cópias são fatores, e sobra
+  \texttt{a}. A rotação mínima é \texttt{abanan}, que começa na posição 5,
+  a do último \texttt{a}.
+\end{exemplo}
+
 \codigo[label=cod:lyndon]{lyndon.cpp}{Fatoração de Lyndon (Duval) e rotação mínima}
 
 \complexidade{\bigO{n}}{\bigO{n}}
@@ -797,6 +994,10 @@ $k$ aponta a letra de $w$ que deveria vir a seguir. Ao ler $s_j$:
   do último fator de Lyndon de $ss$ que começa antes da posição $n$. O
   código usa a versão com duas candidatas, mais curta.
 \end{nota}
+
+\begin{praticasecao}
+  \praticar{Minimal Rotation}{https://cses.fi/problemset/task/1110}{CSES}{Rotação mínima}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

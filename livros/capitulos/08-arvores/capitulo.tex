@@ -102,9 +102,31 @@ vértice se o diâmetro tem comprimento par, dois se ímpar. Enraizar no
 centro minimiza a altura da árvore, o que é útil, por exemplo, para
 testar se duas árvores são isomorfas (\cref{sec:arvores:isomorfismo}).
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice] (0) at (1.6, 0) {0}; \node[vertice, destaque] (1) at (0.8, -1) {1};
+    \node[vertice] (2) at (2.4, -1) {2}; \node[vertice] (3) at (0, -2) {3};
+    \node[vertice] (4) at (1.6, -2) {4}; \node[vertice] (5) at (0, -3) {5};
+    \draw[aresta, caminho] (2) -- (0) -- (1) -- (3) -- (5);
+    \draw[aresta] (1) -- (4);
+  \end{tikzpicture}
+  \caption{A árvore usada nos exemplos desta parte do capítulo. A BFS a partir
+    de 4 dá $d(2) = d(5) = 3$; escolhido $a = 2$, a BFS a partir dele termina
+    em $b = 5$, a distância 4. O diâmetro está em traço grosso, e o seu
+    meio, o vértice 1, é o centro.}
+  \label{fig:arvores:diametro}
+\end{figure}
+
 \codigo[label=cod:arvore]{arvore.cpp}{Enraizamento, distâncias, diâmetro e centro}
 
 \complexidade{\bigO{n}}{\bigO{n}}
+
+\begin{praticasecao}
+  \praticar{Subordinates}{https://cses.fi/problemset/task/1674}{CSES}{Tamanho das subárvores, de baixo para cima}
+  \praticar{Tree Diameter}{https://cses.fi/problemset/task/1131}{CSES}{Diâmetro com duas BFS}
+  \praticar{Tree Distances I}{https://cses.fi/problemset/task/1132}{CSES}{O vértice mais distante é sempre uma ponta do diâmetro}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Euler tour e consultas em subárvores}
@@ -130,6 +152,30 @@ $[tin[v], tout[v] - 1]$. Também ganhamos um teste de ancestralidade em
 $\bigO{1}$: $u$ é ancestral de $v$ se e somente se
 $tin[u] \le tin[v] < tout[u]$.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice] (0) at (1.6, 0) {0}; \node[vertice] (1) at (0.8, -1) {1};
+    \node[vertice] (2) at (2.4, -1) {2}; \node[vertice] (3) at (0, -2) {3};
+    \node[vertice] (4) at (1.6, -2) {4}; \node[vertice] (5) at (0, -3) {5};
+    \draw[aresta] (2) -- (0) -- (1) -- (3) -- (5) (1) -- (4);
+    \node[rotulo, right=1pt of 0] {$[0, 6)$}; \node[rotulo, left=1pt of 1] {$[1, 5)$};
+    \node[rotulo, right=1pt of 2] {$[5, 6)$}; \node[rotulo, left=1pt of 3] {$[2, 4)$};
+    \node[rotulo, right=1pt of 4] {$[4, 5)$}; \node[rotulo, left=1pt of 5] {$[3, 4)$};
+    \begin{scope}[shift={(4.6, -1.4)}]
+      \celulas{t}{(0, 0)}{0,1,3,5,4,2}
+      \draw[decorate, decoration={brace, amplitude=4pt}]
+        ([yshift=2pt]t-1.north west) -- ([yshift=2pt]t-4.north east)
+        node[midway, above=4pt, rotulo] {subárvore do 1};
+      \node[rotulo, below=12pt of t-2] {vértice em cada posição};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Euler tour da árvore da \cref{fig:arvores:diametro}, com
+    $[tin, tout)$ ao lado de cada vértice. A subárvore do vértice 1 ocupa as
+    posições de 1 a 4, e a do 3, as posições 2 e 3.}
+  \label{fig:arvores:euler}
+\end{figure}
+
 \codigo[label=cod:euler-tour]{euler-tour.cpp}{Euler tour (linearização da árvore)}
 
 \complexidade{\bigO{n}}{\bigO{n}}
@@ -151,6 +197,11 @@ $tin[u] \le tin[v] < tout[u]$.
   (próxima seção): $f(u) + f(v) - f(\text{lca}) - f(\text{pai(lca)})$
   para somas.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Subtree Queries}{https://cses.fi/problemset/task/1137}{CSES}{Subárvore como intervalo, com uma Fenwick}
+  \praticar{Path Queries}{https://cses.fi/problemset/task/1138}{CSES}{Caminho até a raiz com o truque do $\pm$}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Menor ancestral comum (LCA)}
@@ -276,6 +327,14 @@ mude. Com atualizações, use a decomposição heavy-light
   vértices entre suas pontas e o LCA.
 \end{exemplo}
 
+\begin{praticasecao}
+  \praticar{Company Queries I}{https://cses.fi/problemset/task/1687}{CSES}{O $k$-ésimo ancestral}
+  \praticar{Company Queries II}{https://cses.fi/problemset/task/1688}{CSES}{LCA}
+  \praticar{Distance Queries}{https://cses.fi/problemset/task/1135}{CSES}{Distância entre vértices com o LCA}
+  \praticar{Minimum spanning tree for each edge}{https://codeforces.com/problemset/problem/609/E}{Codeforces 609E}{Maior aresta no caminho, como na segunda melhor AGM}
+  \praticar{Counting Paths}{https://cses.fi/problemset/task/1136}{CSES}{Diferenças na árvore}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Árvore de reconstrução de Kruskal}
 \label{sec:arvores:reconstrucao-kruskal}
@@ -355,6 +414,12 @@ diferentes''.
   altura $n - 1$ (um grafo em linha com pesos crescentes); por isso o código
   não usa recursão.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Transfer Speeds Sum}{https://cses.fi/problemset/task/3111}{CSES}{Cada nó criado pelo Kruskal decide o valor de todos os pares que ele junta}
+  \praticar{Qpwoeirut and Vertices}{https://codeforces.com/problemset/problem/1706/E}{Codeforces 1706E}{O peso da aresta é o instante em que ela aparece}
+  \praticar{Graph and Queries}{https://codeforces.com/problemset/problem/1416/D}{Codeforces 1416D}{Arestas apagadas, lidas de trás para a frente}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Árvore virtual}
@@ -475,6 +540,10 @@ A construção usa a ordem $tin$ do Euler tour
   \end{itemize}
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Kingdom and its Cities}{https://codeforces.com/problemset/problem/613/D}{Codeforces 613D}{O problema desta seção}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Mo em árvores}
 \label{sec:arvores:mo}
@@ -540,6 +609,10 @@ Com $st[u] \le st[v]$ e $w = \text{lca}(u, v)$:
   $2n$ posições.
 \end{nota}
 
+\begin{praticasecao}
+  \praticar{Count on a tree II}{https://www.spoj.com/problems/COT2/}{SPOJ COT2}{Valores distintos em caminhos}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Rerooting}
 \label{sec:arvores:rerooting}
@@ -577,6 +650,19 @@ O ``filho $\ne v$'' é o ponto delicado: guardando os \emph{dois} maiores
 valores entre os filhos de $p$, usamos o segundo quando $v$ é o dono do
 primeiro.
 
+\begin{exemplo}[As seis somas de distâncias]
+  Na árvore da \cref{fig:arvores:diametro}, com raiz 0, os tamanhos são
+  $tam = [6, 4, 1, 2, 1, 1]$, e a soma das profundidades é
+  $res[0] = 0 + 1 + 1 + 2 + 2 + 3 = 9$. Descendo:
+  \begin{itemize}
+    \item $res[1] = 9 - 4 + 2 = 7$ e $res[2] = 9 - 1 + 5 = 13$;
+    \item $res[3] = 7 - 2 + 4 = 9$ e $res[4] = 7 - 1 + 5 = 11$;
+    \item $res[5] = 9 - 1 + 5 = 13$.
+  \end{itemize}
+  Ir de 0 para 1 melhora a soma, porque 4 dos 6 vértices estão do lado do 1.
+  O menor valor fica sempre num centroide (\cref{sec:arvores:centroide}).
+\end{exemplo}
+
 \codigo[label=cod:rerooting]{rerooting.cpp}{Rerooting: soma das distâncias e excentricidade}
 
 \complexidade{\bigO{n}}{\bigO{n}}
@@ -587,6 +673,13 @@ primeiro.
   $v$. Se não tem (máximo), use os dois maiores ou prefixos e sufixos
   sobre a lista de filhos.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Tree Distances II}{https://cses.fi/problemset/task/1133}{CSES}{Soma das distâncias}
+  \praticar{Tree Distances I}{https://cses.fi/problemset/task/1132}{CSES}{Excentricidade: os dois maiores filhos}
+  \praticar{Maximum White Subtree}{https://codeforces.com/problemset/problem/1324/F}{Codeforces 1324F}{O pai só contribui quando ajuda}
+  \praticar{Subtree}{https://atcoder.jp/contests/dp/tasks/dp_v}{AtCoder DP V}{Produto módulo $M$, sem inverso: prefixos e sufixos dos filhos}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Small to large (DSU em árvores)}
@@ -621,6 +714,21 @@ São $\bigO{n \log n}$ movimentos no total, cada um custando
 $\bigO{\log n}$ num \cpp|set| (ou $\bigO{1}$ esperado num
 \cpp|unordered_set| ou num vetor de contagens).
 
+\begin{exemplo}[Quem é movido]
+  Na árvore da \cref{fig:arvores:diametro}, com cores
+  $[1, 2, 1, 3, 2, 3]$ para os vértices de 0 a 5:
+  \begin{itemize}
+    \item vértice 3 (cor 3): herda $\{3\}$ do 5 e insere a sua cor. Fica
+      $\{3\}$: 1 cor;
+    \item vértice 1 (cor 2): herda $\{3\}$ do 3 e insere o $\{2\}$ do 4 e a
+      sua cor. Fica $\{2, 3\}$: 2 cores;
+    \item vértice 0 (cor 1): herda $\{2, 3\}$ do 1 e insere o $\{1\}$ do 2 e
+      a sua cor. Fica $\{1, 2, 3\}$: 3 cores.
+  \end{itemize}
+  Os conjuntos grandes subiram por \cpp|swap|, e só os de um elemento foram
+  percorridos.
+\end{exemplo}
+
 \codigo[label=cod:small-to-large]{small-to-large.cpp}{Small to large: cores distintas por subárvore}
 
 \complexidade{\bigO{n \log^2 n}}{\bigO{n}}
@@ -639,6 +747,11 @@ A mesma análise vale para \cpp|map| de frequências (``cor mais
 frequente da subárvore'', CF \emph{Lomsat gelral}) e explica por que a
 união por tamanho no DSU (\cref{sec:ed:dsu}) dá árvores de altura
 $\bigO{\log n}$.
+
+\begin{praticasecao}
+  \praticar{Distinct Colors}{https://cses.fi/problemset/task/1139}{CSES}{O problema desta seção}
+  \praticar{Lomsat gelral}{https://codeforces.com/problemset/problem/600/E}{Codeforces 600E}{Contagens em vez de conjuntos, com a cor mais frequente}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Decomposição heavy-light (HLD)}
@@ -750,6 +863,11 @@ h.caminho(u, v, [&](int l, int r2) { r = max(r, st.query(l, r2 + 1)); });
   \end{itemize}
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Path Queries II}{https://cses.fi/problemset/task/2134}{CSES}{HLD com segment tree de máximo}
+  \praticar{Water Tree}{https://codeforces.com/problemset/problem/343/D}{Codeforces 343D}{Atualizar subárvores e caminhos na mesma estrutura}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Decomposição em centroides}
 \label{sec:arvores:centroide}
@@ -790,6 +908,28 @@ anteriores (o próprio $c$ conta como distância 0), e só depois a
 subárvore é acrescentada a $\mathit{cnt}$, para não contar pares da
 mesma subárvore, cujo caminho não passa por $c$.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice] (0) at (0, 0) {0}; \node[vertice] (1) at (1, 0) {1};
+    \node[vertice] (2) at (2, 0) {2}; \node[vertice, destaque] (3) at (3, 0) {3};
+    \node[vertice] (4) at (4, 0.8) {4}; \node[vertice] (5) at (4.2, 0) {5};
+    \node[vertice] (6) at (4, -0.8) {6};
+    \draw[aresta] (0) -- (1) -- (2) -- (3) -- (4) (3) -- (5) (3) -- (6);
+    \draw[auxiliar, rounded corners] (-0.4, -0.45) rectangle (2.4, 0.45);
+    \node[vertice, destaque] (c3) at (8, 0.9) {3}; \node[vertice] (c1) at (6.8, 0) {1};
+    \node[vertice] (c4) at (7.8, 0) {4}; \node[vertice] (c5) at (8.5, 0) {5};
+    \node[vertice] (c6) at (9.2, 0) {6}; \node[vertice] (c0) at (6.4, -0.9) {0};
+    \node[vertice] (c2) at (7.2, -0.9) {2};
+    \draw[aresta] (c3) -- (c1) -- (c0) (c1) -- (c2) (c3) -- (c4) (c3) -- (c5) (c3) -- (c6);
+  \end{tikzpicture}
+  \caption{Decomposição em centroides. O vértice 3 é o centroide: sem ele
+    sobram componentes de tamanhos 3, 1, 1 e 1, todas até $7/2$. Ele não é
+    o centro, que é o 2. À direita, a árvore de centroides, em que o
+    componente $\{0, 1, 2\}$ tem centroide 1.}
+  \label{fig:arvores:centroide}
+\end{figure}
+
 \codigo[label=cod:caminhos-k]{caminhos-k.cpp}{Caminhos de comprimento $k$ por decomposição em centroides}
 
 \complexidade{\bigO{n \log n}}{\bigO{n}}
@@ -829,6 +969,12 @@ desde que cada um guarde a distância até $v$.
   \end{itemize}
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Finding a Centroid}{https://cses.fi/problemset/task/2079}{CSES}{Achar um centroide}
+  \praticar{Fixed-Length Paths I}{https://cses.fi/problemset/task/2080}{CSES}{Contar caminhos pela decomposição}
+  \praticar{Xenia and Tree}{https://codeforces.com/problemset/problem/342/E}{Codeforces 342E}{Árvore de centroides}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Isomorfismo de árvores}
 \label{sec:arvores:isomorfismo}
@@ -866,6 +1012,14 @@ vértice $v$. Se $t(p)$ é o do pai de $v$, então $t(p) - g(h(v))$ é o do pai
 sem a subárvore de $v$, e $t(v) = h(v) + g\bigl(t(p) - g(h(v))\bigr)$. Dois
 vértices têm o mesmo $t$ quando algum isomorfismo leva um no outro.
 
+\begin{exemplo}[Versão exata]
+  Na árvore da \cref{fig:arvores:diametro}, com raiz 0, toda folha tem a
+  lista vazia e recebe o número 1. O vértice 3 tem a lista $[1]$: número 2.
+  O vértice 1 tem filhos 3 e 4, lista ordenada $[1, 2]$: número 3. A raiz
+  tem $[1, 3]$: número 4. Outra árvore com os filhos desenhados em outra
+  ordem produz as mesmas listas, e portanto o mesmo 4.
+\end{exemplo}
+
 \codigo[label=cod:isomorfismo]{isomorfismo.cpp}{Isomorfismo de árvores: hash e versão exata}
 
 \complexidade{\bigO{n} \text{ com hash, } \bigO{n \log n} \text{ exata}}{\bigO{n}}
@@ -887,6 +1041,12 @@ vértices têm o mesmo $t$ quando algum isomorfismo leva um no outro.
   agrupam em pares de mesmo hash, sobrando no máximo um, também simétrico
   (Codeforces 1800G).
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Tree Isomorphism I}{https://cses.fi/problemset/task/1700}{CSES}{Isomorfismo com raiz}
+  \praticar{Tree Isomorphism II}{https://cses.fi/problemset/task/1701}{CSES}{Sem raiz: comece pelos centros}
+  \praticar{Symmetree}{https://codeforces.com/problemset/problem/1800/G}{Codeforces 1800G}{Usar o hash para testar simetria}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Uma árvore dentro de outra}
@@ -924,6 +1084,14 @@ $\bigO{d_v \cdot d_v d_u}$ com Kuhn. Somando sobre todos,
 $\sum_u d_u^2 \cdot \sum_v d_v^2 \le \bigO{n^2 m^2}$, um limite que só seria
 atingido com duas estrelas, e nem nelas: o emparelhamento sai de primeira.
 
+\begin{exemplo}[Por que o guloso falha]
+  A raiz de $P$ tem dois filhos: $c_1$, uma folha, e $c_2$, que tem um
+  filho. Em $G$, o vértice $u$ tem dois vizinhos: $w_1$, com mais um vizinho,
+  e $w_2$, uma folha. O $c_1$ cabe nos dois, e o $c_2$, só em $w_1$. Se o
+  guloso der $w_1$ ao $c_1$, não sobra lugar para o $c_2$. O emparelhamento
+  troca a escolha: $c_1$ em $w_2$ e $c_2$ em $w_1$.
+\end{exemplo}
+
 \codigo[label=cod:subarvore-isomorfa]{subarvore-isomorfa.cpp}{Subárvore isomorfa com DP e emparelhamento}
 
 \complexidade{\bigO{n^2 m^2} \text{ no pior caso}}{\bigO{n m}}
@@ -938,6 +1106,10 @@ atingido com duas estrelas, e nem nelas: o emparelhamento sai de primeira.
       isomorfismo exato, sem sobras (\cref{sec:arvores:isomorfismo}).
   \end{itemize}
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Favorite Tree}{https://codeforces.com/gym/104252/problem/F}{Codeforces Gym 104252F}{O problema desta seção}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

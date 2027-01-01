@@ -60,6 +60,30 @@ usando só arestas com capacidade residual positiva. Enviar $\delta$
 (o menor residual do caminho, o \emph{gargalo}) por ele aumenta o valor
 do fluxo em $\delta$.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo]
+    \node[vertice] (s) at (0, 0) {$s$}; \node[vertice] (a) at (1.7, 0.9) {$a$};
+    \node[vertice] (b) at (1.7, -0.9) {$b$}; \node[vertice] (t) at (3.4, 0) {$t$};
+    \draw[arco, caminho] (s) -- (a); \draw[arco] (s) -- (b);
+    \draw[arco, caminho] (a) -- (b); \draw[arco] (a) -- (t);
+    \draw[arco, caminho] (b) -- (t);
+    \begin{scope}[xshift=5.4cm]
+      \node[vertice] (s) at (0, 0) {$s$}; \node[vertice] (a) at (1.7, 0.9) {$a$};
+      \node[vertice] (b) at (1.7, -0.9) {$b$}; \node[vertice] (t) at (3.4, 0) {$t$};
+      \draw[arco, dashed] (a) -- (s); \draw[arco, caminho] (s) -- (b);
+      \draw[arco, caminho, dashed] (b) -- (a); \draw[arco, caminho] (a) -- (t);
+      \draw[arco, dashed] (t) -- (b);
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Por que a aresta reversa é necessária. Todas as capacidades são 1.
+    À esquerda, o primeiro caminho foi $s, a, b, t$, e não há mais caminho
+    direto com folga. À direita, o segundo caminho, $s, b, a, t$, usa a
+    reversa de $a \to b$: isso desfaz aquela unidade, e sobram os caminhos
+    $s, a, t$ e $s, b, t$.}
+  \label{fig:fluxo:reversa}
+\end{figure}
+
 Na implementação, cada aresta é guardada junto com a reversa, em
 posições $i$ e $i \oplus 1$ de um vetor; enviar $\delta$ por $i$ diminui
 \cpp|cap[i]| e aumenta \cpp|cap[i ^ 1]|.
@@ -164,11 +188,27 @@ $\bigO{VE}$, independentemente das capacidades.
 
 \complexidade{\bigO{V E^2}}{\bigO{V + E}}
 
+\begin{exemplo}[Edmonds-Karp na rede da \cref{fig:fluxo:corte}]
+  As capacidades são $s \to a$: 4, $s \to b$: 2, $a \to b$: 1, $a \to t$: 2
+  e $b \to t$: 4.
+  \begin{enumerate}
+    \item $s, a, t$ tem gargalo $\min(4, 2) = 2$: fluxo 2.
+    \item $s, b, t$ tem gargalo $\min(2, 4) = 2$: fluxo 4.
+    \item Os caminhos de duas arestas acabaram. $s, a, b, t$ tem folgas
+      $2$, $1$ e $2$: gargalo 1, fluxo 5.
+    \item De $s$ só se alcança $a$, e o algoritmo para. O fluxo máximo é 5.
+  \end{enumerate}
+\end{exemplo}
+
 \begin{exemplo}[Download Speed, CSES]
   Velocidade máxima de download do servidor 1 ao computador $n$, com
   as conexões e suas velocidades: exatamente um fluxo máximo de $1$ a
   $n$. Arestas paralelas não atrapalham: cada uma é uma aresta separada.
 \end{exemplo}
+
+\begin{praticasecao}
+  \praticar{Download Speed}{https://cses.fi/problemset/task/1694}{CSES}{Fluxo máximo, direto}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Algoritmo de Dinic}
@@ -203,6 +243,16 @@ aresta; as arestas reversas criadas vão de um nível para o anterior e
 não criam caminhos mais curtos. Por isso, depois da fase, todo caminho
 aumentante é mais longo.
 
+\begin{exemplo}[Duas fases]
+  Na rede da \cref{fig:fluxo:corte}, a primeira BFS dá nível 1 para $a$ e
+  $b$ e nível 2 para $t$. A aresta $a \to b$ liga vértices do mesmo nível e
+  fica fora desta fase. O fluxo bloqueante envia 2 por $s, a, t$ e 2 por
+  $s, b, t$, numa única DFS com ponteiros. Na segunda BFS, $s \to b$ está
+  saturada, então $b$ tem nível 2 e $t$, nível 3: agora $a \to b$ serve, e
+  passa mais 1. Na terceira, $t$ não é alcançado. Foram duas fases, contra
+  três caminhos do Edmonds-Karp.
+\end{exemplo}
+
 \codigo[label=cod:dinic]{dinic.cpp}{Fluxo máximo com Dinic, fluxo em cada aresta e corte mínimo}
 
 \complexidade{\bigO{V^2 E}; \bigO{E \sqrt V} \text{ com capacidades unitárias}}{\bigO{V + E}}
@@ -219,6 +269,11 @@ aumentante é mais longo.
       capacidade $c$.
   \end{itemize}
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Download Speed}{https://cses.fi/problemset/task/1694}{CSES}{Refaça com o Dinic e compare os tempos}
+  \praticar{Maxflow}{https://atcoder.jp/contests/practice2/tasks/practice2_d}{AtCoder ACL D}{Dominós numa grade, com a solução lida do fluxo em cada aresta}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Corte mínimo e aplicações}
@@ -279,9 +334,33 @@ escolhidos: uma aresta infinita de $S$ para $T$ violaria um requisito,
 então o corte mínimo nunca a usa. O lucro máximo é a soma dos lucros
 positivos menos o corte mínimo.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=20mm, y=12mm]
+    \node[vertice] (s) at (0, 0) {$s$}; \node[vertice] (A) at (1, 0.6) {$A$};
+    \node[vertice] (B) at (1, -0.6) {$B$}; \node[vertice] (X) at (2, 0.6) {$X$};
+    \node[vertice] (Y) at (2, -0.6) {$Y$}; \node[vertice] (t) at (3, 0) {$t$};
+    \draw[arco] (s) -- node[peso] {10} (A); \draw[arco] (s) -- node[peso] {6} (B);
+    \draw[arco] (A) -- node[peso] {$\infty$} (X); \draw[arco] (B) -- node[peso] {$\infty$} (X);
+    \draw[arco] (B) -- node[peso] {$\infty$} (Y);
+    \draw[arco, caminho] (X) -- node[peso] {7} (t); \draw[arco, caminho] (Y) -- node[peso] {5} (t);
+  \end{tikzpicture}
+  \caption{Seleção de projetos. $A$ lucra 10 e exige a máquina $X$ (custo 7);
+    $B$ lucra 6 e exige $X$ e $Y$ (custo 5). O corte mínimo são as duas
+    arestas grossas, $7 + 5 = 12$: pagamos as duas máquinas e fazemos tudo,
+    com lucro $16 - 12 = 4$. Fazer só $A$ daria $10 - 7 = 3$.}
+  \label{fig:fluxo:projetos}
+\end{figure}
+
 \codigo[label=cod:fluxo-aplicacoes]{fluxo-aplicacoes.cpp}{Caminhos disjuntos e seleção de projetos}
 
 \complexidade{\text{a de um fluxo máximo (Dinic)}}{\bigO{V + E}}
+
+\begin{praticasecao}
+  \praticar{Police Chase}{https://cses.fi/problemset/task/1695}{CSES}{Recuperar as arestas do corte mínimo}
+  \praticar{Distinct Routes}{https://cses.fi/problemset/task/1711}{CSES}{Caminhos disjuntos em arestas, com a reconstrução}
+  \praticar{Petya and Graph}{https://codeforces.com/problemset/problem/1082/G}{Codeforces 1082G}{Seleção de projetos: arestas dão lucro, vértices custam}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Emparelhamento bipartido}
@@ -319,6 +398,25 @@ Para cada vértice $u$ da esquerda, uma DFS tenta emparelhá-lo: para cada
 vizinho $v$ ainda não visitado nesta busca, se $v$ está livre, ou se o
 par atual de $v$ consegue ser realocado (recursivamente), $u$ fica com
 $v$. São $n_L$ buscas de $\bigO{E}$.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, y=9mm]
+    \foreach \p/\ea/\eb/\ec in {0/1/0/0, 1/0/1/0, 2/0/1/1} {
+      \begin{scope}[xshift=\p*4.2cm]
+        \foreach \i in {1, 2, 3} \node[vertice] (p\i) at (0, -\i) {\i};
+        \foreach \n [count=\i] in {a, b, c} \node[vertice] (q\i) at (2, -\i) {$\n$};
+        \draw[aresta] (p1) -- (q1) (p1) -- (q2) (p2) -- (q1) (p3) -- (q2) (p3) -- (q3);
+        \ifnum\ea=1 \draw[aresta, caminho] (p1) -- (q1); \fi
+        \ifnum\eb=1 \draw[aresta, caminho] (p1) -- (q2) (p2) -- (q1); \fi
+        \ifnum\ec=1 \draw[aresta, caminho] (p3) -- (q3); \fi
+      \end{scope}}
+  \end{tikzpicture}
+  \caption{Kuhn em três passos. O 1 fica com $a$. O 2 só aceita $a$: o 1 é
+    realocado para $b$, pelo caminho aumentante $2, a, 1, b$. O 3 tenta $b$,
+    mas desta vez o 1 não tem para onde ir, e o 3 fica com $c$.}
+  \label{fig:fluxo:kuhn}
+\end{figure}
 
 \codigo[label=cod:kuhn]{kuhn.cpp}{Emparelhamento bipartido (Kuhn)}
 
@@ -468,6 +566,13 @@ caminhos podem compartilhar vértices, faça antes o fecho transitivo
 
 \complexidade{\bigO{E \sqrt V}}{\bigO{V + E}}
 
+\begin{praticasecao}
+  \praticar{School Dance}{https://cses.fi/problemset/task/1696}{CSES}{Emparelhamento bipartido, com os pares}
+  \praticar{Coin Grid}{https://cses.fi/problemset/task/1709}{CSES}{König: linhas e colunas que cobrem todas as moedas}
+  \praticar{Only One Product Name}{https://atcoder.jp/contests/abc374/tasks/abc374_g}{AtCoder ABC 374 G}{Cobertura por caminhos que podem repetir vértices (comprima as SCCs antes)}
+  \praticar{Allowed Letters}{https://codeforces.com/problemset/problem/1009/G}{Codeforces 1009G}{Escolha gulosa com o teste de Hall}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Fluxo de custo mínimo}
 \label{sec:fluxo:custo-minimo}
@@ -515,6 +620,16 @@ custo de todo caminho de $s$ a $t$ pela mesma constante
 $\pi(s) - \pi(t)$, então o caminho mínimo é o mesmo. Um Bellman-Ford
 inicial calcula os primeiros potenciais quando há custos negativos.
 
+\begin{exemplo}[O segundo caminho desfaz o primeiro]
+  Todas as capacidades são 1, na rede da \cref{fig:fluxo:reversa}, com
+  custos $s \to a$: 1, $a \to b$: 1, $b \to t$: 1, $s \to b$: 4 e
+  $a \to t$: 5. O caminho mais barato é $s, a, b, t$, de custo 3. Depois
+  dele, o único caminho no residual é $s, b, a, t$, de custo
+  $4 - 1 + 5 = 8$: o $-1$ devolve o que foi pago em $a \to b$. Com duas
+  unidades, o custo é $3 + 8 = 11$, o mesmo de $s, a, t$ mais $s, b, t$
+  ($6 + 5$). Os custos dos caminhos, 3 e 8, nunca diminuem.
+\end{exemplo}
+
 \codigo[label=cod:mcmf]{mcmf.cpp}{Fluxo de custo mínimo (Dijkstra com potenciais)}
 
 \complexidade{\bigO{VE + F \cdot E \log V}}{\bigO{V + E}}
@@ -542,6 +657,12 @@ algoritmo é rápido na prática.
   negativo. Se tiver (ciclos com lucro), é preciso saturá-los antes
   (cancelamento de ciclos), o que raramente aparece em maratonas.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Parcel Delivery}{https://cses.fi/problemset/task/2121}{CSES}{Fluxo de custo mínimo com valor fixo}
+  \praticar{Distinct Routes II}{https://cses.fi/problemset/task/2130}{CSES}{Caminhos disjuntos com o menor total de arestas}
+  \praticar{MinCostFlow}{https://atcoder.jp/contests/practice2/tasks/practice2_e}{AtCoder ACL E}{Escolher células de uma grade com limite por linha e por coluna}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Algoritmo húngaro}
@@ -579,6 +700,16 @@ emparelhamento cresce em um. Cada inserção custa $\bigO{nm}$ e, ao fim,
 o custo ótimo é $-v_0$ (o potencial da coluna fictícia usada como ponto
 de partida acumula as mudanças).
 
+\begin{exemplo}[Potenciais que provam o ótimo]
+  \[ a = \begin{pmatrix} 9 & 2 & 7 \\ 6 & 4 & 3 \\ 5 & 8 & 1 \end{pmatrix},
+     \qquad u = (4, 6, 4), \quad v = (0, -2, -3). \]
+  Em todo par, $u_i + v_j \le a_{ij}$: por exemplo, $u_1 + v_2 = 3 =
+  a_{12}$ e $u_2 + v_0 = 4 \le 5$. São justas $(0, 1)$, $(1, 0)$, $(2, 2)$,
+  e também $(1, 1)$ e $(1, 2)$. As três primeiras formam um emparelhamento
+  perfeito, de custo $2 + 6 + 1 = 9$. Nenhum outro custa menos, porque
+  $\sum u_i + \sum v_j = 14 - 5 = 9$ é um limite inferior para todos.
+\end{exemplo}
+
 \codigo[label=cod:hungaro]{hungaro.cpp}{Algoritmo húngaro}
 
 \complexidade{\bigO{n^2 m}}{\bigO{nm}}
@@ -589,6 +720,10 @@ de partida acumula as mudanças).
   proibidos, use um custo grande (mas que não estoure ao ser somado
   $n$ vezes) e confira, no fim, se algum par proibido foi usado.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Task Assignment}{https://cses.fi/problemset/task/2129}{CSES}{O algoritmo húngaro, com a atribuição}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Modelagem com fluxo}
@@ -752,6 +887,13 @@ par escolhe o seu parceiro.
   NP-difícil. Se isso aparecer, procure uma restrição do enunciado que o
   simplifique.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Array and Operations}{https://codeforces.com/problemset/problem/498/C}{Codeforces 498C}{Descobrir o grafo bipartido escondido}
+  \praticar{Gasolina}{https://judge.beecrowd.com/pt/problems/view/2882}{beecrowd 2882}{Busca binária na resposta com limites de oferta e demanda}
+  \praticar{Red-Blue Graph}{https://codeforces.com/problemset/problem/1288/F}{Codeforces 1288F}{Fluxo com demandas e custo}
+  \praticar{Automaton Testing}{https://atcoder.jp/contests/abc486/tasks/abc486_g}{AtCoder ABC 486 G}{Carteiro chinês}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

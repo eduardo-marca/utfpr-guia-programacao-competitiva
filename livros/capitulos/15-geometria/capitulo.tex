@@ -55,6 +55,14 @@ A função \cpp|sgn| do \cref{cod:ponto} devolve o sinal de um número
 considerando $\varepsilon$: é ela que decide se três pontos são
 colineares.
 
+\begin{exemplo}[Décimos não existem em binário]
+  Com \cpp|double|, \cpp|0.1 + 0.2 == 0.3| é falso: a soma guardada é
+  $0{,}30000000000000004$, e $0{,}3$ é guardado como
+  $0{,}29999999999999999$. Pelo mesmo motivo, \cpp|(int)(0.29 * 100)| dá
+  28. Se a entrada tem um número fixo de casas decimais, leia-a como texto
+  ou arredonde (\cpp|llround(x * 100)|) e continue com inteiros.
+\end{exemplo}
+
 \begin{dica}
   \begin{itemize}
     \item Escolha $\varepsilon$ de acordo com a escala: com coordenadas
@@ -70,6 +78,11 @@ colineares.
     \item Constante $\pi$: \cpp|acosl(-1)|.
   \end{itemize}
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Multiplication 3}{https://atcoder.jp/contests/abc169/tasks/abc169_c}{AtCoder ABC 169 C}{Trocar duas casas decimais por inteiros}
+  \praticar{Circle Lattice Points}{https://atcoder.jp/contests/abc191/tasks/abc191_d}{AtCoder ABC 191 D}{Decimais na borda do círculo: inteiros resolvem sem $\varepsilon$}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Pontos e vetores}
@@ -104,6 +117,18 @@ até $v$ (no sentido anti-horário):
     direita e zero se são paralelos. Em módulo, é a área do
     paralelogramo formado por $u$ e $v$, o dobro da área do triângulo.
 \end{itemize}
+
+\begin{exemplo}[Os dois produtos]
+  Para $u = (3, 1)$ e $v = (1, 2)$:
+  \[
+    u \cdot v = 3 \cdot 1 + 1 \cdot 2 = 5, \qquad
+    u \times v = 3 \cdot 2 - 1 \cdot 1 = 5.
+  \]
+  O escalar é positivo, então o ângulo é agudo. O vetorial é positivo,
+  então $v$ está à esquerda de $u$, e o triângulo formado por eles tem área
+  $5/2$. Como os dois são iguais, $\tan\theta = 1$ e o ângulo é de
+  $45^\circ$.
+\end{exemplo}
 
 \subsection{Orientação}
 \indexardef{orientacao (ccw)@orientação (ccw)}\indexardef{ccw|see{orientação (ccw)}}
@@ -233,6 +258,13 @@ $x = (u + v)/2$, $y = (u - v)/2$.
   \end{itemize}
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Point Location Test}{https://cses.fi/problemset/task/2189}{CSES}{Orientação}
+  \praticar{Where do I Turn?}{https://codeforces.com/problemset/problem/227/A}{Codeforces 227A}{Orientação com coordenadas grandes}
+  \praticar{Counterclockwise Rotation}{https://atcoder.jp/contests/abc259/tasks/abc259_b}{AtCoder ABC 259 B}{Rotação por um ângulo}
+  \praticar{Maximum Manhattan Distances}{https://cses.fi/problemset/task/3410}{CSES}{Rotação de 45 graus}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Retas e segmentos}
 \label{sec:geometria:retas-segmentos}
@@ -278,6 +310,35 @@ $ABP$: $|(B - A) \times (P - A)| / |B - A|$. Para a distância a um
 \emph{segmento}, limite o parâmetro da projeção a $[0, 1]$: se a
 projeção cai fora do segmento, o ponto mais próximo é uma das pontas.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.8]
+    \eixos{-0.6}{4.9}{-0.6}{4.5}
+    \node[ponto, label={[rotulo]below left:$A$}] (A) at (0, 0) {};
+    \node[ponto, label={[rotulo]right:$B$}] (B) at (4, 4) {};
+    \node[ponto, label={[rotulo]left:$C$}] (C) at (0, 2) {};
+    \node[ponto, label={[rotulo]below:$D$}] (D) at (4, 0) {};
+    \draw[thick] (A) -- (B); \draw[thick] (C) -- (D);
+    \node[ponto, label={[rotulo]above:$X$}] at (1.3333, 1.3333) {};
+  \end{tikzpicture}
+  \caption{Os segmentos $[A, B]$ e $[C, D]$, com $A = (0, 0)$, $B = (4, 4)$,
+    $C = (0, 2)$ e $D = (4, 0)$, cruzam-se em $X$.}
+  \label{fig:geometria:intersecao}
+\end{figure}
+
+\begin{exemplo}[A conta da \cref{fig:geometria:intersecao}]
+  Primeiro, o teste. Em relação à reta $AB$, os produtos vetoriais de $C$ e
+  $D$ são $(4, 4) \times (0, 2) = 8$ e $(4, 4) \times (4, 0) = -16$: lados
+  opostos. Em relação à reta $CD$, os de $A$ e $B$ são
+  $(4, -2) \times (0, -2) = -8$ e $(4, -2) \times (4, 2) = 16$: também
+  opostos. Os segmentos se cruzam. Agora, o ponto:
+  \[
+    t = \frac{(0, 2) \times (4, -2)}{(4, 4) \times (4, -2)}
+      = \frac{-8}{-24} = \frac13,
+    \qquad X = A + \tfrac13 (B - A) = \left(\tfrac43, \tfrac43\right).
+  \]
+\end{exemplo}
+
 \codigo[label=cod:segmentos]{segmentos.cpp}{Retas e segmentos}
 
 \complexidade{\bigO{1} \text{ por operação}}{\bigO{1}}
@@ -292,6 +353,11 @@ mesmo vale para os códigos seguintes.
   os produtos vetoriais chegam a $8 \cdot 10^{18}$, ainda dentro de
   \cpp|long long|.
 \end{exemplo}
+
+\begin{praticasecao}
+  \praticar{Line Segment Intersection}{https://cses.fi/problemset/task/2190}{CSES}{O teste completo, com os casos degenerados}
+  \praticar{Covered Points}{https://codeforces.com/problemset/problem/1036/E}{Codeforces 1036E}{O ponto de interseção, só quando é inteiro}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Representações e conversões}
@@ -483,6 +549,11 @@ inclinação em \cpp|double| como chave.
     $t = \operatorname{atan2}(X_y - C_y,\ X_x - C_x)$.
 \end{description}
 
+\begin{praticasecao}
+  \praticar{Teleportation}{https://atcoder.jp/contests/abc226/tasks/abc226_d}{AtCoder ABC 226 D}{Direções na forma canônica}
+  \praticar{Power Transmission (Hard Edition)}{https://codeforces.com/problemset/problem/1163/C2}{Codeforces 1163C2}{Retas na forma canônica}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Ângulos e trigonometria sem erros de sinal}
 \label{sec:geometria:trigonometria}
@@ -560,6 +631,11 @@ esses problemas; a \cref{tab:formulas-trigonometria}, no
   $2\pi - \theta$ sem nenhum aviso.
 \end{exemplo}
 
+\begin{praticasecao}
+  \praticar{: (Colon)}{https://atcoder.jp/contests/abc168/tasks/abc168_c}{AtCoder ABC 168 C}{De ângulos para distância: polares ou lei dos cossenos}
+  \praticar{Nearest vectors}{https://codeforces.com/problemset/problem/598/C}{Codeforces 598C}{Ângulo entre vetores sem perder precisão}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Polígonos}
 \label{sec:geometria:poligonos}
@@ -635,6 +711,13 @@ $C = \frac{1}{6A} \sum (P_i + P_{i+1}) (P_i \times P_{i+1})$.
   $I = (12 - 8 + 2)/2 = 3$: os pontos $(1,1)$, $(2,1)$ e $(1,2)$.
 \end{exemplo}
 
+\begin{praticasecao}
+  \praticar{Polygon Area}{https://cses.fi/problemset/task/2191}{CSES}{Fórmula do laço}
+  \praticar{Polygon Lattice Points}{https://cses.fi/problemset/task/2193}{CSES}{Teorema de Pick}
+  \praticar{Point in Polygon}{https://cses.fi/problemset/task/2192}{CSES}{Teste do raio, com pontos na borda}
+  \praticar{Polygons}{https://codeforces.com/problemset/problem/166/B}{Codeforces 166B}{Ponto em polígono convexo em $\bigO{\log n}$}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Fecho convexo}
 \label{sec:geometria:fecho-convexo}
@@ -684,6 +767,26 @@ aparece no início e no fim, e a cópia final é descartada.
   \label{fig:geometria:fecho}
 \end{figure}
 
+\begin{exemplo}[Um fecho passo a passo]
+  Pontos em ordem: $(0,0)$, $(1,2)$, $(2,1)$, $(3,3)$, $(4,0)$. Na parte de
+  baixo:
+  \begin{center}
+  \begin{tabular}{@{}cll@{}}
+    \toprule
+    \textbf{Chega} & \textbf{Sai} & \textbf{Pilha} \\
+    \midrule
+    $(0,0)$ & & $(0,0)$ \\
+    $(1,2)$ & & $(0,0), (1,2)$ \\
+    $(2,1)$ & $(1,2)$ & $(0,0), (2,1)$ \\
+    $(3,3)$ & & $(0,0), (2,1), (3,3)$ \\
+    $(4,0)$ & $(3,3)$ e $(2,1)$ & $(0,0), (4,0)$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Na volta, $(3,3)$ e $(2,1)$ entram, $(1,2)$ tira $(2,1)$ da pilha, e
+  $(0,0)$ fecha o contorno. O fecho é $(0,0), (4,0), (3,3), (1,2)$.
+\end{exemplo}
+
 \codigo[label=cod:fecho]{fecho.cpp}{Fecho convexo (Andrew)}
 
 \complexidade{\bigO{n \log n}}{\bigO{n}}
@@ -710,6 +813,11 @@ ordenação, o algoritmo é linear.
       fica exato.
   \end{itemize}
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Convex Hull}{https://cses.fi/problemset/task/2195}{CSES}{Andrew, com os pontos colineares da borda}
+  \praticar{U2}{https://codeforces.com/problemset/problem/1142/C}{Codeforces 1142C}{Reduzir o problema a uma parte do fecho}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Rotating calipers}
@@ -740,6 +848,38 @@ entre duas retas paralelas que contêm os pontos entre elas): uma das
 retas sempre contém uma aresta do fecho, e a largura naquela direção é a
 altura do vértice mais distante.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.8]
+    \draw[thick, fill=black!12] (0, 0) -- (4, 0) -- (5, 2) -- (2, 4) -- (0, 2) -- cycle;
+    \draw[caminho] (5, 2) -- (2, 4);
+    \draw[auxiliar] (6.2, 1.2) -- (0.8, 4.8);
+    \draw[auxiliar] (1.5, -1) -- (-1.5, 1);
+    \draw[<->, >={Stealth[length=1.8mm]}] (0, 0) -- (2.4615, 3.6923);
+    \foreach \q/\n/\d in {{(0,0)}/0/below left, {(4,0)}/1/below right, {(5,2)}/2/right, {(2,4)}/3/above right, {(0,2)}/4/left}
+      \node[ponto, label={[rotulo]\d:$p_\n$}] at \q {};
+  \end{tikzpicture}
+  \caption{Para a aresta $p_2 p_3$, o vértice mais distante é $p_0$. As
+    duas retas paralelas são o paquímetro.}
+  \label{fig:geometria:calipers}
+\end{figure}
+
+\begin{exemplo}[O ponteiro dá uma volta]
+  No polígono da \cref{fig:geometria:calipers}, com $p_0 = (0,0)$,
+  $p_1 = (4,0)$, $p_2 = (5,2)$, $p_3 = (2,4)$ e $p_4 = (0,2)$:
+  \begin{center}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Aresta & $p_0 p_1$ & $p_1 p_2$ & $p_2 p_3$ & $p_3 p_4$ & $p_4 p_0$ \\
+    \midrule
+    Mais distante & $p_3$ & $p_4$ & $p_0$ & $p_1$ & $p_2$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  O ponteiro só avança (depois de $p_4$ vem $p_0$). O diâmetro é
+  $|p_0 p_2| = \sqrt{29}$, visto na aresta $p_2 p_3$.
+\end{exemplo}
+
 \codigo[label=cod:calipers]{calipers.cpp}{Rotating calipers: diâmetro e largura mínima}
 
 \complexidade{\bigO{n \log n} \text{ (o fecho)}, \bigO{n} \text{ a varredura}}{\bigO{n}}
@@ -749,6 +889,10 @@ altura do vértice mais distante.
   convexo: bastam o máximo e o mínimo de $x + y$ e de $x - y$
   (\cref{sec:geometria:manhattan}).
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Longest Segment}{https://atcoder.jp/contests/abc234/tasks/abc234_b}{AtCoder ABC 234 B}{O diâmetro com poucos pontos: compare os calipers com a força bruta}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Soma de Minkowski}
@@ -851,6 +995,11 @@ diferenças $a - b$, então:
   \end{itemize}
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Mogohu-Rea Idol}{https://codeforces.com/problemset/problem/87/E}{Codeforces 87E}{Soma de três polígonos e ponto em polígono convexo}
+  \praticar{Gravitational Wave Detector}{https://codeforces.com/gym/104252/problem/G}{Codeforces Gym 104252G}{Testar se um ponto é combinação dos outros dois polígonos}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Par de pontos mais próximo}
 \label{sec:geometria:par-mais-proximo}
@@ -888,6 +1037,24 @@ Então cada ponto examina $\bigO{1}$ candidatos, e o total é
 $\bigO{n \log n}$. Com coordenadas inteiras, tudo é feito com a
 distância ao quadrado; o $d$ usado para a faixa é arredondado para cima.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.75]
+    \draw[fill=black!12, thick] (3, 0) rectangle (5, 4);
+    \draw[auxiliar] (4, 0) -- (4, 4); \foreach \y in {1, 2, 3} \draw[auxiliar] (3, \y) -- (5, \y);
+    \node[ponto, label={[rotulo]right:$p$}] at (5, 2) {};
+    \node[ponto] at (3.3, 3.5) {}; \node[ponto] at (4.5, 0.3) {}; \node[ponto] at (3.4, 1.3) {};
+    \foreach \q in {(0.3, 1), (1.2, 3.2), (2.3, 0.6), (3.8, 4.8)} \node[ponto, black!45] at \q {};
+    \draw[<->, >={Stealth[length=1.8mm]}] (3, -0.4) -- node[below, rotulo] {$d$} (5, -0.4);
+    \draw[<->, >={Stealth[length=1.8mm]}] (6, 2) -- node[right, rotulo] {$d$} (6, 4);
+    \draw[<->, >={Stealth[length=1.8mm]}] (6, 0) -- node[right, rotulo] {$d$} (6, 2);
+  \end{tikzpicture}
+  \caption{Ao chegar em $p$, só os pontos do retângulo podem estar a menos de
+    $d$. Os claros já saíram do conjunto ou estão longe em $y$. Em cada
+    quadrado de lado $d/2$ cabe no máximo um ponto.}
+  \label{fig:geometria:faixa}
+\end{figure}
+
 \codigo[label=cod:par-proximo]{par-proximo.cpp}{Par de pontos mais próximo}
 
 \complexidade{\bigO{n \log n}}{\bigO{n}}
@@ -898,6 +1065,11 @@ distância ao quadrado; o $d$ usado para a faixa é arredondado para cima.
   resolva cada metade e combine olhando só a faixa central, ordenada por
   $y$. A complexidade é a mesma, e a varredura é mais curta de escrever.
 \end{nota}
+
+\begin{praticasecao}
+  \praticar{Minimum Euclidean Distance}{https://cses.fi/problemset/task/2194}{CSES}{A varredura, com a resposta ao quadrado}
+  \praticar{Tricky Function}{https://codeforces.com/problemset/problem/429/D}{Codeforces 429D}{Enxergar o par mais próximo em outra conta}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Algoritmos de varredura (sweep line)}
@@ -1015,6 +1187,27 @@ Como cada retângulo é removido exatamente nos mesmos nós em que foi
 inserido, nunca é preciso empurrar marcas, ao contrário da lazy
 propagation. O comprimento coberto total é $\mathit{cob}$ da raiz.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.65]
+    \draw[thick, fill=black!12] (0, 0) -- (4, 0) -- (4, 1) -- (6, 1) -- (6, 5) -- (2, 5) -- (2, 3) -- (0, 3) -- cycle;
+    \draw[semithick] (2, 3) -- (4, 3) -- (4, 1) -- (2, 1) -- cycle;
+    \foreach \x in {0, 2, 4, 6} { \draw[auxiliar] (\x, -0.5) -- (\x, 5.5); \node[rotulo] at (\x, -0.9) {\x}; }
+    \node[rotulo] at (1, 5.3) {$3 \cdot 2$}; \node[rotulo] at (3, 5.3) {$5 \cdot 2$}; \node[rotulo] at (5, 5.3) {$4 \cdot 2$};
+  \end{tikzpicture}
+  \caption{União de $[0, 4] \times [0, 3]$ e $[2, 6] \times [1, 5]$. As linhas
+    tracejadas são os eventos; em cada faixa, a parte coberta da reta é
+    constante.}
+  \label{fig:geometria:uniao}
+\end{figure}
+
+\begin{exemplo}[Somando as faixas]
+  Na \cref{fig:geometria:uniao}, o comprimento coberto é 3 entre $x = 0$ e
+  $x = 2$, depois 5 e depois 4. A área é $3 \cdot 2 + 5 \cdot 2 + 4 \cdot 2
+  = 24$. Confere com as áreas separadas menos a parte comum:
+  $12 + 16 - 4 = 24$.
+\end{exemplo}
+
 \codigo[label=cod:uniao-retangulos]{uniao-retangulos.cpp}{Área da união de retângulos}
 
 \complexidade{\bigO{n \log n}}{\bigO{n}}
@@ -1025,6 +1218,13 @@ propagation. O comprimento coberto total é $\mathit{cob}$ da raiz.
   trocando a área pela contagem de pontos inteiros, quantos pontos da
   grade estão cobertos.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Intersection Points}{https://cses.fi/problemset/task/1740}{CSES}{Eventos em $x$ e Fenwick em $y$}
+  \praticar{Engines}{https://atcoder.jp/contests/abc139/tasks/abc139_f}{AtCoder ABC 139 F}{Ordenação angular}
+  \praticar{Classificação de triângulos}{https://atcoder.jp/contests/abc033/tasks/abc033_d}{AtCoder ABC 033 D}{Varredura angular em torno de cada ponto (enunciado em japonês: conte os triângulos acutângulos, retângulos e obtusângulos)}
+  \praticar{Area of Rectangles}{https://cses.fi/problemset/task/1741}{CSES}{Área da união}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Círculos}
@@ -1058,6 +1258,27 @@ círculo com o círculo de centro $p$ e raio $\sqrt{|p - c|^2 - r^2}$.
 colineares tem centro no encontro das mediatrizes; resolvendo o sistema
 $2\,u \cdot o = |u|^2$, $2\,v \cdot o = |v|^2$ (com $u = b - a$,
 $v = c - a$ e $o$ o centro relativo a $a$), obtemos a fórmula do código.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.1]
+    \draw[thick] (0, 0) circle (15); \draw[thick] (14, 0) circle (13);
+    \draw[auxiliar] (0, 0) -- (14, 0); \draw[auxiliar] (9, -12) -- (9, 12);
+    \draw (0, 0) -- node[above left, rotulo] {15} (9, 12) -- node[above right, rotulo] {13} (14, 0);
+    \node[rotulo, below] at (4.5, 0) {$a$};
+    \node[ponto] at (0, 0) {}; \node[ponto] at (14, 0) {}; \node[ponto] at (9, 12) {}; \node[ponto] at (9, -12) {};
+  \end{tikzpicture}
+  \caption{Círculos de raios 15 e 13 com centros a distância 14: a corda comum
+    fica a $a = 9$ do primeiro centro, e a meia corda mede 12.}
+  \label{fig:geometria:dois-circulos}
+\end{figure}
+
+\begin{exemplo}[Interseção com números]
+  Com centros $(0, 0)$ e $(14, 0)$ e raios 15 e 13, temos $2 \le 14 \le 28$:
+  os círculos se cruzam. Então $a = (225 - 169 + 196)/28 = 252/28 = 9$, a
+  meia corda é $\sqrt{225 - 81} = 12$, e os pontos são $(9, 12)$ e
+  $(9, -12)$ (\cref{fig:geometria:dois-circulos}).
+\end{exemplo}
 
 \codigo[label=cod:circulos]{circulos.cpp}{Círculos: interseções, tangentes e circuncírculo}
 
@@ -1120,6 +1341,13 @@ esperado é $\bigO{n}$. É uma versão iterativa do algoritmo de Welzl.
   uma semente baseada no relógio (\cref{sec:adicionais:aleatorizacao}).
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Circumferences}{https://atcoder.jp/contests/abc259/tasks/abc259_d}{AtCoder ABC 259 D}{Quando duas circunferências se tocam, em inteiros}
+  \praticar{Area of Two Circles' Intersection}{https://codeforces.com/problemset/problem/600/D}{Codeforces 600D}{Área da interseção}
+  \praticar{Ancient Berland Circus}{https://codeforces.com/problemset/problem/1/C}{Codeforces 1C}{Circuncírculo}
+  \praticar{Enclose All}{https://atcoder.jp/contests/abc151/tasks/abc151_f}{AtCoder ABC 151 F}{Círculo mínimo envolvente}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Interseção de semiplanos}
 \label{sec:geometria:semiplanos}
@@ -1168,6 +1396,20 @@ Casos especiais tratados no código:
 \codigo[label=cod:semiplanos]{semiplanos.cpp}{Interseção de semiplanos}
 
 \complexidade{\bigO{n \log n}}{\bigO{n}}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[scale=0.65]
+    \draw[fill=black!20] (0, 0) rectangle (2, 2);
+    \draw[thick] (0, 0) -- (4, 0) -- (4, 2) -- (2, 2) -- (2, 4) -- (0, 4) -- cycle;
+    \draw[auxiliar] (-0.7, 2) -- (2, 2); \draw[auxiliar] (2, 2) -- (2, -0.7);
+    \node[rotulo] at (1, 1) {núcleo};
+  \end{tikzpicture}
+  \caption{Núcleo de um polígono em L. As seis arestas dão seis semiplanos; as
+    duas do canto reentrante (tracejadas) cortam os braços, e sobra o
+    quadrado $[0, 2] \times [0, 2]$.}
+  \label{fig:geometria:nucleo}
+\end{figure}
 
 \begin{cuidado}
   \begin{itemize}

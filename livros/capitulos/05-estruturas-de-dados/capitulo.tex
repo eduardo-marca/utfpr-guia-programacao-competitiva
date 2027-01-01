@@ -80,12 +80,48 @@ altas quanto $h_i$: do menor anterior até o menor seguinte (exclusive).
 Calculando os dois com pilhas monotônicas (o menor seguinte é o menor
 anterior do vetor invertido), a resposta sai em $\bigO{n}$.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=8mm, y=6mm]
+    \foreach \h [count=\i from 0] in {2, 4, 5, 3, 1, 2} {
+      \draw (\i, 0) rectangle (\i + 1, \h);
+      \node[indice, below] at (\i + 0.5, 0) {\i};
+    }
+    \draw[destaque] (1, 0) rectangle (4, 3);
+    \foreach \x in {2, 3} \draw[auxiliar] (\x, 0) -- (\x, 3);
+    \node at (2.5, 1.5) {$9$};
+  \end{tikzpicture}
+  \caption{Maior retângulo do histograma $[2, 4, 5, 3, 1, 2]$. A barra de
+    altura 3 (posição 3) limita o retângulo: o menor anterior está na
+    posição 0 e o menor seguinte na 4, então a largura é $4 - 0 - 1 = 3$ e
+    a área, $3 \cdot 3 = 9$.}
+  \label{fig:ed:histograma}
+\end{figure}
+
 \paragraph{Mínimo em janela deslizante.}
 A mesma ideia resolve o mínimo de cada janela de tamanho $k$
 (\cref{sec:fundamentos:janela}) em $\bigO{n}$: usamos um \cpp|deque| de
 índices com valores crescentes. Novos elementos entram por trás,
 removendo os maiores ou iguais; a frente é o mínimo da janela e sai quando
 fica fora dela. Essa estrutura é a \termo{fila monotônica}.
+
+\begin{exemplo}[{Mínimo das janelas de tamanho 3 em $[4, 2, 5, 3, 1]$}]
+  \begin{center}
+  \begin{tabular}{@{}cclc@{}}
+    \toprule
+    $i$ & $a[i]$ & \textbf{fila (valores), da frente para trás} & \textbf{mínimo} \\
+    \midrule
+    0 & 4 & $[4]$ & \\
+    1 & 2 & $[2]$ (o 4 sai por trás: é maior e mais velho) & \\
+    2 & 5 & $[2, 5]$ & 2 \\
+    3 & 3 & $[2, 3]$ (o 5 sai) & 2 \\
+    4 & 1 & $[1]$ (o 2 saiu da janela; o 3 é maior que 1) & 1 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  O 5 fica na fila enquanto pode vir a ser o mínimo, isto é, até aparecer
+  alguém menor ou igual que vai durar mais do que ele.
+\end{exemplo}
 
 \codigo[label=cod:monotonica]{monotonica.cpp}{Pilha e fila monotônicas}
 
@@ -97,6 +133,12 @@ fica fora dela. Essa estrutura é a \termo{fila monotônica}.
   (percorra da direita para a esquerda). Pense sempre em quais
   candidatos podem ser descartados para sempre.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Nearest Smaller Values}{https://cses.fi/problemset/task/1645}{CSES}{O menor anterior, com a pilha}
+  \praticar{Advertisement}{https://cses.fi/problemset/task/1142}{CSES}{Maior retângulo em histograma}
+  \praticar{Sliding Window Minimum}{https://cses.fi/problemset/task/3221}{CSES}{Fila monotônica}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Union-Find (DSU)}
@@ -137,6 +179,33 @@ $\bigO{m \, \alpha(n)}$, em que $\alpha$ é a inversa da função de
 Ackermann, que não passa de 4 para qualquer $n$ imaginável: na prática,
 cada operação é constante.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=9mm, y=8mm]
+    \node[vertice, destaque] (r) at (1, 3) {7};
+    \node[vertice] (c) at (0.4, 2) {5}; \node[vertice] (d) at (1.8, 2) {6};
+    \node[vertice] (b) at (0, 1) {2}; \node[vertice] (x) at (1.2, 1) {4};
+    \node[vertice] (a) at (0, 0) {0};
+    \draw[arco] (c) -- (r); \draw[arco] (d) -- (r); \draw[arco] (b) -- (c);
+    \draw[arco] (x) -- (c); \draw[arco] (a) -- (b);
+    \node at (3.6, 1.7) {\emph{find}$(0)$};
+    \draw[vetor] (2.8, 1.2) -- (4.4, 1.2);
+    \begin{scope}[xshift=5.2cm]
+      \node[vertice, destaque] (r) at (1.4, 3) {7};
+      \node[vertice, destaque] (a) at (-0.3, 2) {0};
+      \node[vertice, destaque] (b) at (0.8, 2) {2};
+      \node[vertice] (c) at (2, 2) {5}; \node[vertice] (d) at (3.1, 2) {6};
+      \node[vertice] (x) at (2, 1) {4};
+      \draw[arco, caminho] (a) -- (r); \draw[arco, caminho] (b) -- (r);
+      \draw[arco] (c) -- (r); \draw[arco] (d) -- (r); \draw[arco] (x) -- (c);
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Compressão de caminho. \emph{find}$(0)$ sobe por $2$ e $5$ até a
+    raiz $7$; na volta, $0$ e $2$ passam a apontar direto para ela. As
+    próximas buscas a partir deles dão um único passo.}
+  \label{fig:ed:compressao}
+\end{figure}
+
 \codigo[label=cod:dsu]{dsu.cpp}{Union-Find com compressão de caminho e união por tamanho}
 
 \complexidade{\bigO{\alpha(n)} \text{ amortizado por operação}}{\bigO{n}}
@@ -162,6 +231,15 @@ bipartido. Na compressão de caminho, a paridade de $x$ até a raiz é o XOR
 das paridades no caminho.
 
 \codigo[label=cod:dsu-paridade]{dsu-paridade.cpp}{DSU com paridade}
+
+\begin{exemplo}[Uma contradição em três frases]
+  ``0 e 1 são de times opostos'', ``1 e 2 são de times opostos'' e ``0 e 2
+  são de times opostos''. Depois das duas primeiras, os três estão no mesmo
+  conjunto, com paridades $0$, $1$ e $0$ em relação ao elemento 0. A
+  terceira frase liga dois elementos que já estão juntos: em vez de unir,
+  conferimos. As paridades de 0 e 2 são iguais, ou seja, eles são do mesmo
+  time, e a frase contradiz as anteriores.
+\end{exemplo}
 
 \begin{exemplo}[Road Construction, CSES]
   São construídas $m$ estradas; depois de cada uma, imprima o número de
@@ -207,6 +285,13 @@ passa a testar se o grafo continua bipartido após cada evento (CF
 
 \complexidade{\bigO{(n + q) \log q \log n}}{\bigO{n + q \log q}}
 
+\begin{praticasecao}
+  \praticar{Disjoint Set Union}{https://atcoder.jp/contests/practice2/tasks/practice2_a}{AtCoder ACL A}{O DSU básico: unir e perguntar se estão juntos}
+  \praticar{Road Construction}{https://cses.fi/problemset/task/1676}{CSES}{Guardar na raiz o tamanho de cada conjunto}
+  \praticar{Building Teams}{https://cses.fi/problemset/task/1668}{CSES}{Resolva com o DSU com paridade: cada amizade separa dois times}
+  \praticar{Dynamic Connectivity}{https://cses.fi/problemset/task/2133}{CSES}{DSU com rollback e conectividade offline}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Sparse table}
 \label{sec:ed:sparse-table}
@@ -232,6 +317,25 @@ $\bigO{n \log n}$ posições, cada uma calculada em $\bigO{1}$. A consulta
 usa dois blocos sobrepostos, o que não altera o mínimo: uma operação com
 $x \circ x = x$ é chamada \termo{idempotente}\indexar{idempotente}.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \celulas{a}{(0, 0)}{7, 3, 4, 1, 6, 5, 2, 8, 9, 0}
+    \foreach \i/\v in {2/4, 3/1, 4/6, 5/5, 6/2, 7/8, 8/9}
+      \node[celula, destaque] at (a-\i) {\v};
+    \draw[decorate, decoration={brace, amplitude=4pt}]
+      ([yshift=2pt]a-2.north west) -- ([yshift=2pt]a-5.north east)
+      node[midway, above=4pt, rotulo] {$t[2][2] = 1$};
+    \draw[decorate, decoration={brace, mirror, amplitude=4pt}]
+      ([yshift=-11pt]a-5.south west) -- ([yshift=-11pt]a-8.south east)
+      node[midway, below=4pt, rotulo] {$t[2][5] = 2$};
+  \end{tikzpicture}
+  \caption{Consulta do mínimo de $a[2..8]$ com dois blocos de tamanho 4, que
+    já estão na tabela. Eles se sobrepõem na posição 5, e contar um
+    elemento duas vezes não muda o mínimo: $\min(1, 2) = 1$.}
+  \label{fig:ed:sparse-table}
+\end{figure}
+
 \codigo[label=cod:sparse-table]{sparse-table.cpp}{Sparse table para mínimo em intervalo}
 
 \complexidade{\bigO{n \log n} \text{ de construção}, \bigO{1} \text{ por consulta}}{\bigO{n \log n}}
@@ -249,6 +353,10 @@ $x \circ x = x$ é chamada \termo{idempotente}\indexar{idempotente}.
   idempotentes), os dois blocos sobrepostos contariam elementos duas
   vezes; use prefixos ou, com atualizações, Fenwick e segment tree.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Static Range Minimum Queries}{https://cses.fi/problemset/task/1647}{CSES}{A sparse table desta seção}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Árvore de Fenwick (BIT)}
@@ -376,6 +484,14 @@ $\bigO{\log n \log m}$.
   operações mais complexas, use a segment tree.
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Dynamic Range Sum Queries}{https://cses.fi/problemset/task/1648}{CSES}{Atualização pontual e soma de intervalo}
+  \praticar{Range Update Queries}{https://cses.fi/problemset/task/1651}{CSES}{Atualização em intervalo com consulta pontual}
+  \praticar{List Removals}{https://cses.fi/problemset/task/1749}{CSES}{Busca do $k$-ésimo elemento}
+  \praticar{Organizing the Bookshelf}{https://atcoder.jp/contests/awc0008/tasks/awc0008_e}{AtCoder AWC 0008 E}{Contagem de inversões, agora com a Fenwick}
+  \praticar{Forest Queries II}{https://cses.fi/problemset/task/1739}{CSES}{Fenwick 2D}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Árvore de segmentos (segment tree)}
 \label{sec:ed:segtree}
@@ -499,6 +615,12 @@ explorados até o fim, então o custo é $\bigO{\log n}$.
   valor 1 (como \cpp|lower_bound| da Fenwick, \cref{cod:fenwick}).
 \end{exemplo}
 
+\begin{praticasecao}
+  \praticar{Dynamic Range Minimum Queries}{https://cses.fi/problemset/task/1649}{CSES}{A segment tree básica}
+  \praticar{Hotel Queries}{https://cses.fi/problemset/task/1143}{CSES}{Descida: primeira posição com valor suficiente}
+  \praticar{Segment Tree}{https://atcoder.jp/contests/practice2/tasks/practice2_j}{AtCoder ACL J}{Consulta de máximo e descida a partir de uma posição}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Propagação preguiçosa (lazy propagation)}
 \label{sec:ed:segtree-lazy}
@@ -539,6 +661,33 @@ família de funções \emph{fechada por composição} (a composição de duas
 marcas é outra marca) e que possa ser aplicada ao valor agregado de um
 nó sem conhecer os elementos individuais.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[arvore, every node/.style={noarvore},
+      level 1/.style={sibling distance=56mm},
+      level 2/.style={sibling distance=28mm},
+      level 3/.style={sibling distance=13mm}]
+    \node {[0,7]\\18}
+      child { node[destaque] {[0,3]\\12, marca $+3$}
+        child { node {[0,1]\\0} child { node {0} } child { node {0} } }
+        child { node {[2,3]\\0} child { node {0} } child { node {0} } } }
+      child { node {[4,7]\\6}
+        child { node[destaque] {[4,5]\\6, marca $+3$} child { node {0} } child { node {0} } }
+        child { node {[6,7]\\0} child { node {0} } child { node {0} } } };
+  \end{tikzpicture}
+  \caption{``Some 3 a $a[0..5]$'' num vetor de 8 zeros. Só os nós destacados
+    recebem a marca $+3$; os filhos deles continuam com a soma antiga. Os
+    ancestrais são recalculados na volta.}
+  \label{fig:ed:lazy}
+\end{figure}
+
+Suponha que agora alguém peça a soma de $a[2..4]$. A consulta entra em
+$[0,3]$, que tem marca, e precisa descer: \cpp|desce| passa o $+3$ para
+$[0,1]$ e $[2,3]$, que ficam com soma 6. O nó $[2,3]$ está todo na
+consulta e devolve 6, sem que as folhas dele sejam tocadas. Do outro lado,
+a marca de $[4,5]$ desce para as folhas, e a folha 4 devolve 3. A resposta
+é $6 + 3 = 9$: três elementos que valem 3.
+
 \codigo[label=cod:segtree-lazy]{segtree-lazy.cpp}{Segment tree com lazy: soma e atribuição em intervalo}
 
 \complexidade{\bigO{\log n} \text{ por operação}}{\bigO{n}}
@@ -563,6 +712,12 @@ nó sem conhecer os elementos individuais.
       grandes, a memória pode pesar.
   \end{itemize}
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Range Updates and Sums}{https://cses.fi/problemset/task/1735}{CSES}{Soma e atribuição em intervalo: a ordem das marcas importa}
+  \praticar{Polynomial Queries}{https://cses.fi/problemset/task/1736}{CSES}{A marca é uma progressão aritmética}
+  \praticar{Lazy Segment Tree}{https://atcoder.jp/contests/practice2/tasks/practice2_l}{AtCoder ACL L}{Inverter bits e contar inversões: o que guardar em cada nó?}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Como adaptar a segment tree a um problema}
@@ -789,6 +944,13 @@ A \cref{tab:ed:segtree-receitas} resume as adaptações mais frequentes.
   \end{itemize}
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Prefix Sum Queries}{https://cses.fi/problemset/task/2166}{CSES}{Nó com soma e melhor prefixo}
+  \praticar{Subarray Sum Queries}{https://cses.fi/problemset/task/1190}{CSES}{Nó com os quatro campos da maior soma}
+  \praticar{Palindrome Queries}{https://cses.fi/problemset/task/2420}{CSES}{Nó com o hash nos dois sentidos}
+  \praticar{Range Affine Range Sum}{https://atcoder.jp/contests/practice2/tasks/practice2_k}{AtCoder ACL K}{Marca $b \cdot x + c$ na árvore genérica}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Variações da segment tree}
 \label{sec:ed:segtree-avancada}
@@ -855,6 +1017,27 @@ Assim, cada versão é identificada pelo índice da sua raiz, e versões
 diferentes compartilham a maior parte dos nós. A versão vazia é o nó 0,
 cujos filhos são ele mesmo: ele representa uma árvore inteira de zeros
 sem gastar memória.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=13mm, y=11mm, every node/.style={noarvore}]
+    \node (r0) at (1.5, 2) {10}; \node[destaque] (r1) at (4, 2) {12};
+    \node (e) at (0.5, 1) {3}; \node (d) at (2.5, 1) {7};
+    \node[destaque] (d1) at (4.5, 1) {9};
+    \node (a) at (0, 0) {2}; \node (b) at (1, 0) {1};
+    \node (c) at (2, 0) {4}; \node (f) at (3, 0) {3};
+    \node[destaque] (c1) at (4.5, 0) {6};
+    \draw (r0) -- (e) -- (a) (e) -- (b) (r0) -- (d) -- (c) (d) -- (f);
+    \draw[dashed] (r1) -- (e) (d1) -- (f);
+    \draw[caminho] (r1) -- (d1) -- (c1);
+    \node[draw=none, fill=none] at (1.5, 2.5) {versão 0};
+    \node[draw=none, fill=none] at (4, 2.5) {versão 1};
+  \end{tikzpicture}
+  \caption{Duas versões de uma segment tree de soma sobre $[2, 1, 4, 3]$. A
+    versão 1 troca o $4$ por $6$ e cria só os três nós destacados; o resto
+    é compartilhado. A raiz antiga continua respondendo 10.}
+  \label{fig:ed:persistente}
+\end{figure}
 
 \codigo[label=cod:segtree-persistente]{segtree-persistente.cpp}{Segment tree persistente (com $k$-ésimo menor)}
 
@@ -1042,6 +1225,14 @@ exemplo, a análise dá $\bigO{\log^2 n}$ amortizado).
   pode ser reduzido $\bigO{\log a[i]}$ vezes.
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Salary Queries}{https://cses.fi/problemset/task/1144}{CSES}{Árvore dinâmica sobre os valores, até $10^9$}
+  \praticar{Range Queries and Copies}{https://cses.fi/problemset/task/1737}{CSES}{Árvore persistente}
+  \praticar{Distinct Colors}{https://cses.fi/problemset/task/1139}{CSES}{Merge: juntar as árvores dos filhos, com a quantidade de cores em cada nó}
+  \praticar{Range Interval Queries}{https://cses.fi/problemset/task/3163}{CSES}{Merge sort tree: duas contagens por consulta}
+  \praticar{The Child and Sequence}{https://codeforces.com/problemset/problem/438/D}{Codeforces 438D}{A dica do resto em intervalo: pare de descer quando o máximo for pequeno}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Decomposição em raiz quadrada e algoritmo de Mo}
 \label{sec:ed:sqrt}
@@ -1062,6 +1253,24 @@ técnica é menos eficiente que a segment tree, mas é muito flexível:
 funciona com resumos que não se combinam bem (por exemplo, ``quantos
 elementos do bloco são $\le x$?'', com cada bloco ordenado) e é fácil de
 escrever corretamente.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \celulas{a}{(0, 0)}{3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8}
+    \foreach \i/\v in {2/4, 3/1, 8/5, 9/3} \node[celula, destaque] at (a-\i) {\v};
+    \foreach \l/\r/\s in {0/3/9, 4/7/22, 8/11/21}
+      \draw[decorate, decoration={brace, amplitude=4pt}]
+        ([xshift=1pt, yshift=2pt]a-\l.north west) -- ([xshift=-1pt, yshift=2pt]a-\r.north east)
+        node[midway, above=4pt, rotulo] {soma \s};
+    \node[rotulo, anchor=west] at ([xshift=4mm]a-11.east)
+      {$(4 + 1) + 22 + (5 + 3) = 35$};
+  \end{tikzpicture}
+  \caption{Consulta $[2, 9]$ com $n = 12$ e blocos de tamanho 4: os elementos
+    2, 3, 8 e 9 são olhados um a um, e o bloco do meio responde de uma vez
+    com a sua soma.}
+  \label{fig:ed:sqrt}
+\end{figure}
 
 \codigo[label=cod:sqrt]{sqrt.cpp}{Decomposição em raiz quadrada com soma em intervalo}
 
@@ -1143,6 +1352,16 @@ Com $B = n / \sqrt q$, o total é $\bigO{n \sqrt q}$ chamadas de
 sentido de $r$ entre blocos pares e ímpares evita que $r$ volte ao
 início a cada bloco e costuma cortar o tempo pela metade.
 
+\begin{exemplo}[A ordem do Mo]
+  Consultas $(0, 7)$, $(4, 5)$, $(1, 2)$, $(5, 8)$ e $(2, 4)$, com $B = 3$.
+  No bloco 0 ($l$ de 0 a 2) ficam $(1, 2)$, $(2, 4)$ e $(0, 7)$, com $r$
+  crescente. No bloco 1 ($l$ de 3 a 5), ímpar, $r$ decresce: $(5, 8)$ e
+  $(4, 5)$. Nessa ordem, $r$ passa por $2, 4, 7, 8, 5$; na ordem da
+  entrada, passaria por $7, 5, 2, 8, 4$, com muito mais idas e vindas. As
+  respostas são guardadas pelo índice da consulta e impressas na ordem
+  original.
+\end{exemplo}
+
 \codigo[label=cod:mo]{mo.cpp}{Algoritmo de Mo (valores distintos em intervalos)}
 
 \complexidade{\bigO{(n + q)\sqrt n} \text{ chamadas de add/rem}}{\bigO{n + q}}
@@ -1167,6 +1386,13 @@ $l$, bloco de $r$ e $t$, com blocos de tamanho $n^{2/3}$, o total é
 $\bigO{n^{5/3}}$ passos para $q \approx n$.
 
 \codigo[label=cod:mo-atualizacoes]{mo-atualizacoes.cpp}{Algoritmo de Mo com atualizações}
+
+\begin{praticasecao}
+  \praticar{Dynamic Range Sum Queries}{https://cses.fi/problemset/task/1648}{CSES}{Resolva de novo, agora com blocos, e compare com a Fenwick}
+  \praticar{Distinct Values Queries}{https://cses.fi/problemset/task/1734}{CSES}{Algoritmo de Mo}
+  \praticar{Xenia and Tree}{https://codeforces.com/problemset/problem/342/E}{Codeforces 342E}{Blocos sobre as operações (pede LCA, do Capítulo 8)}
+  \praticar{Machine Learning}{https://codeforces.com/problemset/problem/940/F}{Codeforces 940F}{Mo com atualizações}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Treap}
@@ -1212,6 +1438,30 @@ as três partes com o novo nó no meio; apagar é separar as cópias de
 $x$ (as chaves em $[x, x+1)$) e juntar o resto. Cada nó guarda o
 tamanho da sua subárvore, o que permite contar as chaves menores que
 $x$ e achar a $k$-ésima menor descendo pela árvore.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[arvore, level distance=10mm, every node/.style={noarvore},
+      level 1/.style={sibling distance=26mm}, level 2/.style={sibling distance=13mm}]
+    \node {4\\[-2pt]\tiny 90}
+      child { node {2\\[-2pt]\tiny 70} child { node {1\\[-2pt]\tiny 30} } child { node {3\\[-2pt]\tiny 50} } }
+      child { node {7\\[-2pt]\tiny 80} child { node[destaque] {5\\[-2pt]\tiny 40} } child { node {9\\[-2pt]\tiny 60} } };
+    \draw[vetor] (2.7, -1) -- (3.7, -1);
+    \begin{scope}[xshift=5.6cm]
+      \node {4\\[-2pt]\tiny 90}
+        child { node {2\\[-2pt]\tiny 70} child { node {1\\[-2pt]\tiny 30} } child { node {3\\[-2pt]\tiny 50} } }
+        child { node[destaque] {5\\[-2pt]\tiny 40} };
+    \end{scope}
+    \begin{scope}[xshift=8.6cm]
+      \node {7\\[-2pt]\tiny 80} child[missing] child { node {9\\[-2pt]\tiny 60} };
+    \end{scope}
+  \end{tikzpicture}
+  \caption{\cpp|split(u, 6)| numa treap (chave em cima, prioridade embaixo). O 4
+    é menor que 6: fica à esquerda com toda a sua subárvore esquerda, e o
+    corte continua em 7. O 7 vai para a direita, e o seu filho 5 passa a ser
+    filho do 4.}
+  \label{fig:ed:treap}
+\end{figure}
 
 \codigo[label=cod:treap]{treap.cpp}{Treap (multiconjunto com $k$-ésimo e contagem)}
 
@@ -1264,6 +1514,12 @@ outra ordem.
       com compressão.
   \end{itemize}
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Cut and Paste}{https://cses.fi/problemset/task/2072}{CSES}{Treap implícita: cortar e colar}
+  \praticar{Substring Reversals}{https://cses.fi/problemset/task/2073}{CSES}{Treap implícita com a marca de inverter}
+  \praticar{Reversals and Sums}{https://cses.fi/problemset/task/2074}{CSES}{Inverter trechos e consultar a soma}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

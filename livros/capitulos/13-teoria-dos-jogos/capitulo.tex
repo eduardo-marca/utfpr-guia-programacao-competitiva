@@ -71,6 +71,23 @@ Por exemplo, $5$ é N porque $5 - 3 = 2$ é P; e $7$ é P porque $6$, $4$ e
 $3$ são todos N. O padrão se repete com período 7: as posições P são as
 com $x \bmod 7 \in \{0, 2\}$.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=15mm]
+    \foreach \i/\e in {0/destaque, 1/vertice, 2/destaque, 3/vertice, 4/vertice, 5/vertice}
+      \node[vertice, \e] (\i) at (\i, 0) {\i};
+    \draw[arco, caminho] (1) -- (0); \draw[arco] (2) -- (1); \draw[arco, caminho] (3) -- (2);
+    \draw[arco] (4) -- (3); \draw[arco] (5) -- (4);
+    \draw[arco, caminho] (3) to[bend right=35] (0); \draw[arco] (4) to[bend right=35] (1);
+    \draw[arco, caminho] (5) to[bend right=35] (2);
+    \draw[arco, caminho] (4) to[bend left=35] (0); \draw[arco] (5) to[bend left=35] (1);
+  \end{tikzpicture}
+  \caption{As posições de 0 a 5 do jogo de retirar 1, 3 ou 4 palitos, com uma
+    seta para cada jogada. As destacadas são P: nenhuma seta delas chega a
+    outra P. De toda N sai pelo menos uma seta para uma P (traço grosso).}
+  \label{fig:jogos:posicoes}
+\end{figure}
+
 \codigo[label=cod:posicoes]{posicoes.cpp}{Posições P e N de um jogo de subtração}
 
 \complexidade{\bigO{n \cdot k}}{\bigO{n}}
@@ -82,6 +99,13 @@ com $x \bmod 7 \in \{0, 2\}$.
   confira o padrão contra a DP para todos os $n$ até alguns milhares
   antes de enviar.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Stick Game}{https://cses.fi/problemset/task/1729}{CSES}{O jogo desta seção, com qualquer conjunto de jogadas}
+  \praticar{Stones}{https://atcoder.jp/contests/dp/tasks/dp_k}{AtCoder DP K}{O mesmo jogo, com uma pilha só}
+  \praticar{Permutation Game}{https://codeforces.com/problemset/problem/1033/C}{Codeforces 1033C}{Posições P e N num grafo de jogadas}
+  \praticar{1-2-K Game}{https://codeforces.com/problemset/problem/1194/D}{Codeforces 1194D}{Achar o padrão com uma tabela pequena}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{O jogo de Nim}
@@ -125,6 +149,10 @@ vez, o jogador escolhe uma pilha e retira dela quantas pedras quiser
   $3$; a jogada é trocar $3$ por $3 \oplus 2 = 1$, deixando
   $1 \oplus 4 \oplus 5 = 0$.
 \end{exemplo}
+
+\begin{praticasecao}
+  \praticar{Nim Game I}{https://cses.fi/problemset/task/1730}{CSES}{Quem vence no Nim?}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Teorema de Sprague-Grundy}
@@ -209,6 +237,12 @@ resultado é o XOR das partes.
   diretamente.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Nim Game II}{https://cses.fi/problemset/task/1098}{CSES}{Grundy de um jogo de subtração e soma de pilhas}
+  \praticar{Grundy's Game}{https://cses.fi/problemset/task/2207}{CSES}{Jogada que divide a pilha, e o padrão}
+  \praticar{Beaver Game}{https://codeforces.com/problemset/problem/78/C}{Codeforces 78C}{Dividir em partes iguais: a simetria simplifica}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Variações de Nim}
 \label{sec:jogos:variacoes}
@@ -240,6 +274,13 @@ Na convenção \termo{misère}, quem tira o último objeto \emph{perde}.
   você, pois uma posição de XOR zero não pode ter uma só pilha grande.
 \end{proof}
 
+\begin{exemplo}[Pilhas $1, 1, 3$ na convenção misère]
+  O XOR é $3 \ne 0$ e há uma pilha maior que 1: o jogador da vez vence. Ele
+  precisa deixar um número ímpar de pilhas com 1 objeto, e reduz a pilha de
+  3 para 1. Restam $1, 1, 1$, e as jogadas são forçadas: o adversário tira o
+  último objeto. No Nim normal, a jogada seria outra: zerar a pilha de 3.
+\end{exemplo}
+
 \subsection{Staircase Nim}
 \indexardef{Nim!staircase}
 
@@ -261,6 +302,14 @@ $i - 1$. Quem não pode jogar perde (todas as moedas no chão).
   continuar para sempre, e quem joga a partir de XOR zero acaba sem
   jogada.
 \end{proof}
+
+\begin{exemplo}[Degraus com $5, 2, 7, 3$ moedas]
+  As quantidades são dos degraus 0 a 3. Só contam os ímpares: $2 \oplus 3 =
+  1$, e quem joga vence. Uma jogada vencedora é mover 1 moeda do degrau 3
+  para o 2, o que deixa $2 \oplus 2 = 0$. Se o adversário mover 4 moedas do
+  degrau 2 para o 1, movemos essas mesmas 4 do 1 para o chão, e o XOR volta
+  a ser zero.
+\end{exemplo}
 
 Muitos problemas viram Staircase Nim depois de uma observação: por
 exemplo, fichas numa linha que só andam para a esquerda sem passar umas
@@ -329,6 +378,11 @@ Na prática, calcule os valores para $x$ pequeno com
 \cref{cod:posicoes} ou \cref{cod:grundy}, imprima e procure o período;
 com $x$ até $10^{18}$, use o período. Com $S = \{1, \ldots, k\}$, por
 exemplo, as posições perdedoras são os múltiplos de $k + 1$.
+
+\begin{praticasecao}
+  \praticar{Stair Game}{https://cses.fi/problemset/task/1099}{CSES}{Staircase Nim}
+  \praticar{Left Right}{https://lightoj.com/problem/left-right}{LightOJ}{O jogo de Northcott}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Jogos clássicos}
@@ -653,6 +707,13 @@ consulta rápida.
   \label{tab:jogos:resultados}
 \end{table}
 
+\begin{praticasecao}
+  \praticar{Euclid's Game}{https://open.kattis.com/problems/euclidsgame}{Kattis}{Jogo de Euclides}
+  \praticar{Bolinhas de Gude}{https://judge.beecrowd.com/pt/problems/view/2877}{beecrowd 2877}{A jogada do Wythoff, somada com Sprague-Grundy}
+  \praticar{Daizhenyang's Coin}{https://acm.hdu.edu.cn/showproblem.php?pid=3537}{HDU 3537}{Mock Turtles}
+  \praticar{Game of CS}{https://lightoj.com/problem/game-of-cs}{LightOJ}{Green Hackenbush em árvores}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Estratégias de simetria e emparelhamento}
 \label{sec:jogos:estrategias}
@@ -698,6 +759,11 @@ que $1 \times 1$ (a \cref{sec:jogos:chomp} mostra como achar a jogada).
   tamanhos pequenos, imprima a tabela e procure o padrão; o argumento de
   simetria serve para confirmar.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Circle Game}{https://codeforces.com/problemset/problem/1451/D}{Codeforces 1451D}{Espelhar a jogada do adversário}
+  \praticar{Another Game}{https://cses.fi/problemset/task/2208}{CSES}{Responder a cada jogada mantendo um invariante}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Jogos partidários: Red-Blue Hackenbush}
@@ -746,6 +812,10 @@ frações com denominador potência de 2 (\emph{diádicos}), o
   minimax da \cref{sec:jogos:minimax}.
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Advance or Eat}{https://atcoder.jp/contests/abc229/tasks/abc229_h}{AtCoder ABC 229 H}{Cada coluna é um jogo partidário com valor numérico, e os valores se somam}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Jogos de soma zero e minimax}
 \label{sec:jogos:minimax}
@@ -783,6 +853,21 @@ MIN). O resultado na raiz é o mesmo do minimax; com boa ordem de
 jogadas (as melhores primeiro), o número de nós visitados cai de
 $b^d$ para cerca de $b^{d/2}$.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[arvore, level distance=11mm, every node/.style={noarvore},
+      level 1/.style={sibling distance=36mm}, level 2/.style={sibling distance=16mm}]
+    \node {MAX: 3}
+      child { node {MIN: 3} child { node {3} } child { node {5} } }
+      child { node[destaque] {MIN: $\le 2$} child { node {2} }
+        child[dashed] { node {?} } };
+  \end{tikzpicture}
+  \caption{Poda alfa-beta. Depois do filho esquerdo, MAX já garante
+    $\alpha = 3$. No direito, a primeira folha vale 2, e MIN terá no máximo
+    2 ali: a outra folha (tracejada) não precisa ser vista. A raiz vale 3.}
+  \label{fig:jogos:alfabeta}
+\end{figure}
+
 \codigo[label=cod:minimax]{minimax.cpp}{Minimax com poda alfa-beta (jogo da velha)}
 
 \complexidade{\bigO{b^d} \text{ no pior caso}}{\bigO{d}}
@@ -815,6 +900,11 @@ se aplica.
   processamento'' não tem valor conhecido, e tratá-lo como derrota ou
   vitória dá respostas erradas. A retroanálise é a forma correta.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{MADMAX}{https://codeforces.com/problemset/problem/917/B}{Codeforces 917B}{DP sobre (posições, último valor, de quem é a vez)}
+  \praticar{Shiritori}{https://atcoder.jp/contests/abc209/tasks/abc209_e}{AtCoder ABC 209 E}{Retroanálise: o jogo pode não terminar}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

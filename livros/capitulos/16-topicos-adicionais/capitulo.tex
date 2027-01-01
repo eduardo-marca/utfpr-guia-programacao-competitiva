@@ -55,6 +55,26 @@ explícito.
 
 \codigo[label=cod:adivinha]{adivinha.cpp}{Problema interativo: adivinhar um número por busca binária}
 
+\begin{exemplo}[Uma conversa com o interator]
+  Com $n = 10$ e o número escondido igual a 5, o \cref{cod:adivinha} faz
+  assim:
+  \begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Programa} & \textbf{Interator} & \textbf{Restam} \\
+    \midrule
+    \texttt{? 6} & \texttt{<} & 1 a 5 \\
+    \texttt{? 3} & \texttt{>=} & 3 a 5 \\
+    \texttt{? 4} & \texttt{>=} & 4 a 5 \\
+    \texttt{? 5} & \texttt{>=} & 5 \\
+    \texttt{! 5} & & \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  São 4 perguntas, e $\lceil \log_2 10 \rceil = 4$: nenhuma estratégia
+  garante menos.
+\end{exemplo}
+
 \paragraph{Adaptatividade.} Em alguns problemas, o interator é
 \emph{adaptativo}: ele não fixa a resposta no início, mas escolhe as
 respostas de modo a ser consistente com o que já disse e a prejudicar o
@@ -78,6 +98,12 @@ programas com um pipe nomeado: a saída de um é a entrada do outro.
       ``conferir'' a resposta.
   \end{itemize}
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Hidden Integer}{https://cses.fi/problemset/task/3112}{CSES}{Busca binária e flush}
+  \praticar{Bear and Prime 100}{https://codeforces.com/problemset/problem/679/A}{Codeforces 679A}{Escolher bem um número fixo de perguntas}
+  \praticar{Hidden Permutation}{https://cses.fi/problemset/task/3139}{CSES}{Ordenar contando as comparações}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Técnicas offline}
@@ -117,6 +143,25 @@ $\bigO{(n + q)\sqrt n}$; dá para fazer melhor.
   das marcas em $[l, r]$, uma consulta de Fenwick.
 \end{ideia}
 
+\begin{exemplo}[$a = (1, 2, 1, 3, 2)$]
+  As marcas depois de cada $r$ (posições a partir de 0):
+  \begin{center}
+  \begin{tabular}{@{}ccl@{}}
+    \toprule
+    $r$ & \textbf{marcas} & \textbf{o que mudou} \\
+    \midrule
+    0 & $1\,0\,0\,0\,0$ & primeiro 1 \\
+    1 & $1\,1\,0\,0\,0$ & primeiro 2 \\
+    2 & $0\,1\,1\,0\,0$ & a marca do 1 vai de 0 para 2 \\
+    3 & $0\,1\,1\,1\,0$ & primeiro 3 \\
+    4 & $0\,0\,1\,1\,1$ & a marca do 2 vai de 1 para 4 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  A consulta $[0, 2]$ é respondida com $r = 2$: $0 + 1 + 1 = 2$ valores. A
+  consulta $[1, 4]$, com $r = 4$: $0 + 1 + 1 + 1 = 3$.
+\end{exemplo}
+
 \codigo[label=cod:distintos-offline]{distintos-offline.cpp}{Valores distintos em intervalos, offline}
 
 \complexidade{\bigO{(n + q) \log n}}{\bigO{n + q}}
@@ -150,6 +195,25 @@ $\bigO{(m + q) \log m}$. A técnica vale sempre que a resposta de cada
 consulta é uma busca binária num ``tempo'' e testar um tempo exige
 \emph{simular} os eventos até ele: simular uma vez por rodada atende
 todas as consultas.
+
+\begin{exemplo}[Três buscas ao mesmo tempo]
+  As arestas chegam na ordem $(1,2)$, $(3,4)$, $(2,3)$, $(4,5)$. Cada célula
+  mostra o intervalo de respostas possíveis da consulta.
+  \begin{center}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Consulta} & \textbf{Início} & \textbf{Rodada 1} & \textbf{Rodada 2} & \textbf{Resposta} \\
+    \midrule
+    $(1, 3)$ & $[1, 4]$ & $[3, 4]$ & $[3, 3]$ & 3 \\
+    $(1, 5)$ & $[1, 4]$ & $[3, 4]$ & $[4, 4]$ & 4 \\
+    $(3, 4)$ & $[1, 4]$ & $[1, 2]$ & $[2, 2]$ & 2 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Na rodada 1, todas testam o meio 2. Na rodada 2, a consulta $(3, 4)$ testa
+  o 1 e as outras duas testam o 3: o DSU é preenchido uma única vez, e cada
+  uma é respondida na sua hora.
+\end{exemplo}
 
 \codigo[label=cod:busca-paralela]{busca-paralela.cpp}{Busca binária paralela com DSU}
 
@@ -197,6 +261,13 @@ processe as operações ao contrário: cada remoção vira uma inserção no
 DSU, e as respostas são impressas na ordem original. Quando inserções e
 remoções se misturam, o DSU com rollback
 (\cref{cod:conectividade-offline}) resolve.
+
+\begin{praticasecao}
+  \praticar{Distinct Values Queries}{https://cses.fi/problemset/task/1734}{CSES}{Ordenar as consultas por $r$}
+  \praticar{New Roads Queries}{https://cses.fi/problemset/task/2101}{CSES}{Busca binária paralela}
+  \praticar{Forest Queries II}{https://cses.fi/problemset/task/1739}{CSES}{CDQ com o tempo como primeira coordenada (também sai com Fenwick 2D)}
+  \praticar{Blackout 2}{https://atcoder.jp/contests/abc264/tasks/abc264_e}{AtCoder ABC 264 E}{Processar as remoções de trás para frente}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Algoritmos aleatorizados}
@@ -315,6 +386,14 @@ Em particular, $e$ é ponte se e somente se o seu rótulo é zero, e duas
 arestas $e \ne f$ que não são pontes desconectam o grafo juntas se e
 somente se têm o mesmo rótulo.
 
+\begin{exemplo}[$a = (1, 2, 2, 1, 3, 3)$]
+  Com números pequenos no lugar dos de 64 bits, sorteie $1 \mapsto 9$,
+  $2 \mapsto 5$, $3 \mapsto 3$. Os XORs de prefixo são
+  $0, 9, 12, 9, 0, 3, 0$. O 0 aparece três vezes (3 pares) e o 9, duas
+  (1 par): são 4 subvetores com todas as contagens pares, $a[2..3]$,
+  $a[1..4]$, $a[5..6]$ e $a[1..6]$, com posições a partir de 1.
+\end{exemplo}
+
 \codigo[label=cod:xor-hash]{xor-hash.cpp}{XOR hashing: subvetores com contagens pares e cortes em grafos}
 
 \complexidade{\bigO{n \log n} \text{ (subvetores)}, \bigO{n + m} \text{ (rótulos)}}{\bigO{n + m}}
@@ -364,6 +443,13 @@ $\ge \frac12$, e $k$ rodadas erram com probabilidade $\le 2^{-k}$.
   gerador de testes do stress testing (\cref{cod:stress-sh}).
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Three Days Ago}{https://atcoder.jp/contests/abc295/tasks/abc295_d}{AtCoder ABC 295 D}{Contagens pares com XOR de prefixos (com 10 valores, nem precisa sortear)}
+  \praticar{Prefix Equality}{https://atcoder.jp/contests/abc250/tasks/abc250_e}{AtCoder ABC 250 E}{Hash de conjuntos: some só a primeira ocorrência de cada valor}
+  \praticar{Hossam and Range Minimum Query}{https://codeforces.com/problemset/problem/1771/F}{Codeforces 1771F}{XOR hashing com estrutura persistente}
+  \praticar{Cut and Stick}{https://codeforces.com/problemset/problem/1514/D}{Codeforces 1514D}{Elemento frequente por amostragem}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Otimizações com bitset}
 \label{sec:adicionais:bitset}
@@ -396,6 +482,13 @@ topológica invertida, cada aresta custa uma operação de \cpp{|}. Um
 $n = 5 \cdot 10^4$). O código processa os destinos em blocos de 64,
 com um \cpp|ull| por vértice: o mesmo tempo, e memória linear.
 
+\begin{exemplo}[Itens 2 e 3]
+  Com o bit 0 à direita, começamos de \texttt{000001}: só a soma 0. O item
+  2 dá \texttt{000001 | 000100 = 000101}, as somas 0 e 2. O item 3 desloca
+  tudo três casas: \texttt{000101 | 101000 = 101101}, as somas 0, 2, 3 e 5.
+  Cada item é uma única operação sobre todas as somas.
+\end{exemplo}
+
 \codigo[label=cod:bitset]{bitset.cpp}{Somas de subconjuntos e alcançabilidade com bitset}
 
 \complexidade{\bigO{nS/64} \text{ e } \bigO{n(n + m)/64}}{\bigO{S/64} \text{ e } \bigO{n + m}}
@@ -416,6 +509,12 @@ com um \cpp|ull| por vértice: o mesmo tempo, e memória linear.
   sobre as arestas e dividindo por 3, contamos todos os triângulos em
   $\bigO{n \cdot m / 64}$.
 \end{exemplo}
+
+\begin{praticasecao}
+  \praticar{Money Sums}{https://cses.fi/problemset/task/1745}{CSES}{Somas de subconjuntos}
+  \praticar{Reachable Nodes}{https://cses.fi/problemset/task/2138}{CSES}{Alcançabilidade em DAG}
+  \praticar{Triangle}{https://atcoder.jp/contests/abc258/tasks/abc258_g}{AtCoder ABC 258 G}{Contagem de triângulos}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas ad hoc e construtivos}
@@ -578,6 +677,14 @@ algoritmo de Floyd e o \emph{binary lifting} da
   Confira cada regra com os exemplos do enunciado, simulando à mão
   antes de codificar.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Josephus Problem I}{https://cses.fi/problemset/task/2162}{CSES}{Simulação; depois, procure o padrão do último}
+  \praticar{Coin Piles}{https://cses.fi/problemset/task/1754}{CSES}{Invariante módulo 3}
+  \praticar{Two Sets}{https://cses.fi/problemset/task/1092}{CSES}{Construção em blocos}
+  \praticar{Teleporter}{https://atcoder.jp/contests/abc167/tasks/abc167_d}{AtCoder ABC 167 D}{Simulação de $10^{18}$ passos com ciclo}
+  \praticar{Simultaneous Swap}{https://atcoder.jp/contests/abc296/tasks/abc296_f}{AtCoder ABC 296 F}{Paridade de permutação}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Constantes e otimizações de baixo nível}

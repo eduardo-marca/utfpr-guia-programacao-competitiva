@@ -49,6 +49,43 @@ vezes: $f(n-2)$ é chamado a partir de $f(n-1)$ e de $f(n)$, e assim por
 diante. Guardar cada $f(s)$ na primeira vez em que é calculado torna o
 custo linear.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[arvore, level distance=10mm, every node/.style={noarvore},
+      level 1/.style={sibling distance=36mm}, level 2/.style={sibling distance=11mm},
+      level 3/.style={sibling distance=10mm}]
+    \node {$f(4)$}
+      child { node {$f(3)$}
+        child { node {$f(2)$} child { node {$f(1)$} child { node {$f(0)$} } } child { node {$f(0)$} } }
+        child[missing]
+        child { node[destaque] {$f(1)$} }
+        child { node {$f(0)$} } }
+      child { node[destaque] {$f(2)$} child { node[destaque] {$f(1)$} } child { node {$f(0)$} } }
+      child { node[destaque] {$f(1)$} }
+      child { node {$f(0)$} };
+  \end{tikzpicture}
+  \caption{Chamadas da recursão para $f(4)$. O $f(2)$ aparece duas vezes, e o
+    $f(1)$, quatro. Os nós destacados repetem uma conta já feita: com a
+    memorização, cada um deles vira uma consulta ao vetor.}
+  \label{fig:dp:recursao}
+\end{figure}
+
+\begin{exemplo}[A tabela de \emph{Dice Combinations}]
+  \begin{center}
+  \begin{tabular}{@{}l*{8}{c}@{}}
+    \toprule
+    $s$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+    \midrule
+    $f(s)$ & 1 & 1 & 2 & 4 & 8 & 16 & 32 & 63 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Cada valor é a soma dos seis anteriores: $f(4) = 4 + 2 + 1 + 1 = 8$. O
+  $f(0) = 1$ conta a sequência vazia, a única com soma zero. Até $s = 6$ a
+  soma inclui \emph{todos} os anteriores, e por isso os valores dobram; em
+  $s = 7$ o $f(0)$ fica de fora, porque nenhum dado vale 7.
+\end{exemplo}
+
 \begin{ideia}
   Uma DP é uma recursão em que os mesmos subproblemas se repetem. Defina
   o \textbf{estado} (que informação descreve um subproblema), a
@@ -128,6 +165,14 @@ técnicas mais elaboradas).
       pilha (\cref{sec:cpp:recursos}): prefira a tabulação.
   \end{itemize}
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Dice Combinations}{https://cses.fi/problemset/task/1633}{CSES}{O problema desta seção}
+  \praticar{Frog 1}{https://atcoder.jp/contests/dp/tasks/dp_a}{AtCoder DP A}{Uma DP de otimização com um índice como estado}
+  \praticar{Grid Paths I}{https://cses.fi/problemset/task/1638}{CSES}{Contagem com estado de dois índices}
+  \praticar{Removing Digits}{https://cses.fi/problemset/task/1637}{CSES}{O estado é o próprio número}
+  \praticar{Array Description}{https://cses.fi/problemset/task/1746}{CSES}{O último valor precisa entrar no estado}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas clássicos}
@@ -245,6 +290,24 @@ Se os últimos caracteres são iguais, vale a pena casá-los; senão, um dos
 dois não faz parte da LCS e pode ser descartado. A reconstrução refaz as
 escolhas a partir de $(n, m)$.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=7mm, y=6mm]
+    \foreach \c [count=\j] in {P, R, A, T, A} \node at (\j, 1) {\texttt{\c}};
+    \foreach \c [count=\i] in {P, A, T, O} \node at (-1, -\i) {\texttt{\c}};
+    \foreach \linha [count=\i from 0] in
+        {{0,0,0,0,0,0}, {0,1,1,1,1,1}, {0,1,1,2,2,2}, {0,1,1,2,3,3}, {0,1,1,2,3,3}}
+      \foreach \v [count=\j from 0] in \linha
+        \node[celula, minimum width=7mm, minimum height=6mm] at (\j, -\i) {\v};
+    \foreach \i/\j/\v in {1/1/1, 2/3/2, 3/4/3}
+      \node[celula, destaque, minimum width=7mm, minimum height=6mm] at (\j, -\i) {\v};
+  \end{tikzpicture}
+  \caption{Tabela da LCS de \texttt{PATO} e \texttt{PRATA}. Nas células
+    destacadas, os dois caracteres são iguais e foram casados: o valor é o
+    da diagonal mais 1. A LCS é \texttt{PAT}, de tamanho 3.}
+  \label{fig:dp:lcs}
+\end{figure}
+
 \codigo[label=cod:lcs]{lcs.cpp}{Maior subsequência comum com reconstrução}
 
 \complexidade{\bigO{n m}}{\bigO{n m}}
@@ -330,6 +393,16 @@ elimina outra da memória.
   (\cref{sec:fluxo:custo-minimo}).
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Minimizing Coins}{https://cses.fi/problemset/task/1634}{CSES}{Troco: menor número de moedas}
+  \praticar{Coin Combinations I}{https://cses.fi/problemset/task/1635}{CSES}{Troco: contar sequências}
+  \praticar{Coin Combinations II}{https://cses.fi/problemset/task/1636}{CSES}{Troco: contar combinações (só muda a ordem dos laços)}
+  \praticar{Increasing Subsequence}{https://cses.fi/problemset/task/1145}{CSES}{LIS em $O(n \log n)$}
+  \praticar{LCS}{https://atcoder.jp/contests/dp/tasks/dp_f}{AtCoder DP F}{LCS com reconstrução}
+  \praticar{Edit Distance}{https://cses.fi/problemset/task/1639}{CSES}{Distância de edição}
+  \praticar{Relay Race}{https://codeforces.com/problemset/problem/213/C}{Codeforces 213C}{Dois caminhos ao mesmo tempo, com valores que podem ser negativos}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Problemas da mochila}
 \label{sec:dp:mochila}
@@ -373,6 +446,22 @@ transição da mochila 0/1. Com um \cpp|bitset| (\cref{sec:cpp:bits}), a
 transição para todos os $s$ de uma vez é
 \cpp|pode |= pode << a[i]|, o que divide o custo por 64.
 
+\begin{exemplo}[A direção do laço]
+  Um único item, de peso 2 e valor 3, e $W = 6$. O vetor começa com zeros.
+  \begin{center}
+  \begin{tabular}{@{}l*{7}{c}l@{}}
+    \toprule
+    $c$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & \\
+    \midrule
+    de 6 até 2 & 0 & 0 & 3 & 3 & 3 & 3 & 3 & o item entra no máximo uma vez \\
+    de 2 até 6 & 0 & 0 & 3 & 3 & 6 & 6 & 9 & $\mathit{dp}[4]$ usa o $\mathit{dp}[2]$ já atualizado \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  A única diferença entre os dois códigos é a direção do laço. Na primeira
+  linha temos a mochila 0/1; na segunda, a ilimitada.
+\end{exemplo}
+
 \codigo[label=cod:mochila]{mochila.cpp}{Mochila 0/1, ilimitada, limitada e soma de subconjuntos}
 
 \complexidade{\bigO{n W}}{\bigO{W}}
@@ -392,6 +481,14 @@ transição para todos os $s$ de uma vez é
   e tudo grande, use \emph{meet in the middle}
   (\cref{sec:paradigmas:meet-in-the-middle}).
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Knapsack 1}{https://atcoder.jp/contests/dp/tasks/dp_d}{AtCoder DP D}{A mochila 0/1 básica}
+  \praticar{Book Shop}{https://cses.fi/problemset/task/1158}{CSES}{Mochila 0/1 numa linha só (com a tabela inteira, atenção à memória)}
+  \praticar{Money Sums}{https://cses.fi/problemset/task/1745}{CSES}{Soma de subconjuntos}
+  \praticar{Book Shop II}{https://cses.fi/problemset/task/1159}{CSES}{Mochila limitada}
+  \praticar{Knapsack 2}{https://atcoder.jp/contests/dp/tasks/dp_e}{AtCoder DP E}{Capacidade enorme: a DP pelo valor}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{DP em intervalos}
@@ -470,11 +567,34 @@ Outro padrão comum: em cada passo retira-se um elemento de uma das
 
 \complexidade{\bigO{n^2}}{\bigO{n^2}}
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=9mm, y=7mm]
+    \foreach \j in {0,...,3} \node[indice] at (\j, 0.8) {$j = \j$};
+    \foreach \i in {0,...,3} \node[indice] at (-1, -\i) {$i = \i$};
+    \foreach \i/\j/\v in {0/0/4, 1/1/5, 2/2/1, 3/3/3, 0/1/1, 1/2/4, 2/3/2, 0/2/0, 1/3/3}
+      \node[celula, minimum width=9mm, minimum height=7mm] at (\j, -\i) {\v};
+    \node[celula, destaque, minimum width=9mm, minimum height=7mm] at (3, 0) {3};
+    \draw[arco] (4.2, -2.6) -- (5.4, -1.6) node[rotulo, right] {ordem das diagonais};
+  \end{tikzpicture}
+  \caption{Tabela $\mathit{dif}[i][j]$ do \emph{Removal Game} para
+    $[4, 5, 1, 3]$. Cada célula usa a de baixo ($i+1$) e a da esquerda
+    ($j-1$), então preenchemos uma diagonal de cada vez, a partir da
+    principal. No canto: $\max(4 - 3,\ 3 - 0) = 3$.}
+  \label{fig:dp:intervalos}
+\end{figure}
+
 \begin{cuidado}
   A ordem de cálculo é a armadilha mais comum: percorrer $i$ de $0$ a
   $n-1$ e $j$ de $i$ a $n-1$ usa $dp[i+1][j]$ antes de calculá-lo. Use
   laço por tamanho, ou $i$ \emph{decrescente} e $j$ crescente.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Removal Game}{https://cses.fi/problemset/task/1097}{CSES}{Jogo nas pontas}
+  \praticar{Deque}{https://atcoder.jp/contests/dp/tasks/dp_l}{AtCoder DP L}{O mesmo jogo, para conferir o sinal da diferença}
+  \praticar{Slimes}{https://atcoder.jp/contests/dp/tasks/dp_n}{AtCoder DP N}{Ponto de corte: o molde da cadeia de matrizes}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{DP com máscaras de bits}
@@ -538,6 +658,23 @@ c[|S|][j])$ e são só $2^n$ estados, em $\bigO{2^n n}$ (função
 \cpp|designacao| do \cref{cod:tsp}). Para $n$ grande, o algoritmo
 húngaro resolve o mesmo problema em $\bigO{n^3}$ (\cref{cap:fluxo}).
 
+\begin{exemplo}[Designação com $n = 3$]
+  Custos $c = \begin{pmatrix} 9 & 2 & 7 \\ 6 & 4 & 3 \\ 5 & 8 & 1 \end{pmatrix}$,
+  com a pessoa na linha e a tarefa na coluna. O bit $j$ da máscara é a
+  tarefa $j$ (o mais à direita é o bit 0).
+  \begin{itemize}
+    \item Pessoa 0: $dp[001] = 9$, $dp[010] = 2$, $dp[100] = 7$.
+    \item Pessoa 1: $dp[011] = \min(2 + 6,\ 9 + 4) = 8$,
+      $dp[101] = \min(7 + 6,\ 9 + 3) = 12$ e
+      $dp[110] = \min(7 + 4,\ 2 + 3) = 5$.
+    \item Pessoa 2: $dp[111] = \min(5 + 5,\ 12 + 8,\ 8 + 1) = 9$.
+  \end{itemize}
+  A última parcela escolhida mostra a solução: a pessoa 2 fica com a tarefa
+  2, a pessoa 1 com a 0 e a pessoa 0 com a 1. Escolher o melhor para a
+  dupla $\{1, 2\}$, que custa 5, não levou ao ótimo: por isso guardamos
+  todas as máscaras.
+\end{exemplo}
+
 \subsection{DP sobre perfis (broken profile)}
 \indexardef{broken profile}\indexardef{DP sobre perfis|see{broken profile}}
 
@@ -564,6 +701,26 @@ $(r, j+1)$ e para $r \ge i$ é $(r, j)$. Para a célula $(i, j)$:
     $i+1$).
 \end{itemize}
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=7mm, y=7mm]
+    \foreach \i/\j in {0/0,1/0,2/0,3/0,0/1,1/1,2/1,3/1,0/2,1/2}
+      \fill[black!10] (\j, -\i) rectangle (\j + 1, -\i - 1);
+    \draw[step=1] (0, 0) grid[xstep=7mm, ystep=7mm] (6, -4);
+    \foreach \i/\j in {0/3, 1/3, 2/2, 3/2}
+      \draw[line width=1.4pt] (\j + 0.06, -\i - 0.06) rectangle (\j + 0.94, -\i - 0.94);
+    \node at (2.5, -2.5) {$\ast$};
+    \foreach \i in {0,...,3} \node[indice] at (-0.5, -\i - 0.5) {\i};
+    \foreach \j in {0,...,5} \node[indice] at (\j + 0.5, 0.4) {\j};
+    \node[rotulo, anchor=west] at (6.4, -0.5) {bits 0 e 1: coluna $j + 1$};
+    \node[rotulo, anchor=west] at (6.4, -2.5) {bits 2 e 3: coluna $j$};
+  \end{tikzpicture}
+  \caption{A fronteira antes de decidir a célula marcada com $\ast$
+    (linha 2, coluna 2), com $n = 4$. As células cinza-claras já foram
+    decididas; as quatro de borda grossa são as da máscara.}
+  \label{fig:dp:perfil}
+\end{figure}
+
 Começamos com a máscara 0 e a resposta é o número de formas de terminar
 com a máscara 0 (nenhum dominó saindo da grade).
 
@@ -576,6 +733,13 @@ com a máscara 0 (nenhum dominó saindo da grade).
   se preciso). Grades com células bloqueadas se resolvem do mesmo modo:
   uma célula bloqueada é tratada como já ocupada.
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{Hamiltonian Flights}{https://cses.fi/problemset/task/1690}{CSES}{A tabela do caixeiro-viajante, contando caminhos}
+  \praticar{Matching}{https://atcoder.jp/contests/dp/tasks/dp_o}{AtCoder DP O}{A máscara da designação, contando emparelhamentos}
+  \praticar{Elevator Rides}{https://cses.fi/problemset/task/1653}{CSES}{O valor da DP é um par (viagens, peso da última)}
+  \praticar{Counting Tilings}{https://cses.fi/problemset/task/2181}{CSES}{DP sobre perfis}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{DP em dígitos}
@@ -610,6 +774,21 @@ O estado típico tem:
 
 Os estados com \cpp|justo| ou \cpp|zeros| verdadeiros formam um único
 caminho de cada um, então só vale a pena memorizar os ``livres''.
+
+\begin{exemplo}[{$f(25)$: números em $[0, 25]$ sem dígitos vizinhos iguais}]
+  Escrevemos dois dígitos, e o primeiro vai de 0 a 2.
+  \begin{itemize}
+    \item Primeiro dígito 0: o número ainda não começou (\cpp|zeros|) e
+      já é menor que 25 (não está \cpp|justo|). O segundo dígito é
+      qualquer um: 10 números, de 0 a 9.
+    \item Primeiro dígito 1: livre, e o segundo só não pode repetir o 1:
+      9 números.
+    \item Primeiro dígito 2: continua \cpp|justo|. O segundo vai só até 5,
+      sem o 2: 5 números (20, 21, 23, 24 e 25).
+  \end{itemize}
+  No total, $f(25) = 24$. De fato, dos 26 números de 0 a 25 só ficam de fora
+  o 11 e o 22.
+\end{exemplo}
 
 \codigo[label=cod:digitos]{digitos.cpp}{DP em dígitos}
 
@@ -798,6 +977,14 @@ proíbe só a escolha $(1, 1)$.
   dígitos de $0$ a $b - 1$.
 \end{dica}
 
+\begin{praticasecao}
+  \praticar{Counting Numbers}{https://cses.fi/problemset/task/2220}{CSES}{O problema desta seção}
+  \praticar{Digit Sum}{https://atcoder.jp/contests/dp/tasks/dp_s}{AtCoder DP S}{Soma módulo $D$ e a versão iterativa}
+  \praticar{Counting Bits}{https://cses.fi/problemset/task/1146}{CSES}{Blocos em base 2}
+  \praticar{Classy Numbers}{https://codeforces.com/problemset/problem/1036/C}{Codeforces 1036C}{O estado conta os dígitos não nulos}
+  \praticar{Daniel and Spring Cleaning}{https://codeforces.com/problemset/problem/1245/F}{Codeforces 1245F}{Dois números ao mesmo tempo}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{DP em árvores}
 \label{sec:dp:arvores}
@@ -832,6 +1019,28 @@ $usado[v]$, escolhemos \emph{um} filho $u$ para emparelhar com $v$, que
 contribui $livre[u] + 1$ no lugar de $\max(livre[u], usado[u])$. O
 código mantém as duas quantidades enquanto percorre os filhos.
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[grafo, x=14mm, y=11mm]
+    \node[vertice, destaque] (r) at (1.5, 2) {3};
+    \node[vertice] (a) at (0.5, 1) {4}; \node[vertice] (b) at (2.5, 1) {1};
+    \node[vertice, destaque] (c) at (0, 0) {5}; \node[vertice, destaque] (d) at (1, 0) {2};
+    \node[vertice, destaque] (f) at (2.5, 0) {6};
+    \draw[aresta] (r) -- (a) -- (c) (a) -- (d) (r) -- (b) -- (f);
+    \node[rotulo, right=3pt] at (r.east) {$13 \mid 16$};
+    \node[rotulo, left=3pt] at (a.west) {$7 \mid 4$};
+    \node[rotulo, right=3pt] at (b.east) {$6 \mid 1$};
+    \node[rotulo, left=3pt] at (c.west) {$0 \mid 5$};
+    \node[rotulo, right=3pt] at (d.east) {$0 \mid 2$};
+    \node[rotulo, right=3pt] at (f.east) {$0 \mid 6$};
+  \end{tikzpicture}
+  \caption{Conjunto independente máximo. Dentro de cada vértice, o peso; ao
+    lado, $dp_0 \mid dp_1$. Na raiz, $dp_1 = 3 + 7 + 6 = 16$ e
+    $dp_0 = \max(7, 4) + \max(6, 1) = 13$. A resposta é 16, com os vértices
+    destacados.}
+  \label{fig:dp:arvore}
+\end{figure}
+
 \codigo[label=cod:dp-arvore]{dp-arvore.cpp}{DP em árvores: conjunto independente e emparelhamento}
 
 \complexidade{\bigO{n}}{\bigO{n}}
@@ -848,6 +1057,11 @@ Quando a resposta é pedida para \emph{todas} as raízes possíveis (por
 exemplo, a soma das distâncias de cada vértice a todos os outros), a
 técnica de \emph{rerooting} reaproveita a DP de uma raiz para as demais
 em $\bigO{n}$ (\cref{sec:arvores:rerooting}).
+
+\begin{praticasecao}
+  \praticar{Independent Set}{https://atcoder.jp/contests/dp/tasks/dp_p}{AtCoder DP P}{Os dois estados ``dentro'' e ``fora'', agora contando}
+  \praticar{Tree Matching}{https://cses.fi/problemset/task/1130}{CSES}{Emparelhamento em árvore}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{DP com probabilidade e valor esperado}
@@ -911,6 +1125,12 @@ inverso modular (\cref{cod:inverso}) ou usando a \cpp|struct Mint|
   \end{itemize}
 \end{cuidado}
 
+\begin{praticasecao}
+  \praticar{Dice Probability}{https://cses.fi/problemset/task/1725}{CSES}{Distribuição, para frente}
+  \praticar{Coins}{https://atcoder.jp/contests/dp/tasks/dp_i}{AtCoder DP I}{Distribuição com moedas diferentes}
+  \praticar{Sushi}{https://atcoder.jp/contests/dp/tasks/dp_j}{AtCoder DP J}{Esperança com laço: isole o termo repetido}
+\end{praticasecao}
+
 % ---------------------------------------------------------------------
 \section{Soma sobre subconjuntos (SOS DP)}
 \label{sec:dp:sos}
@@ -944,6 +1164,24 @@ $+$ por $-$, a inversa (a \termo{transformada de Möbius} em
 subconjuntos, que recupera $f$ a partir de $F$, como as diferenças
 recuperam um vetor das suas somas de prefixo).
 
+\begin{exemplo}[Dois bits]
+  Com $f = [1, 2, 3, 4]$ para as máscaras $00$, $01$, $10$ e $11$:
+  \begin{center}
+  \begin{tabular}{@{}lccccl@{}}
+    \toprule
+    & $00$ & $01$ & $10$ & $11$ & \\
+    \midrule
+    início & 1 & 2 & 3 & 4 & \\
+    bit 0 & 1 & 3 & 3 & 7 & $01$ recebe $00$, e $11$ recebe $10$ \\
+    bit 1 & 1 & 3 & 4 & 10 & $10$ recebe $00$, e $11$ recebe $01$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  No fim, $F[11] = 1 + 2 + 3 + 4 = 10$. O 1 da máscara $00$ chegou a $11$ uma
+  única vez, pelo caminho $00 \to 01 \to 11$. Trocar os dois laços (máscara
+  por fora, bit por dentro) estragaria isso: ele chegaria também por $10$.
+\end{exemplo}
+
 \codigo[label=cod:sos]{sos.cpp}{SOS DP: somas sobre submáscaras e supermáscaras}
 
 \complexidade{\bigO{n 2^n}}{\bigO{2^n}}
@@ -972,6 +1210,12 @@ recuperam um vetor das suas somas de prefixo).
       que nada mais é que a transformada de Möbius.
   \end{itemize}
 \end{dica}
+
+\begin{praticasecao}
+  \praticar{SOS Bit Problem}{https://cses.fi/problemset/task/1654}{CSES}{Somas sobre submáscaras e supermáscaras}
+  \praticar{And Subset Count}{https://cses.fi/problemset/task/3141}{CSES}{Supermáscaras e a transformada inversa}
+  \praticar{Compatible Numbers}{https://codeforces.com/problemset/problem/165/E}{Codeforces 165E}{Guardar um representante no lugar da soma}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Otimizações de DP}
@@ -1034,6 +1278,26 @@ cruzamento é feita com produtos cruzados, em inteiros
 (\cpp|__int128| contra estouro). Uma consulta é uma busca binária pelo
 trecho que contém $x$; se os $x$ também forem monotônicos, um ponteiro
 que só avança basta.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=12mm, y=7mm]
+    \draw[->] (0, 0) -- (5.6, 0) node[right] {$x$};
+    \draw[->] (0, 0) -- (0, 5.6);
+    \draw (0, 0) -- (2.6, 5.2) node[above] {$\ell_1$};
+    \draw (0, 1) -- (4.2, 5.2) node[above] {$\ell_2$};
+    \draw (0, 4.2) -- (5.2, 4.2) node[right] {$\ell_3$};
+    \draw[dashed] (0, 3.1) -- (4.6, 5.4) node[right] {inútil};
+    \draw[line width=1.8pt] (0, 0) -- (1, 2) -- (3.2, 4.2) -- (5.2, 4.2);
+    \draw[auxiliar] (1, 0) -- (1, 2) (3.2, 0) -- (3.2, 4.2);
+    \node[rotulo] at (0.5, -0.4) {$\ell_1$}; \node[rotulo] at (2.1, -0.4) {$\ell_2$};
+    \node[rotulo] at (4.3, -0.4) {$\ell_3$};
+  \end{tikzpicture}
+  \caption{Envelope inferior (traço grosso). As retas $\ell_1$, $\ell_2$ e
+    $\ell_3$, de inclinação decrescente, são o mínimo em três trechos
+    seguidos. A tracejada nunca é a menor e pode ser descartada.}
+  \label{fig:dp:cht}
+\end{figure}
 
 \codigo[label=cod:cht]{cht.cpp}{Convex Hull Trick com inclinações monotônicas}
 
@@ -1199,6 +1463,16 @@ deve desempatar sempre pelo \emph{menor} número de itens; o código
 procura o menor $\lambda$ com até $k$ itens e soma $\lambda k$, o que
 dá a resposta certa mesmo nos empates.
 
+\begin{exemplo}[Uma multa que acerta $k$]
+  Escolher exatamente $k$ números \emph{não vizinhos} de $[5, 1, 4, 6]$ com
+  a maior soma: $g(0) = 0$, $g(1) = 6$ e $g(2) = 11$ ($5 + 6$). Para
+  $\lambda = 7$, usar um item dá $6 - 7 < 0$, e a DP não escolhe nenhum.
+  Para $\lambda = 5$, um item dá $1$ e dois dão $11 - 10 = 1$: empate, e
+  ficamos com um. Para $\lambda = 4$, um dá $2$ e dois dão $3$: a DP usa
+  dois itens. Para $k = 2$, o valor encontrado é 3, e a resposta é
+  $3 + 4 \cdot 2 = 11$.
+\end{exemplo}
+
 \codigo[label=cod:aliens]{aliens.cpp}{Truque de Aliens}
 
 \complexidade{\bigO{T \log C}}{\text{o de uma chamada}}
@@ -1308,6 +1582,16 @@ Somar $\max(0, a - x)$ é simétrico, e $\abs{x - a}$ é a soma dos dois.
   convexas em geral \emph{não} é convexo: se a transição escolhe entre dois
   casos assim, a técnica não vale.
 \end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Increasing Subsequence II}{https://cses.fi/problemset/task/1748}{CSES}{DP com Fenwick nas transições}
+  \praticar{Monster Game I}{https://cses.fi/problemset/task/2084}{CSES}{Convex Hull Trick}
+  \praticar{Monster Game II}{https://cses.fi/problemset/task/2085}{CSES}{Li Chao tree}
+  \praticar{Subarray Squares}{https://cses.fi/problemset/task/2086}{CSES}{Divisão e conquista}
+  \praticar{Knuth Division}{https://cses.fi/problemset/task/2088}{CSES}{Otimização de Knuth}
+  \praticar{Guard Duty (medium)}{https://codeforces.com/problemset/problem/958/E2}{Codeforces 958E2}{Truque de Aliens}
+  \praticar{Sonya and Problem Without a Legend}{https://codeforces.com/problemset/problem/713/C}{Codeforces 713C}{Slope trick}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Problemas recomendados}

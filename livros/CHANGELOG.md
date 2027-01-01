@@ -6,6 +6,18 @@ próximas está em [PLANO.md](PLANO.md). As tags das versões até a 2.3 (`v0.1`
 sempre traz os PDFs do
 último commit da `main`.
 
+## 2.5 — 01/01/2027
+
+### Apostila
+- Caixa "Pratique esta seção" nas seções dos capítulos 5 a 16, com
+  problemas que treinam cada técnica apresentada. No site, as trilhas usam
+  os mesmos problemas.
+- Mais de cinquenta exemplos com números e 43 figuras nas seções que só tinham
+  texto e código.
+
+### Livro de exercícios
+- Sessenta e quatro problemas novos nas listas dos capítulos 5 a 16.
+
 ## 2.4 — 01/01/2027
 
 ### Apostila
