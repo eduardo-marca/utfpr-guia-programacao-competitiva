@@ -11,7 +11,8 @@ GitHub Actions roda sozinho a cada pull request e a cada publicação.
 
 Precisa do pandoc. Para as figuras, também de pdflatex e pdftocairo; só as que
 mudaram são desenhadas de novo. O que vai para onde está no começo de
-importar_apostila.py, importar_provas.py e importar_editoriais.py.
+importar_apostila.py, importar_provas.py, importar_pratica.py e
+importar_editoriais.py.
 """
 
 import argparse
@@ -21,6 +22,7 @@ import sys
 
 import importar_apostila
 import importar_editoriais
+import importar_pratica
 import importar_provas
 
 
@@ -36,7 +38,7 @@ def main():
 
     capitulos, refs = importar_apostila.le_capitulos()
     figuras, avisos = {}, []
-    for modulo in (importar_apostila, importar_provas, importar_editoriais):
+    for modulo in (importar_apostila, importar_provas, importar_pratica, importar_editoriais):
         novas, novos = modulo.importa(capitulos, refs)
         figuras |= novas
         avisos += novos

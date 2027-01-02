@@ -11,6 +11,14 @@ Encontre a maior substring palíndroma de $s$ (qualquer uma, se houver
 mais de uma).
 Limites: $\abs{s} \le 10^6$.
 \end{enunciado}
+\begin{dicas}
+\item Todo palíndromo tem um centro. Quantos centros existem, contando os
+  que ficam entre duas letras?
+\item Expandir a partir de cada centro está certo. Que string faz isso
+  custar $\bigO{n^2}$?
+\item Dentro de um palíndromo já encontrado, cada centro tem um espelho do
+  outro lado. O que o espelho já diz sobre o centro atual?
+\end{dicas}
 \begin{solucao}
 \paragraph{Expandir dos centros.} Todo palíndromo tem um centro (uma
 letra, se o tamanho é ímpar, ou o espaço entre duas, se é par).

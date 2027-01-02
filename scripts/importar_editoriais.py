@@ -36,14 +36,15 @@ ADAPTACOES = [
     (r"\bda apostila\b", "do guia"),
     (r"\bna apostila\b", "no guia"),
     (r"\ba apostila\b", "o guia"),
+    (r"\bA apostila\b", "O guia"),
 ]
 
 
 class Conversor(ap.Conversor):
-    """O conversor da apostila, para páginas um nível mais fundo."""
+    """O conversor da apostila, para páginas de outras pastas."""
 
     def relativo(self, pagina):
-        return f"../../{pagina}"
+        return "../" * self.pag.count("/") + pagina
 
     def desenho(self, *args, **kwargs):
         marca = super().desenho(*args, **kwargs)
@@ -55,7 +56,7 @@ def prepara(tex):
     """Traduz as macros próprias dos editoriais para as que o conversor conhece."""
     tex = re.sub(r"\\enlargethispage\{[^}]*\}|\\newpage|\\clearpage|\\cmidrule(\([^)]*\))?\{[^}]*\}", "", tex)
     # O conversor tira a barra de \#, que o MathJax exige nas fórmulas.
-    tex = re.sub(r"\\\[.*?\\\]", lambda m: m[0].replace(r"\#", r"\unicode{35}"), tex, flags=re.S)
+    tex = re.sub(r"\\\[.*?\\\]|(?<!\\)\$[^$]+\$", lambda m: m[0].replace(r"\#", r"\unicode{35}"), tex, flags=re.S)
     tex = re.sub(r"\\nivel\{(\d)\}", lambda m: ESTRELAS[int(m[1])], tex)
     tex = ap.troca_macro(tex, "enquote", 1, lambda o, a: f"``{a[0]}''")
     tex = ap.troca_macro(tex, "url", 1, lambda o, a: f"\\href{{{a[0]}}}{{{re.sub(r'^https?://', '', a[0])}}}")

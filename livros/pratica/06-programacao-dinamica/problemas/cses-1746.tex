@@ -13,6 +13,13 @@ máximo $1$. De quantas formas dá para preencher as posições apagadas?
 Imprima a resposta módulo $10^9 + 7$.
 Limites: $n \le 10^5$, $m \le 100$.
 \end{enunciado}
+\begin{dicas}
+\item Preencha da esquerda para a direita. O que você precisa lembrar
+  do que já foi preenchido?
+\item Só o último valor importa. Conte as formas de preencher até a posição
+  $i$ com ela valendo $v$.
+\item Se a posição $i$ vale $v$, a anterior valia $v - 1$, $v$ ou $v + 1$.
+\end{dicas}
 \begin{solucao}
 \paragraph{Uma ideia que não funciona.} Contar quantos valores cada
 posição apagada pode ter e multiplicar. Em $[2, 0, 0, 2]$ com $m = 3$,

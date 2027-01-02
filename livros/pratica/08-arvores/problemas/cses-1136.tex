@@ -12,6 +12,14 @@ suas pontas $a$ e $b$. Para cada vértice, conte quantos dos caminhos
 passam por ele.
 Limites: $n, m \le 2 \cdot 10^5$.
 \end{enunciado}
+\begin{dicas}
+\item Resolva primeiro num vetor: como somar $1$ em muitos intervalos e
+  ver o resultado só no fim?
+\item Na árvore, a soma da subárvore faz o papel da soma de prefixos. Onde
+  pôr as marcas para que só os vértices do caminho somem $1$?
+\item Ponha $+1$ em cada ponta. As duas somas se juntam no LCA: o que
+  descontar nele e no pai dele?
+\end{dicas}
 \begin{solucao}
 \paragraph{Ingênuo.} Percorrer cada caminho custa até $n$ passos:
 $\bigO{nm}$, lento.

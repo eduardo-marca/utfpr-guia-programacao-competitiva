@@ -15,6 +15,14 @@ somando todos os amigos? Filmes diferentes podem ser vistos por pessoas
 diferentes ao mesmo tempo.
 Limites: $1 \le k \le n \le 2 \cdot 10^5$; $1 \le a_i < b_i \le 10^9$.
 \end{enunciado}
+\begin{dicas}
+\item Resolva primeiro para uma pessoa só: em que ordem olhar os
+  filmes?
+\item Com $k$ pessoas, mantenha a mesma ordem e guarde em que instante cada
+  uma fica livre. Se várias podem ver o filme, tanto faz qual delas vai?
+\item Teste as escolhas com $k = 2$ e os filmes $[1, 2)$, $[2, 3)$ e
+  $[1, 5)$. Quem ficou livre mais cedo vale mais para o futuro.
+\end{dicas}
 \begin{solucao}
 \paragraph{O caso $k = 1$.} É o escalonamento de intervalos da apostila
 (\apostila{sec:paradigmas:gulosos}): em ordem de término, pegue cada

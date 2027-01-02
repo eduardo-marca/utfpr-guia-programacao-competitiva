@@ -11,6 +11,13 @@ Dado um vetor de $n$ inteiros, quantos subvetores (contíguos e não
 vazios) têm soma divisível por $n$?
 Limites: $n \le 2 \cdot 10^5$; $-10^9 \le a_i \le 10^9$.
 \end{enunciado}
+\begin{dicas}
+\item Escreva a soma de um subvetor como a diferença de dois prefixos.
+\item Quando a diferença de dois números é divisível por $n$? Olhe para os
+  restos.
+\item Conte os pares de prefixos com o mesmo resto. E cuidado: o que o
+  \cpp|%| do C++ devolve quando a soma é negativa?
+\end{dicas}
 \begin{solucao}
 \paragraph{O que não funciona.} Testar todos os subvetores é
 $\bigO{n^2}$, cerca de $2 \cdot 10^{10}$ operações para

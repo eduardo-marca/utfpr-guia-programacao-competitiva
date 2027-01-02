@@ -14,6 +14,14 @@ possível? Se ela pode ser tão grande quanto se queira, imprima $-1$. A
 sala $n$ é alcançável a partir da $1$.
 Limites: $n \le 2500$; $m \le 5000$; $\abs{x} \le 10^9$.
 \end{enunciado}
+\begin{dicas}
+\item Troque o sinal dos pesos: que problema conhecido aparece? Qual
+  algoritmo aceita pesos negativos?
+\item Uma pontuação sem limite vem de um ciclo. Basta que ele exista em
+  qualquer lugar do grafo?
+\item O ciclo precisa ser alcançável a partir da sala $1$ e também precisa
+  alcançar a sala $n$.
+\end{dicas}
 \begin{solucao}
 \paragraph{De maior para menor.} Trocando o sinal de todos os pesos, a
 maior pontuação vira o menor caminho, e ``ilimitada'' vira ``há um

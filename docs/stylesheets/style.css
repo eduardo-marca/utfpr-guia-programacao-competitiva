@@ -319,3 +319,7 @@
   .animacao, .filtros, .problema__feito { display: none !important; }
   .md-typeset .problema { break-inside: avoid; }
 }
+
+/* Exercícios de papel: itens (a), (b), (c), como no livro */
+@counter-style letras { system: extends lower-alpha; prefix: "("; suffix: ") "; }
+.md-typeset .letras ol { list-style-type: letras; }

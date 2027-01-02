@@ -183,7 +183,7 @@ a apostila com `\apostila{sec:...}`.
   `\capitulopratica{cap:<id da apostila>}{Título}` e
   `\diretoriopratica{NN-nome}`, mais o `\include` em `pratica.tex`.
   Seções: problemas resolvidos (`\resolvido{id}`, que mostra também as
-  dicas, se houver: as provas comentadas têm), exercícios
+  dicas; escreva de duas a quatro, que também vão para o site), exercícios
   (`\exercicio{id}`), lista por nível (`\input{\dirpratica/lista}`,
   com um `listaproblemas` por nível) e, no fim, `\dicasesolucoes`.
   A lista tem todos os problemas recomendados do capítulo, menos os
@@ -436,6 +436,9 @@ dois, em `config/referencias.tex`) e são documentadas aqui.
   também o menu e `docs/data/topicos.yml`: rode o script e inclua essas
   mudanças no commit.
 - O dono do projeto liberou a publicação de toda a Prática Comentada em
-  dezembro de 2026. No site, por enquanto, só as provas da Maratona têm
-  página com solução.
+  dezembro de 2026. No site, têm página as soluções das provas da Maratona,
+  as dos capítulos 1 a 16 que não têm editorial em
+  `docs/editoriais/problemas/` e os exercícios de papel. O comentário do
+  começo do `.test.cpp` de cada solução vira a linha "Testes" da página:
+  comece com "Compara", "Confere" ou "Verifica".
 - Mantenha este arquivo atualizado quando as convenções mudarem.

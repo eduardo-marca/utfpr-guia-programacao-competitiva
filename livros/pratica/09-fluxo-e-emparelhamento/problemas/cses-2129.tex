@@ -12,6 +12,14 @@ funcionário fazer cada tarefa. Dê uma tarefa diferente a cada
 funcionário com o menor custo total, e imprima a designação.
 Limites: $n \le 200$; custos até $1000$.
 \end{enunciado}
+\begin{dicas}
+\item Dar a cada funcionário a tarefa mais barata que sobrou é ótimo?
+  Procure um contraexemplo $2 \times 2$.
+\item Ponha os funcionários de um lado e as tarefas do outro. Que problema
+  de grafos pede um par para cada vértice com o menor custo total?
+\item É o problema da designação: o algoritmo húngaro resolve em
+  $\bigO{n^3}$.
+\end{dicas}
 \begin{solucao}
 \paragraph{Por que não guloso.} Dar a cada funcionário, na ordem, a
 tarefa mais barata que sobrou falha: no exemplo abaixo, o funcionário

@@ -1,4 +1,4 @@
-// Casos com cada resposta, e a convenção do eixo y para cima.
+// Confere casos com cada resposta e a convenção do eixo y para cima.
 #include "scripts/teste_solucao.hpp"
 #include "cf-227a.cpp"
 #undef main
