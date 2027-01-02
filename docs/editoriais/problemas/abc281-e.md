@@ -85,6 +85,6 @@ Cada troca mexe em um elemento só. A soma é corrigida na hora, sem percorrer o
 
     -   Guardar a soma em `int`. Ela pode chegar a $2 \cdot 10^{14}$.
 
-**No guia:** [Seção 3.5](../../03-tecnicas-fundamentais/janela.md) (janela deslizante) e [Seção 2.5](../../02-cpp-e-stl/associativos.md) (`multiset`).
+**No guia:** [Seção 3.5](../../03-tecnicas-fundamentais/janela.md) (janela deslizante) e [Seção 2.6](../../02-cpp-e-stl/associativos.md) (`multiset`).
 
 **Testes:** os 2 casos oficiais, 600 vetores aleatórios contra a ordenação de cada janela e quatro casos com $N = 2 \cdot 10^5$ (0,17 s). Sem envio ao juiz.

@@ -71,6 +71,6 @@ Para testar no terminal, a entrada só acaba quando você avisa: Ctrl+D no Linux
 
     -   Usar `while (!cin.eof())`. O fim só é percebido depois de uma leitura que falha, e o último número pode entrar duas vezes.
 
-**No guia:** [Seção 1.6](../../01-introducao/io-rapido.md) (entrada e saída eficientes) e [Seção 2.3](../../02-cpp-e-stl/sequenciais.md) (contêineres sequenciais).
+**No guia:** [Seção 1.6](../../01-introducao/io-rapido.md) (entrada e saída eficientes) e [Seção 2.4](../../02-cpp-e-stl/sequenciais.md) (contêineres sequenciais).
 
 **Testes:** os 3 casos oficiais e 300 listas aleatórias de até 100 números. Sem envio ao juiz.

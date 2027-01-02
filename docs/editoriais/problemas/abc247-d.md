@@ -81,6 +81,6 @@ A maior soma de uma retirada é $10^9 \cdot 10^9 = 10^{18}$, que cabe em `long l
 
     -   Remover o grupo da frente mesmo quando sobraram bolas nele.
 
-**No guia:** [Seção 2.4](../../02-cpp-e-stl/adaptadores.md) (pilha, fila e fila de prioridade).
+**No guia:** [Seção 2.5](../../02-cpp-e-stl/adaptadores.md) (pilha, fila e fila de prioridade).
 
 **Testes:** os 3 casos oficiais, 300 sequências aleatórias contra a fila bola por bola e dois casos com $Q = 2 \cdot 10^5$ (0,04 s). Sem envio ao juiz.

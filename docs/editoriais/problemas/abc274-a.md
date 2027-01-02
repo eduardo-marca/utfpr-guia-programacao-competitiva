@@ -72,6 +72,6 @@ Em C, o equivalente é `printf("%.3f\n", b / a)`.
 
     -   Inverter a conta: a entrada traz $A$ primeiro, mas a divisão é $B / A$.
 
-**No guia:** [Seção 1.6](../../01-introducao/io-rapido.md) (entrada e saída eficientes) e [Seção 2.2](../../02-cpp-e-stl/tipos.md) (tipos numéricos, *overflow* e precisão).
+**No guia:** [Seção 1.6](../../01-introducao/io-rapido.md) (entrada e saída eficientes) e [Seção 2.3](../../02-cpp-e-stl/tipos.md) (tipos numéricos, *overflow* e precisão).
 
 **Testes:** os 5 casos oficiais e todos os 65 pares possíveis, contra a conta exata com frações. Sem envio ao juiz.

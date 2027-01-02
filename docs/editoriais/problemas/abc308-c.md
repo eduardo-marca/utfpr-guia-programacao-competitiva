@@ -82,6 +82,6 @@ Os produtos vão até $10^{18}$ e cabem em `long long`. A comparação é exata.
 
     -   Devolver `x >= y` na comparação. Para iguais, ela precisa dar falso nos dois sentidos.
 
-**No guia:** [Seção 3.2](../../03-tecnicas-fundamentais/ordenacao.md) (ordenação e aplicações) e [Seção 2.2](../../02-cpp-e-stl/tipos.md) (tipos numéricos, *overflow* e precisão).
+**No guia:** [Seção 3.2](../../03-tecnicas-fundamentais/ordenacao.md) (ordenação e aplicações) e [Seção 2.3](../../02-cpp-e-stl/tipos.md) (tipos numéricos, *overflow* e precisão).
 
 **Testes:** os 3 casos oficiais, 300 casos aleatórios contra a comparação com frações exatas, metade deles com valores perto de $10^9$, e dois casos com $N = 2 \cdot 10^5$ (0,07 s). Sem envio ao juiz.

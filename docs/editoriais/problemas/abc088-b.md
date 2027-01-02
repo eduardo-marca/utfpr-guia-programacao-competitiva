@@ -72,6 +72,6 @@ Nos dois casos, pegar a maior não é pior.
 
     -   Escrever `>=` na função de comparação. Ela precisa ser estrita: com cartas iguais, `>=` pode até derrubar o programa.
 
-**No guia:** [Seção 2.1](../../02-cpp-e-stl/recursos.md) (recursos essenciais de C++ moderno) e [Seção 4.4](../../04-paradigmas/gulosos.md) (algoritmos gulosos).
+**No guia:** [Seção 2.2](../../02-cpp-e-stl/recursos.md) (recursos essenciais de C++ moderno) e [Seção 4.4](../../04-paradigmas/gulosos.md) (algoritmos gulosos).
 
 **Testes:** os 3 casos oficiais e 300 jogos aleatórios de até 8 cartas, contra a busca que testa todas as jogadas. Sem envio ao juiz.

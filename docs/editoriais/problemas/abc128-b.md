@@ -77,6 +77,6 @@ Cada comparação de nomes olha até 10 letras.
 
     -   Em uma função de comparação, usar `<=`. O `sort` exige que um elemento não seja menor que ele mesmo.
 
-**No guia:** [Seção 3.2](../../03-tecnicas-fundamentais/ordenacao.md) (ordenação) e [Seção 2.6](../../02-cpp-e-stl/algoritmos.md) (algoritmos da biblioteca padrão).
+**No guia:** [Seção 3.2](../../03-tecnicas-fundamentais/ordenacao.md) (ordenação) e [Seção 2.7](../../02-cpp-e-stl/algoritmos.md) (algoritmos da biblioteca padrão).
 
 **Testes:** os 2 casos oficiais e 300 listas aleatórias, com até 100 restaurantes, contra a contagem de quantos vêm antes de cada um. Sem envio ao juiz.

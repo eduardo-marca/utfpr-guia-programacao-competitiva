@@ -67,6 +67,6 @@ $S$ é a soma dos tamanhos das palavras.
 
     -   Imprimir `s[s.size()]` como última letra. Os índices começam em 0, e a última é `s[s.size() - 1]`.
 
-**No guia:** [Seção 2.3](../../02-cpp-e-stl/sequenciais.md) (contêineres sequenciais e `string`).
+**No guia:** [Seção 2.4](../../02-cpp-e-stl/sequenciais.md) (contêineres sequenciais e `string`).
 
 **Testes:** o caso oficial e palavras com todos os tamanhos de 1 a 100. Sem envio ao juiz.

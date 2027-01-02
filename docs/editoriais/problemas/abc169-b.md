@@ -72,6 +72,6 @@ Então, para cada número: se $x > L / p$, imprima −1 e pare. Senão, multipli
 
     -   Escrever `x >= LIMITE / produto`. Um produto igual a $10^{18}$ é permitido.
 
-**No guia:** [Seção 2.2](../../02-cpp-e-stl/tipos.md) (tipos numéricos, *overflow* e precisão).
+**No guia:** [Seção 2.3](../../02-cpp-e-stl/tipos.md) (tipos numéricos, *overflow* e precisão).
 
 **Testes:** os 3 casos oficiais, 300 listas aleatórias contra a conta exata em Python e casos especiais: zero no fim depois de estourar, produto igual ao limite e $N = 10^5$. Sem envio ao juiz.

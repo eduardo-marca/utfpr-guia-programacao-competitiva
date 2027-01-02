@@ -67,6 +67,6 @@ A média é $H / P$. A dificuldade está em dois detalhes da linguagem.
 
     -   Imprimir com vírgula. A saída usa ponto.
 
-**No guia:** [Seção 1.3](../../01-introducao/juizes.md) (vereditos do juiz) e [Seção 2.2](../../02-cpp-e-stl/tipos.md) (tipos e precisão).
+**No guia:** [Seção 1.3](../../01-introducao/juizes.md) (vereditos do juiz) e [Seção 2.3](../../02-cpp-e-stl/tipos.md) (tipos e precisão).
 
 **Testes:** os 5 exemplos oficiais. Sem envio ao juiz.

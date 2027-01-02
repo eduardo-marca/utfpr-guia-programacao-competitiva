@@ -397,8 +397,6 @@
 - url: https://cses.fi/problemset/task/2185
   objetivo: Combine propriedades aritméticas e contagem de múltiplos.
 10-teoria-dos-numeros/fibonacci:
-- url: https://cses.fi/problemset/task/1722
-  objetivo: Calcule F(n) para n enorme sem iterar até n.
 - url: https://cses.fi/problemset/task/1096
   objetivo: Generalize a ideia de acelerar uma recorrência para além de Fibonacci.
 10-teoria-dos-numeros/modular:
@@ -504,11 +502,6 @@
   objetivo: Mantenha apenas candidatos geometricamente próximos durante uma varredura.
 - url: https://cses.fi/problemset/task/2190
   objetivo: Use predicados robustos antes de aplicar técnicas de varredura.
-15-geometria/espacial:
-- url: https://cses.fi/problemset/task/2189
-  objetivo: Domine os predicados 2D que se generalizam para planos em 3D.
-- url: https://cses.fi/problemset/task/2191
-  objetivo: Pratique a relação entre produto vetorial, área e volume.
 13-teoria-dos-jogos/imparciais:
 - nome: Stones
   url: https://atcoder.jp/contests/dp/tasks/dp_k

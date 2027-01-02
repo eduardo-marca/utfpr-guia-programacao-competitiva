@@ -202,16 +202,16 @@ nav:
           - "1.8 Depuração e testes": 01-introducao/depuracao.md
       - "2. A Linguagem C++ e a STL":
           - 02-cpp-e-stl/index.md
-          - "Primeiros passos em C++": 02-cpp-e-stl/primeiros-passos.md
-          - "2.1 Recursos essenciais de C++ moderno": 02-cpp-e-stl/recursos.md
-          - "2.2 Tipos numéricos, overflow e precisão": 02-cpp-e-stl/tipos.md
-          - "2.3 Contêineres sequenciais": 02-cpp-e-stl/sequenciais.md
-          - "2.4 Pilha, fila e fila de prioridade": 02-cpp-e-stl/adaptadores.md
-          - "2.5 Contêineres associativos": 02-cpp-e-stl/associativos.md
-          - "2.6 Algoritmos da biblioteca padrão": 02-cpp-e-stl/algoritmos.md
-          - "2.7 bitset e funções de bits": 02-cpp-e-stl/bits.md
-          - "2.8 Estruturas baseadas em políticas (PBDS)": 02-cpp-e-stl/pbds.md
-          - "Consulta rápida da STL": 02-cpp-e-stl/consulta-stl.md
+          - "2.1 Primeiros passos em C++": 02-cpp-e-stl/primeiros-passos.md
+          - "2.2 Recursos essenciais de C++ moderno": 02-cpp-e-stl/recursos.md
+          - "2.3 Tipos numéricos, overflow e precisão": 02-cpp-e-stl/tipos.md
+          - "2.4 Contêineres sequenciais": 02-cpp-e-stl/sequenciais.md
+          - "2.5 Pilha, fila e fila de prioridade": 02-cpp-e-stl/adaptadores.md
+          - "2.6 Contêineres associativos": 02-cpp-e-stl/associativos.md
+          - "2.7 Algoritmos da biblioteca padrão": 02-cpp-e-stl/algoritmos.md
+          - "2.8 bitset e funções de bits": 02-cpp-e-stl/bits.md
+          - "2.9 Estruturas baseadas em políticas (PBDS)": 02-cpp-e-stl/pbds.md
+          - "2.10 Consulta rápida da STL": 02-cpp-e-stl/consulta-stl.md
       - "3. Complexidade e Técnicas Fundamentais":
           - 03-tecnicas-fundamentais/index.md
           - "3.1 Análise de complexidade": 03-tecnicas-fundamentais/complexidade.md
@@ -306,7 +306,7 @@ nav:
           - "10.9 Logaritmo discreto e raízes primitivas": 10-teoria-dos-numeros/log-discreto.md
           - "10.10 Funções multiplicativas e inversão de Möbius": 10-teoria-dos-numeros/multiplicativas.md
           - "10.11 Soma de pisos": 10-teoria-dos-numeros/soma-pisos.md
-          - "Fibonacci e resultados clássicos": 10-teoria-dos-numeros/fibonacci.md
+          - "10.12 Fibonacci e resultados clássicos": 10-teoria-dos-numeros/fibonacci.md
       - "11. Combinatória e Probabilidade":
           - 11-combinatoria-e-probabilidade/index.md
           - "11.1 Princípios de contagem": 11-combinatoria-e-probabilidade/principios.md
@@ -364,7 +364,7 @@ nav:
           - "15.11 Algoritmos de varredura (sweep line)": 15-geometria/varredura.md
           - "15.12 Círculos": 15-geometria/circulos.md
           - "15.13 Interseção de semiplanos": 15-geometria/semiplanos.md
-          - "Geometria espacial": 15-geometria/espacial.md
+          - "15.14 Geometria espacial": 15-geometria/espacial.md
       - "16. Tópicos Adicionais":
           - 16-topicos-adicionais/index.md
           - "16.1 Problemas interativos": 16-topicos-adicionais/interativos.md

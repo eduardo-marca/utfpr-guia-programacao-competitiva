@@ -75,6 +75,6 @@ $M = 10^5$ é o maior valor. Se os valores fossem até $10^9$, bastaria ordenar 
 
     -   Guardar `copias[a] = b` em vez de somar. O mesmo valor pode aparecer em várias operações.
 
-**No guia:** [Seção 3.2](../../03-tecnicas-fundamentais/ordenacao.md) (ordenação e aplicações) e [Seção 2.2](../../02-cpp-e-stl/tipos.md) (tipos numéricos e *overflow*).
+**No guia:** [Seção 3.2](../../03-tecnicas-fundamentais/ordenacao.md) (ordenação e aplicações) e [Seção 2.3](../../02-cpp-e-stl/tipos.md) (tipos numéricos e *overflow*).
 
 **Testes:** os 2 casos oficiais, 300 casos aleatórios contra o vetor montado e ordenado e dois casos com $10^{10}$ elementos (0,01 s). Sem envio ao juiz.

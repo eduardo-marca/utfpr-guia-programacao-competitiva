@@ -65,6 +65,6 @@ Leia um número por vez, acrescente o caractere a uma `string` e imprima a linha
 
     -   Trocar $H$ por $W$ nos laços. O erro não aparece em matrizes quadradas.
 
-**No guia:** [Seção 2.3](../../02-cpp-e-stl/sequenciais.md) (contêineres sequenciais) e [Primeiros passos em C++](../../02-cpp-e-stl/primeiros-passos.md).
+**No guia:** [Seção 2.4](../../02-cpp-e-stl/sequenciais.md) (contêineres sequenciais) e [Seção 2.1](../../02-cpp-e-stl/primeiros-passos.md) (primeiros passos em C++).
 
 **Testes:** os 4 casos oficiais e 100 matrizes aleatórias. Sem envio ao juiz.
