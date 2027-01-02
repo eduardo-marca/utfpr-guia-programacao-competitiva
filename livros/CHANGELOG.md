@@ -6,6 +6,18 @@ próximas está em [PLANO.md](PLANO.md). As tags das versões até a 2.3 (`v0.1`
 sempre traz os PDFs do
 último commit da `main`.
 
+## 2.6 — 02/01/2027
+
+### Apostila
+- Quatro seções que só existiam no site, reescritas e com código testado (e
+  no caderno completo): primeiros passos em C++ (2.1), consulta rápida da STL
+  (2.10), Fibonacci e resultados clássicos (10.12) e geometria espacial
+  (15.14). As outras seções do capítulo 2 andaram um número: a antiga 2.1 é a
+  2.2, e assim por diante.
+
+### Livro de exercícios
+- Doze problemas novos nas listas dos capítulos 2, 10 e 15.
+
 ## 2.5 — 01/01/2027
 
 ### Apostila

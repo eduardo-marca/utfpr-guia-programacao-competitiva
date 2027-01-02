@@ -71,6 +71,6 @@ Cada operação do mapa compara textos de até 32 letras. Com `unordered_map`, o
 
     -   Imprimir com `endl`. Com $10^5$ linhas, isso deixa a saída lenta.
 
-**No guia:** [Seção 2.5](../../02-cpp-e-stl/associativos.md) (contêineres associativos).
+**No guia:** [Seção 2.6](../../02-cpp-e-stl/associativos.md) (contêineres associativos).
 
 **Testes:** os casos oficiais, 300 casos aleatórios contra uma simulação que segue o enunciado ao pé da letra e dois casos com $n = 10^5$ nomes de 32 letras (0,08 s). Sem envio ao juiz.

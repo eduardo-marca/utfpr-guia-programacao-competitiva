@@ -68,6 +68,6 @@ $A$ é o maior número.
 
     -   Usar `while (x % 2 == 0)` com $x = 0$: o laço nunca termina. Aqui os números são positivos.
 
-**No guia:** [Seção 2.7](../../02-cpp-e-stl/bits.md) (funções de bits) e [Seção 3.1](../../03-tecnicas-fundamentais/complexidade.md) (análise de complexidade).
+**No guia:** [Seção 2.8](../../02-cpp-e-stl/bits.md) (funções de bits) e [Seção 3.1](../../03-tecnicas-fundamentais/complexidade.md) (análise de complexidade).
 
 **Testes:** os 3 casos oficiais, 300 casos aleatórios contra a simulação e o maior número de operações possível, 29. Sem envio ao juiz.

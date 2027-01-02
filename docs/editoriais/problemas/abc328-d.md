@@ -75,6 +75,6 @@ O que sobrou se comporta como uma pilha: só o fim muda. Em C++, uma `string` se
 
     -   Estranhar uma resposta vazia. Com `ABCABC`, não sobra nada, e está certo.
 
-**No guia:** [Seção 2.4](../../02-cpp-e-stl/adaptadores.md) (pilha, fila e fila de prioridade).
+**No guia:** [Seção 2.5](../../02-cpp-e-stl/adaptadores.md) (pilha, fila e fila de prioridade).
 
 **Testes:** os 3 casos oficiais, 600 strings aleatórias contra a simulação direta e dois casos com quase $2 \cdot 10^5$ letras (menos de 0,01 s). Sem envio ao juiz.

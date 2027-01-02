@@ -73,6 +73,6 @@ O laço é `do … while` porque a primeira permutação também precisa ser exa
 
     -   Usar `while` no lugar de `do … while` e pular a primeira permutação.
 
-**No guia:** [Seção 2.6](../../02-cpp-e-stl/algoritmos.md) (algoritmos da biblioteca padrão) e [Seção 4.1](../../04-paradigmas/busca-completa.md#gerando-permutações) (gerando permutações).
+**No guia:** [Seção 2.7](../../02-cpp-e-stl/algoritmos.md) (algoritmos da biblioteca padrão) e [Seção 4.1](../../04-paradigmas/busca-completa.md#gerando-permutações) (gerando permutações).
 
 **Testes:** os 3 casos oficiais, 180 pares aleatórios com $N$ até 4 contra a lista completa e a maior distância com $N = 8$. Sem envio ao juiz.

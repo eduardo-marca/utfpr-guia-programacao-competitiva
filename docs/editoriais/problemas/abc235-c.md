@@ -74,6 +74,6 @@ Abra uma de cada vez e volte a tentar depois de cada uma.
 
     -   Copiar a lista a cada consulta (`vector<int> v = posicoes[x]`). Com uma lista grande, isso volta a ser lento.
 
-**No guia:** [Seção 2.5](../../02-cpp-e-stl/associativos.md) (contêineres associativos).
+**No guia:** [Seção 2.6](../../02-cpp-e-stl/associativos.md) (contêineres associativos).
 
 **Testes:** os 2 casos oficiais, 300 casos aleatórios contra a busca direta e um caso com $N = Q = 2 \cdot 10^5$ e quase todos os valores diferentes (0,3 s). Sem envio ao juiz.

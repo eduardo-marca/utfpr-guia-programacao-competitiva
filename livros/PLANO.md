@@ -583,6 +583,15 @@ capítulos e melhorias gerais como as da 2.4, mais leves.
 - [ ] Problemas de treino para interseção de semiplanos (15.13) e um mais
       exigente de rotating calipers (15.8), num juiz que aceite envio
 
+## Versão 2.6 — Seções que só existiam no site → `v2.6`
+
+Pedido do Eduardo em 02/01/2027: levar à apostila as quatro seções sem número
+do site.
+
+- [x] Primeiros passos em C++ (2.1) e consulta rápida da STL (2.10), revistas
+- [x] Fibonacci e resultados clássicos (10.12)
+- [x] Geometria espacial (15.14)
+
 ### Adiados, sem versão marcada
 
 Decisão de 26/12/2026: não seguram a 2.3 e entram se houver demanda.

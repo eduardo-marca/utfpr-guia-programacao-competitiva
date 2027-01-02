@@ -89,6 +89,6 @@ Um `multiset` no lugar da `priority_queue` também funciona, um pouco mais devag
 
     -   Na operação 2, olhar os novos antes dos ordenados.
 
-**No guia:** [Seção 2.4](../../02-cpp-e-stl/adaptadores.md) (pilha, fila e fila de prioridade).
+**No guia:** [Seção 2.5](../../02-cpp-e-stl/adaptadores.md) (pilha, fila e fila de prioridade).
 
 **Testes:** os 2 casos oficiais, 300 sequências aleatórias contra a simulação direta e dois casos com quase $2 \cdot 10^5$ operações (0,03 s). Sem envio ao juiz.

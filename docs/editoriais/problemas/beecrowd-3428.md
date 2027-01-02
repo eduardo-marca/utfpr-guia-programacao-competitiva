@@ -82,6 +82,6 @@ $H = 10^6$ é a maior altura. Com um `map` no lugar do vetor, o custo seria $\bi
 
     -   Procurar a maior subsequência em que as alturas caem de um em um e removê-la. É caro e não é necessário.
 
-**No guia:** [Seção 4.4](../../04-paradigmas/gulosos.md) (algoritmos gulosos) e [Seção 2.5](../../02-cpp-e-stl/associativos.md) (`map` para contagens).
+**No guia:** [Seção 4.4](../../04-paradigmas/gulosos.md) (algoritmos gulosos) e [Seção 2.6](../../02-cpp-e-stl/associativos.md) (`map` para contagens).
 
 **Testes:** os 4 exemplos oficiais, 400 casos aleatórios com até 8 balões contra todas as sequências de tiros e um caso com $N = 5 \cdot 10^5$. Sem envio ao juiz.

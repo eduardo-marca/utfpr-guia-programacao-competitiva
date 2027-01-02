@@ -63,6 +63,6 @@ Então basta multiplicar e testar. O maior produto é $10000 \cdot 10000 = 10^8$
 
     -   Trocar os dois casos.
 
-**No guia:** [Primeiros passos em C++](../../02-cpp-e-stl/primeiros-passos.md) e [Seção 1.4](../../01-introducao/lendo-problema.md) (lendo e analisando um problema).
+**No guia:** [Seção 2.1](../../02-cpp-e-stl/primeiros-passos.md) (primeiros passos em C++) e [Seção 1.4](../../01-introducao/lendo-problema.md) (lendo e analisando um problema).
 
 **Testes:** os 2 casos oficiais, todos os pares até 12 e o maior caso. Sem envio ao juiz.

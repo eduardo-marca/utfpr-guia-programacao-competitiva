@@ -71,6 +71,6 @@ Se $B$ já chegou em um `double`, `llround(b * 100)` recupera o inteiro: ele arr
 
     -   Ler os centésimos como um único caractere.
 
-**No guia:** [Seção 2.2](../../02-cpp-e-stl/tipos.md) (tipos numéricos, *overflow* e precisão).
+**No guia:** [Seção 2.3](../../02-cpp-e-stl/tipos.md) (tipos numéricos, *overflow* e precisão).
 
 **Testes:** os 3 casos oficiais, 300 pares aleatórios contra a conta exata e uma amostra de 120 valores de $B$ com $A = 100$. Sem envio ao juiz.

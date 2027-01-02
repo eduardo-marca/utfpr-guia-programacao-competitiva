@@ -68,6 +68,6 @@ Em C++, o resto tem o sinal do dividendo: `-24 % 10` é `-4`, e `-30 % 10` é 0.
 
     -   Subtrair 1 de todo negativo. Com $-30$, a divisão é exata, e a resposta é $-3$.
 
-**No guia:** [Seção 2.2](../../02-cpp-e-stl/tipos.md) (tipos numéricos, *overflow* e precisão).
+**No guia:** [Seção 2.3](../../02-cpp-e-stl/tipos.md) (tipos numéricos, *overflow* e precisão).
 
 **Testes:** os 5 casos oficiais, todos os valores de $-60$ a 60, os extremos e 100 valores aleatórios grandes. Sem envio ao juiz.

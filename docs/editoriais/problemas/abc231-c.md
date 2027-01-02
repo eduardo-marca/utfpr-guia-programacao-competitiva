@@ -88,6 +88,6 @@ while (lo < hi) {
 
     -   Ordenar de novo a cada consulta.
 
-**No guia:** [Seção 2.6](../../02-cpp-e-stl/algoritmos.md) (algoritmos da biblioteca padrão) e [Seção 3.6](../../03-tecnicas-fundamentais/busca-binaria.md#busca-em-vetor-ordenado) (busca em vetor ordenado).
+**No guia:** [Seção 2.7](../../02-cpp-e-stl/algoritmos.md) (algoritmos da biblioteca padrão) e [Seção 3.6](../../03-tecnicas-fundamentais/busca-binaria.md#busca-em-vetor-ordenado) (busca em vetor ordenado).
 
 **Testes:** os 3 casos oficiais, 300 casos aleatórios contra a contagem direta e um caso com $N = Q = 2 \cdot 10^5$ (0,07 s). Sem envio ao juiz.

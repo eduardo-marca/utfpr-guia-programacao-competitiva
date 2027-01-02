@@ -19,7 +19,8 @@ versão estendida e as equações diofantinas), a aritmética modular com um
 a fatoração. Em seguida vêm a função phi, o teorema chinês do resto, os
 testes de primalidade e a fatoração rápida (Miller-Rabin e rho de
 Pollard), o logaritmo discreto com as raízes primitivas, as funções
-multiplicativas e a inversão de Möbius e, por fim, a soma de pisos.
+multiplicativas e a inversão de Möbius, a soma de pisos e, por fim,
+Fibonacci, triplas pitagóricas e somas de quadrados.
 
 \textbf{Pré-requisitos:} a exponenciação rápida do
 \cref{sec:paradigmas:divisao-conquista} e os cuidados com divisão e resto
@@ -1064,6 +1065,220 @@ $m \bmod a$: são os passos de Euclides, $\bigO{\log m}$ no total
 \begin{praticasecao}
   \praticar{Floor Sum}{https://atcoder.jp/contests/practice2/tasks/practice2_c}{AtCoder ACL C}{A soma desta seção, direta}
   \praticar{Popcount Sum}{https://atcoder.jp/contests/abc283/tasks/abc283_h}{AtCoder ABC 283 H}{Contar termos da progressão com certo bit ligado}
+\end{praticasecao}
+
+% ---------------------------------------------------------------------
+\section{Fibonacci e resultados clássicos}
+\label{sec:tn:fibonacci}
+
+Os resultados desta seção raramente são o problema inteiro. Eles servem
+para reconhecer uma estrutura: uma contagem que dá $1, 2, 3, 5, 8$, um
+número escrito como soma de quadrados, um triângulo retângulo de lados
+inteiros.
+
+\subsection{Números de Fibonacci}
+\indexardef{Fibonacci, numeros de@Fibonacci, números de}
+
+\[ F_0 = 0, \qquad F_1 = 1, \qquad F_n = F_{n-1} + F_{n-2}. \]
+
+A sequência começa com $0, 1, 1, 2, 3, 5, 8, 13, 21, 34$. Ela aparece quando
+o último passo tem duas opções. Por exemplo, de quantas formas se cobre um
+corredor de comprimento $n$ com ladrilhos de comprimento $1$ e $2$? Se o
+último ladrilho é o de $1$, sobra um corredor de $n - 1$; se é o de $2$,
+sobra um de $n - 2$. A resposta é $F_{n+1}$.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=6mm, y=6mm]
+    \foreach \x/\s in {0/{1,1,1,1}, 5/{1,1,2}, 10/{1,2,1}, 15/{2,1,1}, 20/{2,2}} {
+      \foreach \t [count=\i, remember=\fim as \ini (initially \x), evaluate=\fim using \ini+\t] in \s {
+        \ifnum\t=2 \draw[fill=black!20, line width=0.9pt] (\ini, 0) rectangle (\fim, 1);
+        \else \draw (\ini, 0) rectangle (\fim, 1); \fi
+      }
+    }
+  \end{tikzpicture}
+  \caption{As $F_5 = 5$ maneiras de cobrir um corredor de comprimento $4$.
+    Três terminam com um ladrilho de comprimento $1$ (são as do corredor de
+    comprimento $3$) e duas, com um de comprimento $2$, em cinza (as do
+    corredor de comprimento $2$).}
+  \label{fig:tn:fibonacci}
+\end{figure}
+
+Somar termo a termo custa $\bigO{n}$, o que basta até $n \approx 10^7$. Para
+$n$ até $10^{18}$, é preciso pular termos.
+
+\begin{ideia}
+  De $F_k$ e $F_{k+1}$ saem direto $F_{2k}$ e $F_{2k+1}$. Dobrando o índice
+  a cada passo, chega-se a $n$ em $\log_2 n$ passos.
+\end{ideia}
+
+Separe um corredor de comprimento $m + n - 1$ em um ponto fixo: ou nenhum
+ladrilho atravessa o ponto, ou um de comprimento $2$ atravessa. Isso dá
+\[ F_{m+n} = F_m F_{n+1} + F_{m-1} F_n. \]
+Com $m = n = k$ e, depois, $m = k + 1$ e $n = k$:
+\[ F_{2k} = F_k \, (2 F_{k+1} - F_k), \qquad F_{2k+1} = F_k^2 + F_{k+1}^2. \]
+
+\indexardef{fast doubling (Fibonacci)}
+\codigo[label=cod:fibonacci]{fibonacci.cpp}{Fibonacci em $\bigO{\log n}$}
+
+\complexidade{\bigO{\log n}}{\bigO{\log n}}
+
+\begin{exemplo}[calculando $F_{13}$]
+  A recursão divide $13$ por $2$ até chegar a zero: $13, 6, 3, 1, 0$. Na
+  volta, cada linha usa o par da anterior:
+
+  \begin{center}
+  \begin{tabular}{@{}rccl@{}}
+    \toprule
+    $n$ & $F_n$ & $F_{n+1}$ & \textbf{Conta} \\
+    \midrule
+    $0$  & $0$   & $1$   & base \\
+    $1$  & $1$   & $1$   & $F_0 = 0$ e $F_1 = 0^2 + 1^2 = 1$; $n$ é ímpar, avance um \\
+    $3$  & $2$   & $3$   & $F_2 = 1 (2 \cdot 1 - 1) = 1$ e $F_3 = 1 + 1 = 2$; avance um \\
+    $6$  & $8$   & $13$  & $F_6 = 2 (2 \cdot 3 - 2) = 8$ e $F_7 = 4 + 9 = 13$ \\
+    $13$ & $233$ & $377$ & $F_{12} = 8 (26 - 8) = 144$ e $F_{13} = 64 + 169 = 233$; avance um \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{exemplo}
+
+A exponenciação de matrizes (\cref{sec:algebra:matrizes}) também resolve, e
+vale para qualquer recorrência linear; esta versão é mais curta e faz menos
+contas. A fórmula fechada com $\left((1 + \sqrt 5)/2\right)^n$ mostra que
+$F_n$ cresce como $1{,}618^n$, mas não serve para calcular: o erro de
+arredondamento aparece cedo.
+
+\paragraph{Identidades úteis.}
+\begin{itemize}
+  \item Soma: $F_1 + F_2 + \cdots + F_n = F_{n+2} - 1$.
+  \item MDC: $\mdc(F_m, F_n) = F_{\mdc(m, n)}$. Em particular, $F_m$ divide
+    $F_n$ quando $m$ divide $n$.
+  \item Cassini: $F_{n+1} F_{n-1} - F_n^2 = (-1)^n$. Logo, dois termos
+    vizinhos são sempre coprimos.
+\end{itemize}
+
+\begin{cuidado}
+  $F_{92}$ é o último que cabe em \cpp|ll|. Se o enunciado não dá um módulo
+  e $n$ passa disso, procure outra saída. Confira também por onde a
+  sequência do problema começa: muitos usam $1, 2, 3, 5$, que é $F$
+  deslocado.
+\end{cuidado}
+
+\subsection{Teorema de Zeckendorf}
+\indexardef{representacao de Zeckendorf@representação de Zeckendorf}
+
+\begin{teorema}[Zeckendorf]
+  Todo inteiro positivo se escreve de forma única como soma de números de
+  Fibonacci de $1, 2, 3, 5, 8, \ldots$ distintos e sem dois vizinhos na
+  sequência.
+\end{teorema}
+
+A representação sai do guloso: tire o maior Fibonacci que cabe e repita. Dois
+vizinhos nunca aparecem. Se $f_i$ é o maior que cabe em $n$, então
+$n < f_{i+1}$, e o resto $n - f_i < f_{i+1} - f_i = f_{i-1}$ já não comporta
+$f_{i-1}$. Por exemplo, $100 = 89 + 8 + 3$: depois do $89$ sobram $11$, e
+depois do $8$ sobram $3$.
+
+\codigo[label=cod:zeckendorf]{zeckendorf.cpp}{Representação de Zeckendorf}
+
+\complexidade{\bigO{\log n}}{\bigO{\log n}}
+
+Ela funciona como uma base de numeração em que não há dois dígitos $1$
+seguidos. Aparece em problemas que contam ou montam somas de números de
+Fibonacci e no jogo Fibonacci Nim (\cref{sec:jogos:classicos}).
+
+\subsection{Triplas pitagóricas}
+\indexardef{triplas pitagoricas@triplas pitagóricas}
+
+Uma \termo{tripla pitagórica} tem $a^2 + b^2 = c^2$, com inteiros positivos.
+Ela é \termo{primitiva} se $\mdc(a, b, c) = 1$, como $(3, 4, 5)$.
+
+\begin{teorema}[Fórmula de Euclides]
+  As triplas primitivas com $a$ ímpar e $b$ par são exatamente
+  \[ a = m^2 - n^2, \qquad b = 2mn, \qquad c = m^2 + n^2, \]
+  com $m > n > 0$, $\mdc(m, n) = 1$ e $m$, $n$ de paridades diferentes. Cada
+  tripla vem de um único par $(m, n)$.
+\end{teorema}
+
+Com $(m, n) = (2, 1)$ sai $(3, 4, 5)$; com $(3, 2)$, $(5, 12, 13)$; com
+$(4, 1)$, $(15, 8, 17)$. As outras triplas são múltiplos:
+$(6, 8, 10) = 2 \cdot (3, 4, 5)$. Como $m^2 < c$, basta testar $m$ até
+$\sqrt{\text{lim}}$. Há $16$ primitivas com $c \le 100$.
+
+\paragraph{Um cateto dado.} Se $a$ é fixo, fatore:
+$a^2 = c^2 - b^2 = (c - b)(c + b)$. Os dois fatores têm a mesma paridade, e
+cada divisão de $a^2$ nesses termos dá uma tripla. A mais simples:
+\begin{itemize}
+  \item $a$ ímpar: $c - b = 1$ e $c + b = a^2$. Para $a = 7$: $b = 24$ e
+    $c = 25$.
+  \item $a$ par: $c - b = 2$ e $c + b = a^2 / 2$. Para $a = 8$: $b = 15$ e
+    $c = 17$.
+\end{itemize}
+Só $a = 1$ e $a = 2$ não têm solução.
+
+\codigo[label=cod:triplas]{triplas.cpp}{Triplas pitagóricas}
+
+\subsection{Somas de quadrados}
+\indexardef{soma de quadrados}
+
+Quais números são somas de poucos quadrados perfeitos (o zero também vale)?
+
+\begin{teorema}[Somas de dois, três e quatro quadrados]
+  Seja $n \ge 1$.
+  \begin{itemize}
+    \item \textbf{Dois} (Fermat): $n = x^2 + y^2$ se e somente se todo primo
+      da forma $4k + 3$ tem expoente par na fatoração de $n$.
+    \item \textbf{Três} (Legendre): $n = x^2 + y^2 + z^2$ se e somente se
+      $n$ \emph{não} é da forma $4^u (8v + 7)$.
+    \item \textbf{Quatro} (Lagrange): sempre é possível.
+  \end{itemize}
+\end{teorema}
+
+\begin{exemplo}[testando com a fatoração]
+  \begin{itemize}
+    \item $45 = 3^2 \cdot 5$: o $3$ tem expoente par, então dá:
+      $45 = 3^2 + 6^2$.
+    \item $21 = 3 \cdot 7$: o $3$ tem expoente $1$, então não dá com dois.
+      Com três, sim: $21 = 1^2 + 2^2 + 4^2$.
+    \item $28 = 4 \cdot 7$ é da forma proibida, e precisa de quatro:
+      $28 = 1^2 + 1^2 + 1^2 + 5^2$.
+  \end{itemize}
+\end{exemplo}
+
+Para achar $x$ e $y$, use dois ponteiros (\cref{sec:fundamentos:dois-ponteiros}):
+$x$ cresce a partir de $0$ e $y$ diminui a partir de $\sqrt n$. Para quatro
+quadrados, o critério de Legendre diz qual primeiro termo deixa um resto que
+se resolve com três:
+
+\codigo[label=cod:quadrados]{quadrados.cpp}{Somas de dois e de quatro quadrados}
+
+\complexidade{\bigO{\sqrt n} \text{ para dois quadrados}}{\bigO{1}}
+
+\subsection{Wilson e o último teorema de Fermat}
+\indexardef{teorema de Wilson}\indexardef{ultimo teorema de Fermat@último teorema de Fermat}
+
+\begin{teorema}[Wilson]
+  Para $n > 1$, $n$ é primo se e somente se
+  $(n - 1)! \equiv -1 \Mod{n}$.
+\end{teorema}
+
+Com $n = 7$: $6! = 720 = 7 \cdot 103 - 1$. Como teste de primalidade, é
+lento demais: para isso, use Miller-Rabin (\cref{sec:tn:primalidade}). O uso
+real é calcular $k! \bmod p$ com $k$ \emph{perto} de $p$: em vez de
+multiplicar $k$ números, multiplique os $p - 1 - k$ que faltam e inverta,
+\[ k! \equiv -\big((k + 1)(k + 2) \cdots (p - 1)\big)^{-1} \Mod{p}. \]
+
+O \termo{último teorema de Fermat} diz que $a^n + b^n = c^n$ não tem solução
+com inteiros positivos quando $n > 2$. Se o enunciado pede uma, ela só pode
+existir com $n \le 2$. Não o confunda com o \emph{pequeno} teorema de
+Fermat, da \cref{sec:tn:modular}, que é o usado em inversos modulares.
+
+\begin{praticasecao}
+  \praticar{Fibonacci Numbers}{https://cses.fi/problemset/task/1722}{CSES}{Um Fibonacci com índice até $10^{18}$, módulo $10^9 + 7$.}
+  \praticar{Pythagorean Theorem II}{https://codeforces.com/problemset/problem/304/A}{Codeforces 304A}{Contar as triplas, primitivas ou não, com hipotenusa até $n$.}
+  \praticar{Pythagorean Triples}{https://codeforces.com/problemset/problem/707/C}{Codeforces 707C}{Um cateto dado: fatorar $a^2 = (c - b)(c + b)$.}
+  \praticar{Sum of Four Squares}{https://cses.fi/problemset/task/3355}{CSES}{Construir a soma de quatro quadrados.}
+  \praticar{Fibonacci Sums}{https://codeforces.com/problemset/problem/126/D}{Codeforces 126D}{Partir da representação de Zeckendorf e contar as outras, com uma DP.}
 \end{praticasecao}
 
 % ---------------------------------------------------------------------
