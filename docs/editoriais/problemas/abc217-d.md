@@ -80,6 +80,6 @@ Abra uma de cada vez e volte a tentar depois de cada uma.
 
     -   Criar um vetor com $L$ posições. Com $L = 10^9$, seriam gigabytes.
 
-**No guia:** [Seção 2.5](../../02-cpp-e-stl/associativos.md) (contêineres associativos).
+**No guia:** [Seção 2.6](../../02-cpp-e-stl/associativos.md) (contêineres associativos).
 
 **Testes:** os 3 casos oficiais, 300 sequências aleatórias contra a busca direta e um caso com $Q = 2 \cdot 10^5$ (0,07 s). Sem envio ao juiz.

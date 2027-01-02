@@ -74,6 +74,6 @@ Se $n$ é múltiplo de $a$, os $a - 1$ a mais não chegam a completar outra pedr
 
     -   Usar `ceil` com `double`. Para números grandes, a precisão pode falhar.
 
-**No guia:** [Seção 2.2](../../02-cpp-e-stl/tipos.md) (tipos numéricos e *overflow*).
+**No guia:** [Seção 2.3](../../02-cpp-e-stl/tipos.md) (tipos numéricos e *overflow*).
 
 **Testes:** o caso oficial, todos os valores pequenos ($n, m \le 12$ e $a \le 13$) contra a contagem direta e o maior resultado, $10^{18}$. Sem envio ao juiz.

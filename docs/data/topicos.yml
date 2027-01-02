@@ -11,7 +11,7 @@
 01-introducao/io-rapido: {nivel: essencial, resumo: "Ler e escrever muitos dados sem estourar o tempo.", tecnicas: "entrada rápida|strings"}
 01-introducao/estrategia: {nivel: essencial, resumo: "Como três pessoas dividem um computador durante cinco horas de prova."}
 01-introducao/depuracao: {nivel: essencial, resumo: "Como encontrar o erro quando o juiz diz que a resposta está errada.", tecnicas: "simulação|overflow|resto"}
-02-cpp-e-stl/primeiros-passos: {nivel: essencial, resumo: "A estrutura de um programa em C++, como compilá-lo e como ler e escrever no terminal."}
+02-cpp-e-stl/primeiros-passos: {nivel: essencial, resumo: "O primeiro programa em C++: escrever, compilar, rodar e entender os erros."}
 02-cpp-e-stl/recursos: {nivel: essencial, resumo: "Os recursos de C++ moderno que encurtam o código: auto, for por intervalo, lambdas e pares."}
 02-cpp-e-stl/tipos: {nivel: essencial, resumo: "Quanto cabe em cada tipo, quando a conta estoura e como lidar com precisão."}
 02-cpp-e-stl/sequenciais: {nivel: essencial, resumo: "vector, array, string e deque: operações, custos e usos.", tecnicas: "vetor de posições|strings"}
@@ -20,7 +20,7 @@
 02-cpp-e-stl/algoritmos: {nivel: essencial, resumo: "sort, lower_bound, unique, next_permutation e outras funções que já vêm prontas.", tecnicas: "ordena"}
 02-cpp-e-stl/bits: {nivel: importante, resumo: "bitset e as funções do compilador para contar e localizar bits."}
 02-cpp-e-stl/pbds: {nivel: importante, resumo: "ordered_set: um set que também responde o k-ésimo elemento e a posição de um valor.", tecnicas: "ordered_set"}
-02-cpp-e-stl/consulta-stl: {nivel: essencial, resumo: "Os contêineres da STL lado a lado, com as operações e os custos de cada um."}
+02-cpp-e-stl/consulta-stl: {nivel: essencial, resumo: "Tabelas da STL: qual contêiner usar, as operações, os custos e receitas prontas."}
 03-tecnicas-fundamentais/complexidade: {nivel: essencial, resumo: "Como estimar, antes de programar, se uma ideia cabe no tempo.", tecnicas: "Kadane"}
 03-tecnicas-fundamentais/ordenacao: {nivel: essencial, resumo: "Ordenar por critérios próprios, por contagem e comprimir coordenadas.", tecnicas: "^ordenação"}
 03-tecnicas-fundamentais/prefixos: {nivel: essencial, resumo: "Somas de intervalos em tempo constante e somas em intervalos com o vetor de diferenças.", tecnicas: "prefixo|diferenças"}
@@ -96,7 +96,7 @@
 10-teoria-dos-numeros/log-discreto: {nivel: avancado, resumo: "Resolver aˣ ≡ b e encontrar geradores módulo um primo.", tecnicas: "discreto|primitiva"}
 10-teoria-dos-numeros/multiplicativas: {nivel: avancado, resumo: "Möbius, convolução e somas sobre divisores.", tecnicas: "Möbius|blocos"}
 10-teoria-dos-numeros/soma-pisos: {nivel: avancado, resumo: "Somar ⌊(ai + b)/m⌋ em tempo logarítmico, no ritmo do algoritmo de Euclides.", tecnicas: "soma de pisos"}
-10-teoria-dos-numeros/fibonacci: {nivel: importante, resumo: "Fibonacci em tempo logarítmico, Zeckendorf, Wilson, quatro quadrados e triplas pitagóricas."}
+10-teoria-dos-numeros/fibonacci: {nivel: importante, resumo: "Fibonacci em tempo logarítmico, Zeckendorf, triplas pitagóricas, somas de quadrados e Wilson."}
 11-combinatoria-e-probabilidade/principios: {nivel: essencial, resumo: "Regras da soma e do produto, permutações, arranjos e casa dos pombos.", tecnicas: "etapas|multiplicativo|multinomial"}
 11-combinatoria-e-probabilidade/binomiais: {nivel: essencial, resumo: "Combinações módulo um primo em tempo constante e o teorema de Lucas.", tecnicas: "binomiais|fatoriais"}
 11-combinatoria-e-probabilidade/stars-bars: {nivel: essencial, resumo: "Distribuir objetos iguais em caixas e contar caminhos em grade.", tecnicas: "stars"}
@@ -143,7 +143,7 @@
 15-geometria/varredura: {nivel: importante, resumo: "Mover uma reta sobre o plano e processar eventos em ordem.", tecnicas: "varredura|angular"}
 15-geometria/circulos: {nivel: importante, resumo: "Interseções, tangentes e o menor círculo que cobre os pontos.", tecnicas: "círculos|circunferências"}
 15-geometria/semiplanos: {nivel: avancado, resumo: "A região que satisfaz várias desigualdades lineares."}
-15-geometria/espacial: {nivel: avancado, resumo: "Pontos, planos, áreas e volumes em três dimensões."}
+15-geometria/espacial: {nivel: avancado, resumo: "Pontos, retas, planos, esferas e volumes em três dimensões."}
 16-topicos-adicionais/interativos: {nivel: importante, resumo: "Problemas em que o programa conversa com o juiz.", tecnicas: "interativo"}
 16-topicos-adicionais/offline: {nivel: avancado, resumo: "Reordenar as consultas: busca binária paralela, CDQ e tempo reverso.", tecnicas: "offline|paralela"}
 16-topicos-adicionais/aleatorizacao: {nivel: importante, resumo: "Trocar certeza por uma chance minúscula de erro.", tecnicas: "aleat|XOR hashing"}

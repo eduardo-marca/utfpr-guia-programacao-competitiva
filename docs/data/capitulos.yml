@@ -31,30 +31,36 @@
   numero: 2
   titulo: A Linguagem C++ e a STL
   secoes:
-  - slug: recursos
+  - slug: primeiros-passos
     numero: '2.1'
+    titulo: Primeiros passos em C++
+  - slug: recursos
+    numero: '2.2'
     titulo: Recursos essenciais de C++ moderno
   - slug: tipos
-    numero: '2.2'
+    numero: '2.3'
     titulo: Tipos numéricos, overflow e precisão
   - slug: sequenciais
-    numero: '2.3'
+    numero: '2.4'
     titulo: Contêineres sequenciais
   - slug: adaptadores
-    numero: '2.4'
+    numero: '2.5'
     titulo: Pilha, fila e fila de prioridade
   - slug: associativos
-    numero: '2.5'
+    numero: '2.6'
     titulo: Contêineres associativos
   - slug: algoritmos
-    numero: '2.6'
+    numero: '2.7'
     titulo: Algoritmos da biblioteca padrão
   - slug: bits
-    numero: '2.7'
+    numero: '2.8'
     titulo: bitset e funções de bits
   - slug: pbds
-    numero: '2.8'
+    numero: '2.9'
     titulo: Estruturas baseadas em políticas (PBDS)
+  - slug: consulta-stl
+    numero: '2.10'
+    titulo: Consulta rápida da STL
 - pasta: 03-tecnicas-fundamentais
   numero: 3
   titulo: Complexidade e Técnicas Fundamentais
@@ -312,6 +318,9 @@
   - slug: soma-pisos
     numero: '10.11'
     titulo: Soma de pisos
+  - slug: fibonacci
+    numero: '10.12'
+    titulo: Fibonacci e resultados clássicos
 - pasta: 11-combinatoria-e-probabilidade
   numero: 11
   titulo: Combinatória e Probabilidade
@@ -470,6 +479,9 @@
   - slug: semiplanos
     numero: '15.13'
     titulo: Interseção de semiplanos
+  - slug: espacial
+    numero: '15.14'
+    titulo: Geometria espacial
 - pasta: 16-topicos-adicionais
   numero: 16
   titulo: Tópicos Adicionais

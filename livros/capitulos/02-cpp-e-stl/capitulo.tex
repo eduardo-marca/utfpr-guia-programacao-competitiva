@@ -9,12 +9,249 @@
 
 C++ é a linguagem mais usada em maratonas: é rápida, e a sua biblioteca
 padrão, a \termoindice{STL} \ingles{Standard Template Library}, já traz
-prontas as estruturas de dados e os algoritmos mais comuns. Este capítulo
-não ensina C++ do zero; ele assume que você sabe usar variáveis, laços,
-funções e vetores, e apresenta os recursos da linguagem e da STL que mais
-aparecem em competições, com as complexidades de cada operação e as
-armadilhas mais frequentes. Todos os exemplos usam o template do
+prontas as estruturas de dados e os algoritmos mais comuns.
+
+O capítulo começa pelo primeiro programa, para quem vem de outra linguagem, e
+supõe que você já sabe o que são variáveis, laços e funções. Depois apresenta
+os recursos da linguagem e da STL que mais aparecem em competições, com as
+complexidades de cada operação e as armadilhas mais frequentes. A última
+seção reúne tudo em tabelas, para consulta. Os exemplos usam o template do
 \cref{cap:apendice-ambiente}.
+
+% ---------------------------------------------------------------------
+\section{Primeiros passos em C++}
+\label{sec:cpp:primeiros-passos}
+
+Esta seção leva você do zero ao primeiro programa aceito: escrever o
+arquivo, compilar, rodar e entender as mensagens de erro. Ela serve para
+quem programa em outra linguagem ou usou C++ pouco. Se você já resolve
+problemas simples em C++, passe para a \cref{sec:cpp:recursos}.
+
+\begin{nota}
+  Nunca programou em linguagem nenhuma? Estude antes variáveis,
+  \cpp|if|, laços e funções. O
+  \href{https://www.learncpp.com/}{LearnCpp} e o
+  \href{https://www.w3schools.com/cpp/}{W3Schools} ensinam do começo, em
+  inglês. Para consultar uma função específica, use o
+  \href{https://en.cppreference.com/w/cpp}{cppreference}.
+\end{nota}
+
+\paragraph{Um problema completo.} Uma turma tem $n$ alunos. Dadas as notas,
+imprima a soma delas e quantas ficaram acima da média. A entrada traz $n$ na
+primeira linha e as $n$ notas, inteiras, na segunda.
+
+\codigo[label=cod:primeiro-programa]{primeiro-programa.cpp}{Um programa completo em C++}
+
+\begin{exemplo}[rodando o \cref{cod:primeiro-programa}]
+  Para quatro alunos com notas $7$, $10$, $5$ e $6$:
+\begin{terminal}
+4
+7 10 5 6
+\end{terminal}
+  A soma é $28$ e a média é $7$. Só o $10$ está \emph{acima} dela: o $7$ é
+  igual. A saída é \texttt{28 1}.
+\end{exemplo}
+
+\paragraph{O que cada parte faz.}
+\begin{itemize}
+  \item \cpp|#include <bits/stdc++.h>| traz toda a biblioteca padrão de uma
+    vez. Em um projeto grande, inclui-se só o necessário; em prova, essa
+    linha evita esquecer alguma.
+  \item \cpp|using namespace std;| permite escrever \cpp|cin| e
+    \cpp|vector| no lugar de \cpp|std::cin| e \cpp|std::vector|.
+  \item \cpp|int main()| é onde o programa começa. Uma função precisa
+    aparecer \emph{antes} de quem a usa, e por isso
+    \cpp|acima_da_media| vem primeiro.
+  \item \cpp|int n;| cria uma variável. Em C++ toda variável tem um tipo,
+    que não muda: \cpp|int| para inteiros, \cpp|long long| para inteiros
+    grandes, \cpp|double| para reais, \cpp|char| para um caractere,
+    \cpp|string| para texto e \cpp|bool| para verdadeiro ou falso
+    (\cref{sec:cpp:tipos}).
+  \item \cpp|vector<int> notas(n)| cria uma lista de $n$ inteiros, todos
+    valendo zero. As posições vão de $0$ a $n - 1$.
+  \item \cpp|for (int i = 0; i < n; i++)| repete com $i = 0, 1, \ldots,
+    n - 1$. Já \cpp|for (int x : notas)| percorre os valores, sem índice.
+  \item Cada comando termina com ponto e vírgula, e as chaves marcam onde um
+    bloco começa e termina. O recuo ajuda a ler, mas o compilador o ignora.
+\end{itemize}
+
+O \cpp|main| devolve $0$ sozinho quando chega ao fim, e isso diz ao juiz que
+o programa terminou bem: \cpp|return 0;| é opcional. Devolver outro número
+conta como erro de execução (\veredito{RE}).
+
+\begin{dica}
+  As primeiras linhas são iguais em todo problema. Guarde-as, junto com
+  algumas abreviações, em um arquivo de partida, o \emph{template}
+  (\cref{cod:template}). Daqui em diante, os códigos supõem que ele já está
+  no começo do arquivo: \cpp|ll| é \cpp|long long|, \cpp|vi| é
+  \cpp|vector<int>|, \cpp|all(v)| é \cpp|v.begin(), v.end()| e \cpp|sz(v)|
+  é o tamanho de \cpp|v|.
+\end{dica}
+
+\paragraph{Compilar e executar.}
+\indexar{compilacao@compilação}
+O computador não executa o arquivo \texttt{.cpp}. Um \termo{compilador}
+traduz o código para um programa executável, e é esse programa que roda:
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[>={Stealth[length=2mm]}]
+    \node[noarvore] (fonte) at (0, 0) {\texttt{notas.cpp}};
+    \node[noarvore] (exe) at (4.6, 0) {\texttt{notas}};
+    \node[rotulo] (ent) at (4.6, 1.3) {entrada: \texttt{4}, \texttt{7 10 5 6}};
+    \node[rotulo] (sai) at (8.4, 0) {saída: \texttt{28 1}};
+    \node[rotulo] (erro) at (1.9, -1.3) {mensagens de erro};
+    \draw[->] (fonte) -- node[above, rotulo] {\texttt{g++}} (exe);
+    \draw[->, dashed] (1.9, -0.05) -- (erro);
+    \draw[->] (ent) -- (exe);
+    \draw[->] (exe) -- (sai);
+  \end{tikzpicture}
+  \caption{O compilador lê o código uma vez; o executável pode rodar com
+    quantas entradas você quiser. Se o código tem um erro de escrita, o
+    executável não é criado.}
+  \label{fig:cpp:compilacao}
+\end{figure}
+
+No terminal, na pasta do arquivo:
+
+\begin{terminal}
+g++ -std=c++17 -O2 -Wall notas.cpp -o notas    # compila
+./notas                                        # executa
+./notas < notas.in                             # lê a entrada de um arquivo
+\end{terminal}
+
+Depois de \texttt{./notas}, o programa fica parado esperando a entrada:
+digite os números e tecle \emph{Enter}. Mudou o código? Compile de novo, ou
+continuará rodando a versão antiga. As opções e os atalhos estão na
+\cref{sec:introducao:ambiente}.
+
+\begin{itemize}
+  \item \textbf{Linux (Ubuntu e parecidos):} instale com
+    \texttt{sudo apt install g++}.
+  \item \textbf{Windows:} use o WSL, que traz um Linux dentro do Windows, ou
+    o MSYS2. Fora do WSL, o executável se chama \texttt{notas.exe}.
+  \item \textbf{macOS:} o comando \texttt{g++} que vem no sistema é outro
+    compilador, o Clang, sem o \texttt{bits/stdc++.h}. Instale o GCC
+    pelo Homebrew: \texttt{brew install gcc}.
+  \item \textbf{Sem instalar nada:} o AtCoder (\emph{Custom Test}) e o
+    Codeforces (\emph{Custom Invocation}) compilam e executam no navegador.
+\end{itemize}
+
+\paragraph{Lendo os erros de compilação.}
+\indexar{erro de compilacao@erro de compilação}
+Um erro de escrita gera \veredito{CE}, e o compilador diz onde ele está:
+
+\begin{terminal}
+notas.cpp:6:13: error: expected ';' before 'cout'
+\end{terminal}
+
+Leia assim: no arquivo \texttt{notas.cpp}, linha $6$, coluna $13$, faltou um
+ponto e vírgula antes do \texttt{cout}. Um erro só pode gerar dezenas de
+linhas de mensagem: \textbf{corrija o primeiro}, compile de novo e ignore o
+resto. Os mais comuns:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{0.44\linewidth}p{0.5\linewidth}@{}}
+  \toprule
+  \textbf{A mensagem diz} & \textbf{O que costuma ser} \\
+  \midrule
+  \texttt{expected ';' before} & falta ponto e vírgula, quase sempre no fim
+    da linha \emph{anterior} \\
+  \texttt{'x' was not declared in this scope} & nome digitado errado,
+    variável criada dentro de outro bloco ou falta do
+    \cpp|using namespace std;| \\
+  \texttt{no match for 'operator<{}<'} & \cpp|cout| não sabe imprimir esse
+    tipo: um \cpp|vector| inteiro, por exemplo \\
+  \texttt{undefined reference to 'main'} & falta a função \cpp|main|, ou o
+    nome dela está errado \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Ler e escrever.}
+\indexar{cin@\texttt{cin}}\indexar{cout@\texttt{cout}}
+\cpp|cin >> x| lê o próximo valor da entrada, pulando espaços e quebras de
+linha, e \cpp|cout << x| escreve. Os dois descobrem o tipo sozinhos e podem
+ser encadeados:
+
+\begin{codigocpp}
+string nome;
+int idade;
+double altura;
+cin >> nome >> idade >> altura;            // entrada: ana 20 1.65
+cout << nome << " tem " << idade << '\n';  // saída:   ana tem 20
+cout << idade + 1 << ' ' << altura * 2 << '\n';         // 21 3.3
+\end{codigocpp}
+
+\begin{itemize}
+  \item As setas apontam para onde os dados vão: de \cpp|cin| para a
+    variável e do valor para \cpp|cout|.
+  \item O \cpp|cout| não põe nada entre os valores: escreva os espaços e as
+    quebras de linha (\cpp|'\n'|) você mesmo.
+  \item A saída precisa ser \emph{exatamente} a pedida. Não imprima
+    mensagens como ``Digite um número'': o juiz as compara com a resposta e
+    devolve \veredito{WA}.
+\end{itemize}
+
+Para linhas inteiras, casas decimais e entradas grandes, veja a
+\cref{sec:introducao:io-rapido}.
+
+\paragraph{De Python para C++.}
+\indexar{Python}
+Se você vem do Python, a lógica é a mesma; muda a escrita:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Para} & \textbf{Em Python} & \textbf{Em C++} \\
+  \midrule
+  ler um inteiro & \texttt{n = int(input())} & \cpp|int n; cin >> n;| \\
+  escrever & \texttt{print(a, b)} & \cpp|cout << a << ' ' << b << '\n';| \\
+  repetir $n$ vezes & \texttt{for i in range(n):} & \cpp|for (int i = 0; i < n; i++)| \\
+  decidir & \texttt{if a > 0 and b > 0:} & \cpp|if (a > 0 && b > 0)| \\
+  negar & \texttt{not ok} & \cpp|!ok| \\
+  divisão inteira & \texttt{a // b} & \cpp|a / b|, com \cpp|a| e \cpp|b| inteiros \\
+  divisão real & \texttt{a / b} & \cpp|1.0 * a / b| \\
+  lista & \texttt{v.append(x)}, \texttt{len(v)} & \cpp|v.push_back(x)|, \cpp|sz(v)| \\
+  ordenar & \texttt{v.sort()} & \cpp|sort(all(v))| \\
+  dicionário & \texttt{d = \{\}} & \cpp|map<string, int> d;| \\
+  função & \texttt{def dobro(x):} & \cpp|int dobro(int x)| \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+A maior diferença não está na tabela: os inteiros do Python crescem à
+vontade, e os do C++ têm limite. Um \cpp|int| vai até cerca de
+$2 \cdot 10^9$; acima disso, use \cpp|long long| (\cref{sec:cpp:tipos}).
+
+\begin{cuidado}[Erros que o compilador não acusa]
+  \begin{itemize}
+    \item \textbf{\cpp|=| no lugar de \cpp|==|.} \cpp|if (x = 5)|
+      \emph{guarda} $5$ em \cpp|x| e é sempre verdadeiro. Com
+      \texttt{-Wall}, aparece um aviso.
+    \item \textbf{Vetor criado antes de ler $n$.} Em
+      \cpp|int n; vector<int> v(n); cin >> n;|, o tamanho é lixo. Leia
+      primeiro.
+    \item \textbf{Variável sem valor inicial.} \cpp|int soma;| dentro de uma
+      função não começa em zero. Escreva \cpp|int soma = 0;|.
+    \item \textbf{Posição que não existe.} Com \cpp|vector<int> v(n)|, a
+      última é \cpp|v[n - 1]|. Usar \cpp|v[n]| pode dar \veredito{RE}, ou
+      pior, um valor qualquer sem aviso.
+    \item \textbf{Ponto e vírgula depois do \cpp|if| ou do \cpp|for|.} Em
+      \cpp|if (x > 0); y++;|, o \cpp|if| termina ali, e o \cpp|y++|
+      acontece sempre.
+    \item \textbf{Comparação em cadeia.} \cpp|a < b < c| não faz o que
+      parece. Escreva \cpp|a < b && b < c|.
+  \end{itemize}
+\end{cuidado}
+
+\begin{praticasecao}
+  \praticar{Welcome to AtCoder}{https://atcoder.jp/contests/abs/tasks/practice_1}{AtCoder ABS}{Ler três inteiros e um texto e escrever dois valores na mesma linha.}
+  \praticar{Product}{https://atcoder.jp/contests/abc086/tasks/abc086_a}{AtCoder ABC 086 A}{Um \cpp|if| e o resto da divisão por $2$.}
+  \praticar{Weird Algorithm}{https://cses.fi/problemset/task/1068}{CSES}{Um laço que não tem número fixo de repetições, com \cpp|long long|.}
+\end{praticasecao}
 
 % ---------------------------------------------------------------------
 \section{Recursos essenciais de C++ moderno}
@@ -959,6 +1196,261 @@ int menores = s.order_of_key(25);    // 2 (10 e 20)
 \begin{praticasecao}
   \praticar{List Removals}{https://cses.fi/problemset/task/1749}{CSES}{\cpp|find_by_order|: remover o elemento de uma posição, sem deslocar os outros.}
   \praticar{Josephus Problem II}{https://cses.fi/problemset/task/2163}{CSES}{A mesma operação em uma roda, com a posição calculada por resto.}
+\end{praticasecao}
+
+% ---------------------------------------------------------------------
+\section{Consulta rápida da STL}
+\label{sec:cpp:consulta-stl}
+
+Esta seção é para deixar aberta durante o treino: as operações da STL
+reunidas em tabelas, sem repetir as explicações, que estão nas seções
+anteriores. Nas tabelas, $n$ é o tamanho do contêiner.
+
+\subsection{Qual contêiner usar}
+\indexardef{STL!qual contêiner usar}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Preciso de} & \textbf{Use} & \textbf{Onde} \\
+  \midrule
+  uma lista com acesso por posição & \cpp|vector| & \cref{sec:cpp:sequenciais} \\
+  texto & \cpp|string| & \cref{sec:cpp:sequenciais} \\
+  inserir e remover nas duas pontas & \cpp|deque| & \cref{sec:cpp:sequenciais} \\
+  o último que entrou & \cpp|stack| & \cref{sec:cpp:adaptadores} \\
+  o primeiro que entrou & \cpp|queue| & \cref{sec:cpp:adaptadores} \\
+  sempre o maior (ou o menor), e só ele & \cpp|priority_queue| & \cref{sec:cpp:adaptadores} \\
+  valores diferentes, em ordem & \cpp|set| & \cref{sec:cpp:associativos} \\
+  valores em ordem, com repetidos & \cpp|multiset| & \cref{sec:cpp:associativos} \\
+  ligar uma chave a um valor & \cpp|map| & \cref{sec:cpp:associativos} \\
+  $k$-ésimo menor, com inserções & \cpp|ordered_set| & \cref{sec:cpp:pbds} \\
+  muitos bits de uma vez & \cpp|bitset| & \cref{sec:cpp:bits} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Os custos, lado a lado. O traço indica que o contêiner não tem a operação:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccccc@{}}
+  \toprule
+  \textbf{Contêiner} & \textbf{\texttt{[i]}} & \textbf{Inserir} &
+    \textbf{Remover} & \textbf{Procurar $x$} & \textbf{Menor, maior} \\
+  \midrule
+  \cpp|vector|, no fim & $\bigO{1}$ & $\bigO{1}$ amort. & $\bigO{1}$ & $\bigO{n}$ & $\bigO{n}$ \\
+  \cpp|vector|, no meio & $\bigO{1}$ & $\bigO{n}$ & $\bigO{n}$ & $\bigO{n}$ & $\bigO{n}$ \\
+  \cpp|vector| ordenado & $\bigO{1}$ & $\bigO{n}$ & $\bigO{n}$ & $\bigO{\log n}$ & $\bigO{1}$ \\
+  \cpp|deque|, nas pontas & $\bigO{1}$ & $\bigO{1}$ & $\bigO{1}$ & $\bigO{n}$ & $\bigO{n}$ \\
+  \cpp|set|, \cpp|multiset|, \cpp|map| & -- & $\bigO{\log n}$ & $\bigO{\log n}$ & $\bigO{\log n}$ & $\bigO{1}$ \\
+  \cpp|unordered_*| & -- & $\bigO{1}$ médio & $\bigO{1}$ médio & $\bigO{1}$ médio & $\bigO{n}$ \\
+  \cpp|priority_queue| & -- & $\bigO{\log n}$ & $\bigO{\log n}$ & -- & $\bigO{1}$, só um \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+No \cpp|map|, \cpp|m[k]| procura pela \emph{chave}, e não pela posição.
+Todos têm \cpp|size()| e \cpp|empty()|, em $\bigO{1}$.
+
+\subsection{Operações de cada contêiner}
+
+\paragraph{\texttt{vector}.}
+\indexar{vector@\texttt{vector}}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Código} & \textbf{O que faz} & \textbf{Custo} \\
+  \midrule
+  \cpp|vi v;| \ \cpp|vi v(n);| \ \cpp|vi v(n, x);| & vazio; $n$ zeros; $n$ cópias de $x$ & $\bigO{n}$ \\
+  \cpp|vector<vi> g(n, vi(m))| & matriz $n \times m$ de zeros & $\bigO{nm}$ \\
+  \cpp|v.push_back(x)|, \cpp|v.pop_back()| & insere e remove no fim & $\bigO{1}$ amort. \\
+  \cpp|v.front()|, \cpp|v.back()| & primeiro e último & $\bigO{1}$ \\
+  \cpp|v.insert(v.begin() + i, x)| & insere antes da posição $i$ & $\bigO{n}$ \\
+  \cpp|v.erase(v.begin() + i)| & remove a posição $i$ & $\bigO{n}$ \\
+  \cpp|v.erase(v.begin() + i, v.begin() + j)| & remove as posições de $i$ a $j - 1$ & $\bigO{n}$ \\
+  \cpp|v.resize(k)|, \cpp|v.resize(k, x)| & muda o tamanho; os novos valem $0$ ou $x$ & $\bigO{k}$ \\
+  \cpp|v.assign(k, x)| & troca tudo por $k$ cópias de $x$ & $\bigO{k}$ \\
+  \cpp|v.clear()| & esvazia & $\bigO{n}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{\texttt{string} e \texttt{char}.}
+\indexar{string@\texttt{string}}
+A \cpp|string| aceita quase tudo do \cpp|vector| e ainda:
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Código} & \textbf{O que faz} & \textbf{Custo} \\
+  \midrule
+  \cpp|s += t| & acrescenta texto ou caractere no fim & $\bigO{|t|}$ \\
+  \cpp|s.substr(i)|, \cpp|s.substr(i, k)| & de $i$ até o fim; $k$ caracteres a partir de $i$ & o do trecho \\
+  \cpp|s.find(t)| & primeira posição de $t$, ou \cpp|string::npos| & $\bigO{|s| \cdot |t|}$ \\
+  \cpp|s < t|, \cpp|s == t| & compara em ordem lexicográfica & $\bigO{|s|}$ \\
+  \cpp|stoi(s)|, \cpp|stoll(s)|, \cpp|to_string(x)| & texto para \cpp|int| e \cpp|ll|; número para texto & $\bigO{|s|}$ \\
+  \cpp|c - '0'|, \cpp|c - 'a'| & valor do algarismo; posição da letra, de $0$ a $25$ & $\bigO{1}$ \\
+  \cpp|isdigit(c)|, \cpp|isalpha(c)|, \cpp|toupper(c)| & é algarismo? é letra? maiúscula de $c$ & $\bigO{1}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Na ordem da tabela ASCII, as maiúsculas vêm antes das minúsculas:
+\cpp|"Z" < "a"|.
+
+\paragraph{\texttt{pair} e \texttt{tuple}.}
+\indexar{pair@\texttt{pair}}\indexardef{tuple@\texttt{tuple}}
+\begin{codigocpp}
+pair<int, string> p = {3, "ana"};      // p.first e p.second
+tuple<int, int, string> t = {3, 1, "ana"};
+cout << get<0>(t) << get<2>(t);        // a tupla não tem first
+auto [a, b] = p;                       // desempacota (também a tupla)
+\end{codigocpp}
+Os dois são comparados campo a campo: $(1, 9) < (2, 0)$ e
+$(1, 2) < (1, 3)$. Com três campos ou mais, uma \cpp|struct| com nomes
+costuma ser mais clara.
+
+\paragraph{\texttt{set}, \texttt{multiset} e \texttt{map}.}
+\indexar{set@\texttt{set}}\indexar{multiset@\texttt{multiset}}\indexar{map@\texttt{map}}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Código} & \textbf{O que faz} & \textbf{Custo} \\
+  \midrule
+  \cpp|s.insert(x)| & insere; no \cpp|set|, nada muda se já existe & $\bigO{\log n}$ \\
+  \cpp|s.erase(x)| & remove $x$; no \cpp|multiset|, \emph{todas} as cópias & $\bigO{\log n}$ \\
+  \cpp|s.erase(it)| & remove só o elemento do iterador & $\bigO{1}$ amort. \\
+  \cpp|s.count(x)| & quantas cópias de $x$ há & $\bigO{\log n}$ \\
+  \cpp|s.find(x)| & iterador para $x$, ou \cpp|s.end()| & $\bigO{\log n}$ \\
+  \cpp|*s.begin()|, \cpp|*s.rbegin()| & menor e maior (com \cpp|s| não vazio) & $\bigO{1}$ \\
+  \cpp|s.lower_bound(x)|, \cpp|s.upper_bound(x)| & iterador para o primeiro $\ge x$; $> x$ & $\bigO{\log n}$ \\
+  \cpp|m[k] = v|, \cpp|m[k]++| & grava ou altera; cria a chave com $0$ se faltar & $\bigO{\log n}$ \\
+  \cpp|m.count(k)|, \cpp|m.erase(k)| & a chave existe? remove a chave & $\bigO{\log n}$ \\
+  \cpp|for (auto& [k, v] : m)| & percorre em ordem de chave & $\bigO{n}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Com \cpp|k| cópias no \cpp|multiset|, \cpp|count| e \cpp|erase(x)| custam
+mais $\bigO{k}$. As versões \cpp|unordered_| têm as mesmas operações em
+$\bigO{1}$ médio, menos as de ordem: nada de \cpp|lower_bound| nem de
+\cpp|rbegin|.
+
+\paragraph{\texttt{stack}, \texttt{queue}, \texttt{deque} e \texttt{priority\_queue}.}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llll@{}}
+  \toprule
+  \textbf{Estrutura} & \textbf{Inserir} & \textbf{Ver} & \textbf{Remover} \\
+  \midrule
+  \cpp|stack<int> s| & \cpp|s.push(x)| & \cpp|s.top()| & \cpp|s.pop()| \\
+  \cpp|queue<int> q| & \cpp|q.push(x)| & \cpp|q.front()|, \cpp|q.back()| & \cpp|q.pop()|, o da frente \\
+  \cpp|deque<int> d|, no fim & \cpp|d.push_back(x)| & \cpp|d.back()|, \cpp|d[i]| & \cpp|d.pop_back()| \\
+  \cpp|deque<int> d|, no início & \cpp|d.push_front(x)| & \cpp|d.front()| & \cpp|d.pop_front()| \\
+  \cpp|priority_queue<int> pq| & \cpp|pq.push(x)| & \cpp|pq.top()|, o maior & \cpp|pq.pop()|, o maior \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Para ter o \emph{menor} no topo:
+\cpp|priority_queue<int, vi, greater<int>> pq|. Nenhum \cpp|pop| devolve o
+valor: leia antes.
+
+\subsection{Funções sobre intervalos}
+\indexar{STL!algoritmos}
+
+Todas recebem \cpp|all(v)|. Para um trecho, troque por
+\cpp|v.begin() + i, v.begin() + j|, que vai de $i$ a $j - 1$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Código} & \textbf{O que faz} & \textbf{Custo} \\
+  \midrule
+  \cpp|sort(all(v))| & ordena; \cpp|stable_sort| não troca os empates & $\bigO{n \log n}$ \\
+  \cpp|reverse(all(v))|, \cpp|fill(all(v), x)| & inverte; preenche com $x$ & $\bigO{n}$ \\
+  \cpp|*max_element(all(v))| & maior valor; o menor é \cpp|*min_element| & $\bigO{n}$ \\
+  \cpp|accumulate(all(v), 0LL)| & soma, em \cpp|ll| & $\bigO{n}$ \\
+  \cpp|partial_sum(all(v), p.begin())| & somas acumuladas, no tipo de \cpp|v| & $\bigO{n}$ \\
+  \cpp|count(all(v), x)|, \cpp|find(all(v), x)| & quantos $x$; iterador para o primeiro & $\bigO{n}$ \\
+  \cpp|any_of(all(v), f)|, \cpp|all_of(all(v), f)| & algum satisfaz \cpp|f|? todos? & $\bigO{n}$ \\
+  \cpp|lower_bound(all(v), x)| & primeiro $\ge x$ em vetor ordenado & $\bigO{\log n}$ \\
+  \cpp|upper_bound(all(v), x)| & primeiro $> x$ em vetor ordenado & $\bigO{\log n}$ \\
+  \cpp|binary_search(all(v), x)| & $x$ está no vetor ordenado? & $\bigO{\log n}$ \\
+  \cpp|next_permutation(all(v))| & próxima permutação; \cpp|false| na última & $\bigO{n}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Duas recebem também uma posição no meio. \cpp|rotate| leva os $k$ primeiros
+para o fim, e \cpp|nth_element| põe em \cpp|v[k]| o valor que estaria ali se
+o vetor fosse ordenado:
+\begin{codigocpp}
+rotate(v.begin(), v.begin() + k, v.end());       // O(n)
+nth_element(v.begin(), v.begin() + k, v.end());  // O(n) em média
+\end{codigocpp}
+
+\subsection{Funções numéricas}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.42\linewidth}p{0.52\linewidth}@{}}
+  \toprule
+  \textbf{Código} & \textbf{Cuidado} \\
+  \midrule
+  \cpp|min(a, b)|, \cpp|max(a, b)| & os dois do mesmo tipo:
+    \cpp|max(0LL, x)| se \cpp|x| é \cpp|ll| \\
+  \cpp|min({a, b, c})|, \cpp|max({a, b, c})| & as chaves são obrigatórias \\
+  \cpp|abs(x)|, \cpp|swap(a, b)| & para reais, \cpp|fabsl(x)| deixa o tipo claro \\
+  \cpp|gcd(a, b)|, \cpp|lcm(a, b)| & o MMC pode não caber: use \cpp|ll| \\
+  \cpp|sqrtl(x)|, \cpp|pow(a, b)| & devolvem reais. Para potência inteira,
+    multiplique em um laço; para raiz inteira, corrija com \cpp|raiz|, do
+    \cref{cod:receitas-stl} \\
+  \cpp|floor(x)|, \cpp|ceil(x)|, \cpp|llround(x)| & servem para reais. Entre inteiros, a
+    divisão já perdeu a parte fracionária; use a \cref{sec:cpp:tipos} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Receitas prontas}
+
+\codigo[label=cod:receitas-stl]{receitas-stl.cpp}{Receitas com a STL}
+
+\begin{exemplo}[usando as receitas]
+  Com \cpp|v = {5, 2, 8, 2, 9}|:
+  \begin{itemize}
+    \item \cpp|ordem(v)| é $[1, 3, 0, 2, 4]$: o menor valor, $2$, está nas
+      posições $1$ e $3$; depois vêm o $5$, o $8$ e o $9$;
+    \item \cpp|indice_maior(v)| é $4$, e \cpp|mais_frequente(v)| é $2$;
+    \item depois de \cpp|sem_repetidos(v)|, o vetor é $[2, 5, 8, 9]$;
+    \item no conjunto $\{2, 5, 8, 9\}$, \cpp|anterior(s, 8)| é $5$ e
+      \cpp|anterior(s, 2)| é $-1$.
+  \end{itemize}
+\end{exemplo}
+
+\begin{cuidado}[Os erros que mais custam tempo]
+  \begin{itemize}
+    \item \textbf{Ler de estrutura vazia.} \cpp|top|, \cpp|front|,
+      \cpp|back|, \cpp|pop| e \cpp|*s.begin()| exigem pelo menos um
+      elemento.
+    \item \textbf{Usar o resultado de uma busca sem conferir.} Compare com
+      \cpp|end()| (ou \cpp|string::npos|) antes do \cpp|*it|.
+    \item \textbf{Soma em \cpp|int|.} \cpp|accumulate(all(v), 0)| soma em
+      \cpp|int|, mesmo que \cpp|v| seja de \cpp|ll|. Escreva \cpp|0LL|.
+    \item \textbf{Remover durante o percurso.} \cpp|erase| invalida o
+      iterador apagado. Continue do que ele devolve, como em
+      \cpp|limpa_zeros|. No \cpp|vector|, os seguintes também deixam de
+      valer.
+    \item \textbf{Busca lenta no \cpp|set|.} Use \cpp|s.lower_bound(x)|, e
+      não \cpp|lower_bound(all(s), x)|, que é $\bigO{n}$.
+  \end{itemize}
+\end{cuidado}
+
+\begin{praticasecao}
+  \praticar{FF}{https://atcoder.jp/contests/abc278/tasks/abc278_c}{AtCoder ABC 278 C}{\cpp|set| de pares: quem segue quem.}
+  \praticar{(K+1)-th Largest Number}{https://atcoder.jp/contests/abc273/tasks/abc273_c}{AtCoder ABC 273 C}{\cpp|map| de contagem, percorrido da maior chave para a menor.}
+  \praticar{Cards Query Problem}{https://atcoder.jp/contests/abc298/tasks/abc298_c}{AtCoder ABC 298 C}{Dois contêineres com a mesma informação: escolha o certo para cada consulta.}
 \end{praticasecao}
 
 % ---------------------------------------------------------------------

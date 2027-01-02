@@ -370,3 +370,11 @@ xN
 xk
 zague
 zigue
+Cassini
+Homebrew
+LearnCpp
+MSYS
+WSL
+amort
+cppreference
+macOS

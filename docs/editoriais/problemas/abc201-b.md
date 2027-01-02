@@ -69,6 +69,6 @@ Depois de ordenar em ordem crescente, a mais alta está na posição $N - 1$ e a
 
     -   Imprimir a altura em vez do nome.
 
-**No guia:** [Seção 2.1](../../02-cpp-e-stl/recursos.md) (recursos essenciais de C++ moderno) e [Seção 3.2](../../03-tecnicas-fundamentais/ordenacao.md) (ordenação e aplicações).
+**No guia:** [Seção 2.2](../../02-cpp-e-stl/recursos.md) (recursos essenciais de C++ moderno) e [Seção 3.2](../../03-tecnicas-fundamentais/ordenacao.md) (ordenação e aplicações).
 
 **Testes:** os 3 casos oficiais e cerca de 300 listas aleatórias de até 40 montanhas. Sem envio ao juiz.

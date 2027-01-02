@@ -72,6 +72,6 @@ Abra uma de cada vez e volte a tentar depois de cada uma.
 
     -   Parar quando os preços viram 0 e estragar a contagem. Dividir 0 por 2 continua dando 0, e não é preciso um caso à parte.
 
-**No guia:** [Seção 2.4](../../02-cpp-e-stl/adaptadores.md) (pilha, fila e fila de prioridade) e [Seção 4.4](../../04-paradigmas/gulosos.md) (algoritmos gulosos).
+**No guia:** [Seção 2.5](../../02-cpp-e-stl/adaptadores.md) (pilha, fila e fila de prioridade) e [Seção 4.4](../../04-paradigmas/gulosos.md) (algoritmos gulosos).
 
 **Testes:** os 4 casos oficiais, 300 casos aleatórios contra todas as divisões dos cupons e um caso com $N = M = 10^5$ (0,03 s). Sem envio ao juiz.

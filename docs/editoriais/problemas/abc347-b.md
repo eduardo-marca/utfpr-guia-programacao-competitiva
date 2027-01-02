@@ -68,6 +68,6 @@ Para strings longas, o *suffix array* e o autômato de sufixos contam as substri
 
     -   Responder $\frac{n(n+1)}{2}$, que conta as repetidas.
 
-**No guia:** [Seção 14.1](../../14-strings/fundamentos.md) (fundamentos de strings) e [Seção 2.5](../../02-cpp-e-stl/associativos.md) (contêineres associativos).
+**No guia:** [Seção 14.1](../../14-strings/fundamentos.md) (fundamentos de strings) e [Seção 2.6](../../02-cpp-e-stl/associativos.md) (contêineres associativos).
 
 **Testes:** os 3 casos oficiais, 300 strings aleatórias de até 20 letras contra a contagem em Python e dois casos com 100 letras. Sem envio ao juiz.

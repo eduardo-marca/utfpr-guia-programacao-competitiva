@@ -84,6 +84,6 @@ A letra vai na frente quando exatamente uma das duas coisas é verdade: o pedido
 
     -   Inserir com `s = c + s`, que copia a string inteira a cada vez.
 
-**No guia:** [Seção 2.3](../../02-cpp-e-stl/sequenciais.md) (contêineres sequenciais).
+**No guia:** [Seção 2.4](../../02-cpp-e-stl/sequenciais.md) (contêineres sequenciais).
 
 **Testes:** os 3 casos oficiais, 300 sequências aleatórias contra a simulação direta e um caso com $|S| = 10^5$ e $Q = 2 \cdot 10^5$ (0,02 s). Sem envio ao juiz.
