@@ -1,0 +1,110 @@
+\dadoseditorial{
+  titulo   = {Count of Quotients of Linears},
+  url      = {https://atcoder.jp/contests/abc491/tasks/abc491_f},
+  pontos   = 500,
+  nivel    = 3,
+  tecnicas = {monotonicidade, busca binária, análise da função, inteiros de 128 bits},
+}
+
+\begin{enunciado}
+São dados inteiros positivos $A, B, C, D, L, R$. Para cada inteiro $k$ de $L$
+a $R$, seja
+\[ X_k = \floor*{\frac{Ak + B}{Ck + D}}. \]
+Calcule quantos valores distintos aparecem entre $X_L, \dots, X_R$. Há $T$
+casos por entrada.
+
+\textbf{Limites:} $1 \le T \le 10^5$; $1 \le A, B, C, D \le 10^9$;
+$1 \le L \le R \le 10^9$; todos inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Esqueça o piso por um momento. A função $f(k) = (Ak + B)/(Ck + D)$ sobe,
+  desce ou oscila?
+\item Se $f$ anda pelo menos $1$ de $k$ para $k + 1$, o que acontece com os
+  pisos? E se anda menos que $1$?
+\item O tamanho do passo de $f$ só diminui quando $k$ cresce. Onde ele passa a
+  ser menor que $1$?
+\end{dicas}
+
+\bloco{Solução}
+Com $10^5$ casos e até $10^9$ valores de $k$ em cada um, não dá para calcular
+todos os $X_k$. Precisamos entender a forma da função sem o piso,
+$f(k) = (Ak + B)/(Ck + D)$.
+
+\textbf{O passo de $f$.} Reduzindo ao mesmo denominador e cancelando,
+\[ f(k+1) - f(k) = \frac{AD - BC}{(Ck + D)(Ck + C + D)}. \]
+O numerador não depende de $k$, e o denominador é positivo. Daí saem dois
+fatos:
+\begin{itemize}
+  \item o sinal é sempre o mesmo, então $f$ só cresce, só decresce ou é
+    constante;
+  \item o denominador cresce com $k$, então o \emph{tamanho} do passo só
+    diminui.
+\end{itemize}
+
+\textbf{Passos longos.} Enquanto o passo tem tamanho pelo menos $1$, dois
+valores seguidos de $f$ distam pelo menos $1$, e os pisos são diferentes. Como
+$f$ é monótona, um piso abandonado não volta, e cada $k$ traz um valor novo.
+
+\textbf{Passos curtos.} Quando o passo é menor que $1$, pisos seguidos são
+iguais ou diferem em exatamente $1$. Nenhum inteiro é pulado, e os valores
+distintos de um trecho são todos os inteiros entre o piso do começo e o piso
+do fim.
+
+\textbf{Juntando.} Seja $p$ o primeiro $k$ em $[L, R)$ cujo passo é menor que
+$1$, ou $p = R$ se não houver. De $X_L$ a $X_p$ são $p - L + 1$ valores, todos
+diferentes. De $X_p$ a $X_R$ são $\abs{X_p - X_R} + 1$ valores. O valor $X_p$
+foi contado nas duas partes, e é o único em comum, pela monotonicidade. A
+resposta é
+\[ (p - L) + \abs{X_p - X_R} + 1. \]
+
+\textbf{Como achar $p$.} O passo é menor que $1$ exatamente quando
+\[ (Ck + D)(Ck + C + D) > \abs{AD - BC}. \]
+Essa condição, depois de verdadeira, continua verdadeira. Fazemos, então, uma
+busca binária em $k$, com cerca de $30$ testes por caso.
+
+\textbf{Por que a ideia ingênua falha.} Como $f$ é monótona, parece bastar
+contar os inteiros entre $X_L$ e $X_R$. Isso ignora os valores pulados pelos
+passos longos, como mostra o exemplo.
+
+\begin{exemplo}[segundo caso do exemplo do enunciado]
+$A = 87$, $B = 23$, $C = 1$, $D = 42$, $L = 12$ e $R = 83$. Aqui,
+$\abs{AD - BC} = 3654 - 23 = 3631$, e o passo é curto quando
+$(k + 42)(k + 43) > 3631$. Para $k = 17$, o produto é $59 \cdot 60 = 3540$;
+para $k = 18$, é $60 \cdot 61 = 3660$. Logo, $p = 18$.
+\begin{center}\small
+\begin{tabular}{lcccccccc}
+  \toprule
+  $k$ & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 \\
+  \midrule
+  $f(k)$ & 19,76 & 20,98 & 22,16 & 23,30 & 24,40 & 25,46 & 26,48 & 27,48 \\
+  $X_k$ & 19 & 20 & 22 & 23 & 24 & 25 & 26 & 27 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+O valor $21$ foi pulado. Com $X_{83} = 57$, a resposta é
+$(18 - 12) + (57 - 26) + 1 = 38$. Contar todos os inteiros de $19$ a $57$
+daria $39$.
+\end{exemplo}
+
+\complexidade{\bigO{T \log (R - L + 1)}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Multiplicar $(Ck + D)(Ck + C + D)$ em \cpp|long long|. Cada fator
+    chega a cerca de $10^{18}$, e o produto, a $10^{36}$. O código usa
+    \cpp|__int128|.
+  \item Supor que $f$ cresce. Quando $AD < BC$, ela decresce, e por isso a
+    fórmula usa valores absolutos.
+  \item Calcular o passo com \cpp|double|. Perto de $1$, o arredondamento
+    decide errado.
+  \item Contar $X_p$ duas vezes, somando $1$ em cada parte.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:busca-binaria} (busca do primeiro
+verdadeiro) e \apostila{sec:tn:modular} (uso de \cpp|__int128|).}
+\testes{o exemplo oficial, com 3 casos, e $60000$ casos aleatórios, com
+coeficientes de $1$ a $10^9$ e até $200$ valores de $k$, contra o cálculo de
+todos os $X_k$. Com $T = 10^5$ e $R = 10^9$, medimos só o tempo, de cerca de
+$0{,}05$~s. Sem envio ao juiz.}

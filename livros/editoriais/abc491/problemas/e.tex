@@ -1,0 +1,115 @@
+\dadoseditorial{
+  titulo   = {Counting Sheep},
+  url      = {https://atcoder.jp/contests/abc491/tasks/abc491_e},
+  pontos   = 450,
+  nivel    = 2,
+  tecnicas = {contagem em intervalos, somas de prefixo, vetor de diferenças},
+}
+
+\begin{enunciado}
+Há $N$ ovelhas. A ovelha $i$ pula a cerca uma vez, em um instante real entre
+$L_i$ e $R_i$, inclusive, e duas ovelhas nunca pulam no mesmo instante. Para
+cada $k$ de $1$ a $N$, calcule quantas ovelhas podem ser a $k$-ésima a
+pular.
+
+\textbf{Limites:} $1 \le N \le 2 \cdot 10^5$; $1 \le L_i < R_i \le 2N$; os
+$2N$ valores $L_i$ e $R_i$ são todos distintos.
+\end{enunciado}
+
+\begin{dicas}
+\item Inverta a pergunta: fixe uma ovelha. Em quais posições ela pode pular?
+\item Se ela pula no instante $t$, quais ovelhas pulam antes com certeza? E
+  quais podem pular antes?
+\item As posições possíveis de uma ovelha têm buracos?
+\end{dicas}
+
+\bloco{Solução}
+Perguntar ``quem pode ser a $k$-ésima?'' para cada $k$ é difícil. Fixar a
+ovelha e perguntar ``em que posições ela pode ficar?'' é mais simples. Depois,
+basta contar quantas ovelhas aceitam cada $k$.
+
+\textbf{Com o instante fixo.} Se a ovelha $i$ pula no instante $t$, as outras
+se dividem em três grupos:
+\begin{itemize}
+  \item $R_j < t$: a ovelha $j$ pula antes, com certeza;
+  \item $L_j > t$: a ovelha $j$ pula depois, com certeza;
+  \item $L_j < t < R_j$: a ovelha $j$ pode pular antes ou depois, e a escolha
+    de cada uma não depende das outras.
+\end{itemize}
+Logo, $i$ alcança todas as posições desde $1$ mais a quantidade de ovelhas com
+$R_j < t$ até $1$ mais a quantidade de \emph{outras} ovelhas com $L_j < t$.
+
+\textbf{Com o instante livre.} As duas contagens crescem com $t$. A menor
+posição vem de $t = L_i$, o mais cedo possível, e a maior vem de $t = R_i$, o
+mais tarde possível:
+\[ \mathit{menor}_i = 1 + \#\{j : R_j < L_i\}, \qquad
+   \mathit{maior}_i = \#\{j : L_j < R_i\}. \]
+Na segunda fórmula, a própria ovelha $i$ entra na contagem, pois
+$L_i < R_i$, e por isso não somamos $1$.
+
+\textbf{Não há buracos.} Ao aumentar $t$ de $L_i$ até $R_i$, cada extremo
+ultrapassado aumenta uma das duas contagens em $1$. Um intervalo de posições
+cujos extremos andam de um em um não pula nenhum inteiro. A ovelha $i$
+alcança, portanto, todo $k$ de $\mathit{menor}_i$ a $\mathit{maior}_i$.
+
+\textbf{As contas.} Os valores vão até $2N$. Com somas de prefixo, obtemos em
+$\bigO{1}$ quantos $L$ e quantos $R$ são menores que um valor. Depois,
+somamos $1$ em cada intervalo $[\mathit{menor}_i, \mathit{maior}_i]$ com um
+vetor de diferenças: $+1$ no começo, $-1$ logo depois do fim e uma soma
+acumulada no final.
+
+\textbf{Por que a ideia ingênua falha.} Percorrer todo o intervalo de cada
+ovelha custa $\bigO{N^2}$ quando os intervalos são longos. No segundo
+exemplo, todas as ovelhas aceitam todas as posições.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Cada barra é o intervalo de uma ovelha:
+\begin{center}
+\begin{tikzpicture}[x=12mm, y=7mm]
+  \draw[black!50] (0.6, 0) -- (6.4, 0);
+  \foreach \i in {1,...,6} {
+    \draw[black!50] (\i, -0.1) -- (\i, 0.1);
+    \node[indice] at (\i, -0.5) {\i};
+  }
+  \draw[line width=3pt] (1, 3) -- (3, 3);
+  \draw[line width=3pt] (2, 2) -- (5, 2);
+  \draw[line width=3pt] (4, 1) -- (6, 1);
+  \node[rotulo, left] at (0.9, 3) {ovelha 1};
+  \node[rotulo, left] at (1.9, 2) {ovelha 2};
+  \node[rotulo, left] at (3.9, 1) {ovelha 3};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabular}{cllc}
+  \toprule
+  Ovelha & Menor posição & Maior posição & Posições \\
+  \midrule
+  1 & $1 + 0$ & $2$, pelos $L$ iguais a $1, 2$ & $1, 2$ \\
+  2 & $1 + 0$ & $3$, pelos $L$ iguais a $1, 2, 4$ & $1, 2, 3$ \\
+  3 & $1 + 1$, pois $R_1 = 3 < 4$ & $3$, pelos $L$ iguais a $1, 2, 4$ & $2, 3$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+A posição $1$ aparece em $2$ linhas, a posição $2$ em $3$ e a posição $3$ em
+$2$. A resposta é $2, 3, 2$.
+\end{exemplo}
+
+\complexidade{\bigO{N}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Somar $1$ também em $\mathit{maior}_i$. A ovelha $i$ já está na
+    contagem dos $L_j < R_i$.
+  \item Trocar os extremos, comparando $L_j$ com $L_i$. Uma ovelha que começa
+    antes ainda pode pular depois.
+  \item Criar o vetor de diferenças com menos de $N + 2$ posições: escrevemos
+    em $\mathit{maior}_i + 1$, que chega a $N + 1$.
+  \item Dimensionar as somas de prefixo por $N$. Os instantes vão até $2N$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:prefixos} (somas de prefixo e vetor de
+diferenças).}
+\testes{os 3 exemplos oficiais, 3000 casos aleatórios com $N \le 6$ contra
+todas as ordens possíveis dos pulos e um caso com $N = 2 \cdot 10^5$ de
+resposta conhecida. Sem envio ao juiz.}

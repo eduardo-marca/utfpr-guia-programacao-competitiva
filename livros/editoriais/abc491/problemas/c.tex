@@ -1,0 +1,90 @@
+\dadoseditorial{
+  titulo   = {Base Anagrams},
+  url      = {https://atcoder.jp/contests/abc491/tasks/abc491_c},
+  pontos   = 300,
+  nivel    = 1,
+  tecnicas = {busca completa, permutações, mudança de base},
+}
+
+\begin{enunciado}
+São dados uma string $S$ de algarismos e uma base $B$; todo algarismo de $S$
+é menor que $B$. Encontre todos os inteiros positivos cuja escrita na base
+$10$ e cuja escrita na base $B$ são, as duas, reordenações dos caracteres de
+$S$. Nenhuma das escritas pode ter zeros à esquerda. Imprima os inteiros na
+base $10$, em ordem crescente, um por linha.
+
+\textbf{Limites:} $2 \le \abs{S} \le 8$; $2 \le B \le 9$; $S$ tem algum
+algarismo diferente de $0$ e pode começar com $0$.
+\end{enunciado}
+
+\begin{dicas}
+\item A escrita decimal do número procurado usa exatamente os caracteres de
+  $S$. Quantos candidatos isso deixa?
+\item Dado um candidato, como conferir se a escrita dele na base $B$ tem os
+  mesmos algarismos, sem se preocupar com a ordem?
+\item Em que ordem \cpp|next_permutation| gera as strings?
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Os candidatos são poucos.} A escrita decimal da resposta é uma
+reordenação de $S$, e uma string de $8$ caracteres tem no máximo
+$8! = 40320$ reordenações. Podemos testar todas.
+
+\textbf{O teste.} Para cada reordenação que não começa com \texttt{0}, lemos
+o valor decimal $v$ e calculamos os algarismos de $v$ na base $B$ por
+divisões sucessivas: \cpp|v % B| dá o último algarismo, e \cpp|v / B|
+o elimina. Duas strings são reordenações uma da outra exatamente quando
+ficam iguais depois de ordenadas. Então ordenamos os algarismos obtidos e
+comparamos com $S$ ordenada. As divisões nunca produzem zeros à esquerda,
+e a comparação também confere o tamanho.
+
+\textbf{A ordem da saída sai de graça.} Partindo da string ordenada,
+\cpp|next_permutation| percorre as reordenações em ordem alfabética, sem
+repetir as iguais. Como todas têm o mesmo tamanho, a ordem alfabética é a
+ordem numérica.
+
+\textbf{Por que a ideia ingênua falha.} Testar todos os inteiros de até $8$
+algarismos exige converter quase $10^8$ números, com várias divisões cada
+um, e não cabe com segurança em 2 segundos.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+$S = {}$\texttt{2027} e $B = 9$. Há $12$ reordenações distintas, e $3$ delas
+começam com \texttt{0}. As outras $9$ são:
+\begin{center}\small
+\begin{tabular}{cc@{\qquad}cc@{\qquad}cc}
+  \toprule
+  Base 10 & Base 9 & Base 10 & Base 9 & Base 10 & Base 9 \\
+  \midrule
+  \textbf{2027} & \textbf{2702} & 2270 & 3102 & 7022 & 10562 \\
+  2072 & 2752 & 2702 & 3632 & 7202 & 10782 \\
+  2207 & 3022 & 2720 & 3652 & 7220 & 10812 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Só $2702$ tem os algarismos $0, 2, 2, 7$. A resposta é $2027$.
+\end{exemplo}
+
+\complexidade{\bigO{L! \cdot L \log L}}{\bigO{L}}
+Aqui, $L = \abs{S}$. O fator $L \log L$ vem de ordenar os algarismos de cada
+candidato.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Chamar \cpp|next_permutation| sem ordenar $S$ antes. As reordenações
+    menores que a inicial seriam perdidas.
+  \item Aceitar candidatos que começam com \texttt{0}: \texttt{0227} viraria
+    $227$, que tem só três algarismos.
+  \item Imprimir o número na base $B$. A saída é em decimal.
+  \item Imprimir $-1$ ou uma mensagem quando não há resposta. Nesse caso, a
+    saída fica vazia, como no terceiro exemplo.
+  \item Gerar as ordens por índices, sem eliminar repetições. Com
+    algarismos iguais, o mesmo número sairia várias vezes.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:paradigmas:busca-completa} (geração de
+permutações) e \apostila{sec:cpp:algoritmos}.}
+\testes{os 3 exemplos oficiais e todas as strings de tamanho $2$ a $4$, em
+todas as bases, contra a busca em todos os inteiros menores que $10^4$. Com
+$8$ algarismos distintos, medimos só o tempo, de cerca de $0{,}01$~s. Sem
+envio ao juiz.}

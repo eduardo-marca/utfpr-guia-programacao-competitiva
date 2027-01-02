@@ -593,8 +593,8 @@ Decisão de 26/12/2026: não seguram a 2.3 e entram se houver demanda.
 
 ### Fila de tópicos das provas e dos editoriais
 
-Técnicas usadas nas dez provas da Maratona (2022 a 2026) ou nos 98
-problemas dos Editoriais Comentados (ABC 480 a 490,
+Técnicas usadas nas dez provas da Maratona (2022 a 2026) ou nos 105
+problemas dos Editoriais Comentados (ABC 480 a 491,
 Codeforces Rounds 1130 e 1131 e Educational 196) que ainda **não têm
 explicação na apostila**, conferido na 2.2. "F" é a Final Brasileira. A
 versão de cada tópico se decide ao planejar a 2.3; a ordem abaixo é uma
@@ -632,6 +632,9 @@ sugestão, dos curtos e mais úteis aos longos.
       mínimo
 - [x] Subárvore isomorfa, com DP e emparelhamento (8 e 9): F2022 F.
       Combina com o isomorfismo por hash do primeiro grupo
+- [ ] Penalização de Lagrange (*alien trick*): trocar "no máximo $K$
+      grupos" por uma multa por grupo, com busca binária na multa (6):
+      ABC 491 G
 
 **Longos e raros: só se houver demanda**
 
