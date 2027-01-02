@@ -1,0 +1,95 @@
+\dadoseditorial{
+  titulo   = {Zabuton 2027},
+  url      = {https://atcoder.jp/contests/abc491/tasks/abc491_d},
+  pontos   = 400,
+  nivel    = 2,
+  tecnicas = {soma acumulada, ordenação, ponteiro que só avança},
+}
+
+\begin{enunciado}
+Há $N$ participantes, e o participante $i$ começa com $A_i$ almofadas. São
+feitos $Q$ anúncios. No anúncio de um inteiro $x$, que pode ser negativo,
+quem tem $a$ almofadas passa a ter $\max(a + x, 0)$. Depois de cada anúncio,
+imprima o total de almofadas de todos os participantes.
+
+\textbf{Limites:} $1 \le N, Q \le 2 \cdot 10^5$; $1 \le A_i \le 10^6$;
+$-10^6 \le X_j \le 10^6$; todos inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Sem o corte em zero, como você responderia a cada anúncio em
+  $\bigO{1}$?
+\item Dois participantes que chegam a zero juntos podem voltar a ser
+  diferentes?
+\item Procure uma fórmula para a quantidade atual de quem começou com $a$: a
+  soma dos anúncios mais $\max(a, P)$, com o mesmo $P$ para todos. Como $P$
+  muda a cada anúncio?
+\end{dicas}
+
+\bloco{Solução}
+Simular cada anúncio para cada participante custa $N Q = 4 \cdot 10^{10}$
+passos. Precisamos tratar todos de uma vez.
+
+\textbf{Sem o corte.} Se $S$ é a soma dos anúncios feitos até agora, cada um
+teria $a + S$, e o total seria $N S + \sum A_i$. O corte em zero é o que
+atrapalha.
+
+\textbf{Com o corte.} Quem chega a zero fica igual a todos os outros que
+estão em zero, e a partir daí recebe os mesmos anúncios. É como se todos eles
+tivessem começado com um mesmo valor maior. Isso sugere a fórmula
+\[ \text{quantidade atual} = S + \max(a, P), \]
+em que o \emph{piso} $P$ é o mesmo para todos e começa em $0$.
+
+\textbf{Por que a fórmula se mantém.} Ela vale no início, com $S = P = 0$,
+pois $a \ge 1$. Suponha que vale antes do anúncio $x$ e seja $S' = S + x$. A
+nova quantidade é
+\[ \max\bigl(S' + \max(a, P),\ 0\bigr) = S' + \max(a,\ P,\ -S'). \]
+É a mesma fórmula, com o novo piso $P' = \max(P, -S')$. Cada anúncio,
+portanto, muda só dois números.
+
+\textbf{O total.} Precisamos de
+\[ N S + \sum_{i} \max(A_i, P). \]
+Ordenamos $A$. Os $k$ primeiros, com $A_i \le P$, contribuem com $P$ cada;
+os demais contribuem com o próprio valor. O piso \textbf{nunca diminui},
+então $k$ só avança: a cada anúncio, passamos para o grupo do piso quem foi
+alcançado por ele e retiramos o seu valor da soma dos demais. Cada
+participante passa uma única vez, e todos os avanços juntos custam
+$\bigO{N}$.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Em ordem, $A = (10, 10, 20, 30, 60, 90)$, com $N = 6$.
+\begin{center}\small
+\begin{tabular}{rrrlr}
+  \toprule
+  $x$ & $S$ & $P$ & $\max(A_i, P)$ & Total \\
+  \midrule
+  $10$   & $10$   & $0$   & $10, 10, 20, 30, 60, 90$ & $60 + 220 = 280$ \\
+  $-30$  & $-20$  & $20$  & $20, 20, 20, 30, 60, 90$ & $-120 + 240 = 120$ \\
+  $10$   & $-10$  & $20$  & $20, 20, 20, 30, 60, 90$ & $-60 + 240 = 180$ \\
+  $-60$  & $-70$  & $70$  & $70, 70, 70, 70, 70, 90$ & $-420 + 440 = 20$ \\
+  $-100$ & $-170$ & $170$ & $170$ seis vezes & $-1020 + 1020 = 0$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+No terceiro anúncio, $S$ sobe, mas o piso continua em $20$: os três
+participantes que zeraram têm agora $20 - 10 = 10$ almofadas.
+\end{exemplo}
+
+\complexidade{\bigO{N \log N + Q}}{\bigO{N}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Somar todos os anúncios e cortar em zero só no fim. Com $a = 1$ e os
+    anúncios $-5$ e $5$, o certo é $5$, e essa conta daria $1$.
+  \item Reduzir o piso quando $S$ volta a subir. Quem já zerou não recupera a
+    diferença que tinha.
+  \item Usar \cpp|int|. O total chega a cerca de $4 \cdot 10^{16}$.
+  \item Usar \cpp|endl| em $2 \cdot 10^5$ linhas de saída, o que é lento.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:fundamentos:prefixos} (somas acumuladas) e
+\apostila{sec:fundamentos:dois-ponteiros} (ponteiro que só avança).}
+\testes{os 2 exemplos oficiais, 5000 casos aleatórios com $N \le 8$ e
+$Q \le 12$ contra a simulação direta e dois casos com
+$N = Q = 2 \cdot 10^5$ de resposta conhecida. Sem envio ao juiz.}

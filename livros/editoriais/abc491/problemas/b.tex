@@ -1,0 +1,74 @@
+\dadoseditorial{
+  titulo   = {Unique Auction},
+  url      = {https://atcoder.jp/contests/abc491/tasks/abc491_b},
+  pontos   = 200,
+  nivel    = 1,
+  tecnicas = {vetor de contagem, máximo com condição},
+}
+
+\begin{enunciado}
+Em um leilão com $N$ pessoas, a pessoa $i$ dá um lance de $A_i$ dólares. Só
+valem os lances que ninguém mais deu. Entre eles, vence o maior. Imprima o
+número da pessoa vencedora ou $-1$, se todos os lances foram repetidos.
+
+\textbf{Limites:} $1 \le N \le 100$; $1 \le A_i \le 100$; todos inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Como saber, para um lance, se alguém mais deu o mesmo valor?
+\item Conte quantas vezes cada valor aparece. Depois disso, o problema é
+  achar um máximo entre alguns elementos.
+\end{dicas}
+
+\bloco{Solução}
+Separamos o problema em duas passagens pelo vetor.
+
+\textbf{Primeira: contar.} Os valores vão só até $100$, então um vetor
+\cpp|vezes| guarda quantas pessoas deram cada lance.
+
+\textbf{Segunda: escolher.} Percorremos as pessoas e ignoramos aquelas com
+$\mathit{vezes}[A_i] \ne 1$. Entre as que sobram, guardamos o \emph{índice}
+de quem deu o maior lance. Não há empate possível, porque dois lances iguais
+não seriam únicos. Se ninguém sobra, a resposta é $-1$.
+
+\textbf{Por que a ideia ingênua falha.} Achar o maior lance de todos e
+depois conferir se ele é único não basta: quando o maior é repetido, o
+vencedor pode ser outro, como no exemplo abaixo.
+
+\begin{exemplo}[primeiro exemplo do enunciado]
+Os lances são $40, 10, 50, 50, 30, 40, 20, 40$.
+\begin{center}\small
+\begin{tabular}{lccccc}
+  \toprule
+  Valor & 10 & 20 & 30 & 40 & 50 \\
+  \midrule
+  Vezes & 1 & 1 & 1 & 3 & 2 \\
+  Quem & 2 & 7 & \textbf{5} & 1, 6, 8 & 3, 4 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+O maior lance é $50$, mas é repetido, e $40$ também. O maior dos únicos é
+$30$, da pessoa $5$.
+\end{exemplo}
+
+\complexidade{\bigO{N + M}}{\bigO{N + M}}
+Aqui, $M = 100$ é o maior lance possível. Comparar cada par de pessoas, em
+$\bigO{N^2}$, também passaria com $N \le 100$.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Imprimir o valor do lance, e não o número da pessoa.
+  \item Imprimir o índice a partir de $0$. As pessoas são numeradas a partir
+    de $1$.
+  \item Decidir se o lance é único durante a leitura, antes de conhecer os
+    lances seguintes.
+  \item Criar o vetor de contagem com $100$ posições: o índice $100$ ficaria
+    fora dele.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:cpp:sequenciais}, sobre vetores. Para valores
+grandes demais para um vetor de contagem, use um \cpp|map|
+(\apostila{sec:cpp:associativos}).}
+\testes{os 2 exemplos oficiais e 5000 casos aleatórios, com $N$ até $100$,
+contra a comparação de todos os pares. Sem envio ao juiz.}

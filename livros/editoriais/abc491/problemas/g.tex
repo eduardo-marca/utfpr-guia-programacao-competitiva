@@ -1,0 +1,180 @@
+\dadoseditorial{
+  titulo   = {Edge Disjoint Paths},
+  url      = {https://atcoder.jp/contests/abc491/tasks/abc491_g},
+  pontos   = 625,
+  nivel    = 4,
+  tecnicas = {paridade de graus, DP em árvore, penalização de Lagrange, busca binária},
+}
+
+\begin{enunciado}
+É dada uma árvore com $N$ vértices, cuja aresta $i$ tem comprimento $L_i$.
+Escolha exatamente $K$ caminhos simples de modo que cada aresta seja usada em
+no máximo um deles. Calcule a maior soma possível dos comprimentos dos $K$
+caminhos. Há $T$ casos por entrada.
+
+\textbf{Limites:} $1 \le T \le 5 \cdot 10^4$; $1 \le K < N \le 10^5$; a soma
+dos $N$ é no máximo $10^5$; $1 \le L_i \le 10^9$; tempo limite de 5 segundos.
+\end{enunciado}
+
+\begin{dicas}
+\item Pense só no conjunto de arestas usadas, sem dizer qual caminho usa cada
+  uma. Olhando os graus dos vértices, de quantos caminhos você precisa para
+  cobrir esse conjunto?
+\item Se não houvesse o limite $K$, mas cada caminho custasse uma multa fixa,
+  uma DP na árvore com dois estados por vértice resolveria. Quais estados?
+\item O ganho de permitir mais um caminho nunca aumenta. Use isso para
+  escolher a multa por busca binária.
+\end{dicas}
+
+\bloco{Solução}
+\textbf{Passo 1: de caminhos para arestas.} Seja $F$ o conjunto das arestas
+usadas. Chamamos de ímpar um vértice com número ímpar de arestas em $F$.
+\begin{itemize}
+  \item Um vértice ímpar é ponta de algum caminho: os caminhos que só passam
+    por ele usam duas arestas cada. Como $K$ caminhos têm $2K$ pontas, $F$ tem
+    no máximo $2K$ vértices ímpares.
+  \item Se $F$ tem $2m$ vértices ímpares, $m$ caminhos bastam. Em cada
+    vértice, emendamos as arestas de $F$ duas a duas; nos ímpares, sobra uma.
+    Como não há ciclos, as emendas formam caminhos simples, e cada um termina
+    em duas sobras.
+\end{itemize}
+Usar menos de $K$ caminhos não é problema. Como $K \le N - 1$, sempre podemos
+partir em dois um caminho com mais de uma aresta ou acrescentar uma aresta
+livre como caminho novo, sem perder comprimento. O problema virou:
+\begin{center}
+  \emph{escolha arestas de comprimento total máximo, com no máximo $2K$
+  vértices ímpares.}
+\end{center}
+
+\textbf{Passo 2: uma DP lenta.} Uma DP na árvore que guarda o número de
+vértices ímpares resolve, mas esse número chega a $N$, e ela custa
+$\bigO{N^2}$.
+
+\textbf{Passo 3: trocar o limite por uma multa.} Seja $h(m)$ o maior
+comprimento com exatamente $2m$ vértices ímpares. Em vez de limitar $m$,
+cobramos uma multa $\lambda$ por caminho e maximizamos $h(m) - \lambda m$. Com
+multa $0$, usamos quantos caminhos quisermos; com multa enorme, nenhum. Essa
+é a \textbf{penalização de Lagrange}, conhecida também como
+\emph{alien trick}.
+
+Ela funciona porque $h$ é \textbf{côncava}: os ganhos $h(m+1) - h(m)$ nunca
+aumentam. Assim, com multa $\lambda$, vale a pena aumentar $m$ exatamente
+enquanto o ganho supera $\lambda$.
+
+\textbf{Passo 4: por que $h$ é côncava.} Sejam $F_1$ ótimo para $a$ e $F_2$
+ótimo para $b$, com $b \ge a + 2$. Considere as arestas que estão em só um dos
+dois. Elas formam uma floresta, que dividimos em caminhos como no passo 1. Os
+vértices ímpares dela são os que têm paridades diferentes em $F_1$ e em
+$F_2$, e cada um é ponta de um só caminho.
+
+Trocar um caminho $P$ é passar as arestas de $P$ que estavam em $F_1$ para
+$F_2$ e vice-versa. O comprimento total $F_1 + F_2$ não muda, e só as duas
+pontas de $P$ mudam de paridade. Logo, a troca altera o número de ímpares de
+$F_1$ em $-2$, $0$ ou $+2$, e o de $F_2$ no valor oposto. Trocar todos os
+caminhos transformaria $F_1$ em $F_2$, com um aumento total de
+$2b - 2a > 0$. Então algum caminho, sozinho, aumenta em $2$. Trocamos só ele e
+obtemos conjuntos para $a + 1$ e $b - 1$, o que prova
+\[ h(a) + h(b) \le h(a + 1) + h(b - 1). \]
+Com $b = a + 2$, essa é a concavidade.
+
+\textbf{Passo 5: a DP com multa.} Cada vértice ímpar paga $\lambda / 2$. Para
+evitar frações, o código dobra tudo: cada aresta vale $2 L_i$ e cada vértice
+ímpar paga $\lambda$. Para cada vértice $v$, guardamos dois valores: o melhor
+resultado abaixo dele com um número \emph{par} e com um número \emph{ímpar} de
+arestas escolhidas até os filhos. Um filho $c$ entra de duas formas:
+\begin{itemize}
+  \item sem a aresta $(v, c)$: a paridade de $v$ não muda, e $c$ paga a multa
+    se tem número ímpar de arestas até os filhos;
+  \item com a aresta $(v, c)$: a paridade de $v$ se inverte, ganhamos o
+    comprimento dela, e $c$ paga a multa se tem número \emph{par} de arestas
+    até os filhos, pois a aresta de cima completa um total ímpar.
+\end{itemize}
+Cada filho é tratado em $\bigO{1}$, e a DP inteira custa $\bigO{N}$.
+
+\textbf{Passo 6: achar a multa.} No empate de valor, a DP prefere menos
+vértices ímpares. Buscamos a menor multa inteira $\lambda \ge 0$ com no máximo
+$2K$ ímpares e respondemos
+\[ \max_{m}\,\bigl(h(m) - \lambda m\bigr) + \lambda K. \]
+Se $\lambda = 0$, o limite não atrapalha, e a resposta é a soma de todas as
+arestas. Se $\lambda > 0$, a multa $\lambda - 1$ ainda pedia mais de $K$
+caminhos, e a multa $\lambda$ não pede. Como os ganhos são inteiros, o ganho
+do caminho $K + 1$ é exatamente $\lambda$, e os anteriores não são menores que
+ele. Logo, $m = K$ também atinge o máximo, e somar $\lambda K$ devolve $h(K)$.
+A multa nunca precisa passar da soma dos comprimentos, pois com ela nenhum
+caminho compensa.
+
+\textbf{Por que a ideia ingênua falha.} Retirar o caminho mais longo, depois
+o mais longo do que sobrou, e assim por diante, erra: o primeiro caminho pode
+separar arestas que valeriam mais juntas. O exemplo mostra isso.
+
+\begin{exemplo}[terceiro caso do exemplo do enunciado]
+$K = 2$. À esquerda, o guloso pega um caminho de comprimento $25$ (traço
+grosso), e o melhor que resta vale $10$: total $35$. À direita, dois caminhos
+de $20$, um de cada lado, somam $40$.
+\begin{center}
+\begin{tikzpicture}[grafo]
+  \foreach \dx/\nome in {0/g, 6.4/o} {
+    \node[vertice] (\nome1) at (\dx + 1.3, 0) {1};
+    \node[vertice] (\nome2) at (\dx, 1) {2};
+    \node[vertice] (\nome3) at (\dx, -1) {3};
+    \node[vertice] (\nome4) at (\dx + 3, 0) {4};
+    \node[vertice] (\nome5) at (\dx + 4.3, 1) {5};
+    \node[vertice] (\nome6) at (\dx + 4.3, -1) {6};
+  }
+  \draw[aresta, caminho] (g2) -- node[peso] {10} (g1);
+  \draw[aresta, caminho] (g1) -- node[peso] {5} (g4);
+  \draw[aresta, caminho] (g4) -- node[peso] {10} (g5);
+  \draw[aresta] (g1) -- node[peso] {10} (g3);
+  \draw[aresta] (g4) -- node[peso] {10} (g6);
+  \draw[aresta, caminho] (o2) -- node[peso] {10} (o1);
+  \draw[aresta, caminho] (o1) -- node[peso] {10} (o3);
+  \draw[aresta, caminho] (o5) -- node[peso] {10} (o4);
+  \draw[aresta, caminho] (o4) -- node[peso] {10} (o6);
+  \draw[aresta] (o1) -- node[peso] {5} (o4);
+\end{tikzpicture}
+\end{center}
+À direita, os vértices ímpares são $2, 3, 5, 6$, isto é, $2K = 4$. Com a aresta
+do meio, $1$ e $4$ também ficam ímpares, e seriam precisos $3$ caminhos. Os
+valores de $h$ e o efeito da multa são:
+\begin{center}\small
+\begin{tabular}{lccccl}
+  \toprule
+  $m$ & 0 & 1 & 2 & 3 & Escolha da DP \\
+  \midrule
+  $h(m)$ & 0 & 25 & 40 & 45 & \\
+  $h(m) - 4m$ & 0 & 21 & 32 & \textbf{33} & $m = 3$, acima de $K$ \\
+  $h(m) - 5m$ & 0 & 20 & \textbf{30} & 30 & $m = 2$, pelo desempate \\
+  \bottomrule
+\end{tabular}
+\end{center}
+A menor multa que serve é $\lambda = 5$, e a resposta é $30 + 5 \cdot 2 = 40$.
+\end{exemplo}
+
+\complexidade{\bigO{N \log S}}{\bigO{N}}
+Aqui, $S$ é a soma dos comprimentos, de até $10^{14}$, o que dá cerca de $47$
+execuções da DP. Em uma árvore aleatória com $N = 10^5$, o programa levou
+cerca de $0{,}05$~s.
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Exigir exatamente $2K$ vértices ímpares. A escolha ótima pode usar
+    menos, como em uma árvore que é uma linha, com $K > 1$.
+  \item Somar $\lambda m$ no fim, com o $m$ que a DP devolveu, em vez de
+    $\lambda K$. No empate, a DP pode devolver um $m$ menor que $K$.
+  \item Comparar só os valores na DP, sem o desempate pelo número de ímpares.
+    A contagem deixa de ser a menor, e a busca binária se perde.
+  \item Esquecer a multa da raiz, que não tem aresta para cima.
+  \item Usar recursão em uma árvore em linha com $N = 10^5$ sem garantir
+    espaço na pilha. O código percorre a ordem da BFS ao contrário.
+  \item Usar \cpp|int|: a soma chega a $10^{14}$.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:dp:arvores} (DP em árvores) e
+\apostila{sec:fundamentos:busca-binaria}. A penalização de Lagrange ainda
+não está na apostila.}
+\testes{o exemplo oficial, com 3 casos; 1500 árvores aleatórias com
+$N \le 7$, para todo $K$, contra todas as formas de distribuir as arestas
+entre os caminhos, conferindo também a concavidade; e dois casos com
+$N = 10^5$ de resposta conhecida, uma linha e uma estrela. Sem envio ao
+juiz.}

@@ -1,0 +1,54 @@
+\dadoseditorial{
+  titulo   = {Victor},
+  url      = {https://atcoder.jp/contests/abc491/tasks/abc491_a},
+  pontos   = 100,
+  nivel    = 1,
+  tecnicas = {condicionais, entrada e saída},
+}
+
+\begin{enunciado}
+Dois competidores disputam uma votação. O primeiro se chama $S_1$ e recebeu
+$V_1$ votos; o segundo se chama $S_2$ e recebeu $V_2$ votos. Imprima o nome
+de quem recebeu mais votos ou \texttt{DRAW}, se houver empate.
+
+\textbf{Limites:} os nomes têm de $1$ a $10$ letras minúsculas;
+$1 \le V_1, V_2 \le 100$, inteiros.
+\end{enunciado}
+
+\begin{dicas}
+\item Quantos resultados diferentes a comparação de dois números pode ter?
+\item Em que ordem os nomes e os votos aparecem na entrada?
+\end{dicas}
+
+\bloco{Solução}
+Comparar $V_1$ com $V_2$ tem três resultados, e cada um corresponde a uma
+saída: se $V_1 > V_2$, imprimimos $S_1$; se $V_2 > V_1$, imprimimos $S_2$;
+senão, os votos são iguais e imprimimos \texttt{DRAW}.
+
+Cada linha da entrada traz um nome e um número separados por espaço. O
+\cpp|cin| para no espaço, então lê o nome em uma \cpp|string| e o número em
+um \cpp|int| sem nenhum cuidado extra.
+
+\begin{exemplo}[primeiro e segundo exemplos do enunciado]
+Com \texttt{mizzle} $87$ e \texttt{suave} $86$, vale $87 > 86$, e a resposta
+é \texttt{mizzle}. Com \texttt{o} $50$ e \texttt{x} $50$, nenhum dos dois é
+maior, e a resposta é \texttt{DRAW}.
+\end{exemplo}
+
+\complexidade{\bigO{1}}{\bigO{1}}
+
+\codigoeditorial
+
+\begin{erroscomuns}
+  \item Ler os dois nomes e depois os dois números. A entrada traz nome e
+    votos do primeiro e só então os do segundo.
+  \item Escrever \texttt{Draw} ou \texttt{draw}. A palavra é toda em
+    maiúsculas.
+  \item Comparar os votos lidos como texto: como \cpp|string|, \cpp|"9"| é
+    maior que \cpp|"10"|.
+\end{erroscomuns}
+
+\naapostila{\apostila{sec:introducao:lendo-problema}, sobre a leitura do
+enunciado.}
+\testes{os 3 exemplos oficiais e todos os $10000$ pares de votos. Sem envio
+ao juiz.}
