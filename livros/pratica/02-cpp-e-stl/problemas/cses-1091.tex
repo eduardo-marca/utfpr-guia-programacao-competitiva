@@ -13,6 +13,14 @@ mais caro que não passa desse máximo, que sai do estoque. Para cada
 cliente, imprima o preço pago, ou $-1$ se nenhum ingresso serve.
 Limites: $n, m \le 2 \cdot 10^5$; preços e máximos até $10^9$.
 \end{enunciado}
+\begin{dicas}
+\item Para um cliente que aceita pagar até $t$, qual ingresso procurar
+  numa lista ordenada de preços?
+\item O vetor ordenado acha o ingresso rápido, mas quanto custa tirar um
+  elemento do meio dele? Que estrutura fica ordenada e aceita remoções?
+\item Preços se repetem, e cada venda tira um ingresso só: um
+  \cpp|multiset|, com \cpp|upper_bound| e remoção pelo iterador.
+\end{dicas}
 \begin{solucao}
 \paragraph{O que não funciona.} Guardar os preços num vetor ordenado e
 achar o ingresso com busca binária é rápido, mas \emph{remover} do meio

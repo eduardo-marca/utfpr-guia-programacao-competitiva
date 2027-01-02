@@ -43,11 +43,19 @@ ORDEM = {
 
 def programa(arquivo, raiz):
     """O programa inteiro, sem depender de outros arquivos."""
-    def expande(texto):
-        return re.sub(r'(?:^//[^\n]*Cole aqui[^\n]*\n)?^#include "([^"]+)"\n',
-                      lambda m: "\n" + expande((raiz / m[1]).read_text(encoding="utf-8")).strip() + "\n", texto, flags=re.M)
+    vistos = set()
 
-    corpo = expande(arquivo.read_text(encoding="utf-8")).strip()
+    def expande(arq):
+        def troca(m):
+            alvo = arq.parent / m[1]  # as estruturas da apostila incluem as vizinhas
+            alvo = (alvo if alvo.exists() else raiz / m[1]).resolve()
+            return "" if alvo in vistos else "\n" + expande(alvo) + "\n"
+
+        vistos.add(arq.resolve())
+        return re.sub(r'(?:^//[^\n]*Cole aqui[^\n]*\n)?^#include "([^"]+)"[^\n]*\n', troca,
+                      arq.read_text(encoding="utf-8"), flags=re.M).strip()
+
+    corpo = expande(arquivo)
     sem_notas = re.sub(r"//[^\n]*", "", corpo)
     usados = {nome for nome, _ in TEMPLATE if re.search(rf"\b{nome}\b", sem_notas)}
     if usados & {"pll", "vll"}:
@@ -69,7 +77,21 @@ def le_tabela(corpo):
     return linhas
 
 
+def le_problema(tex):
+    """(dados, enunciado, dicas, solução, o que sobrou) de um arquivo de problema."""
+    dados, tex = ed.macro(tex, "dadosproblema")
+    enunciado, sobra, tex = ed.bloco(tex, "enunciado")
+    dicas = ""
+    if "\\begin{dicas}" in tex:
+        dicas, antes, tex = ed.bloco(tex, "dicas")
+        sobra += antes
+    solucao, antes, depois = ed.bloco(tex, "solucao")
+    return ed.campos(dados), enunciado, dicas, solucao, (sobra + antes + depois).strip()
+
+
 class Importador:
+    aviso = AVISO
+
     def __init__(self, apostila, capitulos, refs):
         self.apostila = apostila
         self.origem = apostila / "pratica" / "B-provas-sbc"
@@ -80,45 +102,43 @@ class Importador:
         c.cont_codigo = c.cont_figura = c.cont_tabela = c.cont_teorema = c.cont_solta = c.subs = 0
         return c.pagina(ed.prepara(tex), SimpleNamespace(pasta="editoriais", numero=0), pagina, nivel=3).strip()
 
-    def problema(self, prova, letra, nome, arquivo):
-        """Grava a página e o programa; devolve o endereço do problema."""
-        pagina = f"editoriais/{prova['id']}/{letra.lower()}.md"
+    def problema(self, pagina, nome, arquivo, descricao, marcador, fim=""):
+        """Grava a página (sem o .md) e o programa; devolve o endereço do problema."""
         tex = ap.sem_comentarios(arquivo.read_text(encoding="utf-8"))
-        dados, tex = ed.macro(tex, "dadosproblema")
-        d = ed.campos(dados)
-        enunciado, antes, tex = ed.bloco(tex, "enunciado")
-        dicas = ""
-        if "\\begin{dicas}" in tex:
-            dicas, meio, tex = ed.bloco(tex, "dicas")
-            antes += meio
-        solucao, meio, depois = ed.bloco(tex, "solucao")
+        d, enunciado, dicas, solucao, sobra = le_problema(tex)
+        md, url = f"{pagina}.md", d["url"].replace("\\", "")
         i = solucao.index("\\codigo{")
-        _, _, fim = ap.argumentos(solucao, i + 7, 2)
-        comentarios = solucao[fim:].strip()
-        if sobra := (antes + meio + depois).strip():
-            self.conv.avisos.append(f"{pagina}: trecho fora dos blocos conhecidos: {sobra[:80]}")
+        _, _, depois = ap.argumentos(solucao, i + 7, 2)
+        comentarios = solucao[depois:].strip()
+        if sobra:
+            self.conv.avisos.append(f"{md}: trecho fora dos blocos conhecidos: {sobra[:80]}")
         partes = [
-            f"---\ntitle: {ap.aspas(nome)}\n"
-            f"description: {ap.aspas(f'Editorial em português de {nome}, da {prova['titulo']}.')}\n---",
-            AVISO,
+            f"---\ntitle: {ap.aspas(nome)}\ndescription: {ap.aspas(descricao)}\nproblema: {url}\n---",
+            self.aviso,
             f"# {nome}",
-            f"<!-- editorial:{prova['id']}/{letra.lower()} -->",
-            "## Enunciado resumido", re.sub(r"\b(Limites?:) ", r"**\1** ", self.converte(enunciado, pagina)),
+            f"<!-- {marcador} -->",
+            "## Enunciado resumido", self.enunciado(enunciado, md),
         ]
         if dicas:
-            fechadas = [f'??? dica "Dica {n}"\n\n{ap.recua(self.converte(t, pagina), 4)}' for n, t in enumerate(ed.itens(dicas), 1)]
-            partes += ["## Dicas", "Abra uma de cada vez e volte a tentar depois de cada uma.", *fechadas]
-        partes += ["## Solução", self.converte(solucao[:i], pagina),
-                   "## Código", f'```cpp title="{nome.replace(chr(34), "”")}"\n--8<-- "editoriais/{prova["id"]}/{letra.lower()}.cpp"\n```']
+            partes += ["## Dicas", "Abra uma de cada vez e volte a tentar depois de cada uma.", self.dicas(dicas, md)]
+        partes += ["## Solução", self.converte(solucao[:i], md),
+                   "## Código", f'```cpp title="{nome.replace(chr(34), "”")}"\n--8<-- "{pagina}.cpp"\n```']
         if comentarios:
-            partes.append(self.converte(comentarios, pagina))
+            partes.append(self.converte(comentarios, md))
         if d.get("teoria"):
-            partes.append("**No guia:** " + self.converte(f"\\cref{{{d['teoria']}}}.", pagina))
-        self.grava(pagina, "\n\n".join(partes))
-        codigo = ap.CODIGOS / "editoriais" / prova["id"] / f"{letra.lower()}.cpp"
+            partes.append("**No guia:** " + self.converte(f"\\cref{{{d['teoria']}}}.", md))
+        self.grava(md, "\n\n".join([*partes, fim]))
+        codigo = ap.CODIGOS / f"{pagina}.cpp"
         codigo.parent.mkdir(parents=True, exist_ok=True)
-        codigo.write_text(programa(self.origem / "codigos" / f"{arquivo.stem}.cpp", self.apostila), encoding="utf-8")
-        return d["url"].replace("\\", "")
+        codigo.write_text(programa(arquivo.parents[1] / "codigos" / f"{arquivo.stem}.cpp", self.apostila), encoding="utf-8")
+        return url
+
+    def enunciado(self, tex, pagina):
+        return re.sub(r"\b(Limites?:) ", r"**\1** ", self.converte(tex, pagina))
+
+    def dicas(self, tex, pagina):
+        """Fechadas, para serem lidas uma de cada vez."""
+        return "\n\n".join(f'??? dica "Dica {n}"\n\n{ap.recua(self.converte(t, pagina), 4)}' for n, t in enumerate(ed.itens(tex), 1))
 
     def grava(self, pagina, md):
         destino = ap.DOCS / pagina
@@ -138,7 +158,8 @@ class Importador:
                  "nota": f"{contagem} {'aceitos' if fase != 'Final' else 'equipe' if contagem == 1 else 'equipes'}", "tecnica": tecnica}
             arquivo = self.origem / "problemas" / f"{id_}-{letra.lower()}.tex"
             if arquivo.exists():
-                url = self.problema(prova, letra, nome, arquivo)
+                url = self.problema(f"editoriais/{id_}/{letra.lower()}", nome, arquivo,
+                                    f"Editorial em português de {nome}, da {titulo}.", f"editorial:{id_}/{letra.lower()}")
                 if url != p["url"]:
                     raise ValueError(f"{arquivo.name}: o endereço {url} não é o do problema {letra} da prova")
             else:

@@ -13,6 +13,14 @@ $k$ para $x$; \texttt{?\,a\,b} pergunta quantos funcionários ganham
 entre $a$ e $b$, inclusive.
 Limites: $n, q \le 2 \cdot 10^5$; salários e $a, b$ até $10^9$.
 \end{enunciado}
+\begin{dicas}
+\item E se os salários fossem no máximo $10^6$? Que vetor você
+  guardaria, e que soma responderia à consulta?
+\item Com uma Fenwick indexada pelo salário, mudar um salário são duas
+  atualizações. Só falta diminuir o tamanho do índice.
+\item Poucos valores diferentes aparecem nas operações. Leia todas antes de
+  responder e comprima os salários.
+\end{dicas}
 \begin{solucao}
 \paragraph{Indexar pelo valor.} Se os salários fossem pequenos, uma
 Fenwick com uma posição por \emph{valor} de salário resolveria: a

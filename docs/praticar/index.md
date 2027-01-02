@@ -11,6 +11,7 @@ Ler sobre um algoritmo não é o mesmo que saber usá-lo. O que faz diferença �
 - **[Lista de problemas](problemas.md):** todos os problemas do guia, com filtros por capítulo, nível e técnica. Marque os que resolver; as marcas ficam salvas no seu navegador ou, se você quiser, em uma [conta](treino.md#conta).
 - **[Editoriais comentados](../editoriais/index.md):** contests do AtCoder e do Codeforces explicados passo a passo em português, com dicas, figuras e código.
 - **[Simulados](simulados.md):** cinco listas com assuntos misturados, sem dizer a técnica, para fazer com tempo marcado.
+- **[Exercícios de papel](papel.md):** dois por capítulo, para resolver sem computador, com dicas e solução.
 - **[O que cai na Maratona](o-que-cai.md):** os assuntos das provas de 2023 a 2026, para escolher o que treinar primeiro.
 
 ## Como tirar mais de cada problema

@@ -1,4 +1,4 @@
-// Verificador: a designação é uma permutação, o custo impresso é o
+// Verifica que a designação é uma permutação, o custo impresso é o
 // dela, e é o mínimo entre todas as permutações.
 #include "scripts/teste_solucao.hpp"
 #include "cses-2129.cpp"

@@ -32,7 +32,7 @@ PROVAS = {("Primeira fase", 2023): 104555, ("Primeira fase", 2024): 105327, ("Pr
           ("Primeira fase", 2026): 106679, ("Final", 2023): 104736, ("Final", 2024): 105505, ("Final", 2025): 106178,
           ("Final", 2026): 106849}
 
-capitulos, topicos, problemas, praticas, extras, trilhas, simulados, maratona = [], {}, {}, {}, {}, {}, [], {}
+capitulos, topicos, problemas, praticas, extras, trilhas, simulados, maratona, papel = [], {}, {}, {}, {}, {}, [], {}, []
 
 
 def _le(nome):
@@ -57,6 +57,7 @@ def _confere():
 def on_config(config):
     capitulos[:] = _le("capitulos.yml")
     simulados[:] = _le("simulados.yml")
+    papel[:] = _le("papel.yml")
     for destino, nome in ((topicos, "topicos.yml"), (problemas, "problemas.yml"), (praticas, "praticas.yml"), (extras, "problemas-site.yml"),
                           (trilhas, "trilhas.yml"), (maratona, "maratona.yml")):
         destino.clear()
@@ -137,6 +138,12 @@ def _listas_da_pagina(ps):
         md += ("\n\n### Outros problemas do assunto { #outros-problemas }\n\n"
                f"Alguns pedem também técnicas de outras seções ou capítulos.\n\n{_lista(outros)}")
     return md
+
+
+def _papel(campo, valor):
+    """Os exercícios de papel da seção (campo "pagina") ou do capítulo."""
+    itens = [f'- [{p["nome"]}](../praticar/papel.md#{p["id"]}): {p["tecnica"]}.' for p in papel if p[campo] == valor]
+    return "\n### Exercícios de papel { #papel }\n\nPara resolver com lápis e papel, sem computador.\n\n" + "\n".join(itens) + "\n" if itens else ""
 
 
 def _todos():
@@ -301,9 +308,13 @@ def on_page_markdown(markdown, *, page, config, files):
         ps = _da_pagina(chave)
         page.meta.setdefault("description", topicos[chave]["resumo"])
         markdown = f"{markdown[:titulo.end()]}\n\n{_cabecalho(chave, markdown, len(ps))}\n{markdown[titulo.end():]}"
+        do_papel = _papel("pagina", chave)
         if ps:
             markdown += (f"\n\n## Problemas {{ #problemas }}\n\n{_listas_da_pagina(ps)}\n\n"
                          f"Mais problemas deste capítulo na [lista completa](../praticar/problemas.md#cap-{cap['numero']}).\n")
+        elif do_papel:
+            markdown += "\n\n## Problemas { #problemas }\n"
+        markdown += do_papel
     elif cap and slug == "index" and titulo:
         page.meta.setdefault("title", cap["titulo"])  # a abertura vem antes do título
         e_capitulo = isinstance(cap["numero"], int)
@@ -313,6 +324,7 @@ def on_page_markdown(markdown, *, page, config, files):
         if essenciais := [p for p in problemas.get(pasta, []) if p.get("essencial")]:
             markdown += (f"\n## Problemas essenciais {{ #problemas }}\n\nSe for resolver poucos, resolva estes.\n\n{_lista(essenciais)}\n\n"
                          f"[Todos os problemas do capítulo](../praticar/problemas.md#cap-{cap['numero']})\n")
+        markdown += _papel("capitulo", pasta)
 
     base = "../" * page.url.count("/")
     markdown = markdown.replace("<!-- capitulos -->", _quadro(base))

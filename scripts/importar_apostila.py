@@ -771,6 +771,7 @@ def pandoc(tex):
         CACHE[tex] = r.stdout
     md = CACHE[tex]
     md = md.replace("\u00a0", " ")
+    md = re.sub(r"\\\(([a-z])\\\)", r"(\1)", md)  # "(a)" no começo do parágrafo; com as barras, seria fórmula
     md = re.sub(r"(?<![$\\])\$(?!\$)([^$]+)\$(?!\$)", lambda m: "$" + re.sub(r"\s*\n\s*", " ", m[1]) + "$", md)
     md = re.sub(r"\\(floor|ceil|abs)\*", lambda m: "\\" + m[1].capitalize(), md)
     # fórmula em destaque: em bloco próprio, como o arithmatex espera

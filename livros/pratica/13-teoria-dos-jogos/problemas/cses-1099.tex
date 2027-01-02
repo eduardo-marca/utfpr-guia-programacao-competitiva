@@ -13,6 +13,13 @@ quiser (pelo menos uma) para o degrau $k - 1$. Quem não pode jogar
 perde. Diga quem vence. Há vários casos.
 Limites: soma dos $n$ até $2 \cdot 10^5$; $p_i \le 10^9$.
 \end{enunciado}
+\begin{dicas}
+\item Resolva à mão com bolas só no degrau $2$ e depois só no degrau $3$.
+  Quem vence em cada caso?
+\item Se o adversário move bolas de um degrau ímpar para o par logo abaixo,
+  como desfazer o efeito da jogada?
+\item Só os degraus pares importam, e cada um é uma pilha de Nim.
+\end{dicas}
 \begin{solucao}
 \paragraph{O degrau 1 é o chão.} Bolas no degrau $1$ não podem mais ser
 movidas. O jogo acaba quando todas as bolas chegam lá.

@@ -11,6 +11,15 @@ Dada uma lista de $n$ inteiros positivos, conte os pares (de posições
 diferentes) cujo MDC é $1$.
 Limites: $n \le 10^5$; valores até $10^6$.
 \end{enunciado}
+\begin{dicas}
+\item Contar os pares com MDC exatamente $1$ é difícil. E contar os
+  pares em que os dois números são múltiplos de $d$?
+\item Para todos os $d$ até $10^6$, conte os múltiplos de $d$ na lista com
+  uma tabela de frequências. Quanto custa no total?
+\item Comece com todos os pares, tire os que têm um primo em comum e
+  devolva os que foram tirados duas vezes. A função de Möbius dá os
+  sinais.
+\end{dicas}
 \begin{solucao}
 \paragraph{Contar o fácil.} Contar pares com MDC exatamente $1$ é
 difícil, mas contar pares em que $d$ divide os dois é fácil: se $c_d$

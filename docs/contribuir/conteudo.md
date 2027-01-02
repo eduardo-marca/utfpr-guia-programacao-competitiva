@@ -8,7 +8,7 @@ O site e os livros em PDF ficam no mesmo repositório. A teoria, os códigos, as
 |---|---|
 | Teoria, códigos e figuras de um capítulo | `livros/capitulos/` e `livros/apendices/` |
 | Exercícios de cada seção ("Para praticar esta seção") | a caixa `praticasecao` no fim da seção, em `livros/capitulos/` |
-| Lista de problemas por nível | `livros/pratica/NN-capitulo/` |
+| Lista de problemas por nível, soluções da Prática Comentada e exercícios de papel | `livros/pratica/NN-capitulo/` |
 | Simulados | `livros/pratica/A-listas-mistas/` |
 | Provas da Maratona e "O que cai na Maratona" | `livros/pratica/B-provas-sbc/` |
 | Editoriais de contests do AtCoder e do Codeforces | `livros/editoriais/` |
@@ -50,8 +50,12 @@ python scripts/importar.py
 !!! nota "Seção nova na apostila"
     O comando acrescenta a página ao menu (`mkdocs.yml`) e a `docs/data/topicos.yml`, com nível e resumo provisórios. Confira os dois, acrescente `tecnicas` para mostrar problemas na página e inclua essas mudanças no commit: sem elas, a verificação do *pull request* falha. O mesmo vale quando o título de uma seção muda. Se uma seção sai da apostila, a página continua no site, e o comando avisa.
 
-!!! nota "O que fica só no PDF"
-    Das soluções da Prática Comentada, só as das provas da Maratona viram [editoriais](../editoriais/index.md#provas-da-maratona) no site. Do resto, o site traz os nomes, os links, os níveis e as técnicas dos problemas, e os simulados com o gabarito.
+!!! nota "O que vem da Prática Comentada"
+    - As soluções das provas da Maratona viram [editoriais](../editoriais/index.md#provas-da-maratona), uma página por problema.
+    - As dos capítulos 1 a 16 também, em `docs/editoriais/pratica/`, mas só quando o problema não tem um editorial em `docs/editoriais/problemas/`. Se você escrever um ali, ele toma o lugar do que veio do livro.
+    - Os exercícios de papel vão para uma [página só](../praticar/papel.md), e cada seção mostra os links dos seus.
+    - A linha "Testes" de cada solução vem do primeiro comentário do `.test.cpp`, que deve começar com "Compara", "Confere" ou "Verifica".
+    - Os textos que abrem os capítulos ficam só no PDF.
 
     Quando uma prova nova entra na tabela de "O que cai na Maratona", acrescente o endereço dela no Codeforces em `PROVAS`, em `scripts/site_hooks.py`, e na tabela do fim da página, com o link dos editoriais.
 
@@ -119,7 +123,7 @@ O problema precisa estar na lista do site: dela vêm o nível, a técnica e o no
 - Resuma o enunciado com as suas palavras e confira os limites na página do problema ou no caderno da prova. Não copie nem traduza outros editoriais; se consultar um, dê o crédito e o link.
 - Teste o código nos exemplos oficiais e, quando der, contra uma força bruta. Só diga que passou no juiz se você enviou.
 
-Os **Editoriais Comentados** (`livros/editoriais/`) e as **provas da Maratona** (`livros/pratica/B-provas-sbc/`) entram sozinhos, sem passar por esse arquivo. Um contest ou uma prova nova vira sozinha uma página em [Editoriais comentados](../editoriais/index.md).
+Os **Editoriais Comentados** (`livros/editoriais/`), as **provas da Maratona** (`livros/pratica/B-provas-sbc/`) e as soluções dos capítulos da Prática Comentada entram sozinhos, sem passar por esse arquivo. Um contest ou uma prova nova vira sozinha uma página em [Editoriais comentados](../editoriais/index.md).
 
 ## Mudar a trilha
 

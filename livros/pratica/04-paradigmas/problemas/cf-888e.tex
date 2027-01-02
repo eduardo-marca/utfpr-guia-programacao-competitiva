@@ -12,6 +12,14 @@ números (pode ser vazio) de modo que a soma dos escolhidos, módulo $m$,
 seja a maior possível. Imprima esse valor.
 Limites: $n \le 35$; $1 \le m, a_i \le 10^9$.
 \end{enunciado}
+\begin{dicas}
+\item $2^{35}$ subconjuntos são demais, mas $2^{18}$ não. Como dividir o
+  trabalho?
+\item Calcule os restos das somas de cada metade. Para um resto $s$ da
+  esquerda, qual resto $t$ da direita é o melhor?
+\item Se $s + t$ passa de $m$, o resultado é menor que $s$. Então basta o
+  maior $t \le m - 1 - s$, que sai por busca binária.
+\end{dicas}
 \begin{solucao}
 \paragraph{O tamanho da busca.} São $2^{35} \approx 3{,}4 \cdot 10^{10}$
 subconjuntos: lento demais. Uma DP sobre os restos também não serve,

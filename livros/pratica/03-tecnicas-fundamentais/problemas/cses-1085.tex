@@ -12,6 +12,14 @@ contíguos (cada elemento em exatamente um pedaço). Qual é o menor valor
 possível para a maior soma de um pedaço?
 Limites: $1 \le k \le n \le 2 \cdot 10^5$; $1 \le x_i \le 10^9$.
 \end{enunciado}
+\begin{dicas}
+\item Escolher os cortes diretamente é difícil. E se alguém lhe desse a
+  maior soma permitida, $M$?
+\item Para um $M$ fixo, feche cada pedaço o mais tarde possível. Quantos
+  pedaços são necessários?
+\item Se $M$ serve, todo valor maior também serve: faça busca binária em
+  $M$.
+\end{dicas}
 \begin{solucao}
 \paragraph{Do ``menor máximo'' para uma pergunta de sim ou não.}
 Escolher onde cortar diretamente é difícil: há $\binom{n-1}{k-1}$

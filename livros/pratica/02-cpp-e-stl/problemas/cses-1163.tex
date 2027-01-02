@@ -13,6 +13,13 @@ instalação, imprima o comprimento do maior trecho da rua sem semáforo
 (entre dois semáforos vizinhos, ou entre um semáforo e uma ponta).
 Limites: $x \le 10^9$; $n \le 2 \cdot 10^5$ semáforos.
 \end{enunciado}
+\begin{dicas}
+\item Quantos trechos da rua mudam quando um semáforo é instalado?
+\item Para achar o trecho que some, você precisa dos dois vizinhos do
+  semáforo novo. Que estrutura os encontra em $\bigO{\log n}$?
+\item Guarde também os comprimentos dos trechos, numa estrutura que aceite
+  repetições, mostre o maior e deixe remover um elemento qualquer.
+\end{dicas}
 \begin{solucao}
 \paragraph{O que muda a cada semáforo.} Um semáforo novo em $p$ cai
 dentro de um trecho $[a, b]$, entre os vizinhos $a < p < b$. Esse
